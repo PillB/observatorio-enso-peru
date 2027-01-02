@@ -6,15 +6,16 @@
 # sin pedir nada a ninguna fuente.
 #
 # El horario de GitHub no alcanza para una ronda por hora: de los cuatro turnos por hora de tablero.yml solo corrieron de 4 a 8 al
-# día. Por eso la mueve el final de cada corrida de tablero.yml, que Cloudflare pide cada hora y media como mucho. Si empieza en la
-# segunda media hora, espera y mide también la siguiente. Con las corridas del 29 y el 30 de diciembre, eso cubre las 24 horas y
-# ocupa una máquina unas cinco horas al día. Una hora ya medida no se vuelve a pedir.
+# día. Por eso la mueve el final de las corridas que el proyecto ya hace en main. Hasta el 1 de enero bastaba la del tablero; desde
+# que sus lecturas las hace Google Cloud (docs/tablero/nube.md), esa sola daría de 4 a 7 horas al día. Con todas las de la lista, las
+# corridas del 29 de diciembre al 1 de enero cubren de 19 a 20 horas al día aunque nadie fusione nada, y ocupan una máquina unas
+# cuatro. Si empieza en la segunda media hora, espera y mide también la siguiente. Una hora ya medida no se vuelve a pedir.
 name: vigilancia-fuentes
 
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: [tablero]
+    workflows: [tablero, tablero-prospectiva, tablero-dengue, tablero-lento, observatory, watchdog, memoria-cosecha, estaciones]
     types: [completed]
     branches: [main]
   schedule:

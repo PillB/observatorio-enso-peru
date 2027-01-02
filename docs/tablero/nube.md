@@ -1,6 +1,6 @@
 # Las lecturas de cada 15 minutos, en Google Cloud
 
-**Estado: listo para instalar.** Hasta que alguien lo instale, las lecturas siguen en GitHub, cada 75 a 90 minutos.
+**Estado: instalado el 1 de enero de 2027.** Si calla, las lecturas vuelven solas a GitHub, cada 75 a 90 minutos.
 
 Todo lo de afuera del Tablero y «Alimentos» se leen a los minutos 13, 28, 43 y 58 de cada hora. Son los mismos lectores de siempre (`enso.tablero.externo` y
 `tools.alimentos_refresca`): solo cambia la máquina que los corre. **Leer cada 15 minutos no hace más nuevo un dato**: hace que lo nuevo se vea a los pocos minutos de
@@ -35,7 +35,13 @@ d=$(mktemp -d) && git clone -q --depth 1 https://github.com/PillB/observatorio-e
 4. Enciende el reloj y muestra una clave, una sola vez. Va en Cloudflare, *Workers & Pages* → `enso-peru` → *Settings* → *Variables and Secrets* → *Production*, como **Secret**, con el
    nombre `TABLERO_NUBE_TOKEN`. Vale desde la publicación siguiente del sitio. Hasta entonces cada vuelta dice `No autorizado` y sigue GitHub.
 
-**Para actualizarlo,** o si algo falló a la mitad, la misma línea sin `--nuevo`. No pide nada, no borra nada y nunca crea otro proyecto: desde otra cuenta de
+**Se actualiza solo.** Cada vuelta baja los lectores de `main` (8 MB, unos 3 segundos) y corre esos: un lector corregido llega al sitio en la vuelta siguiente, y el registro dice
+qué commit corrió. Si GitHub no contesta o el código nuevo no arranca, corre el del día de la instalación y la línea sale como `WARNING`, con el porqué. Quien puede cambiar `main` puede
+cambiar lo que corre en ese proyecto, con la clave que abre tres documentos: es lo mismo que ya pasa con las lecturas de GitHub (T1088).
+
+**Hay que volver a instalar** solo si cambian las bibliotecas (`python/requirements.txt`), el servidor que espera el pedido o el `Dockerfile`; lo primero lo dice el registro.
+
+**Para volver a instalarlo,** o si algo falló a la mitad, la misma línea sin `--nuevo`. No pide nada, no borra nada y nunca crea otro proyecto: desde otra cuenta de
 Google se detiene y lo dice.
 
 ```bash
@@ -77,6 +83,7 @@ Cada vuelta deja una línea en el registro, `INFO` o `ERROR`, con la causa. `--e
 | `no respondieron N de 46 fuentes. No se envía` | Las instituciones no atienden a Google, o la primera vuelta no alcanzó a leer todo | Nadie si es la primera: la siguiente tiene lo que esta guardó. Si sigue, mirar `faltan` |
 | `alimentos: no se envía, lo lee GitHub` | Una fuente rechazó el pedido | El equipo: probar **una vez** desde el Perú con el mismo nombre; si también rechaza, parar |
 | `el tablero no guardó …: HTTP 401` o `503` | Falta la clave en Cloudflare, o el sitio no se publicó desde que se puso | Quien instala |
+| `con los lectores de la instalación: …` | No se pudo usar el código de `main`. Se leyó y se envió igual, con el del día en que se instaló | Nadie si es una vez. Si dice `instala.sh`, quien instala; si dice `no arranca`, el equipo |
 | `esta vuelta no recuerda las anteriores` | El depósito no contesta. Se leyó y se envió igual | Nadie; si sigue, mirar los permisos |
 | `el documento no cumple el contrato` | Un lector cambió algo | El equipo |
 | `no terminó en N segundos`, `faltó memoria` | Un lector se trabó. El otro sigue | El equipo, si se repite |
