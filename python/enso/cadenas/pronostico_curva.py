@@ -17,6 +17,9 @@ from typing import NamedTuple, Optional
 import numpy as np
 
 from . import pronostico_banco as banco
+from . import pronostico_ajusta as ajustado
+from . import pronostico_difusion as difusion
+from . import pronostico_energia as energia
 from . import pronostico_gan as gan
 from . import pronostico_inventa as inventa
 from . import pronostico_red as chica
@@ -41,7 +44,8 @@ class Brazo(NamedTuple):
 
 #: Las que aprendieron antes de alimentos inventados (``pronostico_inventa.py``), sin ver lo de verdad y viéndolo después.
 INVENTADAS = ("inventada", "inventada-real")
-_FORMAS = {**{n: Brazo(forma=n) for n in INVENTADAS}, "grande": Brazo(forma="grande"), "gan": Brazo(forma="gan"), "gan-52": Brazo(semanas=52, forma="gan")}
+_FORMAS = {**{n: Brazo(forma=n) for n in INVENTADAS}, "grande": Brazo(forma="grande"), "gan": Brazo(forma="gan"), "gan-52": Brazo(semanas=52, forma="gan"), "difusion": Brazo(forma="difusion"),
+           "energia": Brazo(forma="energia")}
 BRAZOS = {
     "precio-mayor": {"todo": Brazo(), **{f"alimentos-{n}": Brazo(n) for n in (5, 15, 45)}, **{f"semanas-{n}": Brazo(None, n) for n in (26, 52)}, **_FORMAS},
     "ingreso": {"todo": Brazo(), **{f"alimentos-{n}": Brazo(n) for n in (5, 15)}, **{f"semanas-{n}": Brazo(None, n) for n in (26, 52, 104, 208)}, **_FORMAS},
@@ -69,7 +73,7 @@ def parte(t: chica._Lote, corte: int, p: Pregunta, brazo: Brazo, van: np.ndarray
     return chica._filas_de(conocidas, ajusta), chica._filas_de(conocidas, sirve & (t.semana > corte - chica.PRUEBA - saltos.max()))
 
 
-_ENTRENA = {"chica": chica._entrena, "grande": partial(chica._entrena, hace=gan.grande), "gan": gan.entrena}
+_ENTRENA = {"chica": chica._entrena, "grande": partial(chica._entrena, hace=gan.grande), "gan": gan.entrena, "difusion": difusion.entrena, "energia": energia.entrena}
 
 
 def _redes(t: chica._Lote, corte: int, p: Pregunta, brazo: Brazo, van: np.ndarray, desde: int, pesos: Optional[Path]) -> list:
@@ -115,7 +119,8 @@ def tabla(carpeta: Path, grupo: str) -> Tabla:
 
 def modelos(grupo: str, pesos: Optional[Path] = None) -> dict[str, Modelo]:
     """Los brazos y las reglas simples a las que hay que ganarles. ``pesos``: lo que aprendieron las que empiezan por lo inventado."""
-    return {**{n: m for n, m in {**BASES, **CLASICOS}.items() if n in ("ultimo-dia", "arima")}, **{n: partial(_pronostica, b, pesos) for n, b in BRAZOS[grupo].items()}}
+    return {**{n: m for n, m in {**BASES, **CLASICOS}.items() if n in ("ultimo-dia", "arima")}, **{n: partial(_pronostica, b, pesos) for n, b in BRAZOS[grupo].items()},
+            **(ajustado.MODELOS if grupo == "ingreso" else {})}
 
 
 def corre(carpeta: Path, corridas: Path, grupo: str, nombres: list[str], procesos: int = 4) -> None:
@@ -127,7 +132,7 @@ def corre(carpeta: Path, corridas: Path, grupo: str, nombres: list[str], proceso
         inventa.aprende(grupo, pregunta(grupo), pesos)
     for n in nombres or todos:
         # La regla simple, con su historia de siempre: con la larga, ``arima`` pierde 3,6 % más y cualquiera le ganaría.
-        suya = t if n in BRAZOS[grupo] else corta(carpeta, grupo)
+        suya = t if n in {*BRAZOS[grupo], *ajustado.MODELOS} else corta(carpeta, grupo)
         guarda(corridas, grupo, n, banco.repite(suya, {n: todos[n]}, banco.origenes(), pregunta(grupo), procesos))
 
 

@@ -153,6 +153,8 @@ def tecnicas(c: dict[str, Cuenta], selladas: int = 0) -> dict[str, list[Condicio
     crece = {n: v.independientes / VENTANA for n, v in c.items()}
     return {
         "Small network of our own": [Condicion("weeks of prices", 211, c["precio"].semanas, 1, "arXiv 2107.12770")],
+        "Network taught with the energy score (the GAN without its critic)": [Condicion("weeks of prices", 328, c["precio"].semanas, 1, "arXiv 2603.07108")],
+        "One network for hundreds of series": [Condicion("price series of all cities", 500, c["precios"].series, 0, "arXiv 2612.08361")],
         "Diffusion model, to multiply our series": [Condicion("weeks of prices", 221, c["precio"].semanas, 1, "arXiv 2605.17866")],
         "Adjusting a pretrained model to our tonnes": [Condicion("weeks of tonnes", 700, c["toneladas"].semanas, 1, "arXiv 2607.04919")],
         "Adjusting a pretrained model to our prices": [Condicion("weeks of prices", 700, c["precio"].semanas, 1, "arXiv 2607.04919")],

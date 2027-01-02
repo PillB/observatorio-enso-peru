@@ -67,6 +67,7 @@ def test_repetir_el_dia_no_borra_la_historia_ni_la_duplica(tmp_path):
 
 torch = pytest.importorskip("torch")
 from enso.cadenas import pronostico_curva as curva  # noqa: E402
+from enso.cadenas import pronostico_energia as energia  # noqa: E402
 from enso.cadenas import pronostico_gan as gan  # noqa: E402
 from enso.cadenas import pronostico_inventa as inventa  # noqa: E402
 from enso.cadenas import pronostico_red as chica  # noqa: E402
@@ -104,13 +105,14 @@ def test_los_grupos_de_alimentos_van_uno_dentro_del_otro():
     assert {n for n, v in zip(otro_orden, curva.elegidos(otro_orden, 5, 15)) if v} == {n for n, v in zip(nombres, quince) if v}
 
 
-def test_la_gan_aprende_el_centro_y_el_ancho():
+@pytest.mark.parametrize("red", [gan, energia], ids=["gan", "energia"])
+def test_la_que_inventa_finales_aprende_el_centro_y_el_ancho(red):
     """Lo que sigue es el rasgo más un ruido de desviación 0,5: el de 10 % y el de 90 % quedan a 1,28 × 0,5 = 0,64 del centro."""
     torch.set_num_threads(1)
     torch.manual_seed(0)
     x, pasado = torch.randn(1400, 2), torch.zeros(1400, 1, 26)
     z = x[:, :1] + 0.5 * torch.randn(1400, 1)
-    responde = gan.entrena([pasado[:1200], x[:1200], z[:1200]], [pasado[1200:], x[1200:], z[1200:]], (0.1, 0.5, 0.9), 0)
+    responde = red.entrena([pasado[:1200], x[:1200], z[:1200]], [pasado[1200:], x[1200:], z[1200:]], (0.1, 0.5, 0.9), 0)
     q = responde(torch.zeros(2, 1, 26), torch.tensor([[-1.0, 0.0], [1.0, 0.0]])).detach().numpy()[:, 0]
     assert np.abs(q[:, 1] - [-1, 1]).max() < 0.3
     assert (0.64 * 2 * 0.6 < q[:, 2] - q[:, 0]).all() and (q[:, 2] - q[:, 0] < 0.64 * 2 * 1.5).all()
@@ -128,3 +130,34 @@ def test_la_curva_dice_cuantas_semanas_faltan_o_que_no_llega_nunca():
     assert curva.hacen_falta(semanas, perdida, 0.0425) == pytest.approx(1600, rel=0.01)  # 0,1 / √1600 = 0,0025
     assert curva.hacen_falta(semanas, perdida, 0.0399) == float("inf")
     assert curva.hacen_falta(semanas, perdida[::-1], 0.01) == float("inf")  # si con más semanas pierde más, esperar no es la salida
+
+
+def test_lo_que_inventa_la_difusion_guarda_la_relacion_entre_columnas():
+    """La respuesta es el rasgo más un ruido de 0,5: entre las inventadas, la pendiente tiene que ser 1 y lo que sobra, 0,5."""
+    from enso.cadenas import pronostico_difusion as difusion
+
+    torch.set_num_threads(1)
+    torch.manual_seed(0)
+    x, pasado = torch.randn(1500, 2), torch.randn(1500, 1, 4)
+    filas = [pasado, x, x[:, :1] + 0.5 * torch.randn(1500, 1)]
+    salen = difusion.multiplica(filas, 0)
+    for antes, ahora in zip(filas, salen):
+        torch.testing.assert_close(ahora[:1500], antes)
+        assert len(ahora) == 3000
+    a, b = (v[1500:].numpy()[:, 0] for v in salen[1:])
+    pendiente, _ = np.polyfit(a, b, 1)
+    assert pendiente == pytest.approx(1, abs=0.15) and np.std(b - pendiente * a) == pytest.approx(0.5, abs=0.1)
+    assert a.std() == pytest.approx(1, abs=0.15)
+
+
+def test_el_ajuste_no_ve_las_semanas_de_despues_del_corte():
+    from enso.cadenas import pronostico_ajusta as ajusta
+
+    q, vista = pregunta("ingreso"), inventa.panel("ingreso", 7, 200)
+    q = q._replace(objetivos=tuple(vista.claves[:5]))
+    antes = ajusta.tareas(vista, q, 150)
+    for cubo in vista._cubos.values():
+        cubo[151:] = 1e6
+    for a, b in zip(antes, ajusta.tareas(vista, q, 150)):
+        assert len(a["target"]) == 151 == len(a["past_covariates"]["feriados"])
+        np.testing.assert_array_equal(a["target"], b["target"])
