@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 import zipfile
 from datetime import date
 
@@ -214,4 +215,5 @@ def test_nada_de_lo_que_se_lee_de_la_papa_dice_por_que_bajo_2023():
         papa, = (x for x in csv.DictReader(x) if x["regla"] == "papa-noche")
     en_2017 = f"{-r.cambio(r.filas(diario.FIJOS), r.LIMA, 2017, r.TEMPORADA, '-cierre'):.0f} % menos"
     assert "2023" not in papa["en_el_peru"] + papa["que_pasa"] and "{rinde}" in papa["en_el_peru"] and f"Con noches normales, en 2017, la región Lima también rindió {en_2017}." in papa["en_el_peru"]
-    assert not [x for x in (*r.RINDIO[:1], r.ENTRO[0]) if "calor" in x or "noche" in x or "por culpa" in x]
+    firmado = f"{r.RINDIO[0]} {r.ENTRO[0]}"
+    assert not re.search("calor|noche|por culpa", firmado)

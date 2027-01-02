@@ -1,4 +1,5 @@
 // K25: la cadena de El Niño a la gente, con cifras publicadas por otros: lo que esperan para 2027 al lado de lo mismo, medido otra vez que pasó.
+import { DE_CIEN } from './arrastre-modelo.js';
 import { CAUSA, conFuente, dentro, enLima, enlaceWeb, escrito, esFecha, exige, firmado, mismosNumeros, num, ordenados, unicos, valeHoy, yaPaso } from './reglas-base.js';
 
 /** Con menos cajas que digan algo de 2027 ya no es una cadena, y no se muestra. Con más de catorce nadie la lee. */
@@ -26,9 +27,15 @@ const suCosto = ({ valor, enSoles: s }, bien) => bien(s) && s.unidad === SOLES &
 /** El otro año del mismo El Niño, de la misma fuente: con uno solo, el golpe parece de otro tamaño. Está en la frase y en la cita, con su año. */
 const MILES = /(\d)[\s,](?=\d{3}(?!\d))/gu, junta = (t) => (t ?? '').replace(MILES, '$1');
 const susNumeros = (t) => (junta(t).match(/\d+(?:[.,]\d+)?/gu) ?? []).map((n) => Number(n.replace(',', '.')));
-/** Con la misma cifra o con la que redondea: la caja dice −36 y la frase, 35,7. */
-const loDiceAhi = (x) => (t) => susNumeros(t).some((n) => [n, Math.round(n)].includes(Math.abs(x.valor))) && t.includes(x.cuando);
-const suOtroAno = ({ dice, esperado: { otroAno: x, valor, cuando, cita } }) => num(x.valor) && Math.sign(x.valor) === Math.sign(valor) && /^20\d\d$/.test(x.cuando) && x.cuando < cuando && [dice, cita].every(loDiceAhi(x));
+/** Con la misma cifra o con la que redondea: de 100 quedan 64, y la frase dice 35,7 o 36. */
+const cuantoCambia = ({ valor }, unidad) => Math.abs(unidad === DE_CIEN ? valor - 100 : valor);
+const loDiceAhi = (x, unidad) => (t) => susNumeros(t).some((n) => [n, Math.round(n)].includes(cuantoCambia(x, unidad))) && t.includes(x.cuando);
+const suOtroAno = ({ dice, unidad, esperado: { otroAno: x, valor, cuando, cita } }) => num(x.valor) && Math.sign(x.valor) === Math.sign(valor) && /^20\d\d$/.test(x.cuando) && x.cuando < cuando && [dice, cita].every(loDiceAhi(x, unidad));
+/** Lo que otros calculan va en el rango de su año: el de la caja o el otro que trae. De uno que no trae, se sumaría al equivocado. */
+const susAnos = ({ esperado: e, partes }) => [e.cuando, e.otroAno?.cuando, ...(partes ?? []).filter((p) => p.esperado).map((p) => `${p.ano}`)];
+const deSuAno = (c) => (c.otrosEsperado ?? []).every((x) => susAnos(c).includes(x.cuando) && (x.cuando === c.esperado.cuando || loDiceAhi(x, c.unidad)(x.cita ?? '')));
+/** «64 de cada 100» no puede ser menos que nada, y más del doble ya es otra cuenta. */
+const DOBLE = 200, esNivel = (c, l) => c.unidad !== DE_CIEN || l.flatMap((x) => [x, x.otroAno].filter(Boolean)).every((x) => dentro(x.valor, [0, DOBLE]));
 
 /** Las entradas del tubo de la economía se dibujan a escala: si no suman el total, el dibujo miente. Y el total de su año es la cifra de la caja. */
 const ENTRADAS = ['campo', 'pesca', 'fabricas', 'hidrocarburos', 'otros'];
@@ -43,6 +50,7 @@ function loEsperado(c, hoy, donde) {
   exige(!dosPisos(c) || c.soloFrase === true, 'K25', `${donde} compara dos «más de»`);
   exige(!c.esperado.enSoles || suCosto(c.esperado, bien), 'K25', `${donde}: lo que cuesta en soles no dice cuánto, quién lo calculó o qué día, o su frase dice otra cosa`);
   exige(!c.esperado.otroAno || suOtroAno(c), 'K25', `${donde}: la cifra del otro año no es menor que el suyo, no va para el mismo lado o no está en su frase y en su cita`);
+  exige(deSuAno(c), 'K25', `${donde}: lo que otros calculan es de un año que la caja no trae, o su cita no lo dice`);
   exige(!c.porDuracion || suDuracion(c.porDuracion, bien), 'K25', `${donde}: lo que pasa si dura más no sale de quien calculó lo otro`);
 }
 /** Lo que se dijo para 2027 se va entero al vencer: una fecha de vuelta o una segunda opinión sin la cifra no se entienden. */
@@ -79,6 +87,7 @@ function caja(c, hoy) {
   exige(escrito(c.nombre, c.dice) && Number.isInteger(c.columna) && dentro(c.columna, [0, COLUMNAS - 1]), 'K25', `${donde} no trae nombre, frase o columna`);
   exige(c.afuera === true || cifras.length > 0, 'K25', `${donde} no trae ninguna cifra`);
   exige(cifras.every((x) => escrito(x.unidad) && x.unidad === c.unidad), 'K25', `${donde}: sus cifras no están todas en la misma unidad`);
+  exige(esNivel(c, cifras), 'K25', `${donde}: «${c.unidad}» no puede ser menos de 0 ni más de ${DOBLE}`);
   exige(deOtraVez(c).every(esMedida), 'K25', `${donde}: lo de otra vez no dice cuánto, cuándo o quién lo midió`);
   exige(c.fuentes?.length > 0 && c.fuentes.every((f) => escrito(f.quien) && enlaceWeb(f.url)), 'K25', `${donde} no dice de dónde salen las cifras de su frase`);
   exige((c.vuelve ?? []).every((v) => conFuente(v) && escrito(v.dice) && MES.test(v.desde)), 'K25', `${donde} dice cuándo se recupera y no quién lo dijo`);

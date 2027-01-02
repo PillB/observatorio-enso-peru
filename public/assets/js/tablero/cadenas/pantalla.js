@@ -265,6 +265,9 @@ export function pagina(e) {
 // --- Los tubos: se dibujan después de que la página puso las filas ---------------------------------------------------------
 
 const ancha = () => matchMedia(ANCHA).matches;
+/** El mapa, la lista, los tubos y Lima caben de costado en 68 letras. Con la letra más grande, «De dónde llega» va como en un teléfono: el precio quedaba fuera de la pantalla. */
+const DE_COSTADO = 68;
+const echada = (e) => ancha() && (e.vista !== 'origen' || innerWidth >= DE_COSTADO * laLetra());
 /** Lo que decide cómo se arma una vista: si la pantalla es ancha, el tamaño de la letra y si la cadena cabe echada. */
 const suForma = () => `${ancha()} ${laLetra()} ${deLoQueArrastra().ancha}`;
 const laLetra = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -273,7 +276,7 @@ const ANGOSTA = 17;
 function ponAncho(e) {
   const { caja } = e;
   e.forma = suForma();
-  caja.toggleAttribute('data-ancha', ancha());
+  caja.toggleAttribute('data-ancha', echada(e));
   caja.toggleAttribute('data-angosta', caja.clientWidth < ANGOSTA * laLetra());
 }
 /** Del punto de cada lugar en el mapa a su fila, en los píxeles de los tubos. */
@@ -285,23 +288,23 @@ function guias(e, c, marco, en) {
   return c.tomas.flatMap((x, k) => (x.lat === undefined || x.resto ? [] : [guia(punto(x), [izquierda, en[k]])]));
 }
 function ponTubos(e, c) {
-  const a = actual(e), lugar = $('.cad-tubos', e.caja), maquina = $('.cad-maquina', e.caja), marco = lugar.getBoundingClientRect(), echada = ancha();
+  const a = actual(e), lugar = $('.cad-tubos', e.caja), maquina = $('.cad-maquina', e.caja), marco = lugar.getBoundingClientRect(), deCostado = echada(e);
   const en = [...e.caja.querySelectorAll('.cad-toma')].map((x) => { const r = x.getBoundingClientRect(); return r.top + r.height / 2 - marco.top; });
   const medidas = { ancho: Math.round(marco.width), alto: Math.round(marco.height), en, k: e.k };
-  const d = echada ? echados(c, { ...medidas, boca: marco.width * 0.56 }) : bajando(c, { ...medidas, baja: 34 });
+  const d = deCostado ? echados(c, { ...medidas, boca: marco.width * 0.56 }) : bajando(c, { ...medidas, baja: 34 });
   if (e.pais) $('.cad-mapa', e.caja).innerHTML = String(mapa(e.pais, c.tomas, Math.max(...a.altas), e.puesta, c.cortes));
-  lugar.innerHTML = String(tubos(d, c.tomas, e.puesta, echada && e.pais ? guias(e, c, marco, en) : []));
+  lugar.innerHTML = String(tubos(d, c.tomas, e.puesta, deCostado && e.pais ? guias(e, c, marco, en) : []));
   for (const [que, v] of Object.entries(d.entra ?? {})) maquina.style.setProperty(`--${que}`, `${Math.round(v)}px`);
   maquina.dataset.cifra = d.entra ? cifraEn(d.entra['tronco-alto']) : '';
 }
-const grueso = (e) => (ancha() ? GRUESO + Math.max(0, innerHeight - BAJA) * CRECE : Math.min(TOPE, $('.cad-tubos', e.caja).clientWidth * EN_TELEFONO));
+const grueso = (e) => (echada(e) ? GRUESO + Math.max(0, innerHeight - BAJA) * CRECE : Math.min(TOPE, $('.cad-tubos', e.caja).clientWidth * EN_TELEFONO));
 /** La escala es una por alimento y no cambia con la semana. Cada fila reserva el sitio de su tubo más ancho. */
 function escala(e) {
   const a = actual(e), semanas = a.origen.semanas.length;
   a.altas = mayores(a.lista, semanas, e.n);
   e.k = grueso(e) / tope(a.lista, semanas, e.n);
   e.caja.style.setProperty('--desde', primera(e.n));
-  $('.cad-maquina', e.caja).style.setProperty('min-height', ancha() ? `${grueso(e) + AIRE}px` : '');
+  $('.cad-maquina', e.caja).style.setProperty('min-height', echada(e) ? `${grueso(e) + AIRE}px` : '');
   e.caja.querySelectorAll('.cad-toma').forEach((x, i) => x.style.setProperty('min-height', `${Math.round(a.altas[i] * e.k + 4)}px`));
 }
 const PAGINA = { todo: enTodo, chacra: enLaChacraHoy, proximos: enLosMeses, lluvia: enLaLluvia, viaje: enElCamino, origen: pagina, sustitutos: enLosSustitutos, puesto: enElPuesto, basico: enLaMesa, nino: enLoQueDura, arrastre: enLoQueArrastra, vuelta: enLoQueVuelve };
@@ -341,8 +344,9 @@ function suPagina(e) {
   }
 }
 function pinta(e) {
+  const escrita = suPagina(e); // puede cambiar de vista, y el ancho va con la que queda
   ponAncho(e);
-  e.pintor.pinta(suPagina(e));
+  e.pintor.pinta(escrita);
   DESPUES[e.vista](e);
 }
 

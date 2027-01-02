@@ -469,7 +469,7 @@ def test_si_una_falla_la_otra_y_la_pagina_siguen(mundo, monkeypatch, pieza, etap
 
 
 _SENAMHI = {"institucion": "SENAMHI", "url": "https://ejemplo.pe"}
-DEL_ANO = {"alimento": "tomate", "regla": "tomate-cuajado", "riesgo": "días de más de 25 °C", "de": "siembra", "evidencia": "cuenta", "firma": "otro programa", "fuente": _SENAMHI, "estimada": _SENAMHI, "hasta": "2026-12-27",
+DEL_ANO = {"alimento": "tomate", "regla": "tomate-cuajado", "riesgo": "días de más de 25 °C", "evidencia": "cuenta", "firma": "otro programa", "fuente": _SENAMHI, "estimada": _SENAMHI, "hasta": "2026-12-27",
            "ano": 2027, "caminos": ["1998", "1983", "largo"], "anos": [[[1, 1998]], [[1, 1983]], [[1, 1983], [9, 2015]]], "piso": "Hasta marzo, el mar estaría más caliente que en 1983 y en 1998.", "sobre": [[1.0] * 12] * 3,
            "lugares": [{"lugar": "1401", "nombre": "Chiclayo", "manda": 40.0, "pasa": ["1983", "largo"]}], "otros": 60.0,
            "siembras": [{"siembra": "2027-04", "riesgo": ["2027-06", "2027-08"], "cosecha": "2027-09", "decidida": False, "parte": 4.0, "mes": 8.0, "siempre": 0, "da": [{"pasa": 0}, {"pasa": 12}, {"pasa": 25}]}],
