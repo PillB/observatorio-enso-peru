@@ -54,3 +54,38 @@ La regla es la de Métodos, que atacó la primera: dos rangos anchos se parecen 
 ## Por qué puede salir cerca de cero aunque un cierre encarezca
 
 Nadie sabe cuánto duró cada cierre. Faltan las vías en concesión antes de 2023, que son casi toda la Panamericana cerca de Lima y la Carretera Central. El camión puede esperar o dar la vuelta. Y el precio de un cierre que se vio venir ya subió antes del lunes.
+
+---
+
+# Lo que salió
+
+Abierto una vez, el 2 de enero de 2027, a las 00:58 de Lima, después de subir lo de arriba (`37fe0402c`).
+
+| | Cifra | 95 de cada 100 | Supera a | Con la regla |
+|---|---|---|---|---|
+| **S4. Precio, contra los otros alimentos** | **2,6 %** | −1,1 a 6,7 | 91,5 de 100 | **Falla:** pedía 95 |
+| Precio, sin comparar | 6,0 % | 2,7 a 8,2 | 100 de 100 | Va para el mismo lado |
+| Las dos semanas de antes | −0,7 % | −5,6 a 5,1 | – | No venía subiendo |
+| Sin uno de los episodios | 2,1 a 3,2 % | – | – | No cambia de signo |
+| **S5. Por los eslabones** | 3,0 % | – | – | **No se puede saber.** La diferencia con el directo es −0,4 (−3,7 a 4,0) y la regla pedía ±1,3 |
+
+**S4: no se ve, y una subida de menos de 5 % no se vería.** El rango deja lugar a lo que se publicó en Colombia y a lo que dicen nuestros eslabones.
+
+**S5: el producto de eslabones no se publica.** Da casi lo mismo que el directo, y eso no prueba nada: con rangos así, casi cualquier par se parece.
+
+* **El 6,0 % sin comparar no es el efecto del cierre.** En esas semanas sube toda la comida fresca, también la que no viene por la vía cerrada. Puede ser el mismo paro en otras vías, el diésel o la época. Usarlo sería contar como efecto lo que les pasó a todos.
+* Salen 16 episodios y no 17: aquí entran también los alimentos a los que les toca menos de 5 %, y dos episodios se juntan.
+
+## Lo que apareció sin buscarlo, y no aguantó
+
+Para S5 había que medir cuánto menos llega. Salió **6,5 % menos (de 12,5 a 2,5)**, más que con 999 de 1 000 fechas falsas. La regla no le había puesto veredicto, así que se atacó antes de decirlo:
+
+| Ataque | Qué sale |
+|---|---|
+| Las dos semanas de **antes** del cierre | Ya llegaba 3,9 % menos (8,8 a 0,8) |
+| Sin las semanas del bloqueo del sur, de diciembre de 2022 a marzo de 2023 | 3,5 % menos, igual que antes de un cierre. El precio queda en 1,2 % |
+| Sin todo ese episodio, de setiembre de 2022 a febrero de 2023 | 1,8 % menos |
+
+**No es un efecto de «cerrar la vía»: es un caso, el bloqueo largo del sur.** Coincide con lo que ya dice la página: por pocos días no se ve; por semanas, sí.
+
+Programas: `revision/sistema/efectos-s4-s5/`, en la carpeta del proyecto. Cuando Provías o el reporte diario del MTC junten cierres largos de una vía que carga, esta misma cuenta se puede repetir.
