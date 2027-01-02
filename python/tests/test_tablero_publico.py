@@ -573,6 +573,24 @@ def test_lo_basico_en_un_telefono_con_la_letra_al_doble_no_encima_sus_cifras(abr
     assert page.locator(".bas-ya").first.evaluate("(x) => getComputedStyle(x, '::before').content").startswith('"Ya cambió"')
 
 
+#: Hasta dónde llega la página, hasta dónde el precio en Lima, y si el mapa, la lista y los tubos van de costado.
+DONDE_LLEGA = """() => [document.documentElement.scrollWidth, document.querySelector('.cad-lima').getBoundingClientRect().right <= innerWidth, document.querySelector('[data-subpestana=cadenas]').hasAttribute('data-ancha')]"""
+
+
+@pytest.mark.browser
+def test_de_donde_llega_con_la_letra_grande_o_en_una_tableta_no_deja_el_precio_fuera(abre):
+    page, _, _ = abre("#/publico/cadenas/papa", ids=None)
+    page.locator(".cad-tubos svg").wait_for()
+    assert page.evaluate(DONDE_LLEGA) == [1366, True, True]
+    for letra, de_costado in (("125%", True), ("150%", False), ("200%", False), ("100%", True)):
+        page.evaluate("(x) => { document.documentElement.style.setProperty('font-size', x, 'important'); dispatchEvent(new Event('resize')); }", letra)
+        page.locator("[data-subpestana=cadenas]" + ("[data-ancha]" if de_costado else ":not([data-ancha])")).wait_for()
+        assert page.evaluate(DONDE_LLEGA) == [1366, True, de_costado], letra
+    page.set_viewport_size({"width": 700, "height": 900})
+    page.locator("[data-subpestana=cadenas]:not([data-ancha])").wait_for()
+    assert page.evaluate(DONDE_LLEGA) == [700, True, False]
+
+
 def con_nino() -> dict:
     """El documento de hoy con la tabla del ENFEN del 30 de diciembre de 2026, como si hubiera salido ayer, y un calendario de ejemplo: sus cifras de los alimentos son inventadas.
     Son de 2027: en enero de 2028 la vista se retira, y estas pruebas con ella."""

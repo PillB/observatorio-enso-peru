@@ -937,7 +937,7 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas][data-angosta] .dur-letras { display: block; }
 [data-subpestana=cadenas][data-angosta] [aria-pressed=false] ~ div .dur-letras { display: none; }
 [data-subpestana=cadenas][data-angosta] :is(:is(.dur-maquina, .dur-lo-caro) :is(.dur-cifra, .dur-rotulo), .dur-alimento svg) { display: none; }
-[data-subpestana=cadenas][data-ancha] .cad-mandos > .tb-periodo { flex-wrap: wrap; max-width: 100%; }
+[data-subpestana=cadenas] .cad-mandos > .tb-periodo { flex-wrap: wrap; max-width: 100%; }
 /* Cada casilla son los 100 kg enteros: los dos colores son los de los tubos, apagados para que el letrero se lea encima. */
 [data-subpestana=cadenas] .dur-celda.dur-entera { fill: color-mix(in srgb, var(--cas-hay) 30%, var(--bg-elev)); }
 [data-subpestana=cadenas] .dur-celda.dur-pasa { fill: color-mix(in srgb, var(--cha-calor) 62%, var(--bg-elev)); }

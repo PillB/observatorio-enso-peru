@@ -142,6 +142,8 @@ rango de 95 % y cada semana va pareja, porque nadie midió lo que pasa dentro de
 Dentro del aviso rojo, las dos frases de `bloqueos`: con pocos días no se ve que suba la comida fresca, y con semanas sí subió en unas ciudades y en otras casi no. La segunda cuenta las diez ciudades, las que pasaron de 30 % y las que no, y nombra a Juliaca, que dejó de
 informar: con un ejemplo de cada lado, los lectores preguntaban cuántas. «Tres de diez» es lo que pasó esa vez, no una probabilidad, y nadie sabe por qué en unas sí y en otras no. Van solo si el reporte del ministerio escribe
 que es una protesta (`protesta: true` en el corte) y mientras ese reporte valga. Ese corte dice además «por una protesta»: con las dos frases solas, 4 de 4 no sabían si este lo era. Si no lo escribe, la pantalla no dice que no lo sea: callado no es un no.
+* **Con la letra grande va de pie.** El mapa, la lista, los tubos y Lima caben de costado en 68 letras. Con menos (una laptop con la letra al 150 %), esta vista va como en un teléfono: de costado, el precio quedaba
+  fuera de la pantalla. Las demás ya cabían.
 
 ## En lugar de la papa
 
