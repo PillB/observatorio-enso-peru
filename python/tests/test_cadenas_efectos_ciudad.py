@@ -185,10 +185,45 @@ def test_el_caso_cuenta_a_todas_las_bloqueadas_y_no_solo_a_las_que_subieron():
     x.precio[semana(2023, 1, 9):semana(2023, 1, 23) + 1, 2] = np.nan
     x.precio[semana(2023, 1, 9):semana(2023, 1, 23) + 1, 1, :2] = np.nan
     x.precio[semana(2021, 1, 9):semana(2021, 1, 23) + 1, 1, :3] = np.nan
-    dice, callan = ciudad.caso_del_sur(x, corte, PRIMERA, ("c5", "c6"))
-    assert [*dice] == ["c0", "c1"] and callan == ["c2"], "c3 tuvo cuatro semanas; c4, seis, pero en febrero"
+    dice, callan, quietas = ciudad.caso_del_sur(x, corte, PRIMERA, ("c5", "c6"))
+    assert [*dice] == ["c0", "c1"] and callan == ["c2"] and quietas == [], "c3 tuvo cuatro semanas; c4, seis, pero en febrero"
     assert dice["c0"].sube == pytest.approx(25) and (dice["c0"].suben, dice["c0"].de) == (9, 9) and dice["c0"].otros_anios == pytest.approx({2020: 0, 2021: 5, 2022: 0, 2024: 0, 2025: 0})
     assert dice["c1"].sube == pytest.approx(0) and dice["c1"].de == 7 and 2021 not in dice["c1"].otros_anios, "con seis alimentos ese año no se compara"
+
+
+def test_la_que_repite_el_precio_del_anio_de_antes_va_aparte_y_no_sirve_para_comparar():
+    """c0 repite en 31 de las 51 semanas de antes y durante el bloqueo ya no; c1 repite todo el año y calla en enero; c3 solo se queda quieta durante el bloqueo, y eso no la saca. c5, con que se compara, también repite: queda c6, que sube 10 %."""
+    semana, corte, x = (lambda a, m, d: semana_de(date(a, m, d)) - PRIMERA), np.zeros((SEMANAS, CIUDADES), bool), _mercado(np.zeros((SEMANAS, CIUDADES)), 0)
+    bloqueo, enero = semana(2022, 12, 5), slice(semana(2023, 1, 9), semana(2023, 1, 23) + 1)
+    corte[bloqueo:bloqueo + 5, :4] = True
+    x = x._replace(precio=np.repeat(x.precio, 3, 2))
+    for c, semanas in ((0, 32), (1, 52), (5, 52)):
+        x.precio[bloqueo - semanas:bloqueo, c] = 1.0
+    x.precio[bloqueo:bloqueo + 5, 3] = x.precio[bloqueo, 3]
+    x.precio[enero, 1], x.precio[enero, 6] = np.nan, x.precio[enero, 6] + math.log(1.1)
+    dice, callan, quietas = ciudad.caso_del_sur(x, corte, PRIMERA, ("c5", "c6"))
+    assert ([*dice], callan, quietas) == (["c2", "c3"], ["c1"], ["c0"])
+    assert dice["c2"].sube == pytest.approx(100 * (1 / 1.1 - 1)), "contra c6 sola"
+
+
+def test_el_corte_corto_se_mide_sin_las_ciudades_que_repiten_su_precio():
+    x = _mercado(np.zeros((SEMANAS, CIUDADES)))
+    x.precio[:, 2] = 1.0
+    sin = ciudad.sin_quietas(x)
+    assert np.isnan(sin.precio[:, 2]).all() and np.array_equal(np.delete(sin.precio, 2, 1), np.delete(x.precio, 2, 1)) and np.isfinite(x.precio).all(), "y la tabla de antes no se toca: el bloqueo del sur la necesita"
+
+
+def test_de_la_carpeta_sale_la_cifra_sin_las_quietas_y_el_bloqueo_con_todas(tmp_path, monkeypatch):
+    """Las que repiten su precio no entran a la cifra corta, pero el bloqueo del sur tiene que poder nombrarlas."""
+    x, v = _mercado(_en(range(2), 0.1)), ciudad.Vias(CORTE, CORTE, CORTE)
+    x.precio[:, 15] = 1.0
+    monkeypatch.setattr(ciudad, "junta", lambda datos: ciudad.Todo(x, [None] * CIUDADES, v, v, PRIMERA, DESDE))
+    monkeypatch.setattr(ciudad, "sorteo", lambda t, semilla: {k: np.random.default_rng(1).normal(0, 1, 50) for k in ciudad.todo(t.ciudades, t.suyas()[0], t.ajena, t.suyas()[1])})
+    monkeypatch.setattr(ciudad, "caso_del_sur", lambda de, corte, primera: ciudad.Bloqueadas({}, [], [n for n, p in zip(de.nombres, de.precio[0].sum(-1)) if p == ALIMENTOS]))
+    assert ciudad.main(["datos", str(tmp_path / "sale.json")]) == 0
+    sale = json.loads((tmp_path / "sale.json").read_text(encoding="utf-8"))
+    assert sale["ciudades"] == CIUDADES - 1 and 15 not in {c for _, c in sale["casos"]} and sale["bloqueo_del_sur"]["quietas"] == ["c15"]
+    assert sale["cifra"][0] == pytest.approx(10.5, abs=1.5)
 
 
 def test_el_que_mas_sube_no_decide_el_caso():
@@ -196,7 +231,7 @@ def test_el_que_mas_sube_no_decide_el_caso():
     corte[semana - 5:semana, 0] = True
     x = x._replace(precio=np.repeat(x.precio, 3, 2))
     x.precio[semana:semana + 3, 0, 4] += math.log(8)
-    dice = ciudad.caso_del_sur(x, corte, PRIMERA, ("c5", "c6"))[0]["c0"]
+    dice = ciudad.caso_del_sur(x, corte, PRIMERA, ("c5", "c6")).informan["c0"]
     assert dice.sube == pytest.approx(100 * math.expm1(math.log(8) / 9)) and dice.suben == 1 and dice.sin_el_mayor == pytest.approx(0)
 
 
