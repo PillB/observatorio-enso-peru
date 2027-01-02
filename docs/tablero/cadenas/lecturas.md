@@ -411,6 +411,10 @@ los precios y la pobreza, y el 31 de marzo casi todo lo demás: si nadie la renu
 Sale de `adaptacion` (K27) y no aparece sin firma. Lo que se sembró (lo de ahora que no es «lo dice») va antes y en su propio cuadro, «¿Cuánto se sembró?»: debajo de «¿Cómo se adapta?», dos lectores entendieron que se sembró menos por El Niño, y nadie lo mostró. Solo esas cifras, que son oficiales, van en negrita. Son hechos que otros publicaron, en dos columnas, agricultores y empresas, y ninguno aconseja. Lo de ahora caduca; lo que pasó otra vez, no, pero si solo queda eso el cuadro se va. Al tocar una caja de la cadena se marca lo
 que le toca y lo demás se queda: la diferencia entre unos y otras solo se ve con las dos columnas. Qué no dicen esas cifras está en [`contrato.md`](contrato.md).
 
+### La aceituna después de un invierno cálido
+
+Sale de `aceituna` (K29), en «¿Qué pasó en otros años?», y no aparece sin firma. Dice qué se cosechó después de los tres inviernos con el mar más cálido, y que el de 2026 fue igual al mayor. **No dice cuánto se cosechará en 2027:** el 30 de noviembre, cuando eso se sabe, la frase se va sola.
+
 ### Cuánto tarda en volver
 
 Sale de `vuelta` (K28) y no aparece sin firma. Todo lo que dice ya pasó: **no es un pronóstico de este El Niño**, y por eso el eje cuenta años desde el golpe y no lleva fechas.

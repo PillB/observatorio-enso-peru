@@ -1052,6 +1052,22 @@ test('cuánto tarda en volver: lo que ya pasó, de lo que volvió primero a lo q
   falla('K12', suRenglon(0, { lugar: 'Perú, provisional' }), 'habla del trabajo');
 });
 
+/** La aceituna, con cifras inventadas: tres cosechas, y el último invierno tan cálido como el mayor. */
+const unaCosecha = (cuando, valor, mar) => ({ cuando, valor, mar });
+const delOlivo = () => ({ id: 'invierno', firma: 'revisión aparte', vence: '2026-12-21', fuentes: [DE_QUIEN], casos: [unaCosecha(1984, 49, 3), unaCosecha(1998, 20, 3.5), unaCosecha(2024, 0, 2.5)], ahora: { invierno: 2026, mar: 3.6 },
+  frase: 'Después de los tres inviernos con el mar más cálido desde 1950, la cosecha de aceituna del año siguiente fue menos de la mitad de lo usual: 1984, 1998 y 2024. El invierno de 2026 fue tan cálido como el mayor de esos.' });
+const conOlivo = (cambia = () => {}) => (d) => { const x = delOlivo(); cambia(x); d.aceituna = [x]; }, suCosecha = (i, mas) => conOlivo((x) => Object.assign(x.casos[i], mas));
+const sinOlivo = (palabra, ...malos) => malos.forEach((m) => falla('K29', m, palabra));
+
+test('la aceituna después de un invierno cálido: solo lo que pasó, con cada cosecha y cada invierno al lado', () => {
+  for (const bien of [conOlivo(), (d) => { d.aceituna = []; }, conOlivo((x) => { x.ahora.mar = 3.4; }), conOlivo((x) => { x.vence = '2027-11-30'; }), conOlivo((x) => { x.casos.push(unaCosecha(2026, 10, 3)); x.frase = x.frase.replace('los tres', 'los cuatro').replace('1998 y 2024', '1998, 2024 y 2026'); })]) assert.doesNotThrow(con(bien));
+  sinOlivo('quién lo revisó', conOlivo((x) => { x.firma = null; }), conOlivo((x) => { x.fuentes = undefined; }), conOlivo((x) => { x.fuentes = []; }), conOlivo((x) => { x.fuentes = [DE_QUIEN, { ...DE_QUIEN, quien: '' }]; }), (d) => { d.aceituna = [delOlivo(), { ...delOlivo(), id: 'otra' }]; });
+  sinOlivo('ya venció', conOlivo((x) => { x.vence = '2026-12-20'; }), conOlivo((x) => { x.vence = undefined; }), conOlivo((x) => { x.vence = 'zafra'; }));
+  sinOlivo('pasó de la mitad', ...[{ valor: 50 }, { valor: null }, { valor: -1 }, { mar: undefined }, { cuando: '1984' }, { cuando: 1998 }, { cuando: 1999 }].map((m) => suCosecha(0, m)), suCosecha(2, { cuando: 2027 }), conOlivo((x) => { x.casos.pop(); }), conOlivo((x) => { x.casos = undefined; }));
+  sinOlivo('no iguala al mayor', ...[{ invierno: 2026, mar: 3.3 }, { invierno: 2026, mar: 3.7 }, { invierno: 2026 }, { invierno: 2027, mar: 3.5 }, { invierno: '2026', mar: 3.5 }, undefined].map((ahora) => conOlivo((x) => { x.ahora = ahora; })));
+  sinOlivo('no cuenta los casos', suCosecha(0, { cuando: 1983 }), conOlivo((x) => { x.ahora.invierno = 2025; }), conOlivo((x) => { x.frase += ' En 2027 será igual.'; }), conOlivo((x) => { x.frase = undefined; }), conOlivo((x) => { x.casos.push(unaCosecha(2026, 10, 3)); }));
+});
+
 test('cuando llega menos: las dos frases, de otras verduras, y una cifra que a la cuarta semana ya no se nota', async () => {
   const firmado = JSON.parse(await readFile(new URL('../../enso/data/cadenas/partes/menos-llega.json', import.meta.url), 'utf8')).menosLlega;
   // El caso escrito a mano es del 21 de diciembre de 2026: lo firmado se hizo después, y para pasar lleva otra fecha.
