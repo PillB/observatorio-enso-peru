@@ -142,7 +142,7 @@ Lo demás es la comida fuera, 3,6 veces mayor, porque pesa 16,1 de cada 100 en e
 
 ## ¿Y en el campo? También pierde la mayoría
 
-Si la comida sube 10 %, en la tienda y en la chacra, y todos compran y venden lo mismo. Es una cuenta, con la Enaho 2024. Métodos la aceptó; falta que Validación repita el 18.
+Si la comida sube 10 %, en la tienda y en la chacra, y todos compran y venden lo mismo. Es una cuenta, con la Enaho 2024. Métodos la aceptó y Validación la firmó como cuenta.
 
 | | Venden más comida de la que compran | Cambio, de cada 100 soles que pagan |
 |---|---|---|
@@ -156,7 +156,9 @@ Si la comida sube 10 %, en la tienda y en la chacra, y todos compran y venden lo
 - El hogar promedio empata si la chacra sube 1,9 veces lo de la tienda. De 2020 a 2024, trece cultivos juntos subieron entre 1,1 y 1,6 veces. Sacando un año o un cultivo, de 1,05 a 1,7; no es un rango de 95 %.
   La papa puede pasar el 1,9 (de 1,55 a 2,1), y también arroz, camote, choclo, zanahoria y zapallo, que se miden mal.
 
-**La frase:** «Si la comida sube 10 %, en el campo también pierde la mayoría: 18 de cada 100 hogares venden más comida de la que compran».
+**La frase:** «Si la comida sube 10 %, en el campo también pierde la mayoría: cerca de 1 de cada 5 hogares vende más comida de la que compra.» Al abrirla: «Sin contar café ni cacao».
+Validación la firmó el 2 de enero. Con otro programa y las compras del resumen del INEI le salió 18,8 de cada 100 (de 17,6 a 20,0). Con café, cacao y todo lo demás que se vende, 24; sin animales vivos, 11. En todas pierde la mayoría.
+No repitió 2022 ni 2023, el 66 de cada 100 ni el 1,9.
 
 `Gap:` no ve los jornales, que pueden subir con la comida, ni las empresas. Tampoco el café ni el cacao, que tienen precio mundial.
 
