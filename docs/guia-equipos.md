@@ -74,7 +74,7 @@ Cada programa tiene su propia clave, que abre solo lo suyo: si una se filtra, se
 |---|---|
 | Ramas, PR, pruebas y documentos | Cualquiera de los equipos |
 | Unir a `main` | Según [INTEGRAR](process/INTEGRAR.md#1-quién-aprueba) |
-| Secretos, bases D1, tokens, ajustes de Cloudflare y Google Cloud de producción | La persona a cargo, o alguien con su sí para ese paso |
+| **Cuentas, papeles, secretos, tokens, bases de datos, Cloudflare y Google Cloud de producción** | Solo cambian con el sí de la persona a cargo, para ese paso. El de una PR no alcanza |
 | Una tabla o una base nueva | Se pide en la [PR 234](https://github.com/PillB/observatorio-enso-peru/pull/234) antes de programar. Qué debe decir el pedido: «Si necesitas una tabla» en [las reglas del canal](https://github.com/PillB/observatorio-enso-peru/blob/claude/project-thread-rk286m/docs/tablero/canal/LEEME.md) |
 | Abrir una cuenta, aceptar condiciones o poner una tarjeta | Solo la persona dueña de esa cuenta, nunca un agente |
 
