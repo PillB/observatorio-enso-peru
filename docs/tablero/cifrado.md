@@ -24,7 +24,8 @@ AES-256 ya resiste lo que se sabe de las computadoras cuánticas: NIST lo pone e
 Lo hace quien administra, en la consola: *Indicadores del frente interno → Cifrado*.
 
 1. **Crear la llave.** Se crea en el navegador y se muestra una sola vez.
-2. **Guardarla** en el gestor de contraseñas de la empresa, donde la encuentre otra persona.
+2. **Guardarla** en el gestor de contraseñas de la empresa, donde la encuentre otra persona. Ahí mismo, los códigos de respaldo del segundo paso de Cloudflare: sin ellos, recuperar la cuenta
+   tarda días. Los registros propios, con la fecha de cada valor, se guardan aparte: son la última salida.
 3. **Ponerla en Cloudflare:** *Workers & Pages → enso-peru → Settings → Variables and Secrets → Production*, un secreto `TABLERO_CIFRADO`.
    No en *Preview*. Vale desde la publicación siguiente, y desde entonces lo nuevo se guarda cifrado.
 4. **Comprobar la copia y cifrar lo que ya estaba.** Se pega la copia guardada; el navegador compara su huella y no la envía. Si es la correcta, cifra lo anterior.
@@ -40,10 +41,10 @@ Sin la llave que toca no se muestra ni se guarda ningún número. El resto del T
 |---|---|---|
 | «Falta la llave …» | El secreto se borró o se cambió por otro | Poner otra vez la copia en `TABLERO_CIFRADO` y publicar. Si ya hay una llave nueva, dejar las dos separadas por un espacio |
 | «La llave … está mal escrita» | Se pegó cortada o con algo de más | Lo mismo |
-| «Un valor guardado está dañado…» | Alguien cambió esa fila en la base | Reponerla desde *Time Travel* o un respaldo. Los otros indicadores siguen |
+| «Un valor guardado está dañado…» | Alguien cambió esa fila en la base | Reponerla desde *Time Travel* o un respaldo. Los otros indicadores siguen. Si la consola ofrece *Empezar de nuevo*, también se puede apartar |
 | La incidencia «El Tablero no puede leer los indicadores» | La abre la vigilancia, hasta 6 horas después | La consola, en *Cifrado*, dice cuál de las anteriores es |
 | El sitio no está | | Leerlos sin él, abajo |
-| Se perdieron las dos copias de la llave | | **No hay forma de recuperar los valores.** Hay que escribirlos otra vez |
+| Se perdieron todas las copias de la llave | | **No hay forma de recuperar los valores.** Se empieza de nuevo con los registros propios, abajo |
 
 ### Leerlos sin el sitio
 
@@ -54,6 +55,21 @@ python -m tools.tablero_descifra ../tablero.sql --salida ../indicadores.csv
 ```
 
 Pide la llave. No usa nada del código del sitio, y una prueba comprueba que lee lo que el sitio cifra. El CSV no va cifrado: hay que borrarlo.
+
+### Empezar de nuevo, si se perdió todo
+
+Sirve con cualquier parte perdida: la llave, las contraseñas o la cuenta de Cloudflare. Hace falta tener los registros propios fuera del sitio, **con la fecha de cada valor**.
+
+1. **Entrar.** Sin las contraseñas de la consola, quien entra a Cloudflare hace otras: `cd python && python -m tools.tablero_cuentas --out <carpeta fuera del repositorio> --cuenta admin1=admin --cuenta jefatura=lectura`,
+   y pega `TABLERO_USERS.json` en el secreto `TABLERO_USERS`. Reemplaza a todas las cuentas de ese secreto; las creadas en la consola siguen. Sin la cuenta de Cloudflare, primero
+   [se recupera con ellos](https://developers.cloudflare.com/fundamentals/user-profiles/account-recovery/) o se publica el repositorio en una cuenta nueva ([despliegue](../despliegue-cloudflare.md)), con la
+   base vacía: se pasa al paso 2 y se salta el 4.
+2. **Crear otra llave**, en *Cifrado*. Si la anterior se perdió, el botón está dentro de *La llave se perdió del todo: empezar de nuevo*.
+3. **Ponerla en `TABLERO_CIFRADO`**, en lugar de la perdida, y esperar a que se publique.
+4. ***Empezar de nuevo.*** Pide la copia de la llave nueva y escribir EMPEZAR. Lo que no se puede leer pasa a la tabla `indicadores_apartados`, y desde ahí se guarda otra vez. Lo que sí se lee se queda.
+5. **Pegar los registros** en *Pegar varios a la vez*, desde Excel: tema, indicador, valor, unidad, fecha y hora, comentario, y si subir empeora o mejora. Hasta 5000 por hora.
+
+Si la llave perdida aparece después, `tools.tablero_descifra` lee también lo apartado, desde un respaldo.
 
 ### Cambiar la llave
 
@@ -72,4 +88,4 @@ Esa versión no sabe leer lo cifrado, y la base no le deja guardar indicadores. 
 - La parte, el tipo, el identificador, la revisión, la hora y la cuenta van atados al valor (datos autenticados de GCM).
 - Se rellena de a 256 bytes: el largo no dice la cifra. Un comentario largo sí se nota.
 - El número de un solo uso es al azar, de 96 bits. El límite es 2^32 valores por llave ([SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final), 8.3).
-- `registros` no admite cambios. Cifrar lo guardado es la única excepción: en una transacción se quita el disparador, se cambian las filas y se repone.
+- `registros` no admite cambios. Las dos excepciones son cifrar lo guardado y apartar lo que ya no se puede leer: en una transacción se quita el disparador, se cambian las filas y se repone.
