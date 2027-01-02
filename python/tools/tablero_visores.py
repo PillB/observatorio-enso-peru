@@ -26,12 +26,19 @@ def _textos(x):
     return [x] if isinstance(x, str) else []
 
 
+def _sin_regla(historia: dict | None) -> dict | None:
+    """La historia sin la regla de compra. Sin veces parecidas no hay nada que quitar."""
+    if not (historia and historia.get("parecidas")):
+        return historia
+    return {**historia, "parecidas": {k: v for k, v in historia["parecidas"].items() if k != "gatillo"}}
+
+
 def limpia(doc: dict) -> dict:
     """El documento sin lo que sobra. Falla si algún texto lleva una ruta, un correo o una dirección."""
     sale = {k: v for k, v in doc.items() if k not in SOBRAN}
     sale["pruebas"] = {k: v for k, v in doc["pruebas"].items() if k != "nota"}
-    if parecidas := (doc.get("historia") or {}).get("parecidas"):
-        sale["historia"] = {**doc["historia"], "parecidas": {k: v for k, v in parecidas.items() if k != "gatillo"}}
+    if "historia" in doc:
+        sale["historia"] = _sin_regla(doc["historia"])
     malos = [t for t in _textos(sale) if ADENTRO.search(t)]
     if malos:
         raise ValueError(f"no se publica: {malos[0][:120]!r} lleva una ruta, un correo o una dirección")

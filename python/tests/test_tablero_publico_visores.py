@@ -77,8 +77,9 @@ def test_la_limpieza_quita_lo_que_la_pagina_no_usa_y_nada_mas():
     doc["pruebas"]["nota"] = "para adentro, en modelos/salidas/variables.csv"
     doc["historia"]["parecidas"]["gatillo"] = {"dia": "2027-01-24", "sube": [15, 8]}  # la regla de compra: no se publica
     assert lleva.limpia(doc) == FIJOS
-    sin = {**FIJOS, "historia": {**FIJOS["historia"], "parecidas": None}}
-    assert lleva.limpia(sin) == sin, "sin veces parecidas no hay nada que quitar"
+    for historia in (None, {}, {"parecidas": None}):
+        sin = {**FIJOS, "historia": historia}
+        assert lleva.limpia(sin) == sin, "sin veces parecidas no hay nada que quitar"
 
 
 def test_un_archivo_viejo_no_pisa_al_nuevo(tmp_path):
