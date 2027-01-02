@@ -152,26 +152,26 @@ def tecnicas(c: dict[str, Cuenta], selladas: int = 0) -> dict[str, list[Condicio
     """Lo que pide cada una. Las fuentes y por qué esos números: ``wiki/profundo.md``."""
     crece = {n: v.independientes / VENTANA for n, v in c.items()}
     return {
-        "red-chica": [Condicion("semanas de precio", 211, c["precio"].semanas, 1, "arXiv 2107.12770")],
-        "ajusta-pre-entrenada-precio": [Condicion("semanas de precio", 700, c["precio"].semanas, 1, "arXiv 2607.04919")],
-        "ajusta-pre-entrenada-toneladas": [Condicion("semanas de toneladas", 700, c["toneladas"].semanas, 1, "arXiv 2607.04919")],
-        "difusion": [Condicion("semanas de precio", 221, c["precio"].semanas, 1, "arXiv 2605.17866")],
-        "gan-minimo": [Condicion("historias independientes de precios", 1000, c["precios"].historias, crece["precios"], "arXiv 2006.06676")],
-        "gan-bueno": [Condicion("historias independientes de precios", 5000, c["precios"].historias, crece["precios"], "arXiv 2006.06676")],
-        "el-nino": [Condicion("El Niño terminados con datos semanales", 8, NINOS_TERMINADOS, 0, "revision/protocolo.md, E1")],
-        "pasar-a-pantalla": [Condicion("lunes sellados en la sombra", 26, selladas, 1, "revision/protocolo.md, sección 12")],
+        "Small network of our own": [Condicion("weeks of prices", 211, c["precio"].semanas, 1, "arXiv 2107.12770")],
+        "Diffusion model, to multiply our series": [Condicion("weeks of prices", 221, c["precio"].semanas, 1, "arXiv 2605.17866")],
+        "Adjusting a pretrained model to our tonnes": [Condicion("weeks of tonnes", 700, c["toneladas"].semanas, 1, "arXiv 2607.04919")],
+        "Adjusting a pretrained model to our prices": [Condicion("weeks of prices", 700, c["precio"].semanas, 1, "arXiv 2607.04919")],
+        "GAN, the least ever shown to work": [Condicion("separate histories", 1000, c["precios"].historias, crece["precios"], "arXiv 2006.06676")],
+        "GAN, good quality": [Condicion("separate histories", 5000, c["precios"].historias, crece["precios"], "arXiv 2006.06676")],
+        "Any network that learns what a great El Niño does": [Condicion("finished El Niño with weekly data", 8, NINOS_TERMINADOS, 0, "revision/protocolo.md, E1")],
+        "Showing a network on screen": [Condicion("sealed Mondays", 26, selladas, 1, "revision/protocolo.md, 12")],
     }
 
 
 def tabla(t: dict[str, list[Condicion]], hoy: date, ayer: dict[str, float]) -> str:
     """En inglés, como la wiki del equipo: la lee quien arma el informe del día."""
-    filas = ["| Technique | Needs | Have | Change | Ready | By waiting alone |", "|---|---|---|---|---|---|"]
+    filas = ["| Technique | Needs | Have | Since last count | Data ready | By waiting alone |", "|---|---|---|---|---|---|"]
     for nombre, condiciones in t.items():
         for c in condiciones:
             antes, cuando = ayer.get(f"{nombre}|{c.que}"), c.cuando(hoy)
-            cambio = "first day" if antes is None else f"{c.hay - antes:+.1f}"
+            cambio = "first day" if antes is None else f"{c.hay - antes:+.2f}"
             espera = "" if c.cumple else f"{cuando:%b %Y}" if cuando else "more than 30 years, or never"
-            filas.append(f"| {nombre} | {c.pide:g} {c.que} | {c.hay:.0f} ({min(100, 100 * c.hay / c.pide):.1f} %) | {cambio} | {'yes' if c.cumple else 'no'} | {espera} |")
+            filas.append(f"| {nombre} | {c.pide:g} {c.que} | {c.hay:.1f} ({min(100, 100 * c.hay / c.pide):.0f} %) | {cambio} | {'yes' if c.cumple else 'no'} | {espera} |")
     return "\n".join(filas) + "\n"
 
 
