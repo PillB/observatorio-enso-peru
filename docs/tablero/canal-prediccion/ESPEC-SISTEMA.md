@@ -43,7 +43,7 @@ Hoy cada caja vive sola. La forma que se está probando:
 * El mapa de causas se dibuja a mano. No sale de un programa.
 * No se multiplican eslabones para dar un efecto total, salvo que dé lo mismo que medirlo directo.
 
-Las trece pruebas, sus dueños y lo que ha salido: [PRUEBAS.md](PRUEBAS.md).
+Las catorce pruebas, sus dueños y lo que ha salido: [PRUEBAS.md](PRUEBAS.md).
 
 ## Qué pasa cuando algo falla
 

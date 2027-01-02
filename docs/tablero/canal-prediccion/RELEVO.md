@@ -45,7 +45,7 @@ Publicar algo nuevo, unir a `main` sin su sí, cambiar secretos o cuentas, gasta
 |---|---|---|
 | Domingo 3, 10:00 | Se cierra la entrega chica | Lo que no esté firmado y subido espera |
 | Lunes 4, 04:20 | Primer sello | En `data-cadenas`, `estado.json` y el sello de la semana. Si la ronda falla, lo intentan las de las 07:20 y 10:20 |
-| Miércoles 6, mediodía | Resultados de S1 a S13 | [PRUEBAS.md](PRUEBAS.md) |
+| Miércoles 6, mediodía | Resultados de S1 a S14 | [PRUEBAS.md](PRUEBAS.md) |
 | 6, 13 y 27 de enero | El limón después de la lluvia | Lo que se escribió antes contra lo que pasó |
 | Jueves 7 | Informe de cierre | Lo que sirvió, lo que no y lo que se paga |
 | 15 de enero | Informe nuevo del ENFEN | La duración de El Niño se pone al día sola; comprobarlo |
