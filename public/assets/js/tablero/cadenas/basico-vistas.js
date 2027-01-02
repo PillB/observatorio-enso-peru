@@ -44,13 +44,18 @@ export function traza(x, { alto, letra }, tope) {
   };
 }
 const enVoz = (x) => `${x.nombre}. Antes, 100. ${x.ya ? `Ya cambió: ${corto(x.ya.pct)}. ` : ''}${x.rango ? `Cambiaría: ${deAa(x.rango)}.` : ''}`;
+/** Por qué no se abre, donde se abriría: «s/d» al lado de un renglón que dice «cambia demasiado» eran dos cosas distintas. Va en las dos líneas del letrero, y sin las fechas, que no caben. */
+function porQueNo(m, x) {
+  const dice = callaCorto(x), corte = dice.lastIndexOf(',') < 0 ? dice.lastIndexOf(' ') : dice.lastIndexOf(',');
+  return corte < 0 ? [dice, m.viene ? semanas(m.viene) : ''] : [dice.slice(0, corte), dice.slice(corte + 1).trim()];
+}
 export function tubo(m, x, { alto, letra, quieto }) {
   const t = traza(x, { alto, letra }, m.tope), [, fue, viene] = PARTES, camino = (clase, d) => (d ? html`<path class="${clase}" d="${d}"/>` : '');
-  const letrero = (en1, v, uno, dos) => html`<text class="bas-letrero" x="${en1}%" y="${n1(t.y(v) - 1.55 * letra)}"><tspan class="bas-cifra">${uno}</tspan><tspan x="${en1}%" dy="${n1(1.1 * letra)}">${dos}</tspan></text>`;
+  const letrero = (en1, v, uno, dos) => html`<text class="bas-letrero${en1 === viene[1] ? ' bas-al-borde' : ''}" x="${en1}%" y="${n1(t.y(v) - 1.55 * letra)}"><tspan class="bas-cifra">${uno}</tspan><tspan x="${en1}%" dy="${n1(1.1 * letra)}">${dos}</tspan></text>`;
   const { ahora, hasta } = alturas(x);
   return html`<svg class="bas-tubo${quieto ? '' : ' bas-corre'}" data-tubo="${x.id}" height="${n1(alto)}" role="img" aria-label="${enVoz(x)}"><svg viewBox="0 0 100 ${n1(alto)}" width="100%" height="100%" preserveAspectRatio="none">
     ${camino('bas-hay', t.todo)}${camino(`bas-demas bas-${x.ya?.va}`, t.demas)}${camino('bas-hay', t.seguro)}${camino(`bas-demas bas-${x.ya?.va}`, t.seguroDemas)}${camino('bas-abre', t.abre)}</svg>
-    ${x.ya ? letrero(0, 100, 'antes', semanas(deAntes(x.ya))) : ''}${x.ya ? letrero(fue[0], ahora, corto(x.ya.pct), semanas(x.ya)) : letrero(fue[0], ahora, 'hoy', '')}${x.rango ? letrero(viene[0], hasta, deAa(x.rango), semanas(x)) : letrero(viene[0], ahora, SD, m.viene ? semanas(m.viene) : '')}</svg>`;
+    ${x.ya ? letrero(0, 100, 'antes', semanas(deAntes(x.ya))) : ''}${x.ya ? letrero(fue[0], ahora, corto(x.ya.pct), semanas(x.ya)) : letrero(fue[0], ahora, 'hoy', '')}${x.rango ? letrero(viene[1], hasta, deAa(x.rango), semanas(x)) : letrero(viene[1], ahora, ...porQueNo(m, x))}</svg>`;
 }
 
 // --- El mapa ----------------------------------------------------------------------------------------------------------------------------

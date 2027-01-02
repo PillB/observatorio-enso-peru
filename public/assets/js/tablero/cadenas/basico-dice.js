@@ -19,12 +19,12 @@ const del = (quien) => `de ${quien}`.replace(/^de el /, 'del '), enEl = ({ nombr
 const lugares = (l) => { const { departamentos: n, callao } = cuentaDe(l); return [n && `${n} departamento${n === 1 ? '' : 's'}`, callao && 'el Callao'].filter(Boolean).join(' y '); };
 const enTodos = (l) => `los ${lugares(l)}`.replace(/^los (?=1 |el )/, '');
 const subio = ({ ya }) => Math.round(ya.pct) > 0;
-/** «En cuatro semanas, lo básico subió 18 % en los mercados de Piura y 6 % en los de Lima». «De 2 % en Apurímac a 18 % en Piura» se leía como que pasó de 2 a 18. Sin lo que ya pasó, la frase firmada del que se mira. */
+/** «En las últimas cuatro semanas, lo básico costó 18 % más que en las cuatro anteriores en los mercados de Piura, y 6 % más en los de Lima»: firmada. «En cuatro semanas subió» se entendía desde hace un mes hasta hoy, y es un tramo contra otro. «De 2 % en Apurímac a 18 % en Piura» se leía como que pasó de 2 a 18. Sin lo que ya pasó, la frase firmada del que se mira. */
 export function titular(m, x) {
   const [mas] = m.con, lima = m.con.find((y) => y.id === LIMA);
   if (!mas) return x.dicho;
-  if (!subio(mas)) return html`En cuatro semanas, lo básico <strong>no subió</strong> en los mercados ${del(enTodos(m.con))}.`;
-  return html`En cuatro semanas, lo básico subió <strong>${entero(mas.ya.pct)}${DURO}% en los mercados ${del(enEl(mas))}</strong>${lima && lima !== mas && subio(lima) ? html` y <strong>${entero(lima.ya.pct)}${DURO}% en los de Lima</strong>` : ''}.`;
+  if (!subio(mas)) return html`En las últimas cuatro semanas, lo básico <strong>no costó más</strong> que en las cuatro anteriores en los mercados ${del(enTodos(m.con))}.`;
+  return html`En las últimas cuatro semanas, lo básico costó <strong>${cuanto(mas.ya.pct)}</strong> que en las cuatro anteriores <strong>en los mercados ${del(enEl(mas))}</strong>${lima && lima !== mas && subio(lima) ? html`, y <strong>${cuanto(lima.ya.pct)} en los de Lima</strong>` : ''}.`;
 }
 /** En cuántos subió y en cuántos más de lo que suele cambiar. */
 export function segunda({ con }) {
@@ -62,5 +62,7 @@ export function enSoles(x) {
   const { ahora, de, hasta } = alturas(x);
   return html`De cada S/${DURO}100 que costaba ${delAl(deAntes(x.ya))}, ${soles(ahora)} ${delAl(x.ya)}${x.rango ? html`, y entre ${soles(de)} y ${soles(hasta)} ${delAl(x)}` : ''}.`;
 }
+/** Va pegada a los soles, firmada: un locutor dijo «lo que antes le costaba cien soles, ahora le cuesta ciento dieciocho». */
+export const LAS_FAMILIAS = 'Lo que pagan las familias suele cambiar menos que los precios de los mercados.';
 /** Lo que se oye de un renglón. */
 export const enVozAlta = (x) => [x.ya && `costó ${cuanto(x.ya.pct)}${deMas(x.ya) ? ', más de lo ordinario' : ''}`, x.rango ? `cambiaría ${deAa(x.rango)}` : 'lo que viene, sin dato'].filter(Boolean).join('; ');
