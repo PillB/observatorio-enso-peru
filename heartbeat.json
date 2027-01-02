@@ -1,95 +1,105 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2027-01-01T04:28:37+00:00",
+ "at": "2027-01-02T03:42:57+00:00",
  "result": "ok",
- "reachable": "278/285",
+ "reachable": "276/283",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
   "senamhi": "14/14",
   "indeci-coen": "2/2",
-  "ana": "3/3",
-  "imarpe": "5/5",
+  "ana": "2/2",
+  "imarpe": "2/2",
   "cenepred": "2/2",
   "indeci-sinpad": "1/1",
-  "bnp": "1/1",
+  "vias": "2/2",
+  "susalud": "1/1",
+  "bnp": "2/2",
+  "indeci": "1/1",
+  "minjus": "1/1",
   "contraloria": "1/1",
   "midagri": "1/1",
   "unsa": "1/1",
   "enfen-docs": "4/11",
-  "imarpe-repo": "28/28",
-  "coen-paginas": "18/18",
-  "coen-docs": "160/160",
-  "enlaces": "3/3",
+  "imarpe-repo": "31/31",
+  "coen-paginas": "17/17",
+  "coen-docs": "152/152",
+  "enlaces": "4/4",
   "senamhi-api": "29/29",
-  "minsa-defunciones": "1/1"
+  "minsa-defunciones": "1/1",
+  "desvios-escritos": "1/1"
  },
  "failures": [
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/23-2026.pdf",
    "status": 200,
    "class": "challenge",
-   "error": "página de verificación antirobots: no se guarda (no se evade)"
+   "error": "página de verificación antirobots: no se guarda (no se evade)",
+   "causa": "sin-diagnostico"
   },
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/22-2026.pdf",
    "status": 200,
    "class": "challenge",
-   "error": "página de verificación antirobots: no se guarda (no se evade)"
+   "error": "página de verificación antirobots: no se guarda (no se evade)",
+   "causa": "sin-diagnostico"
+  },
+  {
+   "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/01-2027.pdf",
+   "status": 200,
+   "class": "challenge",
+   "error": "página de verificación antirobots: no se guarda (no se evade)",
+   "causa": "sin-diagnostico"
+  },
+  {
+   "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-01-2027/",
+   "status": 404,
+   "class": "http-4xx",
+   "causa": "direccion-equivocada"
   },
   {
    "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/24-2026.pdf",
    "status": 200,
    "class": "challenge",
-   "error": "página de verificación antirobots: no se guarda (no se evade)"
+   "error": "página de verificación antirobots: no se guarda (no se evade)",
+   "causa": "sin-diagnostico"
   },
   {
    "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-24-2026/",
    "status": 404,
-   "class": "http-4xx"
-  },
-  {
-   "url": "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/25-2026.pdf",
-   "status": 200,
-   "class": "challenge",
-   "error": "página de verificación antirobots: no se guarda (no se evade)"
-  },
-  {
-   "url": "https://enfen.imarpe.gob.pe/download/comunicado-oficial-enfen-n-25-2026/",
-   "status": 404,
-   "class": "http-4xx"
+   "class": "http-4xx",
+   "causa": "direccion-equivocada"
   },
   {
    "url": "https://enfen.imarpe.gob.pe/download/informe-tecnico-enfen-ano-12-n19-al-28-de-octubre-de-2026/",
    "status": 200,
    "class": "empty",
-   "error": "se esperaba un PDF y llegó html"
+   "error": "se esperaba un PDF y llegó html",
+   "causa": "cambio-de-formato"
   }
  ],
  "collector": {
   "tz": "America/Lima",
-  "contract": 6,
+  "contract": 8,
   "runner": "collector_service/1",
-  "kit": "2026.12.30-fe89fc0",
+  "kit": "2027.01.01-fb1711a",
   "os": "macOS-26.7.3",
   "python": "3.12.16",
   "git": "2.50.1 (Apple Git-155)",
-  "consecutive_failures": 1,
+  "consecutive_failures": 2,
   "token_expires_at": "2027-05-10T05:00:00+00:00"
  },
  "registry": {
-  "origin": "kit",
-  "generated_at": "2026-12-28T20:07:59+00:00",
-  "sources": 224,
-  "peru_server": 23,
-  "age_days": 3,
-  "note": "GitHub no respondió (RemoteProtocolError)"
+  "origin": "github",
+  "generated_at": "2027-01-01T21:37:42+00:00",
+  "sources": 226,
+  "peru_server": 26
  },
  "probes": {
-  "dns": 5,
-  "empty": 2,
+  "dns": 1,
   "http-403": 2,
-  "http-5xx": 1
+  "ok": 8,
+  "timeout": 1
  },
- "carried": 310
+ "carried": 344
 }
