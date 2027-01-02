@@ -139,7 +139,7 @@ rango de 95 % y cada semana va pareja, porque nadie midió lo que pasa dentro de
 
 ### Detrás de otros cierres por protesta
 
-Dentro del aviso rojo, las dos frases de `bloqueos`: con pocos días no se ve que suba la comida fresca, y con semanas sí subió en unas ciudades y en otras casi no. La segunda cuenta las diez ciudades, las que pasaron de 30 % y las que no, y nombra a Juliaca, que dejó de
+Dentro del aviso rojo, las dos frases de `bloqueos`: con pocos días no se ve que suba la comida fresca, y con semanas sí subió en unas ciudades y en otras casi no. La segunda cuenta las diez ciudades, las que pasaron de 30 % y las que no, dice aparte que el precio oficial de Cusco casi no se actualizó aunque las familias sí pagaron más, y nombra a Juliaca, que dejó de
 informar: con un ejemplo de cada lado, los lectores preguntaban cuántas. «Tres de diez» es lo que pasó esa vez, no una probabilidad, y nadie sabe por qué en unas sí y en otras no. Van solo si el reporte del ministerio escribe
 que es una protesta (`protesta: true` en el corte) y mientras ese reporte valga. Ese corte dice además «por una protesta»: con las dos frases solas, 4 de 4 no sabían si este lo era. Si no lo escribe, la pantalla no dice que no lo sea: callado no es un no.
 
