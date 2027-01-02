@@ -199,7 +199,7 @@ Es el final del camino: lo que los alimentos, juntos, cuestan en los mercados de
   restarlos.
 * **Un precio vale siete días** para esa vista. Más viejo, ese día es «s/d», o va con su fecha si es el último que hay.
 * **El abanico de lo que viene** se abre desde el precio de hoy en el puesto, con la misma escala del tubo, y solo en la última visita. En la pantalla
-  la franja es «lo más probable»; cuántas veces queda ahí el precio (7 u 8 de cada 10 en el puesto, 8 al por mayor, según Validación) va en «La tabla y cómo se cuenta», porque a 6 de 6
+  la franja es «lo más probable»; cuántas veces queda ahí el precio (7 u 8 de cada 10 en el puesto, 8 al por mayor, según Validación; si el alimento ya viene subiendo, lo que traiga `acierto.subiendo`, que en el examen fue 7) va en «La tabla y cómo se cuenta», porque a 6 de 6
   lectores los frenó («¿veces de qué?»). Un alimento sin pronóstico deja ese
   sitio en blanco: lo que costó ese mes otros años, puesto ahí, se leía como su pronóstico (4 de 6 lectores y, con otras palabras, 4 de 4). Ya va «lo usual» bajo el precio. No se dice «cae entre», que se leía como que el precio baja.
 * **«Más grueso, cambió más el precio del kilo»** va antes de los tubos. Leído después, 3 de 3 lectores ya habían tomado el grosor por la cantidad de comida.

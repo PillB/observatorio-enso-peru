@@ -190,6 +190,7 @@ test('sin pronósticos no hay columna; con alguno, el sitio de los otros va en b
   assert.doesNotMatch(String(pagina(lleno, PAGINA)).split('<details')[0], /en enero/);
   assert.doesNotMatch(uno, /pue-sin-viene/); assert.equal(uno.match(/pue-banda/g).length, 1);
   const [pantalla, ventana] = uno.split('<details'); assert.doesNotMatch(pantalla, /de cada 10/); assert.match(ventana, /el precio queda ahí 7 u 8 de cada 10 veces/); assert.doesNotMatch(sin, /de cada 10/); // «¿veces de qué?»
+  const subiendo = (cobertura80) => String(pagina(estado({}, [{ ...PRONOSTICO, acierto: { ...PRONOSTICO.acierto, subiendo: { cobertura80 } } }]), PAGINA)).match(/queda ahí (.+?) de cada 10/)[1]; assert.deepEqual([71, 78, null].map(subiendo), ['7', '8', '7 u 8']); // si ya viene subiendo, su rango acierta menos
   assert.doesNotMatch(String(pagina(estado({}, [{ ...PRONOSTICO, publicable: false }]), PAGINA)), /pue-banda/);
   assert.doesNotMatch(String(pagina(estado({ va: { k: 1, abre: 0, corre: false } }, [PRONOSTICO]), PAGINA)), /pue-banda/); // de un día de antes no sale
 });

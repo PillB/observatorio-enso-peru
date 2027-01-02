@@ -72,8 +72,8 @@ export function filas(p, m, { k, altos, ceros }) {
   return html`<div class="pue-filas${m.viene ? '' : ' pue-sin-viene'}"><div class="pue-cabeza" aria-hidden="true"><span><b class="pue-corto">Al por mayor</b><span class="pue-ancho"><b>Cambió al por mayor,</b> S/ por kilo, desde el ${fechaCorta(desde)}</span></span><b>En el puesto<span class="pue-largo">: precio y cambio</span></b>${m.viene ? html`<span></span>` : ''}</div>
     <ul>${p.l.map((a, i) => fila(a, m, { k, alto: altos[i], cero: ceros[i] }))}</ul></div>`;
 }
-/** De cada 10, las veces que el precio en el puesto cae en su franja. */
-export const VECES = '7 u 8';
+/** De cada 10, las veces que el precio en el puesto cae en su franja. Cuando un alimento ya viene subiendo son menos, y su examen de esas semanas viene en ``acierto.subiendo``, solo ese lunes. */
+export const veces = (p) => { const suyo = p?.acierto?.subiendo?.cobertura80; return Number.isFinite(suyo) ? String(Math.round(suyo / 10)) : '7 u 8'; };
 /** Va antes de los tubos: leída después, el grosor ya se tomó por la cantidad de comida (probadores, rondas 5 y 6). */
 export function clave({ l }, viene) {
   const fin = viene && l.find((a) => a.pronostico)?.pronostico.semanas.at(-1).fecha;

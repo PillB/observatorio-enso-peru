@@ -9,7 +9,7 @@ import { viene } from './origen-semanas.js';
 import { fuente } from './origen-vistas.js';
 import { cuando, enPromedio, enVoz, losAnosDe, pregunta, segunda, titular } from './puesto-dice.js';
 import { enDia, entre, escala } from './puesto-modelo.js';
-import { clave, filas, lineas, tabla, VECES, visitas } from './puesto-vistas.js';
+import { clave, filas, lineas, tabla, veces, visitas } from './puesto-vistas.js';
 import { cuenta, para } from './reloj.js';
 
 /** Nada se mueve más de cinco segundos seguidos (efectos.md, regla 2): los días, y luego la franja de lo que viene. */
@@ -51,7 +51,7 @@ export function pagina(e, { cabe, fila, grueso, quieto, ahora = Date.now() }) {
   return html`<section class="tb-panel cad-panel pue-panel"><div class="cad-dice"><p class="cad-semana" data-desde="1">${m.i ? rangoDeDias({ desde: a.desde, hasta: m.fecha }) : fechaCorta(m.fecha)}${viejo ? html` <span class="cad-hace">hace ${Math.floor((ahora - Date.parse(`${a.r.fecha}T05:00:00Z`)) / DIA)} días</span>` : ''}</p>${dice(a, m, viejo)}</div><p class="visually-hidden" role="status" data-desde="1">${alOido(e, a, m)}</p>
     ${clave(p, m.viene)}${filas(p, { ...m, abajo: alza ? a.id : '' }, escala(p, { cabe, fila, grueso }))}
     <div class="pue-pie${alza ? ' pue-con-alza' : ''}">${botones(e, m, quieto)}${lineas(a, m)}${elAlza(alza, a, m)}</div>${viene({ ...a, precio: a.nodo })}</section>
-  <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(p)}<p data-desde="3">${loUsual({}, a.nodo)} El precio al por mayor y el del puesto son del mismo día, y no siempre de la misma variedad. ${prom} ${m.viene ? rango(VECES) : ''}</p>${visitas(a)}${alza ? tablaDelAlza(alza) : ''}</details>
+  <details class="cad-datos"><summary>La tabla y cómo se cuenta</summary>${tabla(p)}<p data-desde="3">${loUsual({}, a.nodo)} El precio al por mayor y el del puesto son del mismo día, y no siempre de la misma variedad. ${prom} ${m.viene ? rango(veces(a.pronostico)) : ''}</p>${visitas(a)}${alza ? tablaDelAlza(alza) : ''}</details>
   <p class="tb-nota" data-desde="1">${fuente(a.nodo)}. Precios en los mercados de Lima, hasta el ${fechaCorta(a.hasta)}.</p>`;
 }
 
