@@ -181,9 +181,13 @@ def test_la_prediccion_sale_de_los_precios_y_no_necesita_kilos():
     assert s["li95"] < s["kilos"] < s["ls95"]
 
 
-def test_el_examen_carga_con_el_error_de_lo_calculado_antes():
+def test_el_examen_carga_con_el_error_de_lo_calculado_antes(monkeypatch):
     """Kilos nuevos casi sin ruido y viejos con mucho: lo que baila la pendiente viene de antes, y el rango lo dice."""
     viejo, nuevo = _examen(B)
+    normal = r.examen(viejo, nuevo)
+    monkeypatch.setattr(r, "AGRANDA", 1.0)
+    angosto = r.examen(viejo, nuevo)
+    assert normal["ls95"] - normal["li95"] > 1.02 * (angosto["ls95"] - angosto["li95"])
     llave = viejo["alimento"] + r.bloques(viejo["mes"]).astype(str)
     azar, sale = np.random.default_rng(5), []
     for _ in range(40):
@@ -225,3 +229,35 @@ def test_el_examen_no_corre_sin_validacion_y_la_prediccion_no_abre_2025(monkeypa
     assert abiertos == [2022, 2023, 2024] and "2025" in capsys.readouterr().out
     lector.main(["examen", *base, "--validacion"])
     assert abiertos[-1] == 2025 and "pendiente" in capsys.readouterr().out
+
+
+def test_el_rango_de_los_mapas_tiene_la_respuesta_y_acaba_donde_la_prueba_rechaza():
+    t, precio = _mundo()
+    mapas, quedan = h.cambia_anos(list(r.ANOS), [str(a) for a in range(2019, 2027)])[::4], ["cebolla", "papa"]
+    li, ls = r.rango_por_mapas(t, precio, quedan, mapas)
+    assert li < -0.4 < ls < 0 and ls - li < 0.5
+    for valor, entra in ((ls, True), (ls + 0.01, False), (li, True), (li - 0.01, False)):
+        u = t.assign(y=t["y"] - valor * t["x"])
+        b, ee = r.promedio(u, quedan)
+        assert (r._p(b / ee, r.azar(u, precio, quedan, mapas)["t"]) > 0.05) is entra
+    dli, dls = r.rango_por_mapas(t, precio, quedan, mapas, "v")
+    assert dli < -0.4 / 0.65 < dls < 0
+
+
+def test_un_pasa_que_cambia_de_signo_sin_un_alimento_no_dice_nada(monkeypatch):
+    def finge(signo):
+        return lambda a, n, sin="", sin_nivel=False: pd.Series({"pendiente": signo if sin == "huevos" else 1.0, "li95": 0.5, "ls95": 1.5, "bloques": 4, "dice": "pasa"})
+    monkeypatch.setattr(r, "examen", finge(-0.1))
+    assert r.examen_final(None, None)[1] == "no dice nada"
+    monkeypatch.setattr(r, "examen", finge(0.8))
+    assert r.examen_final(None, None)[1] == "pasa"
+
+
+def test_las_guardas_del_examen_quitan_lo_que_dicen():
+    """Papa con un gusto nuevo todo 2025: sin el promedio del año, o sin la papa, la pendiente vuelve cerca de 1."""
+    viejo, nuevo = _examen(B)
+    nuevo = nuevo[nuevo["mes"] < "2026"].reset_index(drop=True)
+    gusto = nuevo.assign(y=nuevo["y"] + 0.5 * (nuevo["alimento"] == "papa"))
+    lejos = abs(r.examen(viejo, gusto)["pendiente"] - 1)
+    assert abs(r.examen(viejo, gusto, sin_nivel=True)["pendiente"] - 1) < 0.15 < lejos
+    assert abs(r.examen(viejo, gusto, sin="papa")["pendiente"] - 1) < 0.3 < lejos

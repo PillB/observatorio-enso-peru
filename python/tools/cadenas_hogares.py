@@ -152,7 +152,8 @@ def _examen(a: argparse.Namespace) -> str:
     """Solo Validación, una vez. Sin `--validacion`, la lectura de 2025 se niega."""
     t, _ = _regiones(a, (*ANOS, h.EXAMEN))
     es_nuevo = t["mes"].str[:4] == str(h.EXAMEN)
-    return r.examen(t[~es_nuevo].reset_index(drop=True), t[es_nuevo].reset_index(drop=True)).to_string()
+    s, dice = r.examen_final(t[~es_nuevo].reset_index(drop=True), t[es_nuevo].reset_index(drop=True))
+    return f"{s.to_string()}\n\nEl examen: {dice}"
 
 
 CUENTAS = {"numero": _numero, "potencia": _potencia, "pasos": _pasos, "regiones": _modelo_regiones,

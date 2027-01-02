@@ -18,6 +18,9 @@ ANOS = ("2022", "2023", "2024")
 MESES_DE_BLOQUE = 3
 F_MINIMA = 10
 P_MAXIMA = 0.025  # es el segundo intento con estos años
+# Los bloques de tres meses dan un error muy chico: el rango que sale de los mapas de otros años es 2,27 veces más ancho.
+# Fijo desde antes de abrir 2025; `informe` lo vuelve a calcular.
+AGRANDA = 2.27
 
 
 def precio_region(precio: pd.DataFrame, gente: pd.Series, hasta: str = "2024-12") -> pd.DataFrame:
@@ -155,6 +158,35 @@ def azar(t: pd.DataFrame, precio: pd.DataFrame, quedan: list[str], mapas: list[d
     return pd.DataFrame(sale)
 
 
+def rango_por_mapas(t: pd.DataFrame, precio: pd.DataFrame, quedan: list[str], mapas: list[dict[str, str]], de: str = "x") -> tuple[float, float]:
+    """Todos los valores que la prueba de los mapas no descarta al 5 %. Es la misma prueba, al revés.
+
+    A los kilos se les quita `valor` por el precio (`de="x"`) o por lo pagado por kilo (`de="v"`), y se ve si lo que queda va con el precio
+    verdadero más que con el de otros años. No usa los bloques como verdad: solo para comparar mapas entre sí.
+    """
+    u = t.assign(otro=t[de])
+    suyo = _par(u, quedan)
+    ajenos = [_par(con_otros_anos(u, precio, m), quedan) for m in mapas]
+    valores = np.arange(-2, 2, 0.005)
+    lejos = np.array([_distancia(a, valores) for a in ajenos])
+    p = (1 + (lejos >= _distancia(suyo, valores) - 1e-12).sum(axis=0)) / (1 + len(mapas))
+    quedan_en = valores[p > 0.05]
+    return float(quedan_en.min()), float(quedan_en.max())
+
+
+def _par(u: pd.DataFrame, quedan: list[str]) -> tuple[np.ndarray, np.ndarray]:
+    """El promedio de las pendientes de los kilos y de `otro` sobre el precio, con su covarianza."""
+    b, cov, alimentos, _ = ajusta(u, ("y", "otro"))
+    w = np.isin(alimentos, quedan) / len(quedan)
+    L = np.kron(np.eye(2), w)
+    return L @ b, L @ cov @ L.T
+
+
+def _distancia(par: tuple[np.ndarray, np.ndarray], valor: np.ndarray) -> np.ndarray:
+    (b, otro), c = par
+    return np.abs(b - valor * otro) / np.sqrt(c[0, 0] - 2 * valor * c[0, 1] + valor ** 2 * c[1, 1])
+
+
 def _p(verdad: float, sale: pd.Series) -> float:
     return float((1 + (sale >= abs(verdad)).sum()) / (1 + len(sale)))
 
@@ -174,17 +206,22 @@ def _contra_lo_usual(antes: pd.DataFrame, nuevo: pd.DataFrame) -> pd.DataFrame:
     return t.assign(**{f"d{c}": t[c] - t[f"usual_{c}"] for c in que})
 
 
-def _por_alimento(t: pd.DataFrame, alimentos: list[str]) -> np.ndarray:
+def _grupos_nuevos(t: pd.DataFrame, sin_nivel: bool) -> list[np.ndarray]:
+    llaves = [t["region"] + t["mes"]] + ([t["alimento"] + t["mes"].str[:4]] if sin_nivel else [])
+    return [pd.factorize(k)[0] for k in llaves]
+
+
+def _por_alimento(t: pd.DataFrame, alimentos: list[str], sin_nivel: bool = False) -> np.ndarray:
     """El precio de cada alimento en su columna, sin lo que mueve a los ocho en esa región y mes."""
     suyo = (t["alimento"].to_numpy()[:, None] == np.array(alimentos)).astype(float)
-    return h._quita(suyo * t[["dx"]].to_numpy(), t["n"].to_numpy(float), [pd.factorize(t["region"] + t["mes"])[0]])
+    return h._quita(suyo * t[["dx"]].to_numpy(), t["n"].to_numpy(float), _grupos_nuevos(t, sin_nivel))
 
 
 def prediccion(antes: pd.DataFrame, nuevo: pd.DataFrame) -> pd.DataFrame:
     """Lo que se espera ver en los años nuevos, solo con sus precios: cambio de los kilos frente a los otros alimentos, en log."""
     b, cov, alimentos, g = ajusta(antes)
     t = _contra_lo_usual(antes, nuevo)
-    x, critico, sale = _por_alimento(t, alimentos), student.ppf(0.975, g - 1), []
+    x, critico, sale = _por_alimento(t, alimentos), AGRANDA * student.ppf(0.975, g - 1), []
     for (a, ano), d in t.groupby(["alimento", t["mes"].str[:4]]):
         w = np.average(x[d.index], axis=0, weights=d["n"])
         ee = np.sqrt(w @ cov @ w)
@@ -192,26 +229,35 @@ def prediccion(antes: pd.DataFrame, nuevo: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(sale).set_index(["alimento", "ano"])
 
 
-def examen(antes: pd.DataFrame, nuevo: pd.DataFrame) -> pd.Series:
+def examen(antes: pd.DataFrame, nuevo: pd.DataFrame, sin: str = "", sin_nivel: bool = False) -> pd.Series:
     """Una sola pendiente entre lo que pasó y lo calculado, los alimentos juntos: 1 si acierta, 0 si el precio no dice nada.
 
-    El rango junta el error de los meses nuevos, por bloques, con el de las pendientes calculadas antes.
+    El rango junta el error de los meses nuevos, por bloques, con el de las pendientes calculadas antes, agrandado (`AGRANDA`).
+    `sin`: deja fuera un alimento de los meses nuevos. `sin_nivel`: quita a cada alimento su promedio del año, por si cambió el gusto.
     """
     b, cov, alimentos, _ = ajusta(antes)
-    t = _contra_lo_usual(antes, nuevo)
+    t = _contra_lo_usual(antes, nuevo[nuevo["alimento"] != sin])
     n = t["n"].to_numpy(float)
-    x = _por_alimento(t, alimentos)
-    dy = h._quita(t[["dy"]].to_numpy(), n, [pd.factorize(t["region"] + t["mes"])[0]])[:, 0]
+    x = _por_alimento(t, alimentos, sin_nivel)
+    dy = h._quita(t[["dy"]].to_numpy(), n, _grupos_nuevos(t, sin_nivel))[:, 0]
     calculado = x @ b
     fuerza = (n * calculado ** 2).sum()
     pendiente = (n * calculado * dy).sum() / fuerza
     notas = pd.Series(n * calculado * (dy - pendiente * calculado)).groupby(bloques(t["mes"])).sum()
     g = len(notas)
     de_b = (x * (n * calculado)[:, None]).sum(axis=0) / fuerza
-    ee = np.sqrt((notas ** 2).sum() / fuerza ** 2 * g / (g - 1) + de_b @ cov @ de_b)
+    ee = np.sqrt((notas ** 2).sum() / fuerza ** 2 * g / (g - 1) + AGRANDA ** 2 * de_b @ cov @ de_b)
     medio = student.ppf(0.975, g - 1) * ee
     return pd.Series({"pendiente": pendiente, "li95": pendiente - medio, "ls95": pendiente + medio, "bloques": g,
                       "dice": h.veredicto(pendiente - medio, pendiente + medio)})
+
+
+def examen_final(antes: pd.DataFrame, nuevo: pd.DataFrame) -> tuple[pd.DataFrame, str]:
+    """El examen y sus tres guardas: sin tomate, sin huevos y sin el promedio del año. Un «pasa» que cambia de signo no dice nada."""
+    casos_ = {"principal": {}, "sin tomate": {"sin": "tomate"}, "sin huevos": {"sin": "huevos"}, "sin el promedio del año": {"sin_nivel": True}}
+    s = pd.DataFrame({k: examen(antes, nuevo, **v) for k, v in casos_.items()}).T
+    dice = s.loc["principal", "dice"]
+    return s, "no dice nada" if dice == "pasa" and (s["pendiente"] <= 0).any() else dice
 
 
 def informe(t: pd.DataFrame, precio: pd.DataFrame) -> dict[str, pd.DataFrame | pd.Series]:
@@ -222,8 +268,12 @@ def informe(t: pd.DataFrame, precio: pd.DataFrame) -> dict[str, pd.DataFrame | p
     solo = [x for x in todos if x < str(h.EXAMEN)]
     cerca = azar(t, precio, quedan, h.cambia_anos(list(ANOS), solo))
     b, ee = promedio(t, quedan)
+    mapas = h.cambia_anos(list(ANOS), todos)
+    ancho = pd.DataFrame({k: rango_por_mapas(t, precio, quedan, mapas, de) for k, de in (("precio de mercado", "x"), ("lo que se paga", "v"))},
+                         index=["li95", "ls95"]).T
+    agranda = (ancho.loc["precio de mercado", "ls95"] - ancho.loc["precio de mercado", "li95"]) / 2 / (student.ppf(0.975, 1e6) * ee)
     r = tamanos(t, quedan)
     r["p"] = [_p(x, sale["mayor"]) for x in (r["b"] / r["ee"])[:-1]] + [_p(b / ee, sale["t"])]
     resumen = pd.Series({"mapas": len(sale), "p": _p(b / ee, sale["t"]), "mapas sin 2025 ni 2026": len(cerca), "p con ellos": _p(b / ee, cerca["t"]),
-                         "menor que se vería": 2.8 * sale["b"].std()})
-    return {"pasos": s, "respuesta": r, "azar": resumen, "versiones": versiones(t, quedan)}
+                         "menor que se vería": 2.8 * sale["b"].std(), "agranda": agranda})
+    return {"pasos": s, "rango del número principal": ancho, "respuesta (rangos por bloques, angostos)": r, "azar": resumen, "versiones": versiones(t, quedan)}

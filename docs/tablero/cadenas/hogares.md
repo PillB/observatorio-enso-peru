@@ -1,11 +1,14 @@
 # Cuánto menos compran las familias cuando un alimento sube
 
-2 de enero de 2027. Nada de aquí está en la pantalla. **El primer modelo se descartó. El segundo pasó por poco la prueba del azar, y le falta el examen con 2025.**
+2 de enero de 2027. Nada de aquí está en la pantalla. **El primer modelo se descartó. El segundo está en el borde de lo que se puede distinguir del azar, y un año más no alcanza para decidir.**
 
 ## El segundo modelo: lo que dio
 
-**Cuando un alimento sube 10 % más que los otros siete, en las ciudades se compran 2,0 % menos kilos de él** (de 1,2 a 2,7), en promedio de los ocho. Por cada 10 % que de verdad pagan de más, 3,4 % menos (de 2,2 a 4,6).
-Es una asociación de 2022 a 2024, no una frase para la pantalla hasta que pase el examen.
+**Cuando un alimento sube 10 % más que los otros siete, en las ciudades se compran 2,0 % menos kilos de él** (de 0,4 a 3,5), en promedio de los ocho. Por cada 10 % que de verdad pagan de más, 3,4 % menos (de 0,5 a 5,6).
+Es una asociación de 2022 a 2024. No es una frase para la pantalla.
+
+**Primero se publicó un rango de 1,2 a 2,7, y estaba mal.** Salía de tomar cada tres meses como un caso aparte. Métodos vio que no cuadraba con la prueba del azar.
+El de ahora son todos los valores que esa misma prueba no descarta: 2,27 veces más ancho.
 
 | Qué se miró | Salió |
 |---|---|
@@ -23,25 +26,18 @@ Es una asociación de 2022 a 2024, no una frase para la pantalla hasta que pase 
 | −4,3 | −2,5 | −2,1 | −1,5 | −1,4 | −1,4 | −1,3 | −1,3 |
 | p 0,018 | 0,026 | 0,022 | 0,85 | 0,92 | 0,89 | 0,97 | 1,00 |
 
-Solo el limón pasa la prueba conjunta y las reglas de los casos. La cebolla pasa la prueba, pero más de la mitad de su peso es de un solo año.
+Con el error honesto, lo que se paga no sigue con claridad al mercado en los fideos (p 0,075). Solo el limón pasa la prueba conjunta y las reglas de los casos. La cebolla pasa la prueba, pero más de la mitad de su peso es de un solo año.
 
-**Ensayo en orden de tiempo:** con 2022 y 2023 se calculó 2024. La pendiente entre lo que pasó y lo calculado fue 0,92 (de 0,10 a 1,74); 1 es acertar. No es a ciegas: las reglas se escribieron viendo los tres años.
-Dejando fuera 2022, 0,47 (de −0,23 a 1,18): no dice nada.
+## El examen con 2025: por ahora no se abre
 
-## El examen, escrito antes de abrir la Enaho 2025
+La regla es una sola pendiente entre lo que pasó y lo calculado, los ocho alimentos juntos. **Pasa** si su rango deja fuera el 0 e incluye el 1, y si no cambia de signo sin tomate, sin huevos ni sin el promedio de cada alimento en el año.
+**Falla** si deja fuera el 1. Si no, no dice nada.
 
-Una sola pendiente, los ocho alimentos juntos. **Pasa** si su rango deja fuera el 0 e incluye el 1. **Falla** si deja fuera el 1. Si incluye los dos, no dice nada.
-Con kilos inventados: si la respuesta sigue, pasa 90 de cada 100 veces y falla 3; si desapareció, pasa 1. Si los golpes del mercado duran más de lo medido, 78, 7 y 2. Una respuesta de la mitad pasaría 30 a 32 veces.
+Con kilos inventados tan movidos como los de verdad, **si la respuesta es cierta, 2025 solo la aprobaría 10 a 16 de cada 100 veces, y cerca de 78 no diría nada.** Con enero a septiembre de 2026 además, 22, y la tumbaría 28.
+El ensayo dice lo mismo: cada año abierto, calculado con los otros dos, da «no dice nada». La pendiente de 2024 fue 0,92 (de −0,04 a 1,87).
+Abrirlo gastaría el único año guardado casi sin respuesta. Lo deciden Métodos y Validación.
 
-Lo que se espera en 2025 frente a 2022-2024, comparado con los otros alimentos, en %. El rango es solo el de la respuesta; el año trae además lo suyo:
-
-| | Papa | Pollo | Huevos | Fideos | Cebolla | Tomate | Limón | Plátano |
-|---|---|---|---|---|---|---|---|---|
-| Precio | −5,5 | −5,0 | −8,5 | 1,7 | −3,7 | 7,6 | −1,9 | 10,1 |
-| Kilos | 0,8 | 0,7 | 1,1 | −0,4 | 0,8 | −2,3 | 0,8 | −1,6 |
-| Rango | 0,1 a 1,6 | 0,1 a 1,3 | −0,3 a 2,5 | −0,7 a −0,1 | 0,4 a 1,1 | −3,0 a −1,6 | 0,6 a 1,1 | −3,4 a 0,3 |
-
-Lo corre Validación, una vez: `python -m tools.cadenas_hogares examen --validacion …`. Los meses de 2026 no entran: vienen en otros archivos, sin el módulo de hogares. Siguen cerrados.
+`python -m tools.cadenas_hogares prediccion …` escribe lo que se espera en 2025, solo con precios. `examen` no corre sin `--validacion`.
 
 ## El primer modelo: lo que pasó
 
