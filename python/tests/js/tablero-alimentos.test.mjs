@@ -30,15 +30,17 @@ const llega = (cambia) => { const d = structuredClone(CRUDO); cambia(d); return 
 const de = (d, codigo) => d.departamentos.find((x) => x.codigo === codigo);
 /** Todos los departamentos con el mismo costo de lo básico, salvo los que se piden. */
 const conConjunto = (valores) => copia((d) => { for (const x of d.departamentos) x.conjunto = { cambio: valores[x.codigo] ?? 1, costo: 100.4, mas: 14.6, empuja: [['Papa', 58], ['Ajo', 9], ['Yuca', 8]], kilos: {} }; });
+/** El renglón «En nivel crítico» de la «i» de la tarjeta del costo. */
+const enLaNota = (doc) => plano(nota(doc, 'conjunto').lineas.find(([que]) => que === 'En nivel crítico')?.[1] ?? '');
 
 test('un departamento es crítico por lo que subió comer lo básico desde 10 % y queda en vigilancia desde 5 %', () => {
   assert.deepEqual([4.99, 5, 9.99, 10, -3].map((cambio) => nivelConjunto({ cambio })), [0, 1, 1, 2, 0]);
 });
 
-test('la primera tarjeta nombra a los críticos y a los que están en vigilancia; si no hay ninguno, lo dice', () => {
+test('la primera tarjeta cuenta a los críticos y nombra al que más sube; los demás van en su «i»', () => {
   const dos = plano(vista(conConjunto({ '20': 14, '24': 11, '14': 7 }))['ali-criticas'].cuerpo);
-  assert.match(dos, /^Costo mensual de alimentos básicos por persona: 2 departamentos en nivel crítico\. Mayor variación mensual: Piura i ▲ \+14 % S\/ 100 en diciembre, S\/ 15 más que en noviembre\. Mayor incidencia en el alza: papa \(\+58 %\) y ajo \(\+9 %\)\. También en nivel crítico, desde 10 %: Tumbes \(\+11 %\)/);
-  assert.match(dos, /En vigilancia, desde 5 %: Lambayeque \(\+7 %\)/);
+  assert.match(dos, /^Costo mensual de alimentos básicos por persona: 2 departamentos en nivel crítico\. Mayor variación mensual: Piura i ▲ \+14 % Alimento básico en riesgo/);
+  assert.match(enLaNota(conConjunto({ '20': 14, '24': 11, '14': 7 })), /Piura \(\+14 %\) y Tumbes \(\+11 %\)/);
   assert.match(plano(vista(conConjunto({ '20': 14 }))['ali-criticas'].cuerpo), /: un departamento en nivel crítico\. Mayor variación mensual: Piura/);
   const nadie = conConjunto({ '14': 7 });
   assert.match(plano(vista(nadie)['ali-criticas'].cuerpo), /: ningún departamento en nivel crítico\. Mayor variación mensual: Lambayeque/);
@@ -51,9 +53,10 @@ test('que un alimento se dispare no vuelve crítico al departamento: la tarjeta 
   assert.match(t, /Tomate en Piura.*Costo de alimentos básicos en Piura: \+16 %, crítico/);
 });
 
-test('con más de cuatro en vigilancia la tarjeta los cuenta, y si comer cuesta menos lo dice', () => {
+test('la tarjeta no enumera a los que están en vigilancia, y si comer cuesta menos la cuenta lo dice', () => {
   const t = plano(vista(conConjunto({ '20': 14, '14': 7, '15': 7, '16': 7, '17': 7, '18': 7 }))['ali-criticas'].cuerpo);
-  assert.match(t, /En vigilancia, desde 5 %: otros 5, en el mapa/);
+  assert.match(t, /: un departamento en nivel crítico\./);
+  assert.doesNotMatch(t, /En vigilancia, desde/);
   assert.equal(plano(cuesta({ costo: 90, mas: -3.2 }, dice(DOC))), 'S/ 90 en diciembre, S/ 3 menos que en noviembre');
 });
 
@@ -116,13 +119,14 @@ test('el mapa abre con el alimento que más subió, y el costo por departamento 
   assert.match(plano(vista(DOC)['ali-mapa'].cuerpo), /^Papa: precio al consumidor, por departamento/);
   const doc = copia((d) => { d.alimentos.unshift({ ...d.alimentos[0], n: 'Kion' }); }); // el primero de la lista sin mapa: abre el que sigue
   assert.equal(vistas(doc)[0].id, 'papa');
-  assert.match(String(vista(DOC)['ali-criticas'].cuerpo), /data-vista="costo" data-de="20"/, 'la tarjeta del costo lleva a su mapa');
+  assert.match(String(vista(DOC)['ali-criticas'].cuerpo), /data-vista="costo" data-de="12"/, 'la tarjeta del costo lleva a su mapa');
 });
 
 test('dos departamentos que se leen con la misma cifra comparten el primer lugar en la tarjeta', () => {
   const t = (a, b) => plano(vista(conConjunto({ '03': a, '20': b }))['ali-criticas'].cuerpo);
-  assert.match(t(17.3, 16.8), /Mayor variación mensual: Apurímac y Piura i ▲ \+17 % Nivel crítico/);
-  assert.match(t(17.3, 16.4), /Mayor variación mensual: Apurímac i ▲ \+17 %.*También en nivel crítico, desde 10 %: Piura \(\+16 %\)/);
+  assert.match(t(17.3, 16.8), /Mayor variación mensual: Apurímac y Piura i ▲ \+17 % Alimento básico en riesgo/);
+  assert.match(t(17.3, 16.4), /Mayor variación mensual: Apurímac i ▲ \+17 % Alimento básico en riesgo/);
+  assert.match(enLaNota(conConjunto({ '03': 17.3, '20': 16.4 })), /Apurímac \(\+17 %\) y Piura \(\+16 %\)/);
 });
 
 test('el mapa de un alimento pinta su cambio del mes, marca el que se tocó y deja sin color al que no tiene dato', () => {
@@ -245,10 +249,10 @@ test('un archivo que cambió por dentro no se dibuja: la página dice qué cambi
   assert.doesNotThrow(() => llega(() => {}), 'la foto publicada pasa la misma revisión');
 });
 
-test('los departamentos sin dato se nombran arriba, en la tarjeta y en el mapa, y no se leen como tranquilos', () => {
+test('los departamentos sin dato se nombran arriba y en el mapa, y no se leen como tranquilos', () => {
   const faltan = 'Amazonas, Áncash, Cusco, Puno, San Martín y Tumbes', cuerpos = vista(DOC);
   assert.ok(sello(DOC).endsWith(`Sin dato: ${faltan}.`), sello(DOC));
-  assert.match(plano(cuerpos['ali-criticas'].cuerpo), new RegExp(`Son 8 de 19 departamentos con dato\\. Sin precio suficiente: ${faltan}\\.`));
+  assert.match(enLaNota(DOC), /^8 de 19 departamentos con dato: /);
   assert.match(plano(cuerpos['ali-mapa'].cuerpo), new RegExp(`Sin dato en 6 departamentos: ${faltan}\\. Ver por qué`));
   assert.doesNotMatch(plano(cuerpos['ali-criticas'].cuerpo), /Todas las ciudades/);
   const calma = conConjunto({}); // los 25 con dato y ninguno crítico
@@ -264,7 +268,7 @@ test('se dice cuánto depende el nivel crítico de un solo alimento, con una cue
   assert.deepEqual(decisivo([uno('03', 100), uno('20', 100)], 7), { n: 'Papa', siguen: ['03', '20'] });
   assert.deepEqual(decisivo([uno('03', 100), uno('20', 100)], 8), { n: 'Papa', siguen: [] });
   assert.equal(decisivo([], 10), null);
-  assert.match(plano(vista(DOC)['ali-criticas'].cuerpo), /Sin el alza en papa, solo Piura seguiría en nivel crítico\./);
+  assert.match(enLaNota(DOC), /Sin el alza en papa, solo Piura seguiría en nivel crítico\./);
 });
 
 test('con un departamento en nivel crítico su tarjeta no se puede quitar, y «Personalizar» dice por qué; sin ninguno, sí', () => {

@@ -14,14 +14,22 @@ async function pide(ruta, op = {}) {
   return data;
 }
 
-/** Cómo se puede enviar ahora: { publico, usuario }, o null si no se puede (sin servidor, apagado o sin cuenta y cerrado al público). */
+/**
+ * Cómo se puede enviar ahora. `como`: { publico, usuario }, o null si no se puede (sin servidor, apagado o sin cuenta y cerrado al público).
+ * `entrar`: no se puede solo porque falta entrar con una cuenta.
+ */
 export async function comoEnviar() {
-  if (!hasBackend()) return null;
+  const no = { como: null, entrar: false };
+  if (!hasBackend()) return no;
   try {
     const e = await pide('estado');
-    return e.activo && (e.cuenta || e.publico) ? { publico: !e.cuenta, usuario: e.cuenta?.usuario || '' } : null;
-  } catch { return null; }
+    if (!e.activo) return no;
+    return e.cuenta || e.publico ? { como: { publico: !e.cuenta, usuario: e.cuenta?.usuario || '' }, entrar: false } : { como: null, entrar: true };
+  } catch { return no; }
 }
+
+/** Ahí se entra con la cuenta, y si no tiene permiso para reportar lo dice. */
+export const DONDE_ENTRAR = new URL('../../../admin/reportes.html', import.meta.url).href;
 
 /** ¿Se le ofrece a cualquiera que visita el sitio? Si no se sabe, no. */
 export const recibeDelPublico = async () => hasBackend() && pide('estado').then((e) => e.activo && e.publico, () => false);

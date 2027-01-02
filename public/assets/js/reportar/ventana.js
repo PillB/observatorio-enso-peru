@@ -3,7 +3,7 @@
 import { $, html, raw } from '../lib/dom.js';
 import { fmtDateTime } from '../lib/format.js';
 import { deArchivo, deLaPantalla, sePuedeCapturar } from './captura.js';
-import { comoEnviar, dichoEnviado, dichoFallo, envia, porEnviar, privacidad } from './envio.js';
+import { comoEnviar, DONDE_ENTRAR, dichoEnviado, dichoFallo, envia, porEnviar, privacidad } from './envio.js';
 import { abreGuarda } from './guarda.js';
 import { CATEGORIAS, GRAVEDADES, MAX_ARCHIVO, MAX_IMAGENES, NOMBRE_VISTA, TEXTOS, deDireccion, equipoDe, faltas, importa, limpia, limpiaContexto, paquete, partes } from './reporte.js';
 import { senala } from './senalar.js';
@@ -107,6 +107,7 @@ const misReportes = (l, envios, como) => html`<div class="rep-fila">${exportar(l
 const marco = html`<div class="dlg-head"><h2 id="rep-h">Reportar un problema</h2><button type="button" class="icon-btn" data-haz="cierra">Cerrar</button></div>
   <div class="dlg-body"><p class="rep-urg"><strong>Esto no es para emergencias.</strong> Si está en peligro, llame al 116 (Bomberos) o al 115 (Defensa Civil).</p>
   <p class="rep-aviso" id="rep-sin-guardar" hidden>Este navegador no deja guardar. Si cierra o recarga la página, se pierde lo escrito: exporte el archivo antes de salir.</p>
+  <p class="rep-aviso" id="rep-entrar" hidden>Para enviar reportes, <a href="${DONDE_ENTRAR}" target="_blank" rel="noopener">entre con su cuenta (se abre en otra pestaña)</a> y vuelva aquí. Mientras tanto, lo que escriba se guarda solo en este navegador.</p>
   <div class="seg rep-seg" role="group" aria-label="Qué ver"><button type="button" data-parte="escribe">Escribir un reporte</button><button type="button" data-parte="lista">Mis reportes</button></div>
   <p id="rep-dice" role="status" tabindex="-1"></p><div id="rep-cuerpo"></div>
   <p class="small" id="rep-apaga"><button type="button" class="linkish" data-haz="apaga">Quitar el botón de este navegador</button></p></div>`;
@@ -153,9 +154,20 @@ class Ventana {
     this.preguntaComo();
   }
 
+  async mira() {
+    const { como, entrar } = await comoEnviar();
+    this.como = como;
+    this.$('#rep-entrar').hidden = !entrar;
+  }
+
+  /** Volvió de entrar en otra pestaña: se pregunta otra vez, sin recargar. */
+  vuelve() { if (this.d.open && !document.hidden && !this.$('#rep-entrar').hidden) this.preguntaComo(); }
+
   /** La ventana no espera al servidor para abrir. Cuando contesta, cambia solo lo que depende de eso: lo escrito y el foco quedan. */
   async preguntaComo() {
-    this.como = await comoEnviar();
+    const antes = this.como;
+    await this.mira();
+    if (!antes && !this.como) return; // nada cambió: ya está pintado así
     if (this.guardando) return; // lo que se guarda en este momento termina como empezó, y después se pinta entero
     if (this.parte === 'lista') { this.pinta(); return; }
     const foco = document.activeElement?.dataset?.haz;
@@ -240,7 +252,7 @@ class Ventana {
       await this.enCola(() => this.guarda.anotaEnvio(structuredClone(e))).catch((x) => console.warn(x)); // sin la nota solo se podría enviar otra vez, y eso no duplica
     };
     try { return dichoEnviado(await envia(r, como, { antes: this.envios.get(r.id), trampa: relleno, anota }), como); } catch (e) {
-      if (e.status === 401) this.como = await comoEnviar(); // la sesión venció: lo que se ofrece ahora puede ser otra cosa
+      if (e.status === 401) await this.mira(); // la sesión venció: lo que se ofrece ahora puede ser otra cosa
       return dichoFallo(e, this.envios.get(r.id));
     }
   }
@@ -426,12 +438,15 @@ class Ventana {
   }
 
   escucha() {
+    const fin = new AbortController(), vuelve = () => this.vuelve();
+    document.addEventListener('visibilitychange', vuelve, { signal: fin.signal });
+    window.addEventListener('focus', vuelve, { signal: fin.signal }); // si entró en otra ventana, la página no dejó de verse
     this.d.addEventListener('click', (e) => this.toca(e));
     this.d.addEventListener('input', (e) => { if (e.target.type !== 'file') this.cambia(e); });
     this.d.addEventListener('change', (e) => { if (e.target.type === 'file') this.cambia(e); });
     this.d.addEventListener('submit', (e) => { e.preventDefault(); this.guardaReporte(); });
     // El aviso de cierre llega después: si la ventana ya se volvió a abrir (una captura cancelada al instante), no se quita.
-    this.d.addEventListener('close', () => { if (!this.ocupada && !this.d.open) { this.d.remove(); this.boton.focus(); } });
+    this.d.addEventListener('close', () => { if (!this.ocupada && !this.d.open) { fin.abort(); this.d.remove(); this.boton.focus(); } });
   }
 }
 
