@@ -30,6 +30,11 @@ def test_lee_lo_que_cifra_el_sitio():
     assert "skipped 0" in r.stdout and "pass 1" in r.stdout, r.stdout[-1500:]
 
 
+def test_si_la_llave_aparece_tambien_lee_lo_apartado():
+    sql = _sql('{"nombre":"Zonas","valor":3}') + TABLA.replace("registros", "indicadores_apartados") + _sql('{"nombre":"Antes","valor":7}').replace(TABLA, "").replace("registros", "indicadores_apartados")
+    assert [r["nombre"] for r in t.descifra(sql, A)[0]] == ["Zonas", "Antes"]
+
+
 def test_lo_que_no_abre_se_nombra_y_lo_demas_se_escribe(tmp_path, monkeypatch, capsys):
     sql, csv = tmp_path / "r.sql", tmp_path / "s.csv"
     sql.write_text(_sql('{"nombre":"Zonas","valor":3}', '{"cif":1,"k":"ffffffffffff","n":"AAAA","c":"AAAA"}', '{"cif":1,"k":"4384db0c4667","n":"AAAAAAAAAAAAAAAA","c":"AAAAAAAAAAAAAAAAAAAAAAAA"}'), "utf-8")

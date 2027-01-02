@@ -1,6 +1,7 @@
 // Servidor de prueba que imita Cloudflare Pages: archivos estáticos de --site y /api/geo/*, /api/ab/*, /api/uso/*, /api/boletin/*, /api/tablero/*
 // y /api/qa/* con las Functions reales (functions/_lib/) sobre una D1 de mentira. Usuarios en GEO_USERS.
 //   node dev-server.mjs --site ../public --port 8788
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
@@ -78,6 +79,10 @@ async function rellena(db, cuantos) {
 }
 
 const env = { GEO_DB: new FakeD1(), GEO_USERS: process.env.GEO_USERS || '{}', BOLETIN_SECRET: process.env.BOLETIN_SECRET, BOLETIN_LIST_TOKEN: process.env.BOLETIN_LIST_TOKEN, BOLETIN_MAIL_WEBHOOK: process.env.BOLETIN_MAIL_WEBHOOK, BOLETIN_MAIL_WEBHOOK_SECRET: process.env.BOLETIN_MAIL_WEBHOOK_SECRET, SITE_URL: process.env.SITE_URL, ...tablero(), ...await conReloj(), ...reportes(), ASSETS: { fetch: (u) => asset(new URL(u).pathname) } };
+
+// TABLERO_CIFRADO_ARCHIVO: la llave se lee de ahí en cada pedido, para probar que se cambia o se pierde sin perder la base.
+const deArchivo = process.env.TABLERO_CIFRADO_ARCHIVO;
+if (deArchivo) Object.defineProperty(env, 'TABLERO_CIFRADO', { get: () => readFileSync(deArchivo, 'utf8') });
 
 if (process.env.TABLERO_RELLENO) await rellena(env.TABLERO_DB, Number(process.env.TABLERO_RELLENO));
 

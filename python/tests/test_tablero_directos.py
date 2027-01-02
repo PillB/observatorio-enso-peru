@@ -314,3 +314,57 @@ def test_sin_la_llave_la_consola_y_el_tablero_lo_dicen(abre):  # noqa: F811
     expect(page.locator("#ti-cifrado")).to_contain_text("una llave que ya no está en Cloudflare (huella 4384db0c4667)")
     expect(page.get_by_role("button", name="Crear la llave")).to_have_count(0)
     _comprueba(page, LLAVE, "La copia sirve")
+
+
+def test_perdidas_todas_las_llaves_se_empieza_de_nuevo_pegando_los_registros(monkeypatch, tmp_path, request):
+    """De punta a punta, con la API real y una sola base: cifrar, perder la llave, crear otra, apartar lo ilegible y pegar dos semanas de registros propios."""
+    archivo = tmp_path / "llave"
+    archivo.write_text(LLAVE, "utf-8")
+    monkeypatch.setenv("TABLERO_CIFRADO_ARCHIVO", str(archivo))
+    abrir = request.getfixturevalue("abre")
+    page = abrir("admin1")
+    _escribe(page, "Infraestructura", "Locales cerrados", "99")
+    _guarda(page, "Guardado.")
+
+    archivo.write_text("", "utf-8")  # se borró el secreto y nadie tiene la copia
+    page.reload()
+    caja = page.locator("#ti-empezar")
+    caja.locator("summary").click()
+    caja.get_by_role("button", name="Crear la llave").click()
+    nueva = page.locator("#ti-llave").input_value()
+    assert _violations(page, _axe_source()) == []
+
+    archivo.write_text(nueva, "utf-8")
+    page = abrir("admin1")
+    _escribe(page, "Infraestructura", "Locales cerrados", "5")
+    page.locator("form:has(#ti-valor) button[type=submit]").click()
+    expect(page.locator("form:has(#ti-valor)")).to_contain_text("Falta la llave 4384db0c4667")
+    page.reload()
+    caja = page.locator("#ti-empezar")
+    caja.locator("summary").click()
+    envia = caja.get_by_role("button", name="Empezar de nuevo")
+    page.locator("#ti-nueva").fill(LLAVE)
+    page.locator("#ti-seguro").fill("empezar")
+    envia.click()
+    expect(caja.get_by_role("status")).to_contain_text("Esa no es la llave nueva")
+    page.locator("#ti-nueva").fill(nueva)
+    page.locator("#ti-seguro").fill("")
+    envia.click()
+    expect(caja.get_by_role("status")).to_contain_text("Escriba EMPEZAR")
+    assert _violations(page, _axe_source()) == []
+    page.locator("#ti-seguro").fill("empezar")
+    envia.click()
+    expect(page.locator("#t-estado")).to_contain_text("se apartó un valor")
+    expect(page.locator("#ti-empezar")).to_have_count(0)
+
+    page.get_by_text("Pegar varios a la vez", exact=True).click()
+    filas = [f"Infraestructura; Locales cerrados; {20 + d}; ; {_dias(d).strftime('%d/%m/%Y %H:%M')}" for d in range(15)]
+    filas += [f"Colaboradores; Equipos listos; {80 - d}; %; {_dias(d).strftime('%d/%m/%Y %H:%M')}; ; mejora" for d in range(15)]
+    page.locator("#ti-pegar").fill("\n".join(filas))
+    page.locator("form:has(#ti-pegar) button[type=submit]").click()
+    expect(page.locator("#t-estado")).to_contain_text("Guardados 30 valores", timeout=30_000)
+    expect(page.locator("#ti-cifrado summary").first).to_have_text("Cifrado: todo cifrado")
+    t = _tablero(abrir("jefa1"))
+    expect(t.locator("[data-bloque=infraestructura]")).to_contain_text("20 Locales cerrados")
+    expect(t.locator("[data-bloque=infraestructura]")).to_contain_text("vs semana anterior")
+    expect(t.locator("[data-ilegibles]")).to_have_count(0)
