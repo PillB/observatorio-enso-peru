@@ -80,6 +80,42 @@ def test_lo_que_pesa_se_mira_con_el_precio_de_ahora():
     assert "del ajo, que es 21 de cada 100" in ya.lo_que_falta(_vista(lambda a, n: 5.0 if a == "ajo" else 1.0, lambda a, n: a != "ajo" or n > 3), "03")
 
 
+def _sube(cuanto, antes=1.0):
+    """Desde hace cuatro semanas, cada alimento cuesta eso."""
+    return ya.ya_cambio(_vista(lambda a, n: cuanto.get(a, 1.0) if n <= 4 else antes), "03")
+
+
+def test_nombra_a_los_tres_que_mas_agregaron_en_soles_y_no_a_los_que_mas_subieron_en_por_ciento():
+    """El ajo subió el triple, y con eso agrega 10 soles de cada 100; la papa subió la cuarta parte y agrega 12,5. El huevo agrega menos que los tres y no se nombra."""
+    dice = _sube({"papa": 1.25, "arroz": 1.12, "ajo": 3.0, "huevos": 1.2, "pollo": 0.8})
+    assert dice["alimentos"] == [{"nombre": "papa", "soles": 12.5}, {"nombre": "ajo", "soles": 10.0}, {"nombre": "arroz", "soles": 3.0}]
+    assert dice["pct"] == 12.5 + 10 + 3 + 1 - 3  # con los que no se nombran y el que bajó
+
+
+def test_si_solo_subio_uno_nombra_a_uno():
+    assert _sube({"papa": 2.0, "arroz": 0.9, "pollo": 0.9, "huevos": 0.9, "ajo": 0.9})["alimentos"] == [{"nombre": "papa", "soles": 50.0}]
+
+
+def test_los_soles_son_de_cada_100_de_las_cuatro_semanas_de_antes():
+    assert _sube({"papa": 3.0, "arroz": 2.0, "pollo": 2.0, "huevos": 2.0, "ajo": 2.0}, antes=2.0)["alimentos"] == [{"nombre": "papa", "soles": 25.0}]
+
+
+@pytest.mark.parametrize("cuanto", [{}, {"papa": 0.8, "ajo": 1.5}])
+def test_donde_no_subio_mas_de_lo_usual_no_nombra_a_nadie(cuanto):
+    assert "alimentos" not in _sube(cuanto)
+
+
+def test_si_antes_ya_subia_asi_tampoco_los_nombra():
+    """Cada veinte semanas la papa sube 20 % y vuelve: lo de ahora, 2 %, está dentro de lo usual."""
+    dice = ya.ya_cambio(_vista(lambda a, n: 1.04 if a == "papa" and n <= 4 else 1.2 if a == "papa" and n > 20 and n % 20 in range(6, 12) else 1.0), "03")
+    assert dice["pct"] == 2.0 < dice["usual"][1] and "alimentos" not in dice
+
+
+def test_el_que_no_tuvo_precio_antes_no_cuenta_como_que_subio():
+    dice = ya.ya_cambio(_vista(lambda a, n: 1.2 if a == "papa" and n <= 4 else 1.0, lambda a, n: a != "ajo" or n <= 4 or n > 8), "03")
+    assert [x["nombre"] for x in dice["alimentos"]] == ["papa"] and dice["alimentos"][0]["soles"] == pytest.approx(100 * 10 / 95, abs=0.05)
+
+
 def test_cada_alimento_de_la_canasta_tiene_su_nombre(monkeypatch):
     monkeypatch.undo()
     assert {a for k in canasta.pesos().values() for a in k} == set(ya.NOMBRES)

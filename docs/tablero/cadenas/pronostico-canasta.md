@@ -155,6 +155,8 @@ precios y aparte a propósito: si uno falla se intenta solo ese en la ronda que 
   * **Lo usual son todos los cambios de cuatro semanas desde 2019,** no los de la misma época: a fin de año el del medio fue de −1,3 a 2,3 según el departamento. Diciembre no sube siempre.
   * **No basta con contar alimentos, hay que pesarlos.** En Apurímac entran 13 de 14 y la cuenta daba 1,9 %. El que falta es la papa, que no tuvo precio en uno de los dos meses: es 37 de cada 100 soles, y la semana anterior, con ella, daba 28.
     Si lo que entra pesa menos de 90 de cada 100 soles, no se dice. Pasó en 1 de cada 100 semanas.
+  * **Qué alimentos lo subieron más** (`alimentos`), solo donde subió más de lo usual: hasta tres, con los soles que agregó cada uno de cada 100 que costaba todo antes. En Piura, 18,0: papa 4,1, plátano 3,8 y cebolla 2,1; el resto lo pusieron los
+    demás. Es la misma cuenta partida por alimento, así que con todos da la cifra de arriba. No dice por qué subió cada uno.
   * **Por lo mismo, el pronóstico calla si hoy falta un alimento que pesa.** No se eligió mirando aciertos: un rango de lo básico sin la papa es el de otra cosa.
 * **En la página** es la lista `basicos` ([contrato.md](contrato.md), K17). La frase firmada la arma `costaria`, en `reglas-canasta.js`, sin decimales, para que nadie la escriba de otra manera. Un renglón con una probabilidad de
   pasar un corte no pasa la revisión. Vale hasta el martes que sigue; sin sello nuevo, el miércoles no hay cifra, y no se ve la vieja.

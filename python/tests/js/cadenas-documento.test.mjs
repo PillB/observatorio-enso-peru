@@ -1177,6 +1177,15 @@ test('lo que ya cambió lo básico lleva las cuatro semanas que terminan el día
   falla('K17', pon(ya, { ...mudo, cambio: null }), 'cuánto cambió ya');
 });
 
+test('los alimentos que más subieron lo básico van de uno a tres, en soles y de más a menos, y solo donde subió más de lo usual', () => {
+  const ya = { desde: '2026-11-23', hasta: '2026-12-20', pct: 18, usual: [-3.4, 4.5] }, pon = (alimentos, y = {}) => (d) => { d.basicos = [{ ...PIURA, yaCambio: { ...ya, ...y, alimentos } }]; };
+  const [papa, platano, cebolla] = [['papa', 9.1], ['plátano', 4], ['cebolla', 4]].map(([nombre, soles]) => ({ nombre, soles }));
+  for (const bien of [[papa, platano, cebolla], [{ ...papa, soles: 17.9 }], [{ ...papa, soles: 12 }, { ...platano, soles: 9 }]]) assert.doesNotThrow(con(pon(bien)));
+  const malas = [[], 'ajo', [papa, platano, { ...cebolla, soles: '4' }], [papa, platano, cebolla, { nombre: 'yuca', soles: 1 }], [platano, papa, cebolla], [papa, platano, { nombre: 'yuca', soles: 0 }], [papa, platano, { nombre: 'yuca', soles: null }], [papa, platano, { nombre: '', soles: 1 }], [papa, platano, { ...cebolla, por: 'la lluvia' }], [papa, platano]];
+  for (const x of malas) falla('K17', pon(x), 'nombra los alimentos');
+  for (const y of [{ pct: 4.5 }, { pct: -2 }]) falla('K17', pon([papa, platano, cebolla], y), 'nombra los alimentos');
+});
+
 test('la frase de lo básico da el rango de 8 de cada 10, y si queda todo de un lado del cero, el de 9', () => {
   const dice = (p10, p90, nombre = 'Piura', p05 = p10 - 2, p95 = p90 + 2) => costaria({ nombre, cambio: { ...PIURA.cambio, p05, p10, p90, p95 } }).match(/^En (.+), comer lo básico costaría (.+) en las próximas cuatro semanas que en las cuatro que terminaron\.$/).slice(1);
   assert.deepEqual(dice(-2.1, 8.9), ['Piura', 'de 2 % menos a 9 % más']);

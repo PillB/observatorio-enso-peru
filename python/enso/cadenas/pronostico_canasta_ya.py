@@ -20,6 +20,8 @@ from .pronostico_panel import Vista
 PESAN = 0.9
 #: Lo usual: entre qué cifras cayeron 8 de cada 10 de estos mismos cambios. Con menos de dos años no se dice.
 USUAL, SEMANAS = (0.1, 0.9), 104
+#: Cuántos alimentos se nombran como mucho: los que más lo subieron.
+SE_NOMBRAN = 3
 NOMBRES = {"aceite": "el aceite", "ajo": "el ajo", "arroz": "el arroz", "azucar": "el azúcar", "camote": "el camote", "carne-de-res": "la carne de res", "cebolla": "la cebolla",
            "choclo": "el choclo", "fideos": "los fideos", "huevos": "los huevos", "leche": "la leche", "lenteja": "la lenteja", "limon": "el limón", "papa": "la papa",
            "platano": "el plátano", "pollo": "el pollo", "tomate": "el tomate", "yuca": "la yuca", "zanahoria": "la zanahoria", "zapallo": "el zapallo"}
@@ -33,6 +35,7 @@ class Mes(NamedTuple):
     hay: np.ndarray
     con_los_dos: np.ndarray
     cuesta: np.ndarray
+    suma: np.ndarray  # (alimento): de cada 100 soles de las cuatro semanas de antes, cuántos agregó en las que terminaron
 
 
 def _ultimo(x: np.ndarray) -> np.ndarray:
@@ -47,7 +50,9 @@ def _mes(vista: Vista, departamento: str) -> Mes:
     mes = canasta.del_mes(canasta._por_ciudad(vista, departamento, alimentos, canasta._semanal))
     antes = canasta._antes(mes, canasta.MES)
     hay, antes_hay = np.isfinite(mes), np.isfinite(antes)
-    return Mes(alimentos, 100 * np.expm1(canasta.cambio(antes, mes, pesan)), hay.any(0), (hay & antes_hay).any(0), _ultimo(canasta.del_medio(mes)) * pesan[:, None])
+    a, b, _ = (x[:, -1] for x in canasta.cada_uno(antes, mes, pesan))
+    return Mes(alimentos, 100 * np.expm1(canasta.cambio(antes, mes, pesan)), hay.any(0), (hay & antes_hay).any(0), _ultimo(canasta.del_medio(mes)) * pesan[:, None],
+               100 * (b - a) / max(a.sum(), 1e-9))
 
 
 def _parte(entran: np.ndarray, cuesta: np.ndarray) -> np.ndarray:
@@ -66,12 +71,20 @@ def lo_que_falta(vista: Vista, departamento: str) -> str:
     return f"en el último mes no hay precio {nombre}, que es {100 * sin.max() / np.nansum(m.cuesta[:, -1]):.0f} de cada 100 soles de lo básico"
 
 
+def _los_que_mas(m: Mes) -> list[dict]:
+    """Los que más lo subieron, de más a menos, en soles de cada 100. Es una suma y no una causa: con los que bajaron da ``pct``."""
+    soles = [(round(float(m.suma[k]), 1), m.alimentos[k]) for k in np.argsort(-m.suma, kind="stable")[:SE_NOMBRAN]]
+    return [{"nombre": NOMBRES[a].split(" ", 1)[1], "soles": s} for s, a in soles if s > 0]
+
+
 def ya_cambio(vista: Vista, departamento: str) -> Optional[dict]:
-    """``pct``, y entre qué cifras (``usual``) cayeron 8 de cada 10 de esos cambios desde 2019, sin los que comparten semanas con este. Nada si faltan alimentos que pesan."""
+    """``pct``, y entre qué cifras (``usual``) cayeron 8 de cada 10 de esos cambios desde 2019, sin los que comparten semanas con este. Nada si faltan alimentos que pesan. Si subió
+    más de lo usual, también qué alimentos lo subieron más (``alimentos``)."""
     m = _mes(vista, departamento)
     pct = np.where(_parte(m.con_los_dos, m.cuesta) >= PESAN, m.pct, np.nan)
     antes = pct[:-canasta.MES]
     antes = antes[np.isfinite(antes)]
     if len(antes) < SEMANAS or not np.isfinite(pct[-1]):
         return None
-    return {"pct": round(float(pct[-1]), 1), "usual": [round(float(x), 1) for x in np.quantile(antes, USUAL)]}
+    dice = {"pct": round(float(pct[-1]), 1), "usual": [round(float(x), 1) for x in np.quantile(antes, USUAL)]}
+    return {**dice, "alimentos": _los_que_mas(m)} if dice["pct"] > max(dice["usual"][1], 0) else dice
