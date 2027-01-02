@@ -129,12 +129,6 @@ const loParcial = (c) => (c.parcial ? `Falta un dato: el color podría ${soloSub
 const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const frase = (...partes) => partes.filter(Boolean).map((p) => `${mayuscula(p.replace(/\.$/, ''))}.`).join(' ');
 const enLista = (titulo, l) => (l.length ? [[titulo, frase(l.join('; '))]] : []);
-/** Seis precios que faltan son una sola fuente caída: nombrarlos uno por uno llenaba la explicación. */
-const DE_PRECIO = /al por mayor en Lima/;
-function agrupa(l) {
-  const precios = l.filter((x) => DE_PRECIO.test(x));
-  return precios.length > 1 ? [...l.filter((x) => !DE_PRECIO.test(x)), `precios al por mayor de ${precios.length} alimentos en Lima`] : l;
-}
 /** De quién son los colores que no pone una institución, una sola vez: repetirlo en cada indicador alargaba la explicación. */
 function deQuienes({ cuentan }) {
   const reglas = [...new Set(cuentan.map((x) => x.regla).filter(Boolean))], hay = cuentan.some((x) => x.oficial);
@@ -149,6 +143,6 @@ export function explicaNivel(titulo, c, cuando, ahora) {
   return {
     titulo: `${titulo}: ${c.palabra.toLowerCase()}${c.mandan.length && sonVarios(c) ? `, ${cuantosMandan(c).cuantos} ${cuantosMandan(c).color}` : ''}`,
     lineas: [['Cómo se calcula', frase(c.mandan.length ? loParcial(c) : porQueSin(c), ...reglaDe(c))], ...division(c), ...enLista('Ojo', [loTapado(c)].filter(Boolean)), ...c.mandan.map(manda), ...c.cuentan.filter((x) => !c.mandan.includes(x)).map(otro),
-      ...enLista('No cuentan: usted les puso 0', c.fuera.map((x) => (x.rango === null ? `${nombre(x)}${x.motivo === 'dato' ? ' (sin dato)' : ''}` : `${nombre(x)} (${palabraDe(x).toLowerCase()})`))), ...enLista('Falta el dato, y no cuenta como verde', agrupa(c.falta)), ...enLista('Sin color: no tienen un nivel de alerta', c.sinCorte), ...deQuienes(c)],
+      ...enLista('No cuentan: usted les puso 0', c.fuera.map((x) => (x.rango === null ? `${nombre(x)}${x.motivo === 'dato' ? ' (sin dato)' : ''}` : `${nombre(x)} (${palabraDe(x).toLowerCase()})`))), ...enLista('Falta el dato, y no cuenta como verde', c.falta), ...enLista('Sin color: no tienen un nivel de alerta', c.sinCorte), ...deQuienes(c)],
   };
 }

@@ -10,7 +10,7 @@ import { delMes, dice, esDelMes } from './alimentos-periodos.js';
 import { cambio, comparar, deCuando, fuente, motivoDe, SIN } from './alimentos-ficha.js';
 import { idsPuestos, numerosEn } from './alimentos-generales.js';
 import { alimentos, ast, envase } from './alimentos-tabla.js';
-import { capa, conjuntoDe, conRango, COSTO, CRITICO, cuesta, deCuanto, deQuienDepende, diaDe, DICHO, enConjunto, enCuantos, laVista, lista, lugar, MEDIDAS, medioDe, motivo, nivelConjunto, NOMBRE_COSTO, pct, porCiudad, precio, primeros, sinColor, sinCosto, soles, titulo, TONO_CONJUNTO, ultimoPrecio, vigente, VIGILA, vistaDe, vistas } from './alimentos-modelo.js';
+import { capa, conjuntoDe, conRango, COSTO, CRITICO, cuesta, deCuanto, diaDe, DICHO, enConjunto, laVista, lista, lugar, MEDIDAS, medioDe, motivo, nivelConjunto, NOMBRE_COSTO, pct, porCiudad, precio, primeros, sinColor, soles, titulo, TONO_CONJUNTO, ultimoPrecio, vigente, VIGILA, vistaDe, vistas } from './alimentos-modelo.js';
 import { enMapa, enSuDepto, leyendaSenales } from './alimentos-senales.js';
 
 // --- Variaciones críticas -------------------------------------------------------------------------------------------------
@@ -28,14 +28,10 @@ function enLugar(c, doc) {
 }
 const delDia = (doc, codigo) => { const dia = ultimoPrecio(doc.departamentos.find((x) => x.codigo === codigo)); return dia && ` En ${DEP_NAMES[codigo]}, ${dia}.`; };
 const paso = (c, doc) => html`De ${soles(c.de)} a ${soles(c.a)} por kilo, ${esDelMes(doc) ? `promedio de lo reportado ${dice(doc).ahora} ${dice(doc).frente}` : dice(doc).frente}`;
-const encarece = (x) => (x.empuja.length ? ` Mayor incidencia en el alza: ${lista(x.empuja.slice(0, 2).map(([n, v]) => `${n.toLowerCase()} (${pct(v)})`))}.` : '');
-/** Si ninguno llega, se dice, con el que más se acerca. */
+/** Solo el titular y la cifra: cuáles son y qué los explica va en la «i», y los que no tienen dato, en el mapa y arriba. Si ninguno llega, se dice, con el que más se acerca. */
 function enTotal(doc) {
-  const l = enConjunto(doc), de = (n) => l.filter(([, x]) => nivelConjunto(x) === n).map(([departamento, x]) => ({ departamento, cambio: x.cambio })), criticos = de(2), vigilancia = de(1), juntos = primeros(doc), [[, x]] = juntos, resto = criticos.slice(juntos.length);
-  const cuantos = ['ningún departamento', 'un departamento'][criticos.length] ?? `${criticos.length} departamentos`, callados = sinCosto(doc);
-  const tambien = resto.length ? html` También en nivel crítico, desde ${CRITICO}\u00a0%: ${nombres(COSTO, resto)}.` : ` Nivel crítico: desde ${CRITICO}\u00a0%.`;
-  const vigila = vigilancia.length > 4 ? `otros ${vigilancia.length}, en el mapa` : nombres(COSTO, vigilancia);
-  return [html`${NOMBRE_COSTO}: ${cuantos} en nivel crítico. ${esDelMes(doc) ? 'Mayor variación mensual' : `Mayor ${dice(doc).variacion}`}: ${nombres(COSTO, juntos.map(([departamento]) => ({ departamento })), false)}`, html`${juntos.length > 1 ? '' : `${cuesta(x, dice(doc))}.${encarece(x)}`}${tambien} ${deQuienDepende(doc)}${vigilancia.length ? html` En vigilancia, desde ${VIGILA}\u00a0%: ${vigila}.` : ''}${callados.length ? html` <b>Son ${enCuantos(doc)} departamentos con dato. Sin precio suficiente: ${lista(callados)}.</b>` : ''}`];
+  const criticos = enConjunto(doc).filter(([, x]) => nivelConjunto(x) === 2).length, cuantos = ['ningún departamento', 'un departamento'][criticos] ?? `${criticos} departamentos`;
+  return [html`${NOMBRE_COSTO}: ${cuantos} en nivel crítico. ${esDelMes(doc) ? 'Mayor variación mensual' : `Mayor ${dice(doc).variacion}`}: ${nombres(COSTO, primeros(doc).map(([departamento]) => ({ departamento })), false)}`, ''];
 }
 /** Lo que casi todos comen, sube y además llega menos a Lima; y lo básico que una ciudad dejó de reportar. */
 const callan = (l, doc) => (l.length ? `Alimentos básicos sin precio reportado ${dice(doc).ahora}: ${lista(l.map((x) => `${lista(x.alimentos.map((n) => n.toLowerCase()))} en ${x.ciudad || DEP_NAMES[x.departamento]}`))}.` : '');
@@ -59,7 +55,7 @@ const LUGAR = { conjunto: 'Costo de alimentos básicos', riesgo: 'Alimento bási
 
 function critica(c, doc) {
   const [que, nota] = DICE[c.tipo](c, doc);
-  return html`<li class="tb-tema ali-critica"><h3>${que} <button type="button" class="tb-i" data-explica="alimentos:${c.id}" aria-label="Nota: cómo leer la cifra">i</button></h3><b class="ali-cifra">${cambio(c.cambio, c.tipo === 'envio' ? -1 : 1)}</b><p><span data-desde="2">${nota}</span> ${motivoDe(c)}</p></li>`;
+  return html`<li class="tb-tema ali-critica"><h3>${que} <button type="button" class="tb-i" data-explica="alimentos:${c.id}" aria-label="Nota: cómo leer la cifra">i</button></h3><b class="ali-cifra">${cambio(c.cambio, c.tipo === 'envio' ? -1 : 1)}</b>${nota ? html`<p><span data-desde="2">${nota}</span> ${motivoDe(c)}</p>` : ''}</li>`;
 }
 /** Plegada, la tira dice en una sola línea quién está crítico: con ocho departamentos no cabría uno por línea. */
 function loCritico(doc) {

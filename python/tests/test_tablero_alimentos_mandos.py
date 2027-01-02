@@ -20,7 +20,7 @@ from test_tablero_publico_alimentos import EL_30, LISTA, MAPA, TARJETAS, pagina 
 
 PER = json.loads((ROOT / "public/assets/tablero/alimentos/periodos.json").read_text(encoding="utf-8"))
 GEN = json.loads((ROOT / "public/assets/tablero/alimentos/generales.json").read_text(encoding="utf-8"))
-NOMBRES = {"temporada": "Desde el 1 nov", "mes": "Último mes", "semana": "Última semana", "hoy": "Hoy"}
+NOMBRES = {"temporada": "Total", "mes": "Último mes", "semana": "Última semana", "hoy": "Hoy"}
 FRANJA, TAMANOS = ".ali-generales .ali-numeros", [(1920, 1080), (1366, 768), (1366, 600), (820, 1180), (390, 844)]
 
 

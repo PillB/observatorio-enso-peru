@@ -11,7 +11,7 @@ const { CAPAS, deCoinciden, enDistrito, leeCapas, provinciasDe, ranking, TEMAS_C
 const { giro, mismoDia, sinSubir, todaviaSube } = await import(new URL('cifras.js', JS));
 const { colorDe } = await import(new URL('color-tema.js', JS));
 const { porQueSigue } = await import(new URL('disposicion.js', JS));
-const { conNumeros } = await import(new URL('elegidos.js', JS));
+const { conNumeros, idsDe, opciones } = await import(new URL('elegidos.js', JS));
 const { gravedadDe } = await import(new URL('gravedad.js', JS));
 const { nivelTema, rumboDelTema } = await import(new URL('nivel-tema.js', JS));
 const { conSemaforo } = await import(new URL('semaforo.js', JS));
@@ -146,32 +146,28 @@ test('la electricidad entra como un número más de «Servicios esenciales», co
   assert.deepEqual([deptos.size, deptos.get('01').dice, deptos.get('14').dice], [25, 'ningún corte registrado en 24 horas', '5 cortes registrados en 24 horas']);
 });
 
+/** Un número que se lee en un renglón. Hoy ningún tema trae uno de fábrica; la tarjeta los sigue sabiendo poner. */
+const EN_RENGLON = { id: 'uno', de: 'agua', que: 'un dato', linea: 'Uno', breve: '', grande: '5', hay: true, extra: '', certeza: 'ocurre', rango: null };
 test('la media fila que deja una cifra sola lleva los datos de un renglón; sin media fila, van debajo', () => {
-  const de = (...l) => String(tarjeta(cincoTemas(filas(...l)).find((y) => y.id === 'servicios'), AHORA));
+  const de = (...l) => { const t = cincoTemas(filas(...l)).find((y) => y.id === 'servicios'); return String(tarjeta({ ...t, numeros: [...t.numeros, EN_RENGLON] }, AHORA)); };
   const agua = ind('agua-cortes', 'PE', 'agua', { valor: 20 }), vias = ind('vias-cerradas', 'PE', 'transporte', { valor: 15 });
-  const papa = ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/' });
   const cifras = (h) => (h.match(/data-kpi="/g) || []).length;
-  const con = de(agua, vias, cortesLuz('PE', 8), papa), sin = de(agua, vias, papa);
+  const con = de(agua, vias, cortesLuz('PE', 8)), sin = de(agua, vias);
   assert.deepEqual([cifras(con), cifras(sin)], [3, 2]);
   assert.ok(con.includes('tb-al-lado') && con.indexOf('tb-al-lado') < con.indexOf('tb-renglones'));
   assert.ok(!sin.includes('tb-al-lado') && sin.indexOf('tb-en-linea') > sin.indexOf('tb-renglones'));
-  assert.deepEqual([con, sin].map((h) => h.match(/data-lista="papa"/g)?.length), [1, 1], 'no se pierde ni se repite');
+  assert.deepEqual([con, sin].map((h) => h.match(/data-lista="uno"/g)?.length), [1, 1], 'no se pierde ni se repite');
 });
 
 test('si los fallecidos cierran la tarjeta, los datos de un renglón van debajo y no se pierden', () => {
-  const l = filas(ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/' }), cortesLuz('PE', 8), ind('fallecidos-huaicos', 'PE', 'impacto', { valor: 90, nombre: 'Al menos: fallecidos por huaicos, en reportes del COEN desde el 24/12' }));
+  const l = filas(cortesLuz('PE', 8), ind('fallecidos-huaicos', 'PE', 'impacto', { valor: 90, nombre: 'Al menos: fallecidos por huaicos, en reportes del COEN desde el 24/12' }));
   const [servicios, huaicos] = ['servicios', 'huaicos'].map((id) => cincoTemas(l).find((y) => y.id === id)), muertes = huaicos.numeros.find((x) => x.renglon);
-  const luz = servicios.numeros.find((x) => x.id === 'luz'), papa = servicios.numeros.find((x) => x.id === 'papa');
-  for (const numeros of [[luz, muertes, papa], [luz, muertes, { ...luz, id: 'agua' }, papa]]) {
+  const luz = servicios.numeros.find((x) => x.id === 'luz');
+  for (const numeros of [[luz, muertes, EN_RENGLON], [luz, muertes, { ...luz, id: 'agua' }, EN_RENGLON]]) {
     const h = String(tarjeta({ ...servicios, numeros }, AHORA));
-    assert.equal(h.match(/data-lista="papa"/g)?.length, 1, `${numeros.length} números: ni se pierde ni se repite`);
-    assert.ok(!h.includes('tb-al-lado') && h.indexOf('data-lista="papa"') > h.indexOf('tb-renglones'), 'la fila de los fallecidos no es media fila');
+    assert.equal(h.match(/data-lista="uno"/g)?.length, 1, `${numeros.length} números: ni se pierde ni se repite`);
+    assert.ok(!h.includes('tb-al-lado') && h.indexOf('data-lista="uno"') > h.indexOf('tb-renglones'), 'la fila de los fallecidos no es media fila');
   }
-});
-
-test('un precio atrasado lleva el día de Lima, también si se leyó de noche', () => {
-  const papa = ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/', estado: 'atrasado', motivo: 'No llegó un dato más nuevo', datosHasta: '2026-12-25T03:00:00Z' });
-  assert.equal(tema('servicios', papa).numeros.find((n) => n.id === 'papa').breve, '(atrasado, 24 dic)'); // en Lima, las 22:00 del 24
 });
 
 test('si toda la lectura de luz falla, la emergencia de gas conserva sus lugares', () => {
@@ -619,11 +615,11 @@ test('las víctimas salen con «al menos», desde cuándo y dónde; el distrito 
 });
 
 const casas = (peligro, codigo, valor, dia) => ind(`viviendas-destruidas-${peligro}`, codigo, 'impacto', { valor, nombre: `Al menos: viviendas destruidas por x, en reportes del COEN ${dia}` });
-test('las viviendas destruidas van después de los desaparecidos, en su lugar y con el día de su reporte', () => {
+test('las viviendas destruidas no van en la tarjeta: están al abrir el número, en su lugar y con el día de su reporte', () => {
   const con = filas(reporte('fallecidos-huaicos', 'PE', 90), reporte('desaparecidos-huaicos', 'PE', 44), reporte('damnificados-huaicos', 'PE', 494), casas('huaicos', 'PE', 110, 'desde el 24/12'),
     reporte('fallecidos-huaicos', '210309', 64), casas('huaicos', '21', 19, 'del 28/12'), casas('huaicos', '210309', 19, 'del 28/12'), reporte('fallecidos-lluvias', 'PE', 2), casas('lluvias', 'PE', 1, 'desde el 24/12'));
   const extra = (t) => cincoTemas(con).find((x) => x.id === t).numeros.find((x) => x.victimas).extra;
-  assert.deepEqual([extra('huaicos'), extra('inundacion')], ['44 desaparecidos, 110 viviendas destruidas, 494 damnificados, al menos; COEN, desde el 24/12', '1 vivienda destruida, al menos; COEN, desde el 24/12']);
+  assert.deepEqual([extra('huaicos'), extra('inundacion')], ['44 desaparecidos, 494 damnificados, al menos; COEN, desde el 24/12', 'COEN, desde el 24/12']);
   assert.deepEqual(dondeDe({ id: 'victimas-huaicos' }, con).lugares.map((x) => [x.codigo, x.valor, x.que]), [['210309', 64, '64 fallecidos; 19 viviendas destruidas (28/12)']]);
   assert.doesNotMatch(dondeDe({ id: 'victimas-huaicos' }, con).nota, /También hay viviendas/);
 });
@@ -869,19 +865,27 @@ test('un tema leído a medias dice qué capa falta: un «0» de ríos no es calm
   assert.doesNotMatch(con.coinciden.nota, /lluvia/);
 });
 
-test('el kilo de papa sale en soles, con lo que cambió en 4 semanas y su color; si se atrasa, con su fecha; si no llegó, lo dice', () => {
-  const serie = (antes, ahora) => ({ desde: '2026-11-08', dias: 7, incompletos: 0, valores: [...Array(4).fill(antes), ...Array(4).fill(ahora)], haceUnAno: Array(8).fill(1) });
-  const papa = (mas) => ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/', serie: serie(2, 4.1), ...mas }), cambio = ind('precio-papa-cambio', '15', 'alimentos', { valor: 104.3, unidad: '%' });
-  const de = (...l) => { const f = filas(...l), t = conSemaforo(cincoTemas(f), f).find((x) => x.id === 'servicios'); return { x: t.numeros.find((n) => n.id === 'papa'), html: texto(tarjeta(t, AHORA)) }; };
-  const cara = de(papa(), cambio);
-  assert.equal(cara.x.semaforo.color, 'rojo');
-  assert.match(cara.html, /Papa\s*: S\/ 4,25 el kilo al por mayor en Lima, 104 % más que hace 4 semanas/);
-  assert.equal(de(papa({ serie: serie(4, 4.1) }), cambio).x.semaforo.color, 'ambar', 'cara, pero ya no sube: sigue cuatro veces sobre el año pasado');
-  assert.equal(de(papa({ serie: { ...serie(4, 4.1), haceUnAno: Array(8).fill(4) } })).x.semaforo.color, 'verde');
-  const vieja = de(papa({ estado: 'atrasado', motivo: 'El último boletín es el del 28/12' }), cambio);
-  assert.deepEqual([vieja.x.viejo, vieja.x.semaforo], [true, null]);
-  assert.match(vieja.html, /S\/ 4,25[^]*El último boletín es el del 28\/12/);
-  assert.match(de(cambio).html, /Papa\s*: s\/d No llegó su fuente/);
+const serieDe = (antes, ahora) => ({ desde: '2026-11-08', dias: 7, incompletos: 0, valores: [...Array(4).fill(antes), ...Array(4).fill(ahora)], haceUnAno: Array(8).fill(1) });
+const COMIDA = [ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/', serie: serieDe(2, 4.1) }), ind('precio-papa-cambio', '15', 'alimentos', { valor: 104.3, unidad: '%' }),
+  ind('mercado-total', '15', 'alimentos', { valor: 4494 }), ind('mercado-total-cambio', '15', 'alimentos', { valor: -40, unidad: '%', nombre: 'Ingreso al mercado mayorista frente a los cuatro lunes anteriores' })];
+const AGUA_Y_VIAS = [ind('agua-cortes', 'PE', 'agua', { valor: 2 }), ind('vias', 'PE', 'transporte', { valor: 1 }), cortesLuz('PE', 1)];
+test('«Servicios esenciales» no lleva alimentos: tienen su ventana, y ni su precio ni su ingreso le dan color', () => {
+  const de = (...l) => { const f = filas(...l); return conSemaforo(cincoTemas(f), f).find((t) => t.id === 'servicios'); }, con = de(...AGUA_Y_VIAS, ...COMIDA), sin = de(...AGUA_Y_VIAS);
+  assert.deepEqual(con.numeros.map((x) => x.id), ['agua', 'transporte', 'luz']);
+  assert.doesNotMatch(texto(tarjeta(con, AHORA)), /alimento|papa/i);
+  assert.deepEqual(con.color.mandan.map((x) => x.id), sin.color.mandan.map((x) => x.id));
+});
+
+test('un alimento no se ofrece en «Servicios esenciales», y el que alguien tenía guardado se quita y se dice', () => {
+  const f = filas(...AGUA_Y_VIAS, ...COMIDA), t = cincoTemas(f).find((x) => x.id === 'servicios'), son = opciones(t, f, []);
+  assert.deepEqual(son.filter((x) => /papa|precio|mercado|alimento/.test(x.id)), []);
+  assert.deepEqual(idsDe(t, son, ['agua', 'papa', 'precio-pollo']), { ids: ['agua'], perdidos: ['papa', 'precio-pollo'] });
+});
+
+test('que no lleguen los alimentos no deja incompletos los servicios, y que falte el agua sí', () => {
+  const sin = (...quita) => cincoTemas(filas(...AGUA_Y_VIAS, ...COMIDA).map((f) => (quita.includes(f.id) ? { ...f, chip: 'sin_dato', grupo: 'dato' } : f))).find((x) => x.id === 'servicios').falta;
+  assert.doesNotMatch(sin('alimentos'), /Alimentos/);
+  assert.match(sin('agua'), /Agua/);
 });
 
 // --- Lo que halló la auditoría de los indicadores del 29 de diciembre ---------------------------------------------------------

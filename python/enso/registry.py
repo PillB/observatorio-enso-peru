@@ -306,6 +306,17 @@ def _vias_entries() -> list[Entry]:
                  "la lista que carga su mapa; no trae fecha ni vía, y el detalle de cada evento no se pide porque trae nombres y correos"))]
 
 
+def _clinicas_entries() -> list[Entry]:
+    """Los recursos de salud que publica SUSALUD, con las camas de cada clínica. Su portal no responde fuera del Perú: igual que los mapas viales, lo
+    mide el recolector de allá y, cuando el sondeo lo confirma, lo baja cada noche sin que haya que actualizar ese equipo."""
+    from .tablero import ext_clinicas as C
+
+    return [Entry(id=f"susalud-recursos-{anio}", group="susalud", name=f"Recursos de salud por establecimiento, {anio}: consultorios, camas y personal",
+                  institution="SUSALUD", url=url, expect="html", method="html", kind="document-list", home=url, follow=dict(C.SIGUE),
+                  notes="una página por año y un archivo por mes: se toma el último, y lo lee enso.tablero.ext_clinicas")
+            for anio, url in C.PAGINAS.items()]
+
+
 #: Servidores con archivos de desastres pasados (pestaña «Memoria de desastres») que no responden fuera del Perú:
 #: se registran sin intérprete ni copia publicada para que el recolector del Perú los mida (``probe_targets``) y se
 #: sepa a cuáles conviene escribirles un script de cosecha (``tools/build_historico.py``). Se quitan cuando exista.
@@ -589,7 +600,7 @@ def build(reach: Optional[dict] = None, now: Optional[datetime] = None) -> dict:
     reach = load_reachability() if reach is None else reach
     ref = now or newest_at(reach)
     entries = _feed_entries() + _source_entries() + _report_entries() + _escenario_entries() + _sinpad_entries()
-    entries += _vias_entries() + _memoria_entries()
+    entries += _vias_entries() + _clinicas_entries() + _memoria_entries()
     known = {e.url for e in entries} | {u for e in entries for u in e.alt_urls}
     entries += _collector_entries(known)
     sources = []
