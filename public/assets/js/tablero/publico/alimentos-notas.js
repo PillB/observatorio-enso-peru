@@ -3,7 +3,7 @@
 import { DEP_NAMES } from '../../lib/departamentos.js';
 import { fmtNumber } from '../../lib/format.js';
 import { fechaConAno, fechaCorta } from '../tiempo.js';
-import { clave, conjuntoDe, CRITICO, deCuanto, DICHO, lista, nivelConjunto, NOMBRE_COSTO, pct, primeros, soles, VIGILA } from './alimentos-modelo.js';
+import { clave, conjuntoDe, CRITICO, deCuanto, deQuienDepende, DICHO, enConjunto, enCuantos, lista, nivelConjunto, NOMBRE_COSTO, pct, primeros, soles, VIGILA } from './alimentos-modelo.js';
 import { dice, esDelMes } from './alimentos-periodos.js';
 
 const PROPIO = 'Criterio del equipo, no un nivel oficial.';
@@ -24,11 +24,17 @@ function explica(x, antes) {
   const [n, , s] = x.empuja[0];
   return `${n}: ${conDecimo(s)} de los ${conDecimo(x.mas)} de aumento. Sin esa alza, el costo habría variado ${pct(100 * (x.mas - s) / antes)} en lugar de ${pct(x.cambio)}.`;
 }
+/** Los críticos uno por uno y de qué alimento dependen: la tarjeta solo dice cuántos son. */
+function criticos(doc) {
+  const l = enConjunto(doc).filter(([, x]) => nivelConjunto(x) === 2);
+  return si(l.length, 'En nivel crítico', () => `${enCuantos(doc)} departamentos con dato: ${lista(l.map(([k, x]) => `${DEP_NAMES[k]} (${pct(x.cambio)})`))}. ${deQuienDepende(doc)}`);
+}
 function costo(doc) {
   const [[codigo, x]] = primeros(doc), kilos = Object.entries(x.kilos).sort((a, b) => b[1] - a[1]), antes = x.costo - x.mas;
   return { titulo: `${NOMBRE_COSTO}, ${DEP_NAMES[codigo]}`, lineas: [
     ['Cómo leerlo', `Comprar los mismos alimentos costó ${enteros(antes)} por persona ${esDelMes(doc) ? `en ${dice(doc).antes}` : 'en los días con que se compara'} y ${enteros(x.costo)} ${dice(doc).ahora}. Para un hogar de cuatro personas, la diferencia es de ${enteros(4 * x.mas)} ${x.mas < 0 ? 'menos' : 'más'} al mes.`],
     ...si(x.mas > 0 && x.empuja.length, 'Qué lo explica', () => explica(x, antes)),
+    ...criticos(doc),
     ['Qué alimentos incluye', `Los de consumo habitual en ${DEP_NAMES[codigo]}, con sus kilos por persona al mes: ${lista(kilos.map(([n, k]) => `${n.toLowerCase()} ${fmtNumber(k / 12, 1)}`))}.`],
     ['Por qué importa', 'Las familias dejan de comprar poco de estos alimentos aunque suban, así que gastan más. Referencia: en Lima, si la papa sube 10 %, su consumo baja cerca de 2 % (Ministerio de Agricultura, Nota Técnica 2 de 2018).'],
     ['Qué hacer según el nivel', `Crítico, ${CRITICO} % o más en un mes: revisar qué alimento explica el alza y su abastecimiento. En vigilancia, de ${VIGILA} a ${CRITICO} %: seguir la evolución. El Programa Mundial de Alimentos llama «alta» a un alza de 10 % en una canasta; el corte de ${VIGILA} % es del equipo.`],

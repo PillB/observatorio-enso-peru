@@ -28,14 +28,10 @@ export const HECHOS = {
   'emergencias-lluvias': { medida: 'emergencias-lluvias', cual: 'nuevos', uno: { que: 'emergencia por lluvias o inundaciones, al menos', corto: 'emergencia por lluvias o inundación', nota: 'al menos', lejos: 'evento, al menos' }, que: 'emergencias por lluvias o inundaciones, al menos', corto: 'emergencias por lluvias o inundación', nota: 'al menos', lejos: 'eventos, al menos', dos: 'emergencias por lluvias', hoy: 'desde noviembre', ojo: OJO_COEN },
   'emergencias-huaicos': { medida: 'emergencias-huaicos', cual: 'nuevos', uno: { que: 'huaico o deslizamiento, al menos', corto: 'huaico o deslizamiento', nota: 'al menos', lejos: 'evento, al menos' }, que: 'huaicos y deslizamientos, al menos', corto: 'huaicos y deslizamientos', nota: 'al menos', lejos: 'eventos, al menos', hoy: 'desde noviembre', ojo: OJO_COEN },
 };
-/** Un número que hoy es una comparación, y en un periodo se mira con la cantidad. */
-const OTRA_MEDIDA = { alimentos: 'mercado-total' };
 /** Cómo se llama en un periodo lo que se promedia o lo que ya no es de una semana. */
 const NOMBRE = {
   camas: { que: 'camas libres, en promedio', corto: 'camas libres', nota: 'prom.' }, uviclin: { que: 'camas libres para dengue, en promedio', corto: 'camas libres para dengue', nota: 'prom.' }, 'camas-dengue': { que: 'camas con dengue, en promedio', corto: 'camas con dengue', nota: 'prom.' },
-  alimentos: { que: 'de alimentos al día en el mercado mayorista de Lima, en promedio', corto: 'al día, en promedio', lejos: 'de alimentos al día', unidad: ' t' },
   medicinas: { que: 'lugares con falta de medicinas', nota: 'Contraloría' },
-  papa: { que: 'el kilo de papa al por mayor en Lima, en promedio', corto: 'el kilo, en promedio' },
 };
 const nombreDe = (x) => NOMBRE[x.id] || { que: x.que.replace(/ en una semana$| en el año$| en 30 días$/, '') };
 
@@ -63,7 +59,7 @@ export function cambioDe(m, tramo, p, minimo) {
   return { delta, pct: enPuntos ? delta : t.valor ?? null, unidad: enPuntos ? ' puntos' : ' %', texto: `${signo(delta)}${cantidad(m, delta)}${pct} ${contraQue(tramo, p)}${tramo.sube ? `, al ${fechaCorta(tramo.completo)}` : ''}${sinEsaFalla(tramo)}` };
 }
 /** Subir es peor, salvo en las camas libres. */
-const subirEsPeor = (x, m) => !(m.mejora || ['camas', 'uviclin', 'alimentos'].includes(x.id));
+const subirEsPeor = (x, m) => !(m.mejora || ['camas', 'uviclin'].includes(x.id));
 
 /** Las muertes de una enfermedad en el periodo, si su sala las da por semana; si no, las del año, que ya dicen «en 2026». */
 function fallecidosEn(x, filas, p) {
@@ -131,7 +127,7 @@ function hastaHoy(x, m, tramo, filas, p) {
 }
 /** {medida, su cuenta en el periodo, sus nombres}, o ``null`` si el número no se suma ni se promedia. */
 function cuentaDe(x, filas, p) {
-  const h = hechoDe(x), m = medidaDe(h?.medida || OTRA_MEDIDA[x.id] || medidaDelNumero(x)), i = m && indicadorDe(m, m.sitio || 'PE', filas);
+  const h = hechoDe(x), m = medidaDe(h?.medida || medidaDelNumero(x)), i = m && indicadorDe(m, m.sitio || 'PE', filas);
   if (!i || x.formula) return null;
   const cuenta = h ? deHechos(h, m, i, p) : { m: enPeriodo(m), tramo: hastaHoy(x, m, tramoEn(m, i, filas, p.id), filas, p), nombre: conMinimo(nombreDe(x), tramoEn(m, i, filas, p.id)) };
   return cuenta.tramo.falta ? null : { ...cuenta, i };
@@ -140,7 +136,7 @@ function cuentaDe(x, filas, p) {
 function loDeHoy(x, { h, m, tramo }) {
   if (!x.hay || x.viejo || !(h || tramo.promedio)) return '';
   if (h) return `${x.grande} ${h.hoy}`;
-  return m.tipo === 'precio' || x.id === 'alimentos' ? '' : `${x.elegido ? 'promedio; ' : ''}ahora ${x.grande}`;
+  return m.tipo === 'precio' ? '' : `${x.elegido ? 'promedio; ' : ''}ahora ${x.grande}`;
 }
 /** Un total, o un promedio con la precisión de su medida: las camas no se dan con decimales. */
 export const cifraEn = (m, { promedio, valor }) => (promedio ? cifraDe(m, m.tipo === 'conteo' ? Math.round(valor) : valor) : fmtNumber(valor));
