@@ -1,0 +1,60 @@
+# El examen del radar a 2 horas, en GitHub y sin la Mac: trae de Google Drive los paquetes de unos días y corre tools/radar_examen.
+#
+# Solo a pedido. Lee con una clave que no puede subir ni cambiar nada (docs/drive.md). Las imágenes son del SENAMHI y este repositorio es público:
+# quedan en la máquina de la corrida, que se borra al terminar, y lo que se imprime son cuentas.
+name: radar-desde-drive
+
+on:
+  workflow_dispatch:
+    inputs:
+      radar:
+        description: 'qué radar'
+        type: choice
+        options: [PIU, ICA, LIM]
+        default: PIU
+      dias:
+        description: 'cuántos días'
+        type: string
+        default: '31'
+      hasta:
+        description: 'hasta qué día, AAAA-MM-DD (vacío: ayer)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radar-desde-drive
+  cancel-in-progress: false
+
+jobs:
+  examen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -q -r python/requirements-tormentas.txt
+      # Lo que se escribe a mano llega como variable y no dentro de la orden.
+      - name: Traer los paquetes y examinar
+        working-directory: python
+        shell: bash  # con esto una falla antes de «| tee» corta la corrida; sin decirlo, no
+        env:
+          ENSO_DRIVE_URL: ${{ secrets.ENSO_DRIVE_URL }}
+          ENSO_DRIVE_CLAVE_LEE: ${{ secrets.ENSO_DRIVE_CLAVE_LEE }}
+          RADAR: ${{ inputs.radar }}
+          DIAS: ${{ inputs.dias }}
+          HASTA: ${{ inputs.hasta }}
+        run: |
+          hasta="$(date -u -d "${HASTA:-yesterday}" +%F)"
+          desde="$(date -u -d "$hasta - $DIAS days" +%F)"
+          python tools/radar_drive.py "$RUNNER_TEMP/radar" "$RADAR" "$desde" "$hasta" | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m tools.radar_examen juzga --archivo "$RUNNER_TEMP/radar" --radar "$RADAR" --dias "$DIAS" --hasta "$hasta" > "$RUNNER_TEMP/examen.json"
+          { echo '```json'; cat "$RUNNER_TEMP/examen.json"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"

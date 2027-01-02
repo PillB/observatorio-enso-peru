@@ -454,7 +454,7 @@
     <text class="ar-chip-t" x="489.7" y="1203" font-size="10">arboles.py</text>
   </g>
   <g class="ar-node-g" id="a17-n-radar" data-node="radar">
-    <title>Archivo de radar: otro programa. Guarda esas imágenes en una computadora en el Perú: una por media hora, y todas cuando llueve. Hasta 5 GB; lo viejo puede pasar a un disco externo. No sube ninguna imagen. Sirven para el radar a 2 horas y para medir si el radar mejora el pronóstico de 6 horas. Tecnología: radar_senamhi.py, radar_archivo.py, launchd.</title>
+    <title>Archivo de radar: otro programa. Guarda esas imágenes en una computadora en el Perú: una por media hora, y todas cuando llueve. Hasta 5 GB; lo viejo puede pasar a un disco externo o al Google Drive de la persona. No publica ninguna imagen. Sirven para el radar a 2 horas y para medir si el radar mejora el pronóstico de 6 horas. Tecnología: radar_senamhi.py, radar_archivo.py, launchd.</title>
     <rect class="ar-node ar-g-channels" x="402" y="1249" width="280" height="212.3" rx="8"/>
     <rect class="ar-f-channels" x="402" y="1257" width="4" height="196.3" rx="2"/>
     <rect class="ar-tile ar-f-channels" x="414" y="1259" width="30" height="30" rx="7"/>
@@ -464,10 +464,10 @@
     <text class="ar-s" x="414" y="1310.5" font-size="11">Guarda esas imágenes en una computadora</text>
     <text class="ar-s" x="414" y="1325.6" font-size="11">en el Perú: una por media hora, y todas</text>
     <text class="ar-s" x="414" y="1340.8" font-size="11">cuando llueve. Hasta 5 GB; lo viejo puede</text>
-    <text class="ar-s" x="414" y="1356" font-size="11">pasar a un disco externo. No sube ninguna</text>
-    <text class="ar-s" x="414" y="1371.2" font-size="11">imagen. Sirven para el radar a 2 horas y para</text>
-    <text class="ar-s" x="414" y="1386.4" font-size="11">medir si el radar mejora el pronóstico de 6</text>
-    <text class="ar-s" x="414" y="1401.5" font-size="11">horas.</text>
+    <text class="ar-s" x="414" y="1356" font-size="11">pasar a un disco externo o al Google Drive de</text>
+    <text class="ar-s" x="414" y="1371.2" font-size="11">la persona. No publica ninguna imagen.</text>
+    <text class="ar-s" x="414" y="1386.4" font-size="11">Sirven para el radar a 2 horas y para medir si</text>
+    <text class="ar-s" x="414" y="1401.5" font-size="11">el radar mejora el pronóstico de 6 horas.</text>
     <rect class="ar-chip" x="414" y="1411.3" width="102" height="17" rx="8.5"/>
     <text class="ar-chip-t" x="420" y="1423.3" font-size="10">radar_senamhi.py</text>
     <rect class="ar-chip" x="521" y="1411.3" width="96.2" height="17" rx="8.5"/>

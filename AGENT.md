@@ -24,7 +24,7 @@ For every feature and every decision:
 4. **State every trade-off** in the PR description and, if it lasts, in `docs/`. A trade-off that is absorbed
    silently is a bug report waiting to be written.
 
-The owner's words, kept as the rule (November 2026; repeated on 28 December 2026 with the last three lines, and again on 29, 30 and 31 December):
+The owner's words, kept as the rule (November 2026; repeated on 28 December 2026 with the last three lines, and again on 29, 30 and 31 December and 1 January 2027):
 
 > Are all features perfect and prod ready? For every feature and for every decision, research online and ask what
 > the best expert in that field would do (supported by evidence or preponderance of research or authoritative
@@ -410,6 +410,7 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
 | 30 Dec 2026: the draft food page named eight critical departments and not the six without prices; a card said every city was reporting, while three departments had been silent for a month. With one food renamed in the data file, or a figure a hundred times smaller, nothing changed on screen | The page checked that each field was there, not that the figures agreed with each other. A note about the silent places existed, folded under the map | A count of what is bad says out of how many, and names the ones without data, in the same sentence. A figure that can be computed again from the numbers beside it is computed again on loading, and the page says which one does not match. Simulate the change in the file before the reader exists |
 | 31 Dec 2026: 26 pull requests were open and each was green alone. Rehearsed together, 8 of 23 clashed, and nine trade-off numbers were taken twice, by three pairs of sessions that never saw each other | Every check compares one branch with `main`. The test for repeated numbers reads only what has already been joined, so it fails after the merge, on whoever comes next | `tools/ensayo_union.py` joins them in order without moving any branch, and names the files and the numbers (section 11) |
 | 31 Dec 2026: changing an indicator in Personalizar took its arrow away. The first fix passed its tests and gave no new arrow in «Desde el 1 nov», the period the page opens with (19 of 79 before and after) | The tests chose one indicator in one period, «Hoy» | A fix to what a person can choose is measured over every choice and every period, before and after, starting with the one the page opens with. Put the two counts in the round (`docs/rondas/2026-12-31-flechas-pronostico-segunda-vuelta.md`) |
+| 2 Jan 2027: the radar archive on the Mac deleted its oldest packages at 5 GB with no other copy, and "copy, read back, then delete" would have lost 156 of 360 packages in a simulated month had the chosen disk been a cloud-synced folder | The read-back was real but read the local cache; nobody asked which copy it was looking at | A copy counts as verified only when the place that will keep it answers for it, by hash and in a later run. Until then nothing local is deleted, not even at a size cap (`docs/drive.md`, `tests/test_radar_drive.py`) |
 
 ## 7. Fail verbose, with clear diagnostics
 

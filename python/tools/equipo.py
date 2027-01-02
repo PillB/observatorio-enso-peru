@@ -8,6 +8,7 @@ import faulthandler
 import json
 import os
 import plistlib
+import ssl
 import subprocess
 import sys
 import time
@@ -126,6 +127,18 @@ def del_disco(elegido: Optional[dict], aqui: int, alla: int = 0) -> str:
     except OSError as e:
         como = f"con problemas ({e})"
     return f"disco externo {como}: {f'{alla} paquetes allá y ' if alla else ''}{aqui} por pasar"
+
+
+def tls() -> ssl.SSLContext:
+    """Los certificados del sistema y, si está, certifi: el Python de python.org para macOS viene sin ninguno."""
+    contexto = ssl.create_default_context()
+    try:
+        import certifi
+        contexto.load_verify_locations(cafile=certifi.where())
+    except ImportError:
+        if sys.platform == "darwin" and Path("/etc/ssl/cert.pem").exists():
+            contexto.load_verify_locations(cafile="/etc/ssl/cert.pem")
+    return contexto
 
 
 # --- macOS ---------------------------------------------------------------------
