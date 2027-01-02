@@ -140,6 +140,22 @@ Es una cuenta, no un efecto. Enaho 2024, comida en casa y fuera, sin la de masco
 Lo demás es la comida fuera, 3,6 veces mayor, porque pesa 16,1 de cada 100 en el índice de precios y 9,1 en la encuesta.
 **Por qué la base es el doble, no lo sabemos.** No cuentan lo mismo, y una encuesta siempre pierde gasto; no encontramos una fuente que separe cuánto es de cada cosa en el Perú. La [nota del INEI](https://www.inei.gob.pe/media/cifras_de_pobreza/nota04.pdf) (sección 1.3) habla de las definiciones, sin una cifra.
 
+## ¿Y en el campo? También pierde la mayoría
+
+Si la comida sube 10 %, en la tienda y en la chacra, y todos compran y venden lo mismo. Es una cuenta, con la Enaho 2024; falta la revisión de Métodos y de Validación.
+
+| | Venden más comida de la que compran | Cambio, de cada 100 soles que pagan |
+|---|---|---|
+| Hogares del campo | 18 de cada 100 | −2,5 |
+| Hogares de ciudad | 2 de cada 100 | −4,3 |
+
+- Con 2022 y 2023 sale casi igual: 18 de cada 100, y −2,4 y −2,7.
+- La décima parte que más vende se lleva 66 de cada 100 soles de las ventas del campo.
+- **Si además pierden una quinta parte de la cosecha, −8,7.**
+- Para que el hogar promedio del campo no pierda, el precio en chacra tendría que subir 1,9 veces lo que sube en la tienda. De 2020 a 2024 subió cerca de 1,1 veces, y ninguno de trece cultivos llegó a 1,9.
+
+`Gap:` no ve los jornales, que pueden subir con la comida, ni las empresas. Tampoco el café ni el cacao, que tienen precio mundial.
+
 ## Qué lo haría falso
 
 1. El precio de tres meses después «mueve» los kilos de hoy.
