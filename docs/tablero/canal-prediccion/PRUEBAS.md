@@ -25,6 +25,6 @@ La regla de cada una se escribió antes de mirar. Todo se elige con semanas hast
 
 **Por qué se prueba esto.** Pasar solo el valor del medio de un modelo a otro deja un rango de 80 % que acierta entre 37 y 46 de cada 100; con cien caminos, entre 65 y 74 ([preprint de noviembre de 2026](https://arxiv.org/abs/2611.39397); energía y tiendas, no comida).
 
-**Descartado:** mapas de causas que aprende un programa ([en ríos, donde se sabe la verdad](https://arxiv.org/pdf/2610.13430), casi como lanzar una moneda), redes que aprenden el mapa, una sola red para todo, y entrenar para la decisión en vez del error.
+**Descartado:** mapas de causas que aprende un programa (en ríos, donde se sabe la verdad, varios sacan entre 0,50 y 0,65, y 0,50 es lanzar una moneda; un modelo lineal simple, 0,82, y una regla de sentido común, 0,79: [CausalRivers, 2025](https://arxiv.org/pdf/2503.17452)), redes que aprenden el mapa, una sola red para todo, y entrenar para la decisión en vez del error.
 
 **En espera:** aprendizaje automático doble, pesos aprendidos para juntar modelos, condicionar los caminos (necesita S2) y un modelo de varios mercados, solo para escenarios.
