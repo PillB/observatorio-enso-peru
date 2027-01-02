@@ -134,6 +134,9 @@ Es una cuenta, no un efecto. Enaho 2024, comida en casa y fuera, sin la de masco
 | Cuarto | 1 222 | 4,8 |
 | El más rico | 1 360 | 3,9 |
 
+**La frase, firmada por Validación:** «Si la comida sube 10 % y se compra lo mismo, el quinto más pobre pierde casi 6 de cada 100 soles que paga, y el más rico, casi 4.» Con el resumen del INEI le salió 5,7 y 3,9 (± 0,06).
+Siempre con «y se compra lo mismo». Nunca junto al alza de diciembre de 2026, que es de los mercados y no de lo que pagan las familias.
+
 **El total del país no se publica:** son S/ 11 mil millones con la encuesta y 27 con las cuentas nacionales. La parte que se va en comida de la casa sí coincide: 24,9 y 23,9 de cada 100 soles.
 
 **Por qué difieren tanto.** Casi todo viene de la base: el gasto total de las familias es 2,06 veces mayor en las cuentas nacionales (668 contra 324 mil millones). Con eso, la comida en casa sale 2,0 veces mayor.
