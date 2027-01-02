@@ -47,3 +47,15 @@ def test_lo_que_pasa_despues_no_cambia_el_rango_de_antes():
 
 def test_nada_de_2017_entra():
     assert max(n.origen + n.distancia for n in t.notas(_panel(), _centros("combustible", 12))) < pr.EXAMEN
+
+
+def test_el_arrastre_usa_los_meses_que_ya_pasaron():
+    estacion = np.tile(np.r_[np.full(6, 0.02), np.full(6, -0.01)], 10)
+    y = np.concatenate([[0.0], np.cumsum(estacion)])
+    salto = y.copy()
+    salto[-4:] += 0.1
+    def dice(v, h):
+        return pr.arrastre(v, t.DESDE, t.DESDE + len(v) - 1 + h)
+    assert dice(y, 3) == pytest.approx(100 * (np.exp(0.06) - 1), abs=0.01)
+    assert dice(salto, 3) > dice(y, 3) + 8
+    assert abs(dice(salto, 12) - dice(y, 12)) < 3

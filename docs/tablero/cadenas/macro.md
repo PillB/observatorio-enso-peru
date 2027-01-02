@@ -128,6 +128,47 @@ el dólar se quedan en su último valor: nadie les gana a doce meses con regular
 * **Al lado, sin decidir:** el sistema sin enlaces; con las teorías el doble de anchas; y sabiendo el petróleo que vino, que nunca se dice como acierto.
 * Se elige con 2005-2016. De 2017 en adelante no se abre aquí.
 
+**Lo que salió: por la regla pasan dos, y ninguno por unir los mercados.** 132 meses de origen, de 2005 a 2015. Cuánto menos pierde cada uno, en %:
+
+| | Combustible y comida | Solo combustible | Solo comida | Contra el arrastre, las dos |
+|---|---|---|---|---|
+| **Mitad sistema, mitad autorregresión** | **14,1 [1,8 a 26,3], pasa** | 8,7 | 19,5 | 5,3; p 0,13 |
+| **VAR con cuerda entre precios (VECM)** | **20,2 [2,3 a 38,1], pasa** | 20,6 | 19,8 | 12,2; p 0,05 |
+| Promedio de cuatro | 15,6 [−2,4 a 33,6] | 13,1 | 18,1 | 7,2 |
+| Sistema | 14,0 [−8,4 a 36,5] | 5,8 | 22,3 | 5,6 |
+| VAR bayesiano | −2,2 [−25,9 a 21,6] | −0,2 | −4,2 | −12,2 |
+| *Sistema sin enlaces* | *13,9* | *5,8* | *22,0* | |
+| *Sistema, sabiendo el petróleo y el mar que vinieron* | *25,1* | *16,0* | *34,2* | |
+
+* **Unir los mercados dio 0,1 punto.** Lo que sirve son buenas ecuaciones de cada mes, no que una responda a la otra. El sistema que corrige sus fallas da lo mismo que sin corregir: sus errores de un mes casi no se parecen al siguiente.
+* **La regla simple era floja.** A tres meses, nueve de los doce del cambio de un año ya pasaron, y la autorregresión no lo usa. Una regla que suma lo que ya pasó con lo de siempre en esos meses, el *arrastre*, le gana 9,4 % sin modelo ninguno. Se agregó después de ver los resultados y no
+  cambia lo que pasa, pero es la cifra honesta: queda un tercio de la ganancia de la mitad y seis décimos de la del VECM. Contra el arrastre solo la mitad en la comida llega al corte: 9,9 %, p 0,03.
+* **La ganancia es a tres y a seis meses.** A doce, la comida baja de 25 a 7 %, y el combustible del sistema pierde 3. El VECM es el único que sigue ganando ahí, en el combustible: 17 %.
+* **Con las teorías el doble de anchas** el sistema baja de 14,0 a 8,2 %: una parte viene de los estudios, que vieron algunos de estos años.
+* **La luz, aparte:** la mejor regla simple es repetir el último valor. El VAR bayesiano le gana 19,9 %, con un intervalo que cruza el cero. No pasa nadie.
+* Son las cifras de hoy. Las de precios no se corrigen; las de cosecha y PBI, sí.
+
+**Qué sigue:** la validación decide si se abre 2017-2026, una sola vez. Si la ganancia verdadera fuera dos tercios de la vista, el VECM pasaría 50 veces de 100 en combustible y la mitad 54 en comida. Nada de esto va a una pantalla.
+
+## Nueve modelos más nuevos para PBI, campo y comida
+
+Orígenes de 2005 a 2015, 132 meses. Cada pérdida se divide por la de la autorregresión; nueve candidatos, el promedio juzgado solo y los otros ocho juntos.
+
+| | Gana a la autorregresión, en % | Pasa |
+|---|---|---|
+| **Promedio de la autorregresión y los otros ocho** | **8,3 [−0,7 a 17,4], p 0,031** | **sí, justo en el corte** |
+| Por sectores | 1,7 [−0,4 a 3,9] | no |
+| Rango que cambia | 1,6 [−4,5 a 7,7] | no |
+| Chronos-2, que solo vio series inventadas | 0,6 [−19 a 20] | no |
+| Bosque | −2,0 [−14 a 10] | no |
+| VAR que vuelve a su promedio | −2,9 [−19 a 13] | no |
+| Regresión cresta | −3,0 [−7 a 2] | no |
+| Factores de 137 series | −7,1 [−25 a 11] | no |
+| TabPFN, que solo vio tablas inventadas | −16,0 [−36 a 4] | no |
+
+**Ningún modelo nuevo gana solo. Promediarlos sí,** como dice casi toda la literatura. Por serie, el promedio gana 12,6 % en el PBI, 3,8 en el campo y 8,6 en la comida. Contra el arrastre gana 10,5 % en las tres, pero **en la comida pierde 3,4:** ahí basta el arrastre. En 2013-16
+ya no gana (−0,6). Conocer el mar sumó 4 puntos a la cresta, que aun así pierde. Ninguna cifra de PBI de aquí va a una pantalla.
+
 ## ¿Ayuda mirar varios mercados a la vez?
 
 **No. Basta con un mercado a la vez.** 60 alimentos frescos del mayorista de Lima, de 2019 a 2025, por períodos de cuatro semanas. La regla se escribió antes y se escondió cada año por turno. Código: `mercados_juntos.py`.
@@ -250,6 +291,9 @@ python -m tools.cadenas_macro insumo CARPETA mip_basico_2007_corrientes_101_nac_
 python -m tools.cadenas_macro_anual baja CARPETA
 python -m tools.cadenas_macro_anual potencia CARPETA
 python -m tools.cadenas_macro_anual danios CARPETA
+python -m tools.cadenas_macro_concurso panel CARPETA metadatos-bcrp.csv
+python -m tools.cadenas_macro_concurso corre CARPETA SALIDA numpy   # y bosque, chronos-sint, tabpfn
+python -m tools.cadenas_macro_concurso juzga CARPETA SALIDA
 python -m tools.cadenas_sistema baja CARPETA precios-del-mundo.xlsx
 python -m tools.cadenas_sistema corre CARPETA
 python -m tools.cadenas_sistema juzga CARPETA

@@ -149,6 +149,16 @@ def corre(carpeta: Path, salida: Path, modelo: str) -> None:
         csv.writer(f).writerows([("origen", "modelo", "serie", "distancia", "centro"), *filas])
 
 
+def _arrastre(m: pr.Mundo, o: int, i: int, h: int) -> float:
+    tarda = pr.TARDA["precios"] if i in pr.PRECIOS else pr.TARDA["produccion"]
+    return pr.arrastre(m.y[:o - tarda - m.desde + 1, i], m.desde, o + h)
+
+
+def _suma_el_arrastre(m: pr.Mundo, hechos: dict[int, dict]) -> None:
+    for o in hechos:
+        hechos[o] |= {("arrastre", i, h): _arrastre(m, o, i, h) for i in SERIES for h in pr.DISTANCIAS}
+
+
 def _hechos(salida: Path) -> tuple[dict[int, dict], dict[tuple[int, int], float]]:
     hechos: dict[int, dict] = {}
     vaiven = {}
@@ -175,6 +185,7 @@ def _cambia(m: pr.Mundo, hechos: dict[int, dict], vaiven: dict[tuple[int, int], 
 def notas(m: pr.Mundo, salida: Path) -> list[pr.Nota]:
     """Solo resultados anteriores a 2017."""
     hechos, vaiven = _hechos(salida)
+    _suma_el_arrastre(m, hechos)
     sale = [n for n in pr.notas(m, hechos, pr.ELEGIR) if n.origen + n.distancia < pr.EXAMEN]
     sale += [x for n in sale if n.modelo == RIVAL for x in [_cambia(m, hechos, vaiven, n)] if x is not None]
     juntos = [RIVAL, *(k for k in CANDIDATOS if k != PRINCIPAL)]
@@ -214,11 +225,12 @@ def juzga(carpeta: Path, salida: Path) -> None:
     todas = notas(carga(carpeta)[0], salida)
     origenes, perdidas = co.por_origen(todas, RIVAL, DECIDEN)
     medio = co.por_origen(todas, RIVAL, DECIDEN, solo_el_medio=True)[1]
-    grupos = ([PRINCIPAL], [k for k in CANDIDATOS if k != PRINCIPAL], ["var", "var-nino", "cresta-sin-mar", "repite", "promedio"])
+    grupos = ([PRINCIPAL], [k for k in CANDIDATOS if k != PRINCIPAL], ["var", "var-nino", "cresta-sin-mar", "repite", "promedio", "arrastre"])
+    suelta = co.contra_el_arrastre(todas, DECIDEN, grupos[:2])
     juicios = {k: j for g in grupos for k, j in co.juzga(origenes, perdidas, RIVAL, g).items()}
     destino = salida if os.environ.get("ENSAYO") else carpeta
-    _guarda(destino / RESUMEN, ["modelo", "papel", "gana", "desde", "hasta", "p_de_todos", "2005_08", "2009_12", "2013_16", "sin_su_mejor_anio", "gana_el_medio", "cubre80", "pasa", "origenes"],
-            [[*_fila(k, j, todas, medio[k]), len(origenes)] for k, j in juicios.items()])
+    _guarda(destino / RESUMEN, ["modelo", "papel", "gana", "desde", "hasta", "p_de_todos", "2005_08", "2009_12", "2013_16", "sin_su_mejor_anio", "gana_el_medio", "cubre80", "pasa", "gana_al_arrastre", "p_arrastre", "origenes"],
+            [[*_fila(k, j, todas, medio[k]), *suelta.get(k, ("", "")), len(origenes)] for k, j in juicios.items()])
     _guarda(destino / DETALLE, ["serie", "distancia", "modelo", "casos", "perdida", "gana", "cubre80", "cubre50"],
             [_celda(todas, *c) for c in sorted({(n.serie, n.distancia, n.modelo) for n in todas})])
 
