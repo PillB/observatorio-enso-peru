@@ -620,7 +620,8 @@ def test_el_renglon_no_sale_si_todo_se_ve_y_se_va_cuando_vuelve_a_entrar(abre, d
     page, _ = abre(dia_real, ancho=1879, alto=996)
     renglon = page.locator(".tb-saltos")
     expect(renglon).to_be_hidden()
-    _pon(page, _vista(**ANGOSTA))
+    # El último tema con dos filas de números: con una sola, o se ve entero o falta todo, y nunca queda tapado solo su final.
+    _pon(page, _vista(**ANGOSTA, numeros={"sanitario": ["camas", "medicinas", "camas-uci-ocupacion", "camas-dengue-uci"]}))
     assert _cuadra(page, "angosta") and renglon.is_visible()
     # Más ventana, sin dibujar de nuevo: solo cambió el alto de la lista.
     # Con todos los títulos a la vista y el final del último tapado, nada lo decía: ahora lo nombra. El alto se busca, porque depende de la letra
