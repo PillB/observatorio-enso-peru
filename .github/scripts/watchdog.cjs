@@ -35,6 +35,7 @@ const SCHEDULED = {
   'despues-de-publicar.yml': { name: 'La revisión de después de publicar', days: 2, doc: 'docs/operaciones.md', own: 'enso-fp:pruebas-tras-publicar', ownJob: 'pruebas' },
   'glp-senal.yml': { name: 'La lectura diaria de la señal de GLP vehicular', days: 3, doc: 'docs/tablero/glp-senal.md' },
   'tablero-prospectiva.yml': { name: 'La prospectiva diaria del tablero', days: 3, doc: 'docs/tablero/prospectiva.md' },
+  'vigilancia-fuentes.yml': { name: 'La vigilancia de fuentes nuevas', days: 1, doc: 'docs/vigilancia-fuentes.md' },
 };
 const BUSY = ['queued', 'in_progress', 'waiting', 'pending', 'requested'];
 const COLLECTORS = {
