@@ -163,6 +163,14 @@ test('la barra de la hectárea es lo que rinde de menos, como su texto: lleno lo
   assert.match(sinMarcas(fila(a, 'Chiclayo')), / más de un año/); assert.match(sinMarcas(fila(a, 'Ica')), / 52 semanas seguidas/);
 });
 
+test('una cosecha que no dice cuánto rinde no deja una columna vacía: ni en el dibujo ni en la tabla; las noches y los meses siguen', () => {
+  const sola = { ...PAPA, pierde: null, cosechas: PAPA.cosechas.map(({ pct, menos, mas, ...c }) => c) }, mira = (id, limites) => String(pagina(estado(id, {}, limites), P));
+  const [h, antes, tomate] = [mira('papa', [sola]), mira('papa'), mira('tomate')], cabezas = (x) => [...x.match(/<thead>[\s\S]*?<\/thead>/)[0].matchAll(/<th scope="col">([^<]*)/g)].map(([, t]) => t), ultimas = (x) => [...x.match(/<table[\s\S]*?<\/table>/)[0].matchAll(/<td>([^<]*)<\/td><\/tr>/g)].map(([, t]) => t);
+  assert.match(h, /class="cha-filas cha-sin-ultima"/); assert.doesNotMatch(sinMarcas(h), /rinde|Semanas seguidas|undefined/i); assert.match(sinMarcas(fila(h, 'Barranca')), /19,5/); assert.equal((h.match(/data-mes="/g) ?? []).length, (antes.match(/data-mes="/g) ?? []).length);
+  assert.deepEqual([h, antes, tomate].map((x) => cabezas(x).at(-1)), ['Diferencia', 'La hectárea rinde, según estudios', 'Semanas seguidas que lo pasa']);
+  assert.ok([h, antes, tomate].every((x) => ultimas(x).length && ultimas(x).every(Boolean))); assert.doesNotMatch(antes + tomate, /cha-sin-ultima/);
+});
+
 test('un color se nombra solo si está en una fila con cultivo', () => {
   const lee = (id, limites) => sinMarcas(String(pagina(estado(id, {}, limites), P)).match(/<p class="cad-clave".*?<\/p>/s)[0]);
   assert.match(lee('tomate'), /lo pasa también en un año normal/); assert.doesNotMatch(lee('tomate'), /rinde|gris claro/); assert.match(lee('papa'), /lo que rinde de menos, según estudios puede llegar hasta aquí En gris claro/);
