@@ -4,8 +4,8 @@
 const CALIDA = ['extraordinaria', 'fuerte', 'moderada', 'debil'], FUERTE = ['extraordinaria', 'fuerte'];
 /** Un camino es «lo que se espera» si termina a lo más a un mes de lo que dice el ENFEN. */
 const CERCA = 1;
-/** Si en el último mes de la tabla queda esto o menos de que siga fuerte, el peor caso ya no se ofrece; con esto o más, deja de ser el peor caso y es uno más. */
-const YA_NO = 1, UNO_MAS = 20;
+/** Si en el último mes de la tabla queda esto o menos de que siga fuerte, todo el año ya no se ofrece. */
+const YA_NO = 1;
 /** De 50 para arriba es más probable que siga a que no. */
 const MAS_QUE_NO = 50;
 
@@ -27,9 +27,11 @@ function lejos({ termina }, [a, b]) {
 function losCaminos(d, tabla, fin) {
   const conFecha = d.caminos.filter((c) => c.termina), base = [...conFecha].sort((p, q) => lejos(p, fin) - lejos(q, fin))[0], ultimo = tabla.at(-1);
   return d.caminos
-    .map((c, i) => ({ ...c, i, base: c === base, esperado: c === base && lejos(c, fin) <= CERCA, peor: !c.termina && ultimo.fuerte < UNO_MAS }))
+    .map((c, i) => ({ ...c, i, base: c === base, esperado: c === base && lejos(c, fin) <= CERCA }))
     .filter((c) => c.termina || ultimo.fuerte > YA_NO);
 }
+/** Un alimento sin siembras solo dice lo que se cosechó otros años: de él no se sabe qué meses pasarían calor de más. */
+const conMeses = (f) => f.siembras?.length > 0;
 /** Lo de un alimento: en cada mes del año, la siembra que se cosecha en él. */
 const suyo = (f, { caminos, eje, nombres }) => ({ ...f, nombre: nombres.get(f.alimento), en: new Map(caminos.map((c) => [c.id, f.caminos.indexOf(c.id)])), cosechas: eje.map((ym) => f.siembras.find((s) => s.cosecha === ym) ?? null) });
 const vale = (d, hoy) => Boolean(d?.meses.length && d.caminos.length && hoy <= d.vence);
@@ -41,8 +43,8 @@ export function prepara({ duracion: [d] = [], calendario = [], siembra = [], ace
   if (!vale(d, hoy)) return null;
   const ano = d.meses[0].mes.slice(0, 4), tabla = d.meses.filter((m) => m.mes.startsWith(ano)).map((m) => ({ mes: m.mes, calida: suma(m, CALIDA), fuerte: suma(m, FUERTE) })), fin = suFin(d, tabla);
   if (!fin) return null;
-  const caminos = losCaminos(d, tabla, fin), eje = doce(ano), l = calendario.filter((f) => nombres.has(f.alimento)).map((f) => suyo(f, { caminos, eje, nombres })).sort((p, q) => suPeso(q, caminos.at(-1)) - suPeso(p, caminos.at(-1)));
-  return { ...d, ano, eje, tabla, fin, caminos, sembrado: vigente(siembra, hoy), aceituna: vigente(aceituna, hoy), base: caminos.find((c) => c.base), caro: d.caminos.find((c) => c.caro)?.caro ?? null, l };
+  const caminos = losCaminos(d, tabla, fin), eje = doce(ano), los = calendario.filter((f) => nombres.has(f.alimento)), sinMeses = los.filter((f) => !conMeses(f) && f.entonces).map((f) => ({ ...f, nombre: nombres.get(f.alimento) })), l = los.filter(conMeses).map((f) => suyo(f, { caminos, eje, nombres })).sort((p, q) => suPeso(q, caminos.at(-1)) - suPeso(p, caminos.at(-1)));
+  return { ...d, ano, eje, tabla, fin, caminos, sembrado: vigente(siembra, hoy), aceituna: vigente(aceituna, hoy), base: caminos.find((c) => c.base), caro: d.caminos.find((c) => c.caro)?.caro ?? null, l, sinMeses };
 }
 export const elegido = (m, id) => m.caminos.find((c) => c.id === id) ?? m.base;
 /** Lo que costó ese alimento en el año que ya pasó o, si el cuadro no lo trae, lo de todos juntos. ``suyo``: es de él. */
@@ -62,7 +64,6 @@ export function seguidos(l, si) {
 export const suAlimento = (m, id) => m.l.find((f) => f.alimento === id) ?? m.l[0] ?? null;
 /** Lo que le pasa a una siembra en un camino. ``null``: depende de un verano que no ha pasado, y es lo mismo en los tres. */
 export const suParte = (f, s, c) => s.da[f.en.get(c.id)] ?? null;
-export const suLima = (f, c) => f.lima?.da[f.en.get(c.id)] ?? null;
 /** Qué parte de una siembra pasa calor de más, de 0 a 1: ``pasa`` va contra todo lo que llega ese mes, y el tubo es solo lo que viene de los lugares que se miran. */
 export const suPasa = (s, x) => (x ? Math.min(1, (x.pasa * s.mes) / (100 * s.parte)) : 0);
 /** Cuánto de más, de cada 100 kg, contra un año cualquiera. Lo que pasa todos los años no es noticia. */
@@ -70,7 +71,10 @@ export const deMas = (s, x) => (x ? Math.max(0, x.pasa - s.siempre) : 0);
 /** Los lugares en que un camino pasa de lo que le conviene, del que más manda al que menos. */
 export const quePasan = (f, c) => f.lugares.filter((x) => x.pasa.includes(c.id)).sort((a, b) => b.manda - a.manda);
 /** En qué meses se cosecharía lo que pasa calor de más, sin lo que ya se sembró, que es lo mismo en los tres caminos: cada lista son meses seguidos. */
-export const susMeses = (f, c) => seguidos(f.cosechas, (s) => s && !s.decidida && deMas(s, suParte(f, s, c))).map(({ desde, hasta }) => f.cosechas.slice(desde, hasta).map((s) => s.cosecha));
+const cosechasCon = (f, si) => seguidos(f.cosechas, (s) => s && !s.decidida && si(s)).map(({ desde, hasta }) => f.cosechas.slice(desde, hasta).map((s) => s.cosecha));
+export const susMeses = (f, c) => cosechasCon(f, (s) => deMas(s, suParte(f, s, c)));
+/** De qué cosechas se sabe cuánto calor harían: ni las que ya se decidieron ni las que dependen de este verano. */
+export const seSabe = (f, c) => cosechasCon(f, (s) => suParte(f, s, c));
 /** Lo que cosechó el país en un año como esos. ``hectareas``: cuando se cosechó menos tierra y eso da cuenta de más de la mitad de la baja. Sin decirlo, al lado del calor se lee al revés. */
 export const loDeEntonces = ({ entonces }) => (entonces?.anos ?? []).map((x) => ({ ...x, hectareas: x.ha < 0 && x.ha <= Math.min(...x.pct) / 2 ? x.ha : null }));
 /** En qué parte del año cae un mes: su comienzo, de 0 a 12. Los del año anterior dan menos de 0. */
