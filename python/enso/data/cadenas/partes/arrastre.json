@@ -2,7 +2,7 @@
  "arrastre": [
   {
    "id": "nino-2027",
-   "firma": "Validación, 1 de enero de 2027: cada cita y cada cifra, leídas aparte en su fuente",
+   "firma": "Validación, 1 y 2 de enero de 2027: cada cita y cada cifra, leídas aparte en su fuente",
    "hecho": "2027-01-01",
    "quienes": "Lo que ya publicaron el Banco Central, el ENFEN, el SENAMHI y otros",
    "columnas": [
@@ -175,20 +175,20 @@
      "id": "pesca",
      "columna": 2,
      "nombre": "Pesca",
-     "unidad": "% contra el año antes de El Niño",
-     "dice": "La pesca es menos de 1 de cada 100 soles de lo que produce el país: por eso, aunque caiga mucho, le quita 0,1 puntos. En 2026 habría caído 35,7 %, según calculó el Banco Central en diciembre. En 2027 subiría 14,9 %, y con eso quedaría 26 % por debajo de 2025.",
+     "unidad": "de cada 100 que producía el año antes de El Niño",
+     "dice": "La pesca es menos de 1 de cada 100 soles de lo que produce el país: por eso, aunque caiga mucho, le quita 0,1 puntos en 2026 y otro 0,1 en 2027. En 2026 habría producido 36 % menos que en 2025, según calculó el Banco Central en diciembre. En 2027 subiría 14,9 %, y aun así quedaría 26 % por debajo de 2025.",
      "diceAntes": "En 1998 la pesca produjo 10 % menos que en 1996, el año antes de El Niño.",
      "esperado": {
-      "valor": -26,
+      "valor": 74,
       "cuando": "2027",
       "quien": "Banco Central de Reserva (BCRP), Reporte de Inflación de diciembre, en Infobae Perú",
       "fecha": "2026-12-18",
       "url": "https://www.infobae.com/peru/2026/12/18/bcrp-ubica-el-pbi-en-30-para-2026-en-que-sectores-esta-cayendo-mas-la-economia/",
       "cita": "pasó de -30,7% a -35,7% en las proyecciones de 2026, hechas en setiembre y diciembre. Para 2027, la proyección mejoró, de 10,6% a 14,9%",
       "seguridad": "alta",
-      "unidad": "% contra el año antes de El Niño",
+      "unidad": "de cada 100 que producía el año antes de El Niño",
       "otroAno": {
-       "valor": -36,
+       "valor": 64,
        "cuando": "2026"
       },
       "vence": {
@@ -198,7 +198,7 @@
       }
      },
      "antes": {
-      "valor": -10,
+      "valor": 90,
       "evento": "1997-98",
       "cuando": "1998",
       "quien": "Banco Central de Reserva (BCRP), serie PM04989AA",
@@ -206,11 +206,11 @@
       "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/anuales/resultados/PM04989AA/html",
       "cita": "Producto bruto interno por sectores productivos (millones S/ de 2007) - Pesca: 1996, 1195.49619636334; 1998, 1077.90760263315",
       "seguridad": "alta",
-      "unidad": "% contra el año antes de El Niño"
+      "unidad": "de cada 100 que producía el año antes de El Niño"
      },
      "otrosAntes": [
       {
-       "valor": -21,
+       "valor": 79,
        "evento": "1982-83",
        "cuando": "1983",
        "quien": "Banco Central de Reserva (BCRP), serie PM04989AA",
@@ -218,10 +218,10 @@
        "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/anuales/resultados/PM04989AA/html",
        "cita": "Producto bruto interno por sectores productivos (millones S/ de 2007) - Pesca: 1981, 472.394734965217; 1983, 371",
        "seguridad": "alta",
-       "unidad": "% contra el año antes de El Niño"
+       "unidad": "de cada 100 que producía el año antes de El Niño"
       },
       {
-       "valor": -21,
+       "valor": 79,
        "evento": "2023-24",
        "cuando": "2023",
        "quien": "Banco Central de Reserva (BCRP), serie PM04989AA",
@@ -229,7 +229,7 @@
        "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/anuales/resultados/PM04989AA/html",
        "cita": "Producto bruto interno por sectores productivos (millones S/ de 2007) - Pesca: 2022, 2408.94673537524; 2023, 1897.59809654635",
        "seguridad": "alta",
-       "unidad": "% contra el año antes de El Niño"
+       "unidad": "de cada 100 que producía el año antes de El Niño"
       }
      ],
      "vuelve": [
@@ -265,10 +265,22 @@
        "quien": "INEI, «Producción Nacional», octubre de 2026",
        "fecha": "2026-12",
        "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/produccion_dic_2026.pdf"
+      },
+      {
+       "quien": "Banco Central de Reserva (BCRP), serie PN01848AM",
+       "fecha": "2026-12",
+       "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN01848AM/html",
+       "cita": "Producción pesquera (miles de toneladas) - Pesca Marítima - Consumo Industrial - Anchoveta: Nov.2025, 763.364178; Dic.2025, 702.4245835"
+      },
+      {
+       "quien": "Ministerio de la Producción (PRODUCE), en RPP",
+       "fecha": "2026-10-16",
+       "url": "https://rpp.pe/economia/economia/produce-descarta-segunda-temporada-de-anchoveta-sociedad-nacional-de-pesqueria-hace-un-llamado-urgente-al-gobierno-noticia-1713031",
+       "cita": "no autorizará una segunda temporada de pesca de anchoveta en la zona norte-centro del litoral peruano"
       }
      ],
      "otrasVeces": {
-      "dice": "Desde 1990, las cinco veces que el mar siguió cálido dos medios años seguidos (de abril a setiembre o de octubre a marzo), en el segundo se pescó de 15 a 61 de cada 100 toneladas usuales de anchoveta.",
+      "dice": "Desde 1990, las cinco veces que el mar siguió cálido dos medios años seguidos (de abril a setiembre o de octubre a marzo), en el segundo se pescó de 15 a 61 de cada 100 toneladas usuales de anchoveta. Es solo la anchoveta, y solo ese medio año.",
       "unidad": "de cada 100 toneladas usuales",
       "casos": [
        {
@@ -322,6 +334,10 @@
         "cita": "Índice Costero El Niño (ICEN; ENFEN, 2024). Versión oficial"
        }
       ]
+     },
+     "ultimoFirmado": {
+      "mes": "2026-10",
+      "dice": "De enero a octubre de 2026 la pesca produjo 29 % menos que en esos meses de 2025. En noviembre y diciembre de 2025 se pescaron 1,5 millones de toneladas de anchoveta; en 2026 esa temporada no se abrió."
      }
     },
     {
@@ -817,6 +833,16 @@
        "fecha": "2027-01-01",
        "url": "https://gestion.pe/economia/economia-peruana-creceria-menos-de-3-en-el-verano-del-2027-pero-esta-a-la-espera-de-repunte-en-segunda-parte-del-2027-los-sectores-que-destacarian-noticia/",
        "cita": "proyecta un crecimiento de 2.9%, producto del impacto del fenómeno El Niño, el cual restaría 1.7 puntos porcentuales al crecimiento de ese año",
+       "seguridad": "alta",
+       "unidad": "puntos del PBI"
+      },
+      {
+       "valor": -1.2,
+       "cuando": "2026",
+       "quien": "Ministerio de Economía y Finanzas (MEF), en La República",
+       "fecha": "2026-12-23",
+       "url": "https://larepublica.pe/economia/2026/12/22/el-nino-restaria-hasta-27-puntos-al-crecimiento-economico-de-peru-entre-2026-y-2027-estima-el-mef-hnews-364782",
+       "cita": "restarán 1,2 puntos porcentuales al avance del Producto Bruto Interno (PBI) de 2026 y otros 1,5 puntos en 2027",
        "seguridad": "alta",
        "unidad": "puntos del PBI"
       }
