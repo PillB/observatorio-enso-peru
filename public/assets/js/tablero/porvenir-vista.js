@@ -16,7 +16,7 @@ const numero = (x, puesta) => html`<div class="tb-kpi"><button type="button" cla
   <span><span class="tb-que">${x.que}</span><span class="tb-lejos">${x.lejos || x.que}</span> <small>${sinPartir(x.extra)}</small>${x.sala ? html`<span class="tb-solo-sala tb-cuando">${x.sala}</span>` : ''}</span></button></div>`;
 const nivel = (t) => (t.rango === null ? '' : html`<small class="tb-propio">modelo</small>${luz(t.rango, t.rango ? PALABRA[t.rango] : 'Sin peligro')}`);
 export const tarjetaPrevista = (t, puesta) => html`<li class="tb-tema" data-nivel="${t.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-previstos="${t.id}">${t.titulo}</button></h3>${nivel(t)}</div>
-  <div class="tb-nums ${anchoDe(t.numeros)}">${t.numeros.map((x) => numero(x, puesta))}</div>${t.mas.length ? html`<p class="tb-tema-mas">${t.mas.map((x) => html`<span><strong>${x.titulo}</strong>: ${x.texto}</span> `)}</p>` : ''}</li>`;
+  <div class="tb-nums ${anchoDe(t.numeros)}">${t.numeros.map((x) => numero(x, puesta))}</div>${t.mas.length ? html`<p class="tb-tema-mas" data-desde="1">${t.mas.map((x) => html`<span><strong>${x.titulo}</strong>: ${x.texto}</span> `)}</p>` : ''}</li>`;
 
 // --- El mapa -------------------------------------------------------------------------------------------------------------
 
