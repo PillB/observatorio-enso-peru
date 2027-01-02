@@ -1,17 +1,11 @@
-"""Qué rindió de verdad la papa de la costa, contra lo que se pierde según los estudios. La pantalla lo dice al lado, y si un año caliente desmiente la cifra, la retira sola.
-
-Lo que la tumbaría se escribió el 1 de enero de 2027, antes de abrir las cosechas de noviembre y diciembre de 2026: que tras noches calurosas la región Lima rinda de setiembre a
-diciembre menos de 10 % por debajo de lo usual, o que Ica, con noches más frescas, baje tanto como Lima.
-
-**Que baje no la prueba.** En noviembre de 2024, con noches normales, Lima también rindió 30 % menos, y la primera cifra de diciembre de ese año se corrigió de 18 a 54 t por hectárea.
-Por eso manda la cifra de cierre en cuanto sale, un año después.
-"""
+"""Qué rindió de verdad la papa de la costa, contra esos mismos meses de 2019 a 2022. Es lo que se cosechó: no dice por qué."""
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Iterable, Mapping, NamedTuple, Optional
+from typing import Iterable, Optional
 
+from . import cultivos_abasto as abasto
 from . import cultivos_cosecha as cosecha
 from .refresco import Clave, Filas, lee
 
@@ -20,14 +14,7 @@ NOMBRES = {LIMA: "la región Lima", ICA: "Ica", AREQUIPA: "Arequipa"}
 #: Contra qué se compara: las primeras cifras empiezan en 2019, y 2023 fue caliente.
 USUALES = range(2019, 2023)
 TEMPORADA = (9, 10, 11, 12)
-#: Se juzga un año en que la regla esperaba perder al menos 15 %; con menos de 10, no se sostuvo.
-ESPERABA, TUMBA = -15.0, -10.0
 MES = "enero febrero marzo abril mayo junio julio agosto setiembre octubre noviembre diciembre".split()
-
-
-class Rinde(NamedTuple):
-    frase: str
-    sostiene: bool
 
 
 def filas(carpeta: Path) -> Filas:
@@ -48,19 +35,6 @@ def cambio(f: Filas, lugar: str, anio: int, meses: Iterable[int], cierre: str = 
     """% contra los mismos meses de los años usuales, todas las hectáreas juntas. Primera cifra contra primera, y cierre contra cierre."""
     este, usual = (_por_hectarea(f, lugar, anios, meses, cierre) for anios in ((anio,), USUALES))
     return 100 * (este / usual - 1) if este and usual else None
-
-
-def _mejor(f: Filas, lugar: str, anio: int, meses: Iterable[int]) -> Optional[float]:
-    de_cierre = cambio(f, lugar, anio, meses, "-cierre")
-    return cambio(f, lugar, anio, meses) if de_cierre is None else de_cierre
-
-
-def sostiene(f: Filas, anio: int) -> bool:
-    """De un año en que la regla esperaba una pérdida clara. Sin las cifras de toda la temporada no se juzga."""
-    lima, lima_sin_diciembre, ica = (_mejor(f, lugar, anio, meses) for lugar, meses in ((LIMA, TEMPORADA), (LIMA, TEMPORADA[:3]), (ICA, TEMPORADA[:3])))
-    if lima is None:
-        return True
-    return round(lima, 1) <= TUMBA and (ica is None or ica > lima_sin_diciembre)
 
 
 def _hasta(f: Filas, anio: int) -> tuple[int, ...]:
@@ -87,8 +61,35 @@ def frase(f: Filas) -> str:
     return f"En {anio}, {cuando}, la región Lima rindió por hectárea {lima} que en esos meses de {USUALES[0]} a {USUALES[-1]}; Ica, {ica}, y Arequipa, {arequipa}."
 
 
-def mira(f: Filas, esperaba: Mapping[int, float]) -> Rinde:
-    """``esperaba``: año → % que la regla esperaba perder en la región Lima, de setiembre a diciembre, con las noches que hubo."""
-    cayo = next((a for a, v in sorted(esperaba.items(), reverse=True) if v <= ESPERABA and not sostiene(f, a)), None)
-    final = f" Con las noches de {cayo}, los estudios esperaban {abs(esperaba[cayo]):.0f} % menos en la región Lima, y la cosecha no lo confirmó." if cayo else ""
-    return Rinde(frase(f) + final, cayo is None)
+# --- Lo que pasó en 2023 ------------------------------------------------------------------------------------------------------
+
+#: Las dos frases que firmó quien valida el 2 de enero de 2027, con sus cifras en %. Cada una sale solo mientras el dato diga eso: el ministerio corrige.
+AQUEL = 2023
+RINDIO = ("En 2023, con El Niño costero, la papa que se cosechó de setiembre a diciembre rindió por hectárea 34 % menos en la región Lima, 13 % menos en Arequipa y 4 % menos en Ica que de 2019 a 2022.",
+          {LIMA: -34, AREQUIPA: -13, ICA: -4})
+ENTRO = ("A Lima entró 6 % más papa: vino de otras regiones.", 6)
+
+
+def _rindio(f: Filas) -> bool:
+    cifras = {lugar: cambio(f, lugar, AQUEL, TEMPORADA, "-cierre") for lugar in RINDIO[1]}
+    return None not in cifras.values() and {lugar: round(v) for lugar, v in cifras.items() if v is not None} == RINDIO[1]
+
+
+def _entro(t: abasto.PorMes) -> bool:
+    """Lo que llegó de todas partes en esos cuatro meses, contra el promedio de los años usuales."""
+    def toneladas(anio: int) -> float:
+        return sum(meses.get(f"{anio}-{m:02}", 0.0) for lugar, meses in t.items() if len(lugar) == 2 for m in TEMPORADA)
+    usual = sum(map(toneladas, USUALES)) / len(USUALES)
+    return usual > 0 and round(100 * (toneladas(AQUEL) / usual - 1)) == ENTRO[1]
+
+
+def aquel_ano(f: Filas, t: abasto.PorMes) -> str:
+    if not _rindio(f):
+        return ""
+    return f"{RINDIO[0]} {ENTRO[0]}" if _entro(t) else RINDIO[0]
+
+
+def dice(carpeta: Path) -> str:
+    """Lo de 2023 y lo de la última temporada."""
+    f, llega = filas(carpeta), abasto.lee(carpeta, cosecha.ALIMENTO) if (carpeta / abasto.ORIGEN).exists() else {}
+    return " ".join(filter(None, (aquel_ano(f, llega), frase(f))))

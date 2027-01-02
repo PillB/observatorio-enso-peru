@@ -14,8 +14,8 @@ pytest.importorskip("numpy")
 from enso.cadenas import cultivos as prog  # noqa: E402
 from enso.cadenas import cultivos_limites as lim  # noqa: E402
 
-PAPA = lim.Regla("papa-noche", "papa", "minima", 15.0, (-7.0, -4.0, -13.0), 21.7, 4, 8, (6, 7), (), 5, {"1506": "costa"})
-LIMON = lim.Regla("limon-flor", "limon", "minima", 20.0, None, None, 0, 0, (), (5, 6, 7, 8), None, {"2006": "costa"})
+PAPA = lim.Regla("papa-noche", "papa", "minima", 15.0, 4, 8, (6, 7), (), 5, {"1506": "costa"})
+LIMON = lim.Regla("limon-flor", "limon", "minima", 20.0, 0, 0, (), (5, 6, 7, 8), None, {"2006": "costa"})
 
 
 def _semanas(desde, *valores):
@@ -46,17 +46,15 @@ def test_cada_limite_sale_de_uno_de_sus_estudios():
         assert not x["limite"] or x["limite"] in re.findall(r"\d+", " ".join(dice.values())), f"{x['regla']}: ningún estudio dice {x['limite']}"
 
 
-def test_la_pantalla_solo_da_la_cifra_que_se_vio_aqui():
+def test_lo_que_se_pierde_por_grado_se_queda_en_la_tabla():
+    """Con 2023 escondido, esa cuenta no acertó ni los meses ni los kilos (docs/tablero/cadenas/cultivos-2023.md). Está con sus estudios; ninguna regla la lee, y ninguna medida ni cosecha la trae."""
     filas, _ = _tablas()
-    assert {x["regla"]: x["mostrar_cifra"] for x in filas if x["mostrar_cifra"] != "no"} == {"papa-noche": "si"}
-    (papa,) = (x for x in filas if x["regla"] == "papa-noche")
-    assert papa["pierde_pct"] and papa["confianza"] != "baja" and "Lima" in papa["en_el_peru"]
+    assert [x["pierde_pct"] for x in filas if x["regla"] == "papa-noche"] == ["-7"]
+    assert not [k for de in (lim.Regla, lim.Ahora, lim.Cosecha) for k in de._fields if re.search("pierde|probado|al_menos", k)]
 
 
-def test_las_reglas_se_leen_con_su_rango():
-    por_regla = {r.regla: r for r in lim.reglas()}
-    assert [por_regla[x].pierde for x in ("papa-noche", "zanahoria-calor", "cebolla-bulbo")] == [(-7, -4, -13), (-8, -8, -8), None], "un solo ensayo: sin rango"
-    for r in por_regla.values():
+def test_cada_regla_dice_donde_y_cuando_cuenta():
+    for r in lim.reglas():
         assert not r.se_calcula or (r.lugares and (r.meses or r.hasta - r.desde >= lim.SEMANAS)), r.regla
 
 
@@ -85,22 +83,6 @@ def test_la_media_sale_de_la_maxima_y_la_minima_de_la_misma_semana():
 @pytest.mark.parametrize("sobre,dice", [(0.95, "pasa"), (0.85, "en el límite"), (-0.85, "en el límite"), (-0.95, "dentro")])
 def test_lo_que_falla_la_temperatura_no_alcanza_para_decir_que_pasa(sobre, dice):
     assert lim.estado(sobre) == dice
-
-
-def test_la_perdida_empieza_en_el_limite_y_no_se_estira_mas_alla_de_lo_probado():
-    assert lim.perdida(PAPA, 2.0) == (-14.0, -8.0, -26.0)
-    assert [str(x) for x in lim.perdida(PAPA, -3.0)] == ["0.0"] * 3, "ni gana ni sale -0.0"
-    assert lim.perdida(PAPA, 50.0) == pytest.approx((-46.9, -26.8, -87.1)), "los ensayos llegan a noches de 21,7"
-    assert lim.perdida(PAPA._replace(probado=None), 50.0)[2] == -100.0
-    assert lim.perdida(LIMON, 4.0) is None, "sin cifra en los estudios no se inventa una"
-
-
-def test_lo_que_un_anio_normal_ya_pierde_no_es_nuevo():
-    assert lim.contra_lo_usual(PAPA, 18.0, 14.0) == (-21.0, -12.0, -39.0)
-    assert lim.contra_lo_usual(PAPA, 17.0, 17.0) == (0, 0, 0)
-    assert lim.contra_lo_usual(PAPA, 16.0, 17.0) == (0, 0, 0), "más fresco que lo usual: no se promete más cosecha"
-    assert lim.contra_lo_usual(PAPA, 19.0, 17.0)[0] == pytest.approx(100 * 72 / 86 - 100)
-    assert lim.contra_lo_usual(LIMON, 25.0, 17.0) is None
 
 
 def test_en_etapa_cuenta_los_dias_sembrados():
@@ -133,8 +115,7 @@ def test_ahora_mira_cuatro_semanas_y_lo_usual_de_1991_a_2020():
     (x,) = lim.ahora(t, lim.usuales(HISTORIA), {("papa", "15"): {6: 1.0}}, [PAPA])
     assert (x.semana, x.valor, x.usual, x.sobre, x.estado, x.semanas_seguidas, x.en_etapa_pct) == ("2026-07-27", 18.0, 14.0, 3.0, "pasa", 5, 90.0)
     (y,) = lim.ahora(t, lim.usuales(HISTORIA), {}, [PAPA._replace(limite=13.0)])
-    assert (x.usual_pasa, y.usual_pasa, y.pierde_pct) == (False, True, round(100 * 65 / 93 - 100, 1)), "a 13, un año normal ya pierde 7"
-    assert (x.cuenta, x.pierde_pct, x.pierde_menos, x.pierde_mas, x.al_menos) == (True, -21.0, -12.0, -39.0, False)
+    assert (x.usual_pasa, y.usual_pasa, x.cuenta) == (False, True, True), "a 13, un año normal ya lo pasa"
     (x,) = lim.ahora(t, lim.usuales(HISTORIA), {("papa", "15"): {1: 1.0}}, [PAPA._replace(siembra=(1,))])
     assert (x.estado, x.cuenta) == ("pasa", False), "noches calientes sin papa en esa etapa no dañan papa"
     (x,) = lim.ahora(t, lim.usuales(HISTORIA), {("papa", "15"): {6: 1.0}}, [PAPA._replace(limite=17.5)])
@@ -151,8 +132,8 @@ def test_cosechas_pone_cada_siembra_en_su_mes_y_avisa_si_la_etapa_no_termino():
     siembra = {("papa", "15"): {6: 30.0, 7: 70.0, 8: 900.0}}
     junio, julio = lim.cosechas(t, lim.usuales(historia), siembra, [PAPA, LIMON], "2026-06")
     assert (junio.siembra, junio.etapa_desde, junio.etapa_hasta, junio.cosecha, junio.parte_pct) == ("2026-06", "2026-07-13", "2026-08-10", "2026-11", 30.0)
-    assert (junio.valor, junio.sobre, junio.completa, junio.pierde_pct, junio.al_menos) == (17.3, 2.3, True, -16.1, False)
-    assert (julio.cosecha, julio.valor, julio.completa, julio.al_menos) == ("2026-12", 21.9, False, True)
+    assert (junio.valor, junio.sobre, junio.completa) == (17.3, 2.3, True)
+    assert (julio.cosecha, julio.valor, julio.completa) == ("2026-12", 21.9, False)
     assert (junio.vista_desde, junio.vista_hasta) == ("2026-07-13", "2026-08-16"), "cinco semanas enteras, de lunes a domingo"
     assert (julio.vista_desde, julio.vista_hasta) == ("2026-08-10", "2026-09-06"), "la quinta no pasó todavía: no se dice que sí"
 

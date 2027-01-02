@@ -1,4 +1,4 @@
-// Las frases de «En la chacra». Dicen cuánto calor hace donde se siembra, hasta cuánto le conviene al cultivo y, solo de la papa, cuánto menos rinde según estudios.
+// Las frases de «En la chacra». Dicen cuánto calor hace donde se siembra y hasta cuánto le conviene al cultivo. Cuánto menos rendiría no se dice: con 2023 escondido, esa cuenta no acertó los meses.
 // «Le conviene» y no «aguanta»: pasado ese límite la planta no muere, rinde menos (probadores, ronda 6).
 // Ninguna dice que por eso llegue menos a Lima ni que cueste más.
 import { fmtNumber, MESES } from '../../lib/format.js';
@@ -48,28 +48,19 @@ export function segunda(f, m, hoy) {
   if (!m.mes) return cuantos(m);
   return `Es ${conArticulo(f.nombre)} de la costa que se sembró en ${mesDe(m.siembra)} y ${cuandoEs(m.mes, hoy)} en ${mesDe(m.mes)}.${m.completa ? '' : ' Está en la etapa que el calor daña.'}`;
 }
-const pct = (v) => `${Math.round(Math.abs(v))}`;
-const entreCuanto = ({ menos, mas, alMenos }) => (alMenos ? `al menos ${pct(menos)}` : pct(menos) === pct(mas) ? pct(mas) : `de ${pct(menos)} a ${pct(mas)}`);
-/** «de 18 a 58 % menos» que con el calor de un año normal. ``alMenos``: hace más calor del que probó ningún estudio, y hasta dónde cae no se sabe. Donde no se pasa del
- *  límite no hay cifra, y no es «lo de siempre»: Arequipa, con noches frías, rindió menos por otras causas. */
-export const rinde = (x) => (!x.pasa ? '' : Math.round(x.mas) ? `${entreCuanto(x)}\u00a0% menos` : 'como cada año');
-/** Lo que va en la columna de la hectárea. */
-export const enLaHectarea = (x, limite) => rinde(x) || (Math.abs(x.sobre) < MARGEN ? `al borde de ${grados(limite)}` : `no pasa de ${grados(limite)}`);
-/** Qué le pasa a la planta y, donde se puede decir, cuánto rinde. De un cultivo de ahora, aquí va también lo que se vio en el Perú: abajo, calmaba tarde a quien ya se
- *  había alarmado con el titular. Siempre por hectárea y siempre según estudios. Lo que se cosecha este mes o después, en «rendiría». */
-export function gris(f, m, hoy) {
-  const x = primero(m), verbo = m.mes && m.mes >= hoy.slice(0, 7) ? 'rendiría' : 'rinde', cifra = f.regla.pierde && x.pasa && x.vivo ? `Según estudios, con ese calor la hectárea ${verbo} ${rinde(x)}${Math.round(x.mas) ? ' que en un año normal' : ''}. ` : '';
-  return [cifra + f.regla.quePasa, m.mes ? '' : f.regla.enElPeru].filter(Boolean).join(' ');
-}
+/** Qué le pasa a la planta. De un cultivo de ahora, aquí va también lo que se vio en el Perú: abajo, calmaba tarde a quien ya se había alarmado con el titular. */
+export const gris = (f, m) => [f.regla.quePasa, m.mes ? '' : f.regla.enElPeru].filter(Boolean).join(' ');
 /** «19,5 °C de noche en Barranca, región Lima, del 12 set al 10 oct; le conviene hasta 15 °C», para la otra pantalla. Donde ahora no hay cultivo en esa etapa no dice
  *  nada. Ahí al lado van las noches de estas semanas: las de una cosecha, sin sus fechas, no se ponen. */
 export const enCorto = (f, m) => { const x = primero(m); return x.vivo && (!m.mes || cuandoFue(x)) ? cuantoHace(x, f.regla) : ''; };
 /** Lo que oye quien no ve la pantalla. */
 export const enVoz = (f, m, hoy) => { const [a, b] = titular(f, m); return `${f.nombre}. ${a}: ${b}. ${segunda(f, m, hoy)}`; };
 export const contraSuLimite = ({ sobre }) => (sobre >= MARGEN ? `${grados(sobre)} más de lo que le conviene` : Math.abs(sobre) < MARGEN ? 'al borde de lo que le conviene' : `${grados(-sobre)} menos de lo que le conviene`);
+/** Lo mismo, en la columna de cada fila: de una cosecha no hay semanas seguidas que contar. */
+export const deDiferencia = ({ sobre }) => (sobre >= MARGEN ? `${grados(sobre)} más` : Math.abs(sobre) < MARGEN ? 'al borde' : `${grados(-sobre)} menos`);
 /** La fila, entera, para quien no ve el termómetro. */
-export function filaEnVoz(x, { variable, limite, pierde }) {
-  return `${conZona(x)}${x.sierra ? ', valle y sierra' : ''}: ${grados(x.valor)} ${DE[variable]}, y suele ser ${grados(x.usual)}; ${contraSuLimite(x)}, que es hasta ${grados(limite)}${x.vivo ? '' : '; ahí casi no hay cultivo en esa etapa'}${pierde && x.vivo && x.pasa ? `; la hectárea rinde ${rinde(x)}, según estudios` : ''}`;
+export function filaEnVoz(x, { variable, limite }) {
+  return `${conZona(x)}${x.sierra ? ', valle y sierra' : ''}: ${grados(x.valor)} ${DE[variable]}, y suele ser ${grados(x.usual)}; ${contraSuLimite(x)}, que es hasta ${grados(limite)}${x.vivo ? '' : '; ahí casi no hay cultivo en esa etapa'}`;
 }
 /** «Región Lima: de cada 100 hectáreas de papa sembradas de abril a setiembre, cuántas se cosechan cada mes». */
 export const titularDeMeses = (f, x) => `${esLimaZona(x.zona) ? 'Región Lima' : x.zona || x.nombre}: de cada 100 hectáreas de ${f.nombre.toLowerCase()} sembradas de ${mesDe(f.momentos[0].siembra)} a ${mesDe(f.momentos.at(-1).siembra)}, cuántas se cosechan cada mes`;

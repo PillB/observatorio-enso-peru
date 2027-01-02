@@ -184,6 +184,8 @@ la región Lima sola salen 5; con Ica y con Arequipa, 4. Van las dos, y si el ve
 **La cadena no se cae, pero pierde tres piezas de la papa y las dos del limón.** Acertó que la hectárea rendiría menos en la región Lima. No acertó cuánto, ni en qué meses, ni cuán calurosas serían las noches. Y el 1 de abril de 2023, lo primero que
 la pantalla habría dicho era «menos de 1 de cada 100 kg». Faltaron 5.
 
+**Dos de estas respuestas cambiaron** cuando quien valida repitió la cuenta: P3 queda en «no alcanza» y P1 «depende de centésimas». Ver [abajo](#lo-que-salió-al-repetirlo).
+
 | | Resultado | La cadena dijo | Pasó |
 |---|---|---|---|
 | **P1.** ¿El peor caso era el peor? | **Falla** | Ninguna noche pasaría al tercer camino. Se le perdonaban 7 de 36 casillas | Lo pasó en 9, todas de lo sembrado en junio y julio, cerca de 1 °C en los valles de Lima. En lo sembrado en abril y mayo las noches fueron 1 °C más frescas que ese camino |
@@ -225,7 +227,19 @@ la pantalla habría dicho era «menos de 1 de cada 100 kg». Faltaron 5.
 | Limón, flor | Su calor: «Con lo que se espera, haría calor de más en…» y su franja | El Niño en 2027 |
 | Limón, lluvia | Lo decide Métodos: la frase cuenta los años, y no espera nada para 2027 | Limón |
 
-**Qué queda:** de dónde vendría la papa, el tomate y la cebolla con más calor del que les conviene, sin decir cuánto se pierde mes por mes. Que en la papa, según estudios, la hectárea rinde menos con noches de más de 15 °C, con una sola cifra de toda la
-temporada. Y lo que pasó en 2023, al lado: la región Lima rindió 34 % menos, Ica 4 y Arequipa 13.
+**Qué queda:** de dónde vendría la papa, el tomate y la cebolla con más calor del que les conviene, sin decir cuánto se pierde. «Según estudios, la papa rinde menos cuando las noches pasan de 15 °C.» Y lo que pasó en 2023, con su fuente: por hectárea, la
+región Lima rindió 34 % menos, Arequipa 13 e Ica 4; a Lima entró 6 % más papa, de otras regiones.
 
 **Lo que esto deja de decir, y se paga:** la pantalla pierde su única cifra de kilos para 2027. La alternativa era dejarla con un rango más ancho. No la recomiendo: el rango ya es ancho, y por eso la cumplen años sin calor.
+
+## Lo que salió al repetirlo
+
+2 de enero de 2027. Quien valida lo repitió con su propio programa. El corte se mantiene: salen las mismas frases. Cambian dos respuestas, y una cifra que aquí se proponía no se firma.
+
+| | Aquí salió | Al repetirlo | Queda |
+|---|---|---|---|
+| **P3.** Lo que manda cada valle | Sin la provincia de Lima, error de 9,63; había que bajar de 9,66. Pasaba por 0,03 | 9,8 con 4 meses y 10,2 con 5 | **No alcanza** |
+| **P1.** ¿El peor caso era el peor? | Lo pasan 9 de 36 casillas; se perdonaban 7 | Con las noches que midió el SENAMHI, 5 de 36, y entre 3 y 8 si la ventana se mueve unos días | **Depende de centésimas.** En 14 de 36 lo pasan por medio grado, y lo sembrado en junio, por 1 °C en promedio. El nombre sale igual |
+| Una sola cifra de toda la temporada | Se proponía en lugar de las de cada mes | El rango no cubrió a dos de las tres regiones: Lima y Arequipa perdieron más | **No se firma.** No queda ninguna cifra de pérdida |
+
+**Dónde corre.** Los programas de `revision/cadena-2023/` usan la cuenta de la pérdida, que ya no está en el repositorio: corren con el commit `f826ff5bb` o uno anterior.

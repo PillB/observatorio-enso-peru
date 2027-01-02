@@ -2,10 +2,10 @@
 
     python -m enso.cadenas.cultivos_casos CARPETA SALIDA.csv.gz    # aparta esos dos años de clima-temperatura-pisco*.csv.gz
 
-Son los años en que terminaron los dos El Niño extraordinarios de 1981 a 2023: en 1998 el calor se fue temprano y en 1983 duró hasta julio. Nada se pronostica: a cada semana que falta se le pone el calor que
-hubo esos mismos días de ese año, y lo que se pierde es la misma cuenta de ``cultivos_limites``. Una cuenta con lo que espera el ENFEN se probó y no salió: ``docs/tablero/cadenas/cultivos.md``.
+Son los años en que terminaron los dos El Niño extraordinarios de 1981 a 2023: en 1998 el calor se fue temprano y en 1983 duró hasta julio. Nada se pronostica: a cada mes que falta se le pone el calor que
+hubo ese mes de ese año, y se dice si pasa el límite. Cuánto rendiría de menos no se dice: con 2023 escondido, esa cuenta no acertó ni los meses ni los kilos (``docs/tablero/cadenas/cultivos-2023.md``).
 
-Solo entra lo que aún puede cambiar. Una cosecha cuyas semanas ya pasaron no tiene casos: su cifra está en ``cosechas``. Sin la firma de quien valida, no sale nada.
+Sin la firma de quien valida, no sale nada.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ ANTES_DEL_VERANO = 8
 PASADO_EL_VERANO = 4
 #: Los días que se apartan: los de esos años, desde agosto del anterior, y de setiembre a diciembre de 2015, con los que cierra el camino largo de ``cultivos_calendario``.
 PLAZOS = (*((date(a - 1, ANTES_DEL_VERANO, 1), date(a, 12, 31)) for a in ANOS), (date(2015, 9, 1), date(2015, 12, 31)))
-#: Las cosechas y los meses de un año: después se repite el calendario.
+#: Los meses de un año: después se repite el calendario.
 MESES = 12
 FUENTE = {"institucion": "SENAMHI, PISCOt", "url": "https://doi.org/10.6084/m9.figshare.35281606.v1"}
 DIAS = [timedelta(days=k) for k in range(7)]
@@ -75,66 +75,9 @@ class Lugar(NamedTuple):
     def usual_de(self, dias: Iterable[date]) -> float:
         return de_ese_ano(self.usual, dias, ANOS[0])
 
-    def _casos(self, dias: Sequence[date]) -> tuple[float, ...]:
-        return (self.usual_de(dias), *(de_ese_ano(self.antes, dias, a) for a in ANOS))
-
     def mes(self, mes: str) -> tuple[float, ...]:
-        primero = date.fromisoformat(f"{mes}-01")
-        return self._casos(dias_de(primero))
-
-    def sobre_en(self, ano: int, mes: int) -> float:
-        """°C sobre lo usual, en ese mes de ese año."""
-        dias = dias_de(date(ano, mes, 1))
-        return round(en_esos_dias(self.antes, dias) - en_esos_dias(self.usual, dias), 1) + 0.0
-
-    def semana(self, lunes: date) -> tuple[float, ...]:
-        """La que ya pasó es la misma en los tres."""
-        return (self.visto[lunes],) * len(NOMBRES) if lunes in self.visto else self._casos([lunes + k for k in DIAS])
-
-
-def _caso(r: lim.Regla, valor: float, usual: float) -> dict:
-    """``+ 0.0``: una pérdida de dos centésimas se redondea a −0,0."""
-    pct, menos, mas = (round(p, 1) + 0.0 for p in lim.contra_lo_usual(r, valor, usual))
-    return {"valor": round(valor, 1), "sobre": round(valor - r.limite, 1), "pct": pct, "menos": menos, "mas": mas, "alMenos": valor > r.probado}
-
-
-def _cosecha(r: lim.Regla, de: Lugar, mes: str, ultimo: date) -> Optional[dict]:
-    """De lo que se siembra ese mes. ``None`` si ya está decidida: la última semana que se leyó es la suya, o una de después."""
-    lunes = lim.semanas_de(r, mes)
-    if lunes[-1] <= ultimo:
-        return None
-    usual, medias = de.usual_de(d + k for d in lunes for k in DIAS), map(fmean, zip(*map(de.semana, lunes)))
-    return {"siembra": mes, "cosecha": siguiente(mes, r.cosecha), "desde": lunes[0].isoformat(), "hasta": (lunes[-1] + DIAS[-1]).isoformat(),
-            "usual": round(usual, 1), "da": [_caso(r, v, usual) for v in medias]}
-
-
-def _siembras(r: lim.Regla, ultimo: date) -> list[str]:
-    """Los meses de siembra de lo que se cosecha de aquí a un año."""
-    return [siguiente(f"{ultimo:%Y-%m}", k - r.cosecha) for k in range(MESES + 1)]
-
-
-def _cosechas(r: lim.Regla, lugares: Iterable[Lugar], ultimo: date) -> list[dict]:
-    """``ultimo``: el lunes de la última semana que se leyó."""
-    salen = []
-    for de in lugares:
-        siembras = [(m, ha) for m in _siembras(r, ultimo) if (ha := de.siembra.get(int(m[5:]), 0))]
-        suyas = ((ha, _cosecha(r, de, m, ultimo)) for m, ha in siembras)
-        salen += [{"lugar": de.lugar, "nombre": de.nombre, "parte": round(100 * ha / sum(de.siembra.values()), 1), **c} for ha, c in suyas if c]
-    return salen
-
-
-def _junta(suyas: Sequence[dict], caso: int) -> dict:
-    total = sum(x["parte"] for x in suyas)
-    return {**{k: round(sum(x["parte"] * x["da"][caso][k] for x in suyas) / total, 1) + 0.0 for k in ("pct", "menos", "mas")}, "alMenos": any(x["da"][caso]["alMenos"] for x in suyas)}
-
-
-def _juntas(cosechas: Sequence[dict]) -> list[dict]:
-    """Por lugar, todas sus cosechas como una sola: cada una pesa lo que se siembra en su mes. Supone que una hectárea rinde lo mismo sembrada en cualquiera de esos meses. De 2017 a 2023 fue así:
-    de setiembre a diciembre, la papa de Lima rindió de 28 a 30 t por hectárea; la de Ica, de 33 a 35; y la de Arequipa, de 34 a 37."""
-    por_lugar: dict[str, list[dict]] = defaultdict(list)
-    for x in cosechas:
-        por_lugar[x["lugar"]].append(x)
-    return [{"lugar": lugar, "nombre": suyas[0]["nombre"], "parte": round(sum(x["parte"] for x in suyas), 1), "da": [_junta(suyas, k) for k in range(len(NOMBRES))]} for lugar, suyas in por_lugar.items()]
+        dias = dias_de(date.fromisoformat(f"{mes}-01"))
+        return (self.usual_de(dias), *(de_ese_ano(self.antes, dias, a) for a in ANOS))
 
 
 def _pasa(r: lim.Regla, valores: Sequence[dict], caso: int) -> list[str]:
@@ -182,23 +125,6 @@ def _ahora(lugares: Iterable[Lugar], ultimo: date) -> dict:
     return {**_tramo(dias), "entonces": [_tramo(x) for x in aquellos], "lugares": salen}
 
 
-def _se_separan(sobre: Sequence[Sequence[float]]) -> Optional[str]:
-    """Desde qué mes 1983 dejó atrás a 1998 por más de lo que falla la temperatura: hasta ahí, mirar las noches no dice a cuál se parece este año. ``None`` si antes ya se distinguían, porque fue
-    1998 el que iba delante."""
-    aparte = ((m, tarde > temprano) for m, (temprano, tarde) in enumerate(sobre, 1) if round(abs(tarde - temprano), 1) > lim.ERROR)
-    mes, gana_1983 = next(aparte, (None, False))
-    return f"{mes:02}" if gana_1983 else None
-
-
-def _ano_a_ano(lugares: Iterable[Lugar]) -> list[dict]:
-    """Por lugar, cuántos °C sobre lo usual fue cada mes de esos dos años."""
-    salen = []
-    for de in lugares:
-        sobre = [[de.sobre_en(a, m) for a in ANOS] for m in range(1, 13)]
-        salen.append({"lugar": de.lugar, "nombre": de.nombre, "sobre": sobre, "separan": _se_separan(sobre)})
-    return salen
-
-
 # --- Lo que va en el documento ------------------------------------------------------------------------------------------------
 
 class Antes(NamedTuple):
@@ -233,13 +159,12 @@ def lugar_de(r: lim.Regla, x: Leido, antes: Antes, lugar: str, nombre: str) -> L
     return Lugar(lugar, nombre, visto, antes.calor[clave], antes.usual[clave], lim.sembrado_en(r, x.siembra, lugar))
 
 
-def arma(r: lim.Regla, con_cifra: bool, x: Leido, antes: Antes, dias: tuple[date, date], nombres: Mapping[str, str]) -> Optional[dict]:
+def arma(r: lim.Regla, x: Leido, antes: Antes, dias: tuple[date, date], nombres: Mapping[str, str]) -> Optional[dict]:
     """``casos`` de una regla, o ``None``: sin firma, de un alimento que la firma no cubre, o de una regla que no mira el calor de cada semana. ``dias``: hoy, y el lunes de la última semana que se leyó."""
     if not (antes.firma and r.alimento in antes.alimentos and r.se_calcula):
         return None
     lugares = [lugar_de(r, x, antes, lugar, nombres[lugar]) for lugar in r.lugares]
-    dice = {"cosechas": (suyas := _cosechas(r, lugares, dias[1])), "juntas": _juntas(suyas)} if con_cifra else {"meses": _por_mes(r, lugares, dias[0])}
-    return {"nombres": [*NOMBRES], "evidencia": "cuenta", "firma": antes.firma, "fuente": FUENTE, "ahora": _ahora(lugares, dias[1]), "anos": _ano_a_ano(lugares), **dice}
+    return {"nombres": [*NOMBRES], "evidencia": "cuenta", "firma": antes.firma, "fuente": FUENTE, "ahora": _ahora(lugares, dias[1]), "meses": _por_mes(r, lugares, dias[0])}
 
 
 # --- Apartar esos dos años ----------------------------------------------------------------------------------------------------
