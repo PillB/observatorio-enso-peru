@@ -533,7 +533,8 @@ def rama_con_basicos(route):
     ya = {"desde": (lunes - timedelta(days=28)).isoformat(), "hasta": (lunes - timedelta(days=1)).isoformat()}
     base = {"modelo": "arboles+propio", "clase": "modelo", **dias, "acierto": acierto}
     dicen = [{"departamento": c, "nombre": n, **base, "cambio": cambio, "publicable": True, "firma": "Ejemplo", "yaCambio": {**ya, "pct": p, "usual": [-3.0, 4.0]}} for c, n, p in (("15", "Lima", 6.1), ("07", "Callao", 2.0), ("09", "Huancavelica", 14.3))]
-    callan = [{"departamento": "10", "nombre": "Huánuco", **base, "cambio": None, "publicable": False, "motivo": "su último precio es del 2026-12-18"}]
+    callan = [{"departamento": "10", "nombre": "Huánuco", **base, "cambio": None, "publicable": False, "motivo": "su último precio es del 2026-12-18"},
+              {"departamento": "20", "nombre": "Piura", **base, "cambio": {**cambio, "p10": -22.0, "p05": -30.0, "p90": 21.0, "p95": 30.0}, "publicable": False, "firma": "Ejemplo", "motivo": "su rango mide 43 puntos, y de más de 40 casi no hubo casos con que probarlo", "yaCambio": {**ya, "pct": 3.0, "usual": [-3.0, 4.0]}}]
     route.fulfill(json={**d, "basicos": [*dicen, *callan]})
 
 
@@ -543,7 +544,7 @@ def test_comer_lo_basico_se_escoge_en_la_lista_y_en_el_mapa(abre):
     page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_basicos)
     page.get_by_role("button", name="Comer lo básico").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/basico/15"
-    assert page.locator(".cad-respuesta strong").all_inner_texts() == ["14\u00a0% en los mercados de Huancavelica", "6\u00a0% en los de Lima"]
+    assert page.locator(".cad-respuesta strong").all_inner_texts() == ["14\u00a0% más", "en los mercados de Huancavelica", "6\u00a0% más en los de Lima"]
     page.locator(".bas-fila", has_text="Huánuco").click()
     assert page.locator(".bas-suyo").inner_text().split("\n")[0] == "Huánuco" and "Su último precio es del 18 dic." in page.locator(".bas-suyo").inner_text()
     page.locator('.bas-pais [data-depto="07"]').dispatch_event("click")
@@ -555,18 +556,20 @@ def test_comer_lo_basico_se_escoge_en_la_lista_y_en_el_mapa(abre):
 ENCIMADOS = """() => {
   const choca = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   const filas = [...document.querySelectorAll('.bas-fila')].filter((f) => { const c = [...f.querySelectorAll('b, i')].map((x) => x.getBoundingClientRect()); return c.some((a, k) => c.slice(k + 1).some((b) => choca(a, b))); });
-  return [filas.length, document.documentElement.scrollWidth - innerWidth];
+  const tubo = document.querySelector('.bas-tubo'), fin = tubo.getBoundingClientRect().right + 1, cabe = (x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect().right <= fin; };
+  return [filas.length, document.documentElement.scrollWidth - innerWidth, [...tubo.querySelectorAll('tspan')].filter((x) => !cabe(x)).map((x) => x.textContent)];
 }"""
 
 
 @pytest.mark.browser
 def test_lo_basico_en_un_telefono_con_la_letra_al_doble_no_encima_sus_cifras(abre):
     page, _, _ = abre("#/publico/cadenas/basico", ids=None, rama=rama_con_basicos, ancho=390, alto=844)
-    page.locator(".bas-fila").first.wait_for()
-    assert page.evaluate(ENCIMADOS) == [0, 0]
+    page.locator(".bas-fila", has_text="Piura").click()
+    assert "demasiado" in page.locator(".bas-tubo").text_content()
+    assert page.evaluate(ENCIMADOS) == [0, 0, []]
     page.evaluate("document.documentElement.style.setProperty('font-size', '200%', 'important'); dispatchEvent(new Event('resize'))")
     page.locator("[data-subpestana=cadenas][data-angosta]").wait_for()
-    assert page.evaluate(ENCIMADOS) == [0, 0]
+    assert page.evaluate(ENCIMADOS) == [0, 0, []]
     assert page.locator(".bas-ya").first.evaluate("(x) => getComputedStyle(x, '::before').content").startswith('"Ya cambió"')
 
 

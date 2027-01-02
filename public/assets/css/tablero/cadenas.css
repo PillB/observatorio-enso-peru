@@ -784,11 +784,11 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .bas-c-suele { background: var(--tod-usual); }
 [data-subpestana=cadenas] .bas-c-sube { background: linear-gradient(90deg, var(--bas-baja) 50%, color-mix(in srgb, var(--cha-calor) 32%, var(--bg-elev)) 50%); }
 [data-subpestana=cadenas] .bas-suyo h3 { margin: 0; font-size: 1.05rem; }
-[data-subpestana=cadenas] .bas-suyo p { margin: 0.5rem 0 0; font-size: 0.95rem; line-height: 1.35; }
+[data-subpestana=cadenas] .bas-suyo p { margin: 0.5rem 0 0; font-size: 0.95rem; line-height: 1.35; } [data-subpestana=cadenas] .bas-suyo .bas-familias { margin-top: 0.15rem; }
 [data-subpestana=cadenas] .bas-tubo { display: block; width: 100%; overflow: visible; }
 [data-subpestana=cadenas] .bas-hay { fill: var(--tod-hay); }
 [data-subpestana=cadenas] .bas-abre { fill: color-mix(in srgb, var(--cha-calor) 14%, transparent); stroke: var(--cha-calor); stroke-width: 1.5; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
-[data-subpestana=cadenas] .bas-letrero { fill: var(--fg-2); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+[data-subpestana=cadenas] .bas-letrero { fill: var(--fg-2); font-size: 0.8rem; font-variant-numeric: tabular-nums; } [data-subpestana=cadenas] .bas-al-borde { text-anchor: end; } /* donde empieza su parte, en un teléfono se cortaba */
 [data-subpestana=cadenas] .bas-cifra { fill: var(--fg); font-size: 0.95rem; font-weight: 700; }
 [data-subpestana=cadenas][data-ancha] .bas-junto { grid-template: auto 1fr / 15rem minmax(0, 1fr) 24rem; }
 [data-subpestana=cadenas][data-ancha] .bas-donde { grid-row: 1 / 3; }
