@@ -308,11 +308,13 @@ La segunda fuente, los bloqueos de la Defensoría, da **−29,2 %** (−45,0 a �
 
 > «Cuando una protesta cierra la vía por pocos días, no se ve que suba la comida fresca en la ciudad que queda detrás.» (`no-se-ve`)
 >
-> «De octubre de 2022 a enero de 2023, con el sur bloqueado por semanas, la comida fresca subió más de 30 % por encima de lo que subió en el norte y el centro en tres de diez ciudades: Puerto Maldonado, Puno y Abancay. En las otras siete, entre ellas Cusco y Arequipa, la diferencia fue de −6 a +8 %. Juliaca dejó de informar.» (`cuenta`: un caso, no un promedio)
+> «De octubre de 2022 a enero de 2023, con el sur bloqueado por semanas, el precio oficial de la comida fresca subió más de 30 % por encima de lo que subió en el norte y el centro en tres de diez ciudades: Puerto Maldonado, Puno y Abancay. En Cusco ese precio casi no se actualizó, pero lo que pagaron las familias sí subió más que en el norte y el centro. En las otras seis, el precio oficial quedó de −5 a +9 %. Juliaca dejó de informar.» (`cuenta`: un caso, no un promedio)
 
 La primera versión de esta sección decía solo «si sube, es menos de 2 %». Quien la leyera así habría creído que los cortes no importan. Lo vio Validación.
 
-### El corte corto: 0,3 % (−0,6 a 1,3)
+### El corte corto: 0,9 % (−0,4 a 2,1)
+
+**Desde el 1 de enero de 2027 a las 21:03 se publica sin siete ciudades que repiten su precio** ([por qué](#cuando-el-precio-oficial-no-se-mueve)). Lo que sigue en esta parte es la cuenta original, con las 26: 0,3 % (−0,6 a 1,3).
 
 En las dos semanas que empiezan con el corte, contra las ciudades sin corte. Sin restar a las demás, 0,8 % (−0,2 a 1,8). Validación obtiene 0,2 % (−0,7 a 0,9).
 
@@ -344,23 +346,23 @@ La regla buscaba una causa limpia, y las dos más grandes no lo son. **No es una
 | Bloqueo del sur, diciembre de 2022 a febrero de 2023 | Pide seis semanas sin cortes, y uno corto de noviembre vino justo antes |
 | Paro de transportistas, marzo y abril de 2022 | Pide ocho ciudades sin corte, y quedaron cinco |
 
-**El bloqueo del sur.** De octubre de 2022 al 9 a 29 de enero de 2023, cada ciudad con cinco semanas de cortes o más, menos ocho del norte y el centro. **Van todas, también las que no subieron:**
+**El bloqueo del sur.** De octubre de 2022 al 9 a 29 de enero de 2023, cada ciudad con cinco semanas de cortes o más, menos las del norte y el centro. **Van todas, también las que no subieron.** «Se publica» va contra seis ciudades, sin Chota ni Jaén, que repiten su precio. Las demás columnas son de la primera vuelta, contra ocho:
 
-| Ciudad | Enero de 2023 | Alimentos que suben | Sin el que más subió | Los mismos meses, otros años |
-|---|---|---|---|---|
-| Puerto Maldonado | **+35 %** | 10 de 12 | +26 % | −7 a −1 |
-| Puno | **+32 %** | 10 de 11 | +29 % | −3 a 3 |
-| Abancay | **+31 %** | 11 de 12 | +27 % | −15 a 9 |
-| Pucallpa | +8 % | 8 de 12 | +5 % | −7 a 6 |
-| Moquegua | +5 % | 7 de 10 | +1 % | −10 a 1 |
-| Arequipa | +2 % | 5 de 7 | −1 % | −11 a 7 |
-| Cusco | +1 % | 7 de 12 | −2 % | −7 a 2 |
-| Tacna | −3 % | 6 de 11 | −5 % | −11 a 13 |
-| Ica | −3 % | 2 de 7 | −6 % | −4 a 8 |
-| Andahuaylas | −6 % | 5 de 12 | −9 % | −26 a −5 |
-| Juliaca | **Dejó de informar** el 19 de diciembre, por más de tres meses | | | |
+| Ciudad | Se publica | Enero de 2023, contra ocho | Alimentos que suben | Sin el que más subió | Los mismos meses, otros años |
+|---|---|---|---|---|---|
+| Puerto Maldonado | **+37 %** | **+35 %** | 10 de 12 | +26 % | −7 a −1 |
+| Puno | **+35 %** | **+32 %** | 10 de 11 | +29 % | −3 a 3 |
+| Abancay | **+32 %** | **+31 %** | 11 de 12 | +27 % | −15 a 9 |
+| Pucallpa | +9 % | +8 % | 8 de 12 | +5 % | −7 a 6 |
+| Moquegua | +6 % | +5 % | 7 de 10 | +1 % | −10 a 1 |
+| Arequipa | +4 % | +2 % | 5 de 7 | −1 % | −11 a 7 |
+| Cusco | **No sirve** | +1 % | 7 de 12 | −2 % | −7 a 2 |
+| Tacna | −1 % | −3 % | 6 de 11 | −5 % | −11 a 13 |
+| Ica | 0 % | −3 % | 2 de 7 | −6 % | −4 a 8 |
+| Andahuaylas | −5 % | −6 % | 5 de 12 | −9 % | −26 a −5 |
+| Juliaca | | **Dejó de informar** el 19 de diciembre, por más de tres meses | | | |
 
-* **Tres de diez suben más de 30 %, y las otras siete entre −6 y 8.** No todo bloqueo largo encarece: no se sabe qué separó a Puerto Maldonado, Puno y Abancay de Cusco.
+* **Tres de diez suben más de 30 %, seis quedan entre −5 y 9, y de Cusco el precio oficial no dice nada.** No se sabe qué separó a Puerto Maldonado, Puno y Abancay de las seis.
 * **Puerto Maldonado llegó al doble** la semana del 30 de enero, y volvió a lo usual a fines de febrero.
 * **Lo peor puede faltar:** en Juliaca nadie anotó precios.
 * **Siete de las ocho con que se compara también tuvieron una semana de cortes.** Solo Cerro de Pasco no tuvo ninguno. Eso achica la cifra, no la agranda.
@@ -387,10 +389,14 @@ alimentos, Enaho de 2022 a 2024). Pero en su cuenta el SIEA es la causa, y el ru
 Con la lista de ciudades hecha año por año, el corte corto da 0,8 % (−0,3 a 1,9).
 
 **Cusco.** En enero de 2023 el SIEA trajo cinco días de precios, y hasta el 20 repitió los de diciembre (tomate, S/ 4,65). El 25 saltó a S/ 8,35. Las familias encuestadas, 26 en octubre y 30 en enero, pagaron más por los once alimentos que se pueden comparar, y en los cinco grupos de manzanas de
-enero. Sin el tomate, 20 %. En otros 675 meses y ciudades sin el bloqueo, solo 1 de cada 100 pasa de 21 %. En contra: se miraron diez ciudades y esta fue la que resaltó, y son pocos hogares. **La frase de la pantalla cambia cuando Validación firme las palabras nuevas.**
+enero. Sin el tomate, 20 %. En otros 675 meses y ciudades sin el bloqueo, solo 1 de cada 100 pasa de 21 %. En contra: se miraron diez ciudades y esta fue la que resaltó, y son pocos hogares.
+
+**Validación lo repitió con su propio programa** (45 variedades, 17 ciudades del norte y el centro): 18 % más (10 a 28), y 14 sin el tomate. Las dos cuentas dicen que subió; no dicen lo mismo de cuánto. Por eso la pantalla no da cifra de Cusco. También repitió el 0,67, que le da 0,63 (0,37 a 0,96),
+y las ciudades quietas. Con el año de antes del bloqueo, la regla saca a Cusco (91 %) y a Juliaca (68 %) entre las once bloqueadas, sin mirar lo que pagaron las familias.
 
 En las otras seis, lo que pagaron las familias se parece al SIEA: Pucallpa 11 y 8 %, Moquegua 7 y 5, Arequipa 5 y 2, Ica 2 y −3, Tacna −3 y −3. En Andahuaylas no hubo encuestas ese enero.
 
-Programas y detalle: `revision/ciudades/`, en la carpeta del proyecto. La Enaho de 2025 sigue cerrada.
+Lo que pagaron las familias sale de `python -m enso.cadenas.efectos_lo_pagado DATOS ENAHO SALIDA.json`: 28 % (14 a 42), con la misma cuenta un poco más ordenada que la de la tabla. Si una ciudad quieta no muestra ahí una subida, `efectos_bloqueos` se detiene, porque la frase ya no valdría.
+Lo demás: `revision/ciudades/`, en la carpeta del proyecto. La Enaho de 2025 sigue cerrada.
 
 Programa: `python -m enso.cadenas.efectos_ciudad DATOS SALIDA.json`. La regla del corte corto se publicó en el código (`6721f2cce`, 06:06 de Lima) antes de abrir el resultado. El caso del sur se miró después, porque Validación lo encontró: por eso es una `cuenta`.
