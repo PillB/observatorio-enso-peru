@@ -17,6 +17,7 @@ from test_tablero_estilos import ESTILOS, MODOS
 from test_tablero_pantallas import JS, ROOT, expect, sitio  # noqa: F401
 from test_tablero_personal import dia_real  # noqa: F401
 from test_tablero_publico import CAJA, abre  # noqa: F401
+from test_tablero_vias_panel import EXTERNO, sin_reporte_nuevo
 
 from tools import tablero_legible as legible
 
@@ -332,3 +333,25 @@ def test_los_iconos_se_quitan_y_vuelven_y_lo_que_no_se_leyo_se_dice(pagina, dia_
     page.reload()
     expect(page.locator(f"{CAJA} [data-seccion=ali-mapa] .tb-falta")).to_have_text("Sin dato ahora: vía cerrada, emergencia de combustible, huaico o río en rojo.")
     assert page.locator(f"{CAJA} .ali-que-mas li").all_inner_texts()[0].endswith("s/d MTC")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (390, 844)])
+def test_sin_reporte_nuevo_del_mtc_se_ven_las_vias_cerradas_con_su_fecha_y_su_motivo(pagina, ancho, alto):
+    """El 1 de enero de 2027 el MTC no publicó y el mapa decía «Sin dato ahora: vía cerrada» con 22 cierres en el documento."""
+    page = pagina(ahora=datetime(2027, 1, 1, 2, tzinfo=timezone.utc), ancho=ancho, alto=alto)
+    page.route("**/api/tablero/publico", lambda r: r.fulfill(json=sin_reporte_nuevo(EXTERNO, "2027-01-01T01:55:00Z")))
+    page.reload()
+    marcas = page.locator(f"{MAPA} .tb-cierres-m path")
+    marcas.first.wait_for()
+    expect(page.locator(f"{MAPA} .ali-leyenda")).to_contain_text("reporte del 29 dic")
+    assert "vía cerrada" not in " ".join(page.locator(f"{MAPA} .tb-falta").all_inner_texts())
+    page.locator(f"{MAPA} .tb-cierres-m path[data-depto='04']").first.click()
+    expect(page.locator(".ali-depto h2")).to_have_text("Arequipa")
+    ficha = page.locator(".ali-que-mas")
+    expect(ficha.locator(".ali-cierres").first).to_contain_text("Panamericana Sur, km")
+    expect(ficha).to_contain_text("Por dónde ir:")
+    assert ficha.locator("a", has_text="SUTRAN").get_attribute("href") == "https://alertasviales.sutran.gob.pe/"
+    page.locator(f"{CAJA} [name=depto]").select_option("18")
+    expect(ficha).to_contain_text("Entre Lima y Moquegua: Panamericana Sur cerrada en")
+    assert page.evaluate("document.documentElement.scrollWidth") <= ancho

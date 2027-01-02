@@ -479,7 +479,8 @@ que la vía quedó cerrada, serían cerca de 8 de cada 10: por eso el nombre dic
 ## Un reporte de vías con otro ya vencido
 
 El MTC publica dos reportes al día. Si el siguiente debía estar hace más de tres horas, `mtc-vias` y `mtc-tramos` pasan a «Atrasado» en su ficha y dicen desde cuándo
-falta. Sus cifras siguen a la vista hasta las 36 horas: una vía cerrada no se abre porque falte un reporte (T313).
+falta. Sus cifras siguen a la vista hasta las 36 horas. Después, los dos mapas muestran hasta cinco días las vías cerradas del último reporte, con su fecha:
+una vía cerrada no se abre porque falte un reporte (T313, T1084).
 
 ## Lo que dice el MTC de un tramo cerrado
 

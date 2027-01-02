@@ -44,9 +44,9 @@ INTERRUMPIDO, RESTRINGIDO, NORMAL = "transito interrumpido", "transito restringi
 #: Familias de los hechos sueltos. La pantalla las pinta de rojo, naranja y amarillo por acuerdo del equipo (T125).
 CERRADA, LIMITADA, DEMORA = "tramo", "via-limitada", "via-demora"
 DIAS_DEMORA = 7
-#: Con el reporte atrasado, sus tramos se siguen listando hasta tres días, con esa advertencia: una vía cerrada no se abre
-#: porque falte un reporte. Después ya no dicen nada de hoy.
-HORAS_LISTA = 72
+#: Con el reporte atrasado, sus tramos se siguen listando hasta cinco días, con esa advertencia: una vía cerrada no se abre porque falte un
+#: reporte, y en un feriado largo el MTC no publica. Es el mismo plazo de la página (``HORAS_ULTIMO``, en capa-vias.js).
+HORAS_LISTA = 120
 #: Siete cifras o más, juntas o separadas por espacios, puntos, guiones o paréntesis. Los kilometrajes se quitan antes.
 _TELEFONO = re.compile(r"\d(?:[ ().-]{0,3}\d){6}")
 _KM = re.compile(r"(\d+)\+ ?(\d{3})\b")

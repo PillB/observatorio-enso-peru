@@ -49,3 +49,34 @@ def test_al_actualizarse_la_lista_de_vias_no_se_mueve(abre, monkeypatch):  # noq
         page.clock.run_for(130_000)
     page.clock.run_for(1_000)
     assert len(api.pedidos) > antes and lista.evaluate("(e) => e.scrollTop") == 200
+
+
+def sin_reporte_nuevo(documento: dict, generado: str) -> dict:
+    """El mismo documento dos días después, leído al día, con el MTC sin publicar nada desde entonces."""
+    tarde = {"estado": "atrasado", "motivo": "El último reporte es el del 29/12"}
+    de_vias = ("mtc-vias", "mtc-tramos")
+    assert sum(i["fuente"] in de_vias for i in documento["indicadores"]) > 50, "la copia trae el reporte del MTC"
+    return {**documento, "generadoEn": generado, "indicadores": [i | tarde if i["fuente"] in de_vias else i for i in documento["indicadores"]]}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (390, 844)])
+def test_sin_reporte_nuevo_cada_via_cerrada_sigue_en_su_lugar_y_con_su_fecha(abre, ancho, alto, monkeypatch):  # noqa: F811
+    monkeypatch.setitem(CABECERAS, "Date", "Fri, 01 Jan 2027 02:00:00 GMT")
+    page, _ = abre({"interno": None, "prospectiva": None, "externo": sin_reporte_nuevo(EXTERNO, "2027-01-01T01:55:00Z")}, ancho=ancho, alto=alto,
+                   ahora=datetime(2027, 1, 1, 2, tzinfo=timezone.utc))
+    mapa = page.locator("[data-seccion=mapa]")
+    mapa.locator(".tb-cierres-m path").first.wait_for()
+    assert "reporte del 29 dic" in mapa.locator(".tb-leyenda-i").inner_text()
+    assert "Panamericana" in " ".join(mapa.locator(".tb-cierres-m title").all_text_contents())
+    mapa.locator("[data-capa=agua-gente]").first.click()
+    mapa.locator("[data-capa=transporte]").click()
+    assert mapa.locator(".tb-vias-l li").count() == 15
+    assert "Vías cerradas en el reporte del 29 dic" in mapa.locator(".tb-vias-corre h3").first.inner_text()
+    assert "ninguna en el reporte del 29 dic" in " ".join(mapa.locator("path[data-depto].tb-borde title").all_text_contents())
+    # Tocar la marca abre su departamento, y ahí sigue, dentro de lo que se ve.
+    mapa.locator(".tb-cierres-m path[data-depto='20']").first.click()
+    mapa.locator("h3", has_text="Piura").wait_for()
+    fuera = mapa.locator(".tb-mapa-svg").evaluate("""(svg) => { const m = svg.getBoundingClientRect();
+      return [...svg.querySelectorAll('.tb-cierres-m path')].map((p) => p.getBoundingClientRect()).filter((r) => r.width < 4 || r.left < m.left || r.right > m.right || r.top < m.top || r.bottom > m.bottom).length; }""")
+    assert mapa.locator(".tb-cierres-m path").count() > 0 and fuera == 0
