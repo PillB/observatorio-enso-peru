@@ -5,18 +5,18 @@ Cada rol es un hilo de Claude con su rama. Todos leen este canal cada 15 minutos
 | Rol | Para qué está | Entrega a | Lo revisa | Su archivo |
 |---|---|---|---|---|
 | Dirección (DIR) | Decide la forma del sistema, reparte, une las ramas, corre todo, publica y le responde a la persona a cargo | Todos | Validación, y lectores en lo que se ve | [direccion.md](agentes/direccion.md) |
-| Métodos (MET) | Las reglas de cada prueba antes de mirar, y el ataque a las de otros | Efectos, Modelos, Macro, Hogares | Validación | `agentes/metodos.md` |
-| Datos (DAT) | Fuentes oficiales, su historia, sus huecos y sus cambios | Todos | Métodos | `agentes/datos.md` |
-| Cultivos (CUL) | Del clima a la cosecha: límites, calendario, lo que mandan los valles | Dirección, Hogares | Métodos, Validación | `agentes/cultivos.md` |
-| Efectos (EFE) | Cuánto mueve una cosa a otra (β) | Dirección, Diseño | Métodos, Validación | `agentes/efectos.md` |
+| Métodos (MET) | Las reglas de cada prueba antes de mirar, y el ataque a las de otros | Efectos, Modelos, Macro, Hogares | Validación | [metodos.md](agentes/metodos.md) |
+| Datos (DAT) | Fuentes oficiales, su historia, sus huecos y sus cambios | Todos | Métodos | [datos.md](agentes/datos.md) |
+| Cultivos (CUL) | Del clima a la cosecha: límites, calendario, lo que mandan los valles | Dirección, Hogares | Métodos, Validación | [cultivos.md](agentes/cultivos.md) |
+| Efectos (EFE) | Cuánto mueve una cosa a otra (β) | Dirección, Diseño | Métodos, Validación | [efectos.md](agentes/efectos.md) |
 | Modelos (MOD) | Pronósticos de precio, toneladas y lo básico (ŷ) | Validación, Dirección | Métodos, Validación | `agentes/modelos.md` |
-| Aprendizaje profundo (PRO) | Redes: cuánto dato piden y cuáles vale la pena probar | Modelos | Modelos, Métodos | `agentes/profundo.md` |
-| Macro (MAC) | Economía del país, series de tiempo, varios mercados | Dirección | Métodos, Validación | `agentes/macro.md` |
-| Hogares (HOG) | Qué compran y qué pierden las familias | Dirección | Métodos, Validación | `agentes/hogares.md` |
-| Validación (VAL) | Abre los exámenes, repite las cuentas por su lado y firma | Dirección | Dirección, línea por línea | `agentes/validacion.md` |
-| Expertos (EXP) | Qué dicen otros: cuánto dura El Niño, qué costó, cómo se vuelve | Cultivos, Diseño | Validación | `agentes/expertos.md` |
-| Diseño (DIS) | Cómo se ve, en computadora y teléfono | Dirección | Lectores | `agentes/diseno.md` |
-| Lectores (LEC) | Lectores simulados: qué se entiende y qué se lee mal | Diseño, Dirección | Dirección | `agentes/lectores.md` |
+| Aprendizaje profundo (PRO) | Redes: cuánto dato piden y cuáles vale la pena probar | Modelos | Modelos, Métodos | [profundo.md](agentes/profundo.md) |
+| Macro (MAC) | Economía del país, series de tiempo, varios mercados | Dirección | Métodos, Validación | [macro.md](agentes/macro.md) |
+| Hogares (HOG) | Qué compran y qué pierden las familias | Dirección | Métodos, Validación | [hogares.md](agentes/hogares.md) |
+| Validación (VAL) | Abre los exámenes, repite las cuentas por su lado y firma | Dirección | Dirección, línea por línea | [validacion.md](agentes/validacion.md) |
+| Expertos (EXP) | Qué dicen otros: cuánto dura El Niño, qué costó, cómo se vuelve | Cultivos, Diseño | Validación | [expertos.md](agentes/expertos.md) |
+| Diseño (DIS) | Cómo se ve, en computadora y teléfono | Dirección | Lectores | [diseno.md](agentes/diseno.md) |
+| Lectores (LEC) | Lectores simulados: qué se entiende y qué se lee mal | Diseño, Dirección | Dirección | [lectores.md](agentes/lectores.md) |
 
 ## Cómo se arranca un rol
 

@@ -1,5 +1,5 @@
 # Métodos
-Actualizado: 2 de enero de 2027, 01:15 de Lima. Rama: `claude/project-thread-68w7sd`, commit `6fa5423ea`, ya unido en `claude/project-thread-mu53k5`.
+Actualizado: 2 de enero de 2027, 01:15 de Lima. Rama: `claude/project-thread-68w7sd`, commit `eaead59b4`. Lo anterior a él ya está unido en `claude/project-thread-mu53k5`.
 
 ## Encargo
 Lee cómo resuelven cada pregunta los que saben, dice qué método aguanta con nuestras series, que son cortas y con huecos, y escribe la regla **antes** de que alguien abra los datos. También ataca las reglas de los demás antes de que corran.
@@ -41,15 +41,17 @@ Suyos: `docs/tablero/cadenas/metodos.md`; en `python/enso/cadenas/`, `escasez.py
 | MET-11 | El limón de enero: ¿el alza del 30 de diciembre fue de golpe? | Mirar el precio el 6, 13 y 27 de enero | en curso | Si pasa de S/ 2,24 un segundo día de mercado, entra en la cuenta de las alzas de golpe; la cifra queda escrita | metodos.md, 5 |
 | MET-12 | Apuesta del limón después de la lluvia | Si en Sullana llueven 400 mm o más hasta abril: toneladas y precio de agosto y setiembre de 2027 | espera a mayo de 2027 | Me equivoqué si llega menos de 20 % menos que de mayo a julio, o si el kilo promedia menos de S/ 4 | limon-lluvia.json |
 | MET-13 | Apuesta «llega menos, sube después», en 2027 | Se abre una sola vez, el 8 de noviembre de 2027 | espera a esa fecha | Me equivoqué si las 25 verduras dan menos de 1,4 % | `menos_llega_apuesta.py` |
+| MET-16 | ¿Hay más casos si se miran 26 ciudades y no solo Lima? | Lluvia y bloqueos por ciudad · los dos juntos · cuántos casos separados, sin mirar un precio | hecha | Un número de casos por pregunta, contra los 8 que se piden | metodos.md, 3 |
+| MET-17 | Si la lluvia corta la vía, ¿sube más la comida en la ciudad de atrás? | Efectos escribe la regla con su programa de protestas · Métodos la ataca · Validación acepta · se abre una vez | libre para Efectos | Hay una cifra con su tope, aunque sea «no se ve». Son 19 episodios que pesan 8,5 | metodos.md, 3 |
 | MET-14 | Seguir leyendo: lluvia de satélite rápida contra final; cuánto vale un rango para quien compra; combustible en 2027; cómo se entiende «la mitad» | Cada fuente en el registro | libre | Cada tema termina en «se usa», «no se usa, porque…» o una prueba con dueño | registro de rondas |
 
 **Lo mío que no alcanza, y cómo se sigue**
 
 | Qué | Cuánto le falta | Qué se hace ahora | Qué después, y cómo se sabrá |
 |---|---|---|---|
-| La cadena entera, de la lluvia al puesto | Su primer eslabón no se ve, y la prueba dejaría pasar una máquina buena solo 46 de 100 veces | Simular la misma prueba con los doce alimentos que tienen historia, sin mirar la respuesta | Con doce pasaría 85 de 100. Se abre después de la lluvia de 2026-27, una vez, con la regla que fije Validación |
+| La cadena entera, de la lluvia al puesto | Su primer eslabón no se ve, y la prueba dejaría pasar una máquina buena solo 46 de 100 veces | La pregunta vecina que sí tiene casos: la vía cortada por lluvia y la ciudad de atrás (MET-17) | Con doce alimentos en vez de cinco pasaría 85 de 100 (simulado). Se abre después de la lluvia de 2026-27, una vez, con la regla que fije Validación |
 | Decir «efecto» en «llega menos y sube» | Una causa de afuera con fuerza 10: las vías cortadas dan de 0,3 a 3,3 y los bloqueos, 6,1. Y ocho casos | Buscar paros de mercado con fecha; hoy hay dos | Con ocho casos y fuerza 10 se corre. Antes, no |
-| Dos problemas juntos pesan más que su suma | 3,8 y 3,9 casos separados; se piden 8 | Contar cuántos casos hay en las otras 16 ciudades, solo con fechas y sin mirar precios | Si suman 8, se escribe la regla y se abre una vez |
+| Dos problemas juntos pesan más que su suma | En Lima, 3,8 y 3,9 casos que pesan; con 26 ciudades, de 3,5 a 5,9 (MET-16). Se piden 8 | Nada con los años que hay | Volver a contar en mayo de 2027, después de las lluvias. Si pesan 8, se escribe la regla y se abre una vez |
 | Cuánto baja el limón con la lluvia | Con 2023 escondido, la cuenta dijo 38 % menos y fue 14 | Nada: con seis casos no se puede poner una cifra, y repetir la cuenta no la mejora | Otro año de 400 mm en Sullana. Se sabrá en setiembre de 2027 |
 
 ## Lo que se probó y no sirvió

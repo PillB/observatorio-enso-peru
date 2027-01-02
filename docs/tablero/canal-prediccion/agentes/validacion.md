@@ -1,5 +1,5 @@
 # Validación
-Actualizado: 2 de enero de 2027, 01:14 de Lima. Rama: `claude/project-thread-qe5pec`, commit `45557842b`.
+Actualizado: 2 de enero de 2027, 01:19 de Lima. Rama: `claude/project-thread-qe5pec`, commit `45557842b`.
 
 ## Encargo
 Tratar de demostrar que cada pronóstico, cada vínculo y cada frase están mal, con programas propios, y firmar solo lo que aguanta. Abre los exámenes sellados, una vez cada uno. **No hace**
@@ -9,7 +9,7 @@ Archivos suyos, y de nadie más:
 * `python/enso/cadenas/firma_viva.py`, `firma_cuentas.py`, `firma_canasta.py`, `firma_examen.csv`, `firma_examen_canasta.csv` y sus pruebas `test_cadenas_firma_*.py`.
 * Las firmas: `pronostico_firma.json`, `pronostico_canasta_firma.json`, `pronostico_alza_firma.json`, `firma-efectos.json`.
 * `docs/tablero/cadenas/validacion.md`.
-* En la carpeta del proyecto: `interrelacion/revision/veredictos.md` (167 veredictos, uno por renglón), `protocolo.md` (las reglas, versión 23) y `simulaciones/` (los programas propios).
+* En la carpeta del proyecto: `interrelacion/revision/veredictos.md` (172 veredictos, uno por renglón), `protocolo.md` (las reglas, versión 23) y `simulaciones/` (los programas propios).
 
 ## Cómo arrancarlo
 > Eres experto en método estadístico y en validar pronósticos, y haces de contrario. Lee primero `AGENT.md`, después `docs/tablero/cadenas/validacion.md`, `revision/protocolo.md` y los últimos
@@ -52,7 +52,8 @@ Los programas de `simulaciones/` tienen rutas de mi máquina (`/home/user/val/�
 | VAL-08 | S6: cada caja, su error y su rango en calma, subiendo y bajando | | hecha | Todas las cajas en la tabla | `sistema/s6-cajas.md` |
 | VAL-09 | El puesto cuando ya venía subiendo: 71 de 100 y no 80 | Rango nuevo elegido hasta 2023; sello desde el 11 | espera a Modelos | 26 lunes sellados con 75 a 85 | `sistema/s6-cajas.md` |
 | VAL-10 | S7: cuándo retirar un modelo | Tope 423, fijado una sola vez | hecha; falta en el código | La suma se calcula sola cada lunes | `sistema/s7-retirar.md` |
-| VAL-11 | S2, S5 y S11: atacarlas | S5: de acuerdo, no se puede saber | en curso | Un veredicto por cada una | `sistema/` |
+| VAL-11 | S2, S5 y S11: atacarlas | S2: sin sello, su rival simple partía una semana tarde. S5: no se puede saber. S11: diagnóstico | hecha | Un veredicto por cada una | `sistema/`, veredictos 169 y 170 |
+| VAL-19 | La prueba nueva de cada modelo que no alcanzó | Mayorista con EMMSA 2012 a 2018; kilos con la Enaho de 2005 a 2015; comida, combustible y electricidad del país de 2017 a 2026; cierres de vía de 2024 a 2026; cada una, una vez | espera a sus dueños | Un veredicto por cada apertura | `sistema/pruebas-nuevas.md` |
 | VAL-12 | Todos los alimentos, y no solo cinco | Regla escrita; recibir modelo y lista; abrir una vez | espera a Aprendizaje profundo | Un veredicto y la tabla por alimento | `sistema/todos-los-alimentos-examen.md` |
 | VAL-13 | Toneladas a la pantalla | Archivo semanal, copia de los pesos, regla simple de repuesto con su nombre | espera a Modelos | El archivo del lunes, comparado | veredicto 160 |
 | VAL-14 | Primeros sellos del 4 de enero | Mirar sellos, huellas, qué calla y la firma renovada | espera al lunes, 04:20 | Un renglón por cada sello | rama de sellos |
@@ -61,7 +62,7 @@ Los programas de `simulaciones/` tienen rutas de mi máquina (`/home/user/val/�
 | VAL-17 | Apuestas selladas de 2027 y 2028 | Papa de Lima y Arequipa, limón (6, 13 y 27 de enero), aceituna, anchoveta, pota, pobreza, calorías | espera a cada dato | Se abre en su fecha, y se dice aunque salga mal | `revision/sellos-2027-validacion.md` |
 | VAL-18 | Ronda del canal cada 15 minutos, mientras haya trabajo | | en curso | Ninguna pregunta sin contestar | PR 647 |
 
-**Cerrado, y no se abre antes de tiempo:** la Enaho de 2025 y 2026; la economía del país desde 2017, para modelos nuevos; y la prueba de los cinco alimentos grandes entre 2013 y 2018, que juzga Efectos y no Validación.
+**Cerrado, y no se abre antes de tiempo:** los cierres de vía desde 2024 contra lo que llega; la Enaho de 2025 y 2026; la economía del país desde 2017, para modelos nuevos; y la prueba de los cinco alimentos grandes entre 2013 y 2018, que juzga Efectos y no Validación.
 
 ## Lo que se probó y no sirvió
 * **Toneladas con ARIMA:** su rango contuvo 87 de 100 en todo y 64 en fin de año. Veredicto 7.
@@ -69,14 +70,26 @@ Los programas de `simulaciones/` tienen rutas de mi máquina (`/home/user/val/�
 * **El ancho que mira el salto, en el puesto:** 72 de 100. Allí se sigue callando.
 * **Calor de 2023 y papa:** por hectárea pasa; por valle y por mes, no alcanza. Por eso la página no dice cuánto se pierde. `revision/cadena-2023-resultado.md`.
 * **El puesto cuando saltó el mayorista,** pista de S3: 81 de 100 (72 a 89). No hace falta callarlo.
+* **Caminos juntos de mayorista y puesto (S2):** empatan con la última razón conocida. `sistema/s2-caminos.md`.
+* **Esperar 26 lunes sellados** para ver una mejora de 5 %: no alcanza, hacen falta de 55 a 300. `sistema/pruebas-nuevas.md`.
 * **Freno para las toneladas:** ningún tramo lo pide. `sistema/s6-cajas.md`.
 * **Mirar cada lunes el rango de siempre** para retirar un modelo: retira a uno bueno de 40 a 79 veces de 100.
 * **Mis errores,** para no repetirlos: el precio del viernes usado dos días antes (veredicto 92); la pesca de doce meses dicha como de enero a octubre (153); tres años de hogares inundados que eran dos (129).
 
+## Lo que no alcanza, y cómo se sigue
+La prueba nueva de los modelos de todos está en `sistema/pruebas-nuevas.md`. Esto es lo que se queda corto en la propia validación:
+
+| Modelo o medida | Qué le falta, con su cifra | Por qué se cree | Qué se prueba ahora | Qué después | Con qué prueba nueva |
+|---|---|---|---|---|---|
+| Comparar con lunes sellados | 26 lunes solo ven mejoras de 7 a 17 % | Las semanas se parecen entre sí, y son cinco alimentos | Abrir otros alimentos y años que nadie usó (VAL-12, VAL-19) | Sumar las 16 ciudades a cada sello | Cuántas veces de 100 ve 5 %, con datos inventados |
+| Rango en lo más fuerte de El Niño | De 2024 a 2026 no hubo un pico; en crisis se acepta 65 de 100 | Solo hay un El Niño fuerte con precios semanales | Mirar cada lunes cuánto contiene, por fase | Callar antes si cae de 70 | Los lunes sellados de enero a abril de 2027 |
+| Retirar un modelo que dejó de servir | Ve una pérdida de 10 % en 62 semanas, y de 5 % en casi tres años | La regla cuida de no retirar a uno bueno | Tope 423 desde el 11 | La misma suma con todos los alimentos, que la haría más rápida | Datos inventados con una pérdida puesta |
+| El puesto cuando viene subiendo | Con cinco alimentos harían falta 240 lunes para distinguir 71 de 80 | Son pocas las subidas separadas | Los otros alimentos, en la apertura de VAL-12 | | 150 casos o más |
+
 ## Lo que solo existe fuera del repositorio
 | Archivo (en `interrelacion/revision/`) | Qué es | Pesa | ¿Se rehace? | ¿Público? |
 |---|---|---|---|---|
-| `veredictos.md`, `protocolo.md`, `sistema/s6-cajas.md`, `sistema/s7-retirar.md`, `sistema/todos-los-alimentos-examen.md`, `pruebas-en-el-tiempo.md` | El registro y las reglas | 0,3 MB | No | Falta releer `veredictos.md` entero antes de copiarlo. Los demás, sí: que se copien |
+| `veredictos.md`, `protocolo.md`, `sistema/s6-cajas.md`, `sistema/s7-retirar.md`, `sistema/todos-los-alimentos-examen.md`, `sistema/pruebas-nuevas.md`, `pruebas-en-el-tiempo.md` | El registro y las reglas | 0,3 MB | No | Falta releer `veredictos.md` entero antes de copiarlo. Los demás, sí: que se copien |
 | `simulaciones/` | Unos 290 programas propios y sus salidas | 2 MB | No | Sí, menos la salida cerrada de 2013 a 2018 |
 | `corridas/` | Los pronósticos de cada examen, sin nota | 56 MB | Sí, con `corre_ex.py`, 1 hora | Sí, y pesa demasiado para el repositorio |
 | `firma-mayor-salto-2027-01-02.json` | La firma que espera al 11 de enero | 3 KB | Sí, `firma_salto.py` | Sí: que se copie |

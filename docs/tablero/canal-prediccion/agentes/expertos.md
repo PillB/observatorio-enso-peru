@@ -29,7 +29,7 @@ Las descargas van con el nombre genérico de `python/enso/nombre.py`. Hasta la r
 ## Tareas
 | Id | Tarea | Subtareas | Estado | Cómo se sabe que está hecha | Dónde está |
 |---|---|---|---|---|---|
-| EXP-01 | Tabla de lo que dicen los expertos | 36 rondas, 864 cifras | hecha; crece con cada ronda | Cada cita se encuentra en su fuente | `expertos/expertos.csv`, fuera |
+| EXP-01 | Tabla de lo que dicen los expertos | 38 rondas, 912 cifras | hecha; crece con cada ronda | Cada cita se encuentra en su fuente | `expertos/expertos.csv`, fuera |
 | EXP-02 | «Del mar a la gente», 14 cajas | Textos, cifras, vencimientos | hecha | Firma en `test_cadenas_arrastre.py` | `partes/arrastre.json` |
 | EXP-03 | Cómo se adaptan agricultores y empresas | — | hecha | Firma, regla K27 | `partes/adaptacion.json` |
 | EXP-04 | Cuánto tarda en volver cada cosa | — | hecha | Firma, regla K28 | `partes/vuelta.json` |
@@ -66,7 +66,7 @@ En la carpeta del proyecto, `interrelacion/`:
 |---|---|---|---|---|
 | `fuentes/expertos.csv` | Las 820 páginas vistas: cuáles se usan, cuáles solo se leyeron y cuáles no responden | 250 KB | Sí, con `armado/` | Sí, sin nombres de personas. Que se copie |
 | `expertos/caminos-nino/` | Los dos juegos de mil caminos, su resumen y cómo usarlos | 150 KB | Sí, con la primera orden de arriba | Sí. Que se copie |
-| `expertos/expertos.csv` | 864 cifras con su cita exacta | 400 KB | Solo mientras las páginas sigan ahí | Falta decidir: nombra a personas que la prensa cita |
+| `expertos/expertos.csv` | 912 cifras con su cita exacta | 400 KB | Solo mientras las páginas sigan ahí | Falta decidir: nombra a personas que la prensa cita |
 | `expertos/armado/` | Los programas y los renglones de la tabla | 550 KB | No | Falta decidir, por lo mismo |
 | `expertos/tormenta/` | Las notas de las 36 rondas y su registro (`PLAN.md`) | 150 KB | No | Falta decidir, por lo mismo |
 | `expertos/figuras/` | Gráficos de otras instituciones, guardados para comprobar lo leído a ojo | 1,7 MB | Sí, en sus páginas | No: son de otros |

@@ -1,5 +1,5 @@
 # Efectos
-Actualizado: 2 de enero de 2027, 01:20 de Lima. Rama: `claude/project-thread-m52qap`, commit `412750cff`.
+Actualizado: 2 de enero de 2027, 01:20 de Lima. Rama: `claude/project-thread-m52qap`, commit `9d207794a`.
 
 ## Encargo
 Decir **cuánto mueve un eslabón al siguiente** en la cadena clima → vía y diésel → lo que llega → precio, con su rango, y decir «no se ve» cuando los datos no alcanzan. Son los modelos
@@ -55,6 +55,17 @@ Instalar: Python 3.13, `pip install -r python/requirements-cadenas.txt -r python
 | EFE-16 | Repetir S4 cuando haya más cierres largos de una vía que carga | Contar episodios primero; con menos de ocho nuevos, no se abre | libre | Regla subida antes de abrir | `efectos-cierre-y-pronostico.md` |
 | EFE-17 | Ronda del canal cada 15 minutos, mientras haya trabajo | Leer, contestar, cambiar el comentario | en curso | Ninguna pregunta sin contestar | PR 647 |
 
+## Lo que se queda corto, y qué sigue
+Un «no se ve» se queda así hasta tener datos nuevos o una medida que vea más. Ninguna prueba se repite sobre las mismas semanas para que salga. La prueba nueva la fija Validación.
+| Id | Qué se queda corto | Por qué se cree | Qué se prueba | Cómo se sabrá | Estado |
+|---|---|---|---|---|---|
+| EFE-18 | Cierre → lo que llega: por semana solo se vería desde 33 % | Casi ningún cierre dura una semana | **Por día y por provincia:** se vería desde 9 % en protestas y 15 % en derrumbes | Regla subida antes (`9d207794a`); si pasa en 2019 a 2023, Validación la repite una vez desde 2024: 85 casos de protesta y 227 de la naturaleza | en curso |
+| EFE-19 | Cierre → precio en Lima (S4): 2,6 %, se vería desde 5,4 | Dos semanas de promedio borran un salto de tres días | El precio de cada día, solo si EFE-18 pasa: sin comida que falte no hay qué buscar en el precio | Lo mismo, desde 2024 | espera a EFE-18 |
+| EFE-20 | Llega menos → precio: van juntos, sin causa probada | Falta algo de afuera que corte lo que llega | Si EFE-18 pasa, el cierre es ese algo: cuánto sube el precio por lo que el cierre quitó | Que el cierre explique bastante de lo que falta (F de 10 o más), antes de mirar el precio | espera a EFE-18 |
+| EFE-21 | Mayorista → puesto en alzas: el puesto ya venía subiendo | Cinco alimentos, una ciudad | El mayorista de Lima contra el puesto de **otras 16 ciudades**, que no se usaron, con la regla de siempre | Las ciudades nuevas son la prueba; Validación dice cuáles guarda | libre |
+| EFE-22 | Cierre → la ciudad de atrás: 7 de 26 ciudades repiten su precio oficial | El precio oficial no se actualiza | Lo que pagaron las familias en **todos** los cierres, no solo en Cusco | Regla y tamaño visible primero. La ENAHO de 2025 y 2026 sigue cerrada | libre |
+| EFE-23 | Lluvia → papa sembrada: entre departamentos no alcanza | 13 departamentos son pocos | Por provincia, si el ministerio las publica. Se pregunta a Datos | Las provincias que no se usaron | espera a Datos |
+
 ## Lo que se probó y no sirvió
 Entre paréntesis, 95 de cada 100. «No se ve» no es «no hay». El detalle está en `efectos-resultados.md`, salvo donde se dice otra cosa.
 * **Lluvia dañina → toneladas en Lima:** −2,2 % (−14,4 a 9,9). El satélite daba −23 %: eran pocas semanas extremas; con las mismas semanas que PISCO da −2,5.
@@ -77,6 +88,7 @@ Carpeta del proyecto, `interrelacion/`. Nada de esto tiene renglones de la ENAHO
 |---|---|---|---|---|
 | `revision/sistema/efectos-s4-s5/` | Programas y salidas de S4 y S5 | 14 KB | No con una orden: copiarlo | Sí: que se copie |
 | `nino-largo/siembra/escondidas/` | Programas y regla de la siembra sin 2022-23 y 2023-24 | 25 KB | Igual | Sí: que se copie |
+| `revision/sistema/efectos-por-dia/` | Programas de EFE-18: cuenta, tamaño visible y golpe inventado | 9 KB | No: copiarlo | Sí: que se copie |
 | `revision/ciudades/` | Cómo se vio que Cusco repetía el precio; `lo-pagado.json` trae solo promedios | 60 KB | `efectos_lo_pagado`, con los archivos de la ENAHO | Sí: que se copie |
 | `revision/que-mueve-pregunta-una-semana-tarde.md` y `revision/tarde_*.py` | La regla de mayo (EFE-13) y sus programas | 17 KB | No: copiarlo | Sí: que se copie |
 | `fuentes/efectos.csv` | 46 fuentes: 25 usadas, 17 leídas, 3 que no responden, 1 descartada | 11 KB | No: copiarlo | Sí: que se copie |

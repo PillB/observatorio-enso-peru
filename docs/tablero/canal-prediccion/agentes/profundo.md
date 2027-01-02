@@ -24,7 +24,7 @@ No firma nada, no abre exámenes y no toca los modelos ya elegidos. Archivos suy
 | PRO-05 | 23 familias de redes | Cinco miradas; 16 estudios reabiertos | hecha | Cada familia tiene veredicto y fuente | Falta copiarla a `docs/` |
 | PRO-06 | S9, mediana de ocho modelos | Regla, corrida, veredicto | hecha | Validación de acuerdo: sin sello | PR 647 |
 | PRO-07 | S14, precio y toneladas a la vez | Regla, corrida | hecha | No pasa | `juntos()` en `pronostico_ajusta.py` |
-| PRO-08 | Todos los alimentos, mayorista y toneladas | Quién entra; cinco modelos; tabla por alimento | en curso | Un modelo elegido con 2022 y 2023 | `pronostico_todos.py` |
+| PRO-08 | Todos los alimentos, mayorista y toneladas | Quién entra; cinco modelos; tabla por alimento | mayorista hecha (8,4 % en 65 alimentos, falta examen); toneladas en curso | Un modelo elegido con 2022 y 2023 | `pronostico_todos.py` |
 | PRO-09 | Examen de los alimentos que no son los cinco | Acordar regla; abrir una vez | espera a Validación | Veredicto firmado | |
 | PRO-10 | Una red para cientos de series, con todas las ciudades | Comparar 73 contra 534 series | libre | 2 % menos error que con 73 | |
 
