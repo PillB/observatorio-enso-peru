@@ -14,6 +14,7 @@ from typing import Callable, Mapping, NamedTuple, Optional, Sequence
 import numpy as np
 
 from . import macro_var as mv
+from .macro_pronostico import arrastre
 
 ANIO = 12
 AFUERA = ("petroleo", "granos", "urea", "dolar")
@@ -24,6 +25,8 @@ MERCADOS = ("combustible", "luz", "comida")
 TARDA = {"luz": 2, "gwh": 3, "cosecha": 3, "pbi": 3}
 TARDA_MAR = 3
 PRIMERO = 15
+#: Cuántos meses de petróleo ya conocido le puede deber el grifo.
+DEBE = 3
 
 
 class Panel(NamedTuple):
@@ -307,6 +310,28 @@ def autorregresion(y: np.ndarray, cual: str, destino: int) -> float:
         b = np.linalg.lstsq(x, d, rcond=None)[0]
         mejor = min(mejor, (float(len(d) * np.log(np.mean((d - x @ b) ** 2)) + (k + 1) * np.log(len(d))), float(hoy @ b)))
     return mejor[1]
+
+
+def grifo(p: Panel, destino: int) -> float:
+    """El combustible con una sola ecuación: lo que le falta por seguir al petróleo en soles de ese mes y los tres de antes. Desde hoy el petróleo no se mueve.
+
+    Cinco números por mínimos cuadrados. ``destino``: fila. La escribió la validación después de ver los resultados: es una regla a la que hay que ganarle, no un candidato.
+    """
+    y, petroleo = p.y[:, NOMBRES.index("combustible")], p.y[:, NOMBRES.index("petroleo")] + p.y[:, NOMBRES.index("dolar")]
+    d, dx = np.diff(y), np.diff(petroleo)
+    x = np.array([[1.0, *dx[t - DEBE:t + 1][::-1]] for t in range(DEBE, len(d))])
+    b = np.linalg.lstsq(x, d[DEBE:], rcond=None)[0]
+    dx = np.concatenate([dx, np.zeros(destino - len(y) + 1)])
+    pasos = [b @ [1.0, *dx[t - DEBE:t + 1][::-1]] for t in range(len(d), len(dx))]
+    return en_un_anio(np.concatenate([y, y[-1] + np.cumsum(pasos)])[:, None].repeat(len(NOMBRES), axis=1), "combustible", destino)
+
+
+def regla(p: Panel, cual: str, destino: int) -> float:
+    """La regla simple más fuerte de cada precio: ``grifo`` para el combustible, el arrastre para los demás. ``p``: lo conocido; ``destino``: fila."""
+    if cual == "combustible":
+        return grifo(p, destino)
+    y = p.y[:, NOMBRES.index(cual)]
+    return arrastre(y[:np.flatnonzero(np.isfinite(y))[-1] + 1], p.desde, p.desde + destino)
 
 
 def centros(entero: Panel, origen: int, distancias: Sequence[int]) -> dict[tuple[str, str, int], float]:

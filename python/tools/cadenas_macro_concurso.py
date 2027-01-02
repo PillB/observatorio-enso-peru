@@ -226,7 +226,7 @@ def juzga(carpeta: Path, salida: Path) -> None:
     origenes, perdidas = co.por_origen(todas, RIVAL, DECIDEN)
     medio = co.por_origen(todas, RIVAL, DECIDEN, solo_el_medio=True)[1]
     grupos = ([PRINCIPAL], [k for k in CANDIDATOS if k != PRINCIPAL], ["var", "var-nino", "cresta-sin-mar", "repite", "promedio", "arrastre"])
-    suelta = co.contra_el_arrastre(todas, DECIDEN, grupos[:2])
+    suelta = co.contra_la_regla(todas, "arrastre", DECIDEN, grupos[:2])
     juicios = {k: j for g in grupos for k, j in co.juzga(origenes, perdidas, RIVAL, g).items()}
     destino = salida if os.environ.get("ENSAYO") else carpeta
     _guarda(destino / RESUMEN, ["modelo", "papel", "gana", "desde", "hasta", "p_de_todos", "2005_08", "2009_12", "2013_16", "sin_su_mejor_anio", "gana_el_medio", "cubre80", "pasa", "gana_al_arrastre", "p_arrastre", "origenes"],

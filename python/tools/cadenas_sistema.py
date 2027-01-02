@@ -143,9 +143,11 @@ def notas(p: sm.Panel, centros: dict[tuple[str, str, int], dict[int, float]], ha
     return sale
 
 
-def _arrastre(p: sm.Panel, mercado: str, h: int) -> dict[int, float]:
+def _simples(p: sm.Panel, mercado: str, h: int) -> dict[tuple[str, str, int], dict[int, float]]:
+    """Las dos reglas que se agregaron después de ver los resultados. ``regla``: la más fuerte de ese precio, ``grifo`` o el arrastre."""
     i, tarda = sm.NOMBRES.index(mercado), sm.TARDA.get(mercado, 1)
-    return {o: pr.arrastre(p.y[:o - tarda - p.desde + 1, i], p.desde, o + h) for o in ORIGENES}
+    return {("arrastre", mercado, h): {o: pr.arrastre(p.y[:o - tarda - p.desde + 1, i], p.desde, o + h) for o in ORIGENES},
+            ("regla", mercado, h): {o: sm.regla(p.hasta(o), mercado, o + h - p.desde) for o in ORIGENES}}
 
 
 def _lee_centros(carpeta: Path) -> dict[tuple[str, str, int], dict[int, float]]:
@@ -176,7 +178,7 @@ def _filas(que: str, todas: list[pr.Nota], series: tuple[int, ...]) -> list[list
     resto = [k for k in m.perdidas if k not in (PRINCIPAL, *OTROS, RIVAL)]
     juicios = {k: j for g in ([PRINCIPAL], list(OTROS), resto) for k, j in co.juzga(m.origenes, m.perdidas, RIVAL, g).items()}
     mejor = min(REGLAS, key=lambda k: float(m.perdidas[k].mean()))
-    suelta = co.contra_el_arrastre(todas, series, ([PRINCIPAL], OTROS))
+    suelta = co.contra_la_regla(todas, "regla", series, ([PRINCIPAL], OTROS))
     def fila(k: str, j: co.Juicio) -> list:
         candidato, dentro = k in (PRINCIPAL, *OTROS), _cubre(todas, k, series)
         contra = 100 * (1 - float(m.perdidas[k].mean() / m.perdidas[mejor].mean()))
@@ -187,10 +189,10 @@ def _filas(que: str, todas: list[pr.Nota], series: tuple[int, ...]) -> list[list
 
 def juzga(carpeta: Path) -> None:
     p = lee(carpeta)
-    todas = notas(p, _lee_centros(carpeta) | {("arrastre", m, h): _arrastre(p, m, h) for m in sm.MERCADOS for h in pr.DISTANCIAS})
+    todas = notas(p, _lee_centros(carpeta) | {k: v for m in sm.MERCADOS for h in pr.DISTANCIAS for k, v in _simples(p, m, h).items()})
     filas = [f for que, s in (("decide: combustible y comida", DECIDEN), *((m, (i,)) for i, m in enumerate(sm.MERCADOS))) for f in _filas(que, todas, s)]
     _guarda(carpeta / RESUMEN, ["que", "modelo", "gana", "desde", "hasta", "p_de_todos", "mejor_regla", "gana_a_la_mejor_regla", "tramo_1", "tramo_2", "tramo_3", "sin_su_mejor_anio", "gana_el_medio",
-                                "cubre80", "pasa", "gana_al_arrastre", "p_arrastre", "origenes"], filas)
+                                "cubre80", "pasa", "gana_a_la_regla_fuerte", "p_regla_fuerte", "origenes"], filas)
     casos: dict[tuple, list[pr.Nota]] = {}
     for n in todas:
         casos.setdefault((n.serie, n.distancia, n.modelo), []).append(n)

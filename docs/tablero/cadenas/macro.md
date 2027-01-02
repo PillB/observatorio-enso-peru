@@ -148,7 +148,11 @@ el dólar se quedan en su último valor: nadie les gana a doce meses con regular
 * **La luz, aparte:** la mejor regla simple es repetir el último valor. El VAR bayesiano le gana 19,9 %, con un intervalo que cruza el cero. No pasa nadie.
 * Son las cifras de hoy. Las de precios no se corrigen; las de cosecha y PBI, sí.
 
-**Qué sigue:** la validación decide si se abre 2017-2026, una sola vez. Si la ganancia verdadera fuera dos tercios de la vista, el VECM pasaría 50 veces de 100 en combustible y la mitad 54 en comida. Nada de esto va a una pantalla.
+**En el combustible basta una ecuación.** Lo que al grifo le falta por seguir al petróleo de ese mes y de los tres de antes, con el petróleo quieto desde hoy, pierde 21,4 % menos que la autorregresión; el VECM, 20,6. La escribió la validación después de ver los resultados, así que es una regla a la que hay que ganarle.
+Con ella en el combustible y el arrastre en la comida, el VECM queda en 4,7 % (p 0,39) y la mitad en −3,2. **Lo que el VECM sabía era el petróleo que ya había subido y no había llegado al grifo.**
+
+**Qué decidió la validación, que repitió las cifras con otro programa:** ningún modelo se abre en 2017-2026. Si la ganancia verdadera fuera dos tercios de la vista, ninguno pasaría 50 veces de 100. Siguen en otros países, con los mismos modelos y una regla escrita antes, y con un sello cada mes.
+Lo que puede llegar a una pantalla son las dos reglas simples, `regla` en `sistema_mercados.py`, si su rango de 80 % acierta también de 2017 a 2026. En 2005-2016 acertó de 87 a 90.
 
 ## Nueve modelos más nuevos para PBI, campo y comida
 

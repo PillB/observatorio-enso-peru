@@ -267,7 +267,7 @@ def pasa(j: Juicio, dentro80: float) -> bool:
     return j.p <= CORTE and j.gana >= 5 and sum(x > 0 for x in j.por_tramo) >= 2 and j.sin_su_mejor_anio > 0 and 70 <= dentro80 <= 90
 
 
-def contra_el_arrastre(notas: Sequence[pr.Nota], series: Sequence[int], grupos: Sequence[Sequence[str]]) -> dict[str, tuple[float, float]]:
+def contra_la_regla(notas: Sequence[pr.Nota], regla: str, series: Sequence[int], grupos: Sequence[Sequence[str]]) -> dict[str, tuple[float, float]]:
     """Cuánto gana cada uno a la regla que ya conoce los meses pasados, y su p. Se agregó después de ver los resultados: no decide."""
-    o, p = por_origen(notas, "arrastre", series)
-    return {k: (round(j.gana, 1), round(j.p, 3)) for g in grupos for k, j in juzga(o, p, "arrastre", g).items()}
+    o, p = por_origen(notas, regla, series)
+    return {k: (round(j.gana, 1), round(j.p, 3)) for g in grupos for k, j in juzga(o, p, regla, g).items()}

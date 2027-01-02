@@ -140,3 +140,36 @@ def test_la_autorregresion_es_la_de_siempre():
     viejo = pr.Mundo(DESDE, np.column_stack([y[:, 8]] * 6), np.zeros(LARGO), DESDE)
     for h in (3, 12):
         assert sm.autorregresion(y, "comida", LARGO + h) == pytest.approx(pr.autorregresion(viejo, 4, LARGO + h), rel=1e-6)
+
+
+def _solo_petroleo(pasa, salto):
+    """El grifo sigue al petróleo en tres partes, y el petróleo da un salto el último mes."""
+    dx = np.random.default_rng(4).normal(0, 0.05, 160)
+    dx[-1] = salto
+    d = 0.002 + sum(w * np.r_[np.zeros(k), dx[:len(dx) - k]] for k, w in enumerate(pasa))
+    y = np.zeros((161, len(sm.NOMBRES)))
+    y[1:, sm.NOMBRES.index("petroleo")], y[1:, sm.NOMBRES.index("combustible")] = np.cumsum(dx), np.cumsum(d)
+    return sm.Panel(DESDE, y, np.zeros(161)), d
+
+
+def test_el_grifo_cobra_lo_que_debe_y_nada_mas():
+    p, d = _solo_petroleo((0.3, 0.2, 0.1), 0.4)
+    def falta(h, debe):
+        return 100 * (np.exp(d[len(d) - 12 + h:].sum() + 0.002 * h + debe) - 1)
+    assert sm.grifo(p, 161) == pytest.approx(falta(1, 0.4 * 0.2 + dx_antes(p) * 0.1), abs=0.01)
+    assert sm.grifo(p, 160 + 12) == pytest.approx(100 * (np.exp(0.024 + 0.4 * 0.3 + dx_antes(p) * 0.1) - 1), abs=0.01)
+
+
+def dx_antes(p):
+    x = p.y[:, sm.NOMBRES.index("petroleo")]
+    return x[-2] - x[-3]
+
+
+def test_cada_precio_usa_su_regla_y_ninguna_mira_adelante():
+    entero = _panel()
+    p = entero.hasta(DESDE + LARGO - 20)
+    despues = entero._replace(y=entero.y.copy())
+    despues.y[LARGO - 20:] += 1
+    for cual in ("combustible", "comida", "luz"):
+        assert sm.regla(p, cual, len(p.y) + 3) == sm.regla(despues.hasta(DESDE + LARGO - 20), cual, len(p.y) + 3)
+    assert sm.regla(p, "combustible", len(p.y) + 3) == sm.grifo(p, len(p.y) + 3)
