@@ -1,7 +1,22 @@
 {
  "schema": "enso-reachability/2",
- "updated_at": "2026-12-31T19:18:05+00:00",
+ "updated_at": "2027-01-01T21:37:42+00:00",
  "urls": {
+  "http://datos.susalud.gob.pe/dataset/consulta-recursos-de-salud-2026": {
+   "actions": {
+    "github-actions": {
+     "class": "timeout",
+     "http": null,
+     "bytes": 0,
+     "ms": 25529,
+     "detail": "ConnectTimeout: timed out",
+     "robots": "allowed",
+     "at": "2027-01-01T21:37:42+00:00",
+     "vantage": "github-actions",
+     "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+    }
+   }
+  },
   "http://met.igp.gob.pe/datos/ICEN.txt": {
    "n8n": {
     "n8n-aws": {
@@ -16,7 +31,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 15887,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -47,7 +62,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 15887,
-     "at": "2026-12-31T02:00:23+00:00",
+     "at": "2027-01-01T02:47:45+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -88,8 +103,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 164594,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 164250,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -129,8 +144,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 80511,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 75599,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -170,8 +185,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 83334,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 111290,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -212,7 +227,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 72610,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -249,7 +264,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 19575,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1",
      "robots_read": {
@@ -317,8 +332,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 293596,
-     "at": "2026-12-31T02:01:20+00:00",
+     "bytes": 293480,
+     "at": "2027-01-01T02:48:32+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -344,7 +359,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 3663,
-     "at": "2026-12-31T02:01:18+00:00",
+     "at": "2027-01-01T02:48:30+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -373,7 +388,7 @@
      "ms": 0,
      "detail": "ConnectError: el nombre no tiene una dirección de internet (getaddrinfo)",
      "robots": "allowed",
-     "at": "2026-12-31T02:08:48+00:00",
+     "at": "2027-01-01T04:28:28+00:00",
      "vantage": "peru-server"
     }
    }
@@ -412,8 +427,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 21946,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 21864,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -432,8 +447,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 134018,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 132861,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -482,7 +497,7 @@
      "ms": 0,
      "detail": "ConnectError: el nombre no tiene una dirección de internet (getaddrinfo)",
      "robots": "allowed",
-     "at": "2026-12-31T02:08:48+00:00",
+     "at": "2027-01-01T04:28:28+00:00",
      "vantage": "peru-server"
     }
    }
@@ -506,7 +521,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 193302,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -531,7 +546,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 214721,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -551,7 +566,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 8285,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -612,8 +627,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 63146,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 53212,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -653,8 +668,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 489313,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 435728,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -673,8 +688,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 495842,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 459177,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -735,8 +750,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 40806,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 29598,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -776,8 +791,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 45835,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 45840,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -817,8 +832,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 33067,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 30914,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -858,8 +873,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 41461,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 41580,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -899,8 +914,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 39192,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 39998,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -941,7 +956,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 39752,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -981,8 +996,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 63632,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 64834,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1007,7 +1022,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 12203,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1047,8 +1062,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 114345,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 112451,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1088,8 +1103,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 345285,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 590913,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1168,8 +1183,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 11165,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 11135,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1218,7 +1233,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 67660,
-     "at": "2026-12-31T02:00:20+00:00",
+     "at": "2027-01-01T02:47:43+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1270,7 +1285,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 603055,
-     "at": "2026-12-31T02:01:27+00:00",
+     "at": "2027-01-01T02:48:37+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1295,8 +1310,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 622900,
-     "at": "2026-12-31T02:01:25+00:00",
+     "bytes": 626552,
+     "at": "2027-01-01T02:48:35+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1309,7 +1324,7 @@
      "class": "http-4xx",
      "http": 404,
      "bytes": 39353,
-     "at": "2026-12-31T02:01:31+00:00",
+     "at": "2027-01-01T02:48:41+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1322,7 +1337,7 @@
      "class": "http-4xx",
      "http": 404,
      "bytes": 39353,
-     "at": "2026-12-31T02:01:33+00:00",
+     "at": "2027-01-01T02:48:43+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1335,7 +1350,7 @@
      "class": "empty",
      "http": 200,
      "bytes": 44777,
-     "at": "2026-12-31T02:01:42+00:00",
+     "at": "2027-01-01T03:19:45+00:00",
      "vantage": "peru-server",
      "detail": "se esperaba un PDF y llegó html",
      "robots": "allowed"
@@ -1348,7 +1363,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 14490155,
-     "at": "2026-12-31T02:01:42+00:00",
+     "at": "2027-01-01T03:19:38+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1373,8 +1388,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 67409,
-     "at": "2026-12-31T02:01:34+00:00",
+     "bytes": 67393,
+     "at": "2027-01-01T02:48:44+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1384,8 +1399,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 67409,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 67393,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1434,7 +1449,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 86635,
-     "at": "2026-12-31T02:00:19+00:00",
+     "at": "2027-01-01T02:47:42+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1475,8 +1490,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 106429,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 106395,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1495,8 +1510,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 29107,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 30205,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1529,7 +1544,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 25226,
-     "at": "2026-12-31T02:08:47+00:00",
+     "at": "2027-01-01T04:28:28+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1554,8 +1569,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 1011985,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 729259,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1607,7 +1622,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 733,
-     "at": "2026-12-31T02:01:18+00:00",
+     "at": "2027-01-01T02:48:30+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1662,8 +1677,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 217523,
-     "at": "2026-12-31T02:00:36+00:00",
+     "bytes": 220356,
+     "at": "2027-01-01T02:47:52+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1699,7 +1714,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 42,
-     "at": "2026-12-31T02:00:38+00:00",
+     "at": "2027-01-01T02:47:54+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1734,8 +1749,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 14679,
-     "at": "2026-12-31T02:00:37+00:00",
+     "bytes": 16511,
+     "at": "2027-01-01T02:47:53+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1760,8 +1775,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 20237,
-     "at": "2026-12-31T02:00:39+00:00",
+     "bytes": 18856,
+     "at": "2027-01-01T02:47:56+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1805,8 +1820,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 1144571,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 1196876,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1851,7 +1866,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1646,
-     "at": "2026-12-31T02:00:35+00:00",
+     "at": "2027-01-01T02:47:51+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1862,7 +1877,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1646,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1887,7 +1902,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 71,
-     "at": "2026-12-31T02:00:34+00:00",
+     "at": "2027-01-01T02:47:50+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -1898,7 +1913,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 71,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1922,8 +1937,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 1266085,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 1060996,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1959,8 +1974,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 3698020,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 3616387,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -1996,8 +2011,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 17083,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 20661,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -2033,8 +2048,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 2371369,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 2367387,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -2059,7 +2074,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 733270,
-     "at": "2026-12-31T02:00:33+00:00",
+     "at": "2027-01-01T02:47:49+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -2070,7 +2085,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 733270,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -2097,7 +2112,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1159,
-     "at": "2026-12-31T02:05:46+00:00",
+     "at": "2027-01-01T04:26:21+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -2110,7 +2125,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 4543,
-     "at": "2026-12-31T02:06:22+00:00",
+     "at": "2027-01-01T04:26:47+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -2123,7 +2138,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 4521,
-     "at": "2026-12-31T02:06:11+00:00",
+     "at": "2027-01-01T04:26:46+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -2149,7 +2164,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 4432,
-     "at": "2026-12-31T02:06:09+00:00",
+     "at": "2027-01-01T04:26:45+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -2162,7 +2177,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 7061,
-     "at": "2026-12-31T02:06:08+00:00",
+     "at": "2027-01-01T04:26:44+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -2226,8 +2241,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 10421,
-     "at": "2026-12-31T02:05:50+00:00",
+     "bytes": 10414,
+     "at": "2027-01-01T04:26:42+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -2260,13 +2275,221 @@
     }
    }
   },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71399": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 10664,
+     "at": "2027-01-01T04:26:41+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71402": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 6863,
+     "at": "2027-01-01T04:26:39+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71407": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 4771,
+     "at": "2027-01-01T04:26:40+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71414": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 11192,
+     "at": "2027-01-01T04:26:35+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71418": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 5086,
+     "at": "2027-01-01T04:26:36+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71419": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 4203,
+     "at": "2027-01-01T04:26:37+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71427": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 12680,
+     "at": "2027-01-01T04:26:34+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71431": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 4789,
+     "at": "2027-01-01T04:26:33+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71435": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 12378,
+     "at": "2027-01-01T04:26:28+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71436": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 12194,
+     "at": "2027-01-01T04:26:29+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71437": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 10476,
+     "at": "2027-01-01T04:26:30+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71438": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 10950,
+     "at": "2027-01-01T04:26:31+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71440": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 11507,
+     "at": "2027-01-01T04:26:25+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71441": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 11554,
+     "at": "2027-01-01T04:26:26+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71443": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 11333,
+     "at": "2027-01-01T04:26:24+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/71444": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 11093,
+     "at": "2027-01-01T04:26:22+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://interoperabilidad.senamhi.gob.pe/api/hydrological-warnings/active": {
    "peru": {
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 5924,
-     "at": "2026-12-31T02:05:31+00:00",
+     "bytes": 10221,
+     "at": "2027-01-01T04:26:15+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -2278,8 +2501,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 35870,
-     "at": "2026-12-31T02:05:41+00:00",
+     "bytes": 34896,
+     "at": "2027-01-01T04:26:16+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -2292,7 +2515,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 73,
-     "at": "2026-12-31T02:05:42+00:00",
+     "at": "2027-01-01T04:26:17+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -2305,7 +2528,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 73,
-     "at": "2026-12-31T02:05:44+00:00",
+     "at": "2027-01-01T04:26:19+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -2317,8 +2540,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 19681,
-     "at": "2026-12-31T02:05:45+00:00",
+     "bytes": 19688,
+     "at": "2027-01-01T04:26:20+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -2330,8 +2553,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 4449,
-     "at": "2026-12-31T02:05:28+00:00",
+     "bytes": 4549,
+     "at": "2027-01-01T04:26:12+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -2343,8 +2566,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 2712,
-     "at": "2026-12-31T02:05:29+00:00",
+     "bytes": 1998,
+     "at": "2027-01-01T04:26:14+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -2385,8 +2608,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 149208,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 125793,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -2405,8 +2628,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 436789,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 599185,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -2472,8 +2695,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 38735,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 40338,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -2519,7 +2742,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 81034,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -4501,7 +4724,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 38049,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -4562,8 +4785,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 36728,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 36451,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -4588,7 +4811,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 64000,
-     "at": "2026-12-31T02:00:28+00:00",
+     "at": "2027-01-01T02:47:49+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -4665,7 +4888,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 124899,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -4720,6 +4943,19 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-de-corto-plazo-ante-lluvias-intensas-n-364-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61999,
+     "at": "2027-01-01T04:23:51+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-de-corto-plazo-ante-lluvias-intensas-n363-2026-indeci-coen/": {
    "peru": {
     "peru-server": {
@@ -4753,6 +4989,19 @@
      "http": 200,
      "bytes": 61928,
      "at": "2026-12-31T02:02:50+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-de-corto-plazo-ante-posible-activacion-de-quebradas-n-265-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62096,
+     "at": "2027-01-01T04:23:49+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -4909,6 +5158,19 @@
      "http": 200,
      "bytes": 61942,
      "at": "2026-12-28T02:02:58+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2025-2026-del-28-12-2026/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61861,
+     "at": "2027-01-01T04:24:34+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5123,6 +5385,409 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2063-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:28+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2064-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:26+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2065-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:24+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2066-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:22+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2067-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:21+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2068-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:18+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2069-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:16+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2070-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:14+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2071-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:12+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2072-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:10+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2073-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:08+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2074-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:06+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2075-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:04+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2076-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:02+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2077-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:24:00+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2078-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:23:58+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2079-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:23:55+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2080-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61764,
+     "at": "2027-01-01T04:23:53+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2081-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61922,
+     "at": "2027-01-01T04:23:48+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2082-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61923,
+     "at": "2027-01-01T04:22:05+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2083-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61924,
+     "at": "2027-01-01T04:22:02+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2084-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61856,
+     "at": "2027-01-01T04:21:58+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2085-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61918,
+     "at": "2027-01-01T04:21:57+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2086-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61917,
+     "at": "2027-01-01T04:21:54+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2087-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61920,
+     "at": "2027-01-01T04:21:52+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2088-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61919,
+     "at": "2027-01-01T04:21:50+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2089-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61920,
+     "at": "2027-01-01T04:21:43+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2090-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61932,
+     "at": "2027-01-01T04:20:51+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2091-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61916,
+     "at": "2027-01-01T04:20:48+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2092-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61913,
+     "at": "2027-01-01T04:20:46+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-hidrologico-n2093-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61924,
+     "at": "2027-01-01T04:20:44+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-meteorologico-n-541-2026-indeci-coen/": {
    "peru": {
     "peru-server": {
@@ -5162,6 +5827,45 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-meteorologico-n-549-2026-indeci-coen/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61908,
+     "at": "2027-01-01T04:22:00+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-meteorologico-n543-2026-del-28-12-2026/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61872,
+     "at": "2027-01-01T04:24:32+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/boletin-informativo-de-aviso-meteorologico-n544-2026-del-28-12-2026/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 61870,
+     "at": "2027-01-01T04:24:30+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/emergencias/feed/?paged=1": {
    "actions": {
     "github-actions": {
@@ -5180,8 +5884,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 20492,
-     "at": "2026-12-31T02:00:43+00:00",
+     "bytes": 17905,
+     "at": "2027-01-01T02:47:59+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5203,8 +5907,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 18452,
-     "at": "2026-12-31T02:02:30+00:00",
+     "bytes": 18693,
+     "at": "2027-01-01T04:04:37+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5216,8 +5920,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 14600,
-     "at": "2026-12-31T02:02:31+00:00",
+     "bytes": 18984,
+     "at": "2027-01-01T04:04:38+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5229,8 +5933,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 18924,
-     "at": "2026-12-31T02:02:32+00:00",
+     "bytes": 19536,
+     "at": "2027-01-01T04:20:05+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5242,8 +5946,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 16554,
-     "at": "2026-12-31T02:02:33+00:00",
+     "bytes": 22522,
+     "at": "2027-01-01T04:20:29+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5255,8 +5959,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 16503,
-     "at": "2026-12-31T02:02:34+00:00",
+     "bytes": 22308,
+     "at": "2027-01-01T04:20:31+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5268,8 +5972,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 13529,
-     "at": "2026-12-31T02:02:35+00:00",
+     "bytes": 21026,
+     "at": "2027-01-01T04:20:32+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5281,8 +5985,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 14909,
-     "at": "2026-12-31T02:02:36+00:00",
+     "bytes": 17597,
+     "at": "2027-01-01T04:20:33+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5294,8 +5998,34 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 19768,
-     "at": "2026-12-31T02:02:37+00:00",
+     "bytes": 17353,
+     "at": "2027-01-01T04:20:34+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/feed/?paged=18": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 14550,
+     "at": "2027-01-01T04:20:35+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/feed/?paged=19": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 18248,
+     "at": "2027-01-01T04:20:36+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5307,8 +6037,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 20908,
-     "at": "2026-12-31T02:02:22+00:00",
+     "bytes": 20261,
+     "at": "2027-01-01T04:04:28+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5320,8 +6050,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 18676,
-     "at": "2026-12-31T02:02:23+00:00",
+     "bytes": 22477,
+     "at": "2027-01-01T04:04:29+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5333,8 +6063,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 18702,
-     "at": "2026-12-31T02:02:24+00:00",
+     "bytes": 18872,
+     "at": "2027-01-01T04:04:30+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5346,8 +6076,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 20578,
-     "at": "2026-12-31T02:02:25+00:00",
+     "bytes": 14116,
+     "at": "2027-01-01T04:04:31+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5359,8 +6089,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 22172,
-     "at": "2026-12-31T02:02:26+00:00",
+     "bytes": 18492,
+     "at": "2027-01-01T04:04:33+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5372,8 +6102,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 21734,
-     "at": "2026-12-31T02:02:27+00:00",
+     "bytes": 18989,
+     "at": "2027-01-01T04:04:33+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5385,8 +6115,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 21883,
-     "at": "2026-12-31T02:02:28+00:00",
+     "bytes": 20489,
+     "at": "2027-01-01T04:04:35+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5398,8 +6128,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 17373,
-     "at": "2026-12-31T02:02:29+00:00",
+     "bytes": 21556,
+     "at": "2027-01-01T04:04:36+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5434,8 +6164,34 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 9814,
-     "at": "2026-12-31T02:00:45+00:00",
+     "bytes": 13285,
+     "at": "2027-01-01T02:48:01+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/informe-de-emergencia-n-2739-22-12-2026-coen-indeci-2200-horas-informe-n-1-lluvias-intensas-en-el-distrito-de-namballe-cajamarca/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62799,
+     "at": "2027-01-01T04:25:54+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/informe-de-emergencia-n-o-2724-18-12-2026-coen-indeci-2322-horas-informe-n-o-1-lluvias-intensas-en-el-distrito-nanchoc-cajamarca/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62815,
+     "at": "2027-01-01T04:25:16+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5507,6 +6263,32 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-16909-4-12-2026-coen-indeci-0550-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-acoria-huancavelica/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62811,
+     "at": "2027-01-01T04:25:26+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-16950-23-11-2026-coen-indeci-1840-horas-reporte-n-1-vientos-fuertes-en-el-distrito-de-huaquirca-apurimac/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62747,
+     "at": "2027-01-01T04:25:58+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17047-7-12-2026-coen-indeci-0555-horas-reporte-n-1-huaico-en-el-distrito-de-pampas-grande-ancash/": {
    "peru": {
     "peru-server": {
@@ -5514,6 +6296,19 @@
      "http": 200,
      "bytes": 62624,
      "at": "2026-12-31T02:03:30+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17127-8-12-2026-coen-indeci-1451-horas-reporte-n-o-1-granizada-en-el-distrito-de-palca-huancavelica/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62713,
+     "at": "2027-01-01T04:25:08+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5579,6 +6374,19 @@
      "http": 200,
      "bytes": 62619,
      "at": "2026-12-31T02:03:48+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-17411-15-12-2026-coen-indeci-0002-horas-reporte-n-o-1-vientos-fuertes-en-el-distrito-de-santa-rosa-apurimac/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62807,
+     "at": "2027-01-01T04:25:56+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5871,6 +6679,110 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-18055-30-12-2026-coen-indeci-2045-horas-reporte-n-o-1-deslizamiento-de-cerro-en-el-distrito-del-paras-ayacucho/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62892,
+     "at": "2027-01-01T04:24:58+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-18069-30-12-2026-coen-indeci-0032-horas-reporte-n-o-1-huaico-en-el-distrito-de-san-pablo-de-pillao-huanuco/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62869,
+     "at": "2027-01-01T04:25:36+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-18075-31-12-2026-coen-indeci-0600-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-buenos-aires-piura/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62897,
+     "at": "2027-01-01T04:25:20+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-18082-31-12-2026-coen-indeci-1420-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-constitucion-pasco/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 63191,
+     "at": "2027-01-01T04:25:12+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-18091-31-12-2026-coen-indeci-1640-horas-reporte-n-1-vientos-fuertes-en-el-distrito-de-constitucion-pasco/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62789,
+     "at": "2027-01-01T04:24:54+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-18093-31-12-2026-coen-indeci-1750-horas-reporte-n-o-1-huaico-en-el-distrito-de-chaparra-arequipa/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62756,
+     "at": "2027-01-01T04:24:52+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-18096-31-12-2026-coen-indeci-1720-horas-reporte-n-o-1-huaico-en-el-distrito-de-codo-del-pozuzo-huanuco/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62874,
+     "at": "2027-01-01T04:24:46+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-18097-31-12-2026-coen-indeci-1725-horas-reporte-n-1-erosion-en-el-distrito-de-huariaca-pasco/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62691,
+     "at": "2027-01-01T04:24:44+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-017292-12-12-2026-coen-indeci-0210-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-simon-bolivar-pasco/": {
    "peru": {
     "peru-server": {
@@ -5884,6 +6796,32 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-14662-21-10-2026-coen-indeci-1029-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-sicchez-piura/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 65749,
+     "at": "2027-01-01T04:25:10+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-15731-10-11-2026-coen-indeci-0505-horas-reporte-n-2-lluvias-intensas-en-el-distrito-de-zarumilla-tumbes/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 63365,
+     "at": "2027-01-01T04:25:28+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16337-23-11-2026-coen-indeci-1540-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-magdalena-cajamarca/": {
    "peru": {
     "peru-server": {
@@ -5891,6 +6829,19 @@
      "http": 200,
      "bytes": 62684,
      "at": "2026-12-31T02:03:32+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16653-29-11-2026-coen-indeci-0540-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-paita-piura/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 63291,
+     "at": "2027-01-01T04:24:42+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -5936,6 +6887,19 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16811-2-12-2026-coen-indeci-1350-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-chugur-cajamarca/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62846,
+     "at": "2027-01-01T04:25:34+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16830-2-12-2026-coen-indeci-2110-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-ninacaca-pasco/": {
    "peru": {
     "peru-server": {
@@ -5949,6 +6913,19 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16836-2-12-2026-coen-indeci-2135-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-coyllurqui-apurimac/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62835,
+     "at": "2027-01-01T04:25:24+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16838-2-12-2026-coen-indeci-2210-horas-reporte-n-1-erosion-en-el-distrito-de-san-francisco-de-asis-de-yarusyacan-pasco/": {
    "peru": {
     "peru-server": {
@@ -5956,6 +6933,32 @@
      "http": 200,
      "bytes": 62685,
      "at": "2026-12-31T02:04:04+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16870-3-12-2026-coen-indeci-1145-horas-reporte-n-1-lluvias-intensas-en-el-distrito-de-andarapa-apurimac/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62805,
+     "at": "2027-01-01T04:25:22+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-16880-3-12-2026-coen-indeci-1740-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-nanchoc-cajamarca/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62798,
+     "at": "2027-01-01T04:25:50+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6092,6 +7095,32 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17509-16-12-2026-coen-indeci-1410-horas-reporte-n-2-granizada-en-el-distrito-de-anta-huancavelica/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62759,
+     "at": "2027-01-01T04:25:02+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17716-22-12-2026-coen-indeci-0805-horas-reporte-n-1-huaico-en-el-distrito-de-san-gaban-puno/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 63208,
+     "at": "2027-01-01T04:25:06+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-17875-26-12-2026-coen-indeci-2110-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-amotape-piura/": {
    "peru": {
     "peru-server": {
@@ -6209,6 +7238,71 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-18060-30-12-2026-coen-indeci-2240-horas-reporte-n-o-1-lluvias-intensas-en-el-distrito-de-huayopata-cusco/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62987,
+     "at": "2027-01-01T04:25:48+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-18066-31-12-2026-coen-indeci-0004-horas-reporte-n-1-huaico-en-el-distrito-de-chicla-lima/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62781,
+     "at": "2027-01-01T04:25:38+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-18067-31-12-2026-coen-indeci-0010-horas-reporte-n-1-deslizamiento-en-el-distrito-de-huayllay-grande-huancavelica/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62938,
+     "at": "2027-01-01T04:24:48+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-18088-31-12-2026-coen-indeci-1555-horas-reporte-n-o-1-huaico-en-el-distrito-de-pacocha-moquegua/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 63172,
+     "at": "2027-01-01T04:25:00+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-o-18092-31-12-2026-coen-indeci-1645-horas-reporte-n-01-tormentas-electricas-en-el-distrito-de-acobambilla-huancavelica/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62805,
+     "at": "2027-01-01T04:24:50+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1181-27-11-2026-coen-indeci-0609-horas-inundacion-por-saturacion-de-suelo-para-drenaje-en-el-distrito-de-piura-piura/": {
    "peru": {
     "peru-server": {
@@ -6216,6 +7310,32 @@
      "http": 200,
      "bytes": 63255,
      "at": "2026-12-28T02:03:29+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1192-29-11-2026-coen-indeci-2040-horas-vientos-fuertes-en-el-distrito-de-colcabamba-apurimac/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62670,
+     "at": "2027-01-01T04:26:00+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1197-30-11-2026-coen-indeci-2304-horas-vientos-fuertes-en-el-distrito-de-tumay-huaraca-apurimac/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62736,
+     "at": "2027-01-01T04:25:40+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6287,6 +7407,19 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1230-11-12-2026-coen-indeci-1825-horas-lluvias-intensas-en-el-distrito-de-tintay-puncu-huancavelica/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62826,
+     "at": "2027-01-01T04:25:44+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1232-12-12-2026-coen-indeci-0045-horas-lluvias-intensas-en-el-distrito-de-chaupimarca-pasco/": {
    "peru": {
     "peru-server": {
@@ -6294,6 +7427,45 @@
      "http": 200,
      "bytes": 62614,
      "at": "2026-12-31T02:03:24+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1233-12-12-2026-coen-indeci-0055-horas-granizada-en-el-distrito-de-manta-huancavelica/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62645,
+     "at": "2027-01-01T04:24:56+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1242-15-12-2026-coen-indeci-1055-horas-granizada-en-el-distrito-de-churcampa-huancavelica/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62643,
+     "at": "2027-01-01T04:25:30+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1251-17-12-2026-coen-indeci-2019-horas-derrumbe-de-cerro-en-el-distrito-de-quiruvilca-la-libertad/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62687,
+     "at": "2027-01-01T04:25:04+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6326,6 +7498,110 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1288-30-12-2026-coen-indeci-2210-horas-huaico-en-el-distrito-de-poroto-la-libertad/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62639,
+     "at": "2027-01-01T04:25:52+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1289-31-12-2026-coen-indeci-0615-horas-lluvias-intensas-en-el-distrito-de-manas-lima/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62861,
+     "at": "2027-01-01T04:25:18+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1290-31-12-2026-coen-indeci-1410-horas-huaico-en-el-distrito-de-pilpichaca-huancavelica/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62682,
+     "at": "2027-01-01T04:25:14+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1291-31-12-2026-coen-indeci-1415-horas-lluvias-intensas-en-el-distrito-de-huando-huancavelica/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62785,
+     "at": "2027-01-01T04:24:38+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1292-31-12-2026-coen-indeci-1800-horas-lluvias-intensas-en-el-distrito-de-paita-piura/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62710,
+     "at": "2027-01-01T04:24:40+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-1293-31-12-2026-coen-indeci-2050-horas-huaico-en-el-distrito-de-pariacoto-ancash/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62658,
+     "at": "2027-01-01T04:24:36+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1193-29-11-2026-coen-indeci-2045-horas-lluvias-intensas-en-el-distrito-de-pomacocha-apurimac/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62728,
+     "at": "2027-01-01T04:25:46+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1255-20dic2026-vientos-fuertes-en-el-distrito-de-juan-espinoza-medrano-apurimac-pdf/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62783,
+     "at": "2027-01-01T04:25:42+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1270-27-12-2026-coen-indeci-0945-horas-lluvias-intensas-en-el-distrito-de-chicama-la-libertad-1-hechos/": {
    "peru": {
     "peru-server": {
@@ -6352,6 +7628,19 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/emergencias/reporte-preliminar-n-o-1282-28dic2026-lluvias-intensas-en-el-distrito-de-san-felipe-cajamarca/": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 62767,
+     "at": "2027-01-01T04:25:32+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-DE-CORTO-PLAZO-ANTE-LLUVIAS-INTENSAS-N%C2%B0-360-2026-DEL-27-12-2026.pdf": {
    "peru": {
     "peru-server": {
@@ -6359,6 +7648,19 @@
      "http": 200,
      "bytes": 464217,
      "at": "2026-12-28T02:02:58+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-DE-CORTO-PLAZO-ANTE-LLUVIAS-INTENSAS-N%C2%B0-364-2026-DEL-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 462553,
+     "at": "2027-01-01T04:23:52+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6398,6 +7700,19 @@
      "http": 200,
      "bytes": 608609,
      "at": "2026-12-31T02:02:51+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-DE-CORTO-PLAZO-ANTE-POSIBLE-ACTIVACION-DE-QUEBRADAS-N%C2%B0265-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 580996,
+     "at": "2027-01-01T04:23:50+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6554,6 +7869,19 @@
      "http": 200,
      "bytes": 470307,
      "at": "2026-12-28T02:02:59+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02025-2026-Del-28-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 466439,
+     "at": "2027-01-01T04:24:35+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6768,6 +8096,409 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02063-2026-Del-30-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 415868,
+     "at": "2027-01-01T04:24:29+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02064-2026-Del-30-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 414864,
+     "at": "2027-01-01T04:24:27+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02065-2026-Del-30-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 414679,
+     "at": "2027-01-01T04:24:25+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02066-2026-Del-30-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 429075,
+     "at": "2027-01-01T04:24:23+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02067-2026-Del-30-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 422769,
+     "at": "2027-01-01T04:24:21+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02068-2026-Del-30-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 428324,
+     "at": "2027-01-01T04:24:19+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02069-2026-Del-30-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 422882,
+     "at": "2027-01-01T04:24:17+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02070-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 414669,
+     "at": "2027-01-01T04:24:15+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02071-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 426202,
+     "at": "2027-01-01T04:24:13+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02072-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 421289,
+     "at": "2027-01-01T04:24:11+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02073-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 443044,
+     "at": "2027-01-01T04:24:09+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02074-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 438373,
+     "at": "2027-01-01T04:24:07+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02075-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 415094,
+     "at": "2027-01-01T04:24:05+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02076-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 433983,
+     "at": "2027-01-01T04:24:03+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02077-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 422846,
+     "at": "2027-01-01T04:24:01+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02078-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 424325,
+     "at": "2027-01-01T04:23:59+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02079-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 439229,
+     "at": "2027-01-01T04:23:57+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02080-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 417313,
+     "at": "2027-01-01T04:23:54+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02081-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 462914,
+     "at": "2027-01-01T04:23:49+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02082-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 462113,
+     "at": "2027-01-01T04:22:05+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02083-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 465581,
+     "at": "2027-01-01T04:22:04+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02084-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 479067,
+     "at": "2027-01-01T04:21:59+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02085-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 470060,
+     "at": "2027-01-01T04:21:57+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02086-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 468609,
+     "at": "2027-01-01T04:21:55+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02087-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 431555,
+     "at": "2027-01-01T04:21:53+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02088-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 479154,
+     "at": "2027-01-01T04:21:51+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02089-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 486149,
+     "at": "2027-01-01T04:21:47+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02090-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 481663,
+     "at": "2027-01-01T04:20:52+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02091-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 452577,
+     "at": "2027-01-01T04:20:50+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02092-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 471437,
+     "at": "2027-01-01T04:20:47+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-HIDROLOGICO-N%C2%B02093-2026-Del-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 491555,
+     "at": "2027-01-01T04:20:45+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-METEOROLOGICO-N%C2%B0541-2026-DEL-27-12-2026.pdf": {
    "peru": {
     "peru-server": {
@@ -6794,6 +8525,32 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-METEOROLOGICO-N%C2%B0543-2026-DEL-28-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 578431,
+     "at": "2027-01-01T04:24:33+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-METEOROLOGICO-N%C2%B0544-2026-DEL-28-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 568437,
+     "at": "2027-01-01T04:24:31+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-METEOROLOGICO-N%C2%B0548-2026-DEL-30-12-2026.pdf": {
    "peru": {
     "peru-server": {
@@ -6801,6 +8558,19 @@
      "http": 200,
      "bytes": 512902,
      "at": "2026-12-31T02:02:43+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/BOLETIN-INFORMATIVO-DE-AVISO-METEOROLOGICO-N%C2%B0549-2026-DEL-31-12-2026.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 530767,
+     "at": "2027-01-01T04:22:01+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -6905,6 +8675,84 @@
      "http": 200,
      "bytes": 840822,
      "at": "2026-12-31T02:03:33+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/INFORME-DE-EMERGENCIA-N.o-2764-30DIC2026-VIENTOS-FUERTES-EN-EL-DISTRITO-DE-COLCABAMBA-APURIMAC-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 538395,
+     "at": "2027-01-01T04:26:01+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/INFORME-DE-EMERGENCIA-N.o-2765-30DIC2026-VIENTOS-FUERTES-EN-EL-DISTRITO-DE-HUAQUIRCA-APURIMAC-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 604687,
+     "at": "2027-01-01T04:25:59+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/INFORME-DE-EMERGENCIA-N.o-2766-30DIC2026-VIENTOS-FUERTES-EN-EL-DISTRITO-DE-SANTA-ROSA-APURIMAC-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 758885,
+     "at": "2027-01-01T04:25:57+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/INFORME-DE-EMERGENCIA-N.o-2767-30DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-NAMBALLE-CAJAMARCA-2.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 783876,
+     "at": "2027-01-01T04:25:55+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/INFORME-DE-EMERGENCIA-N.o-2768-30DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-NANCHOC-CAJAMARCA-2.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 649646,
+     "at": "2027-01-01T04:25:51+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/INFORME-DE-EMERGENCIA-N.o-2770-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-NANCHOC-CAJAMARCA-4.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 523288,
+     "at": "2027-01-01T04:25:17+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -7717,6 +9565,435 @@
     }
    }
   },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18060-30DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-HUAYOPATA-CUSCO-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 391916,
+     "at": "2027-01-01T04:25:49+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18062-30DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-POMACOCHA-APURIMAC-2.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 532895,
+     "at": "2027-01-01T04:25:47+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18063-30DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-TINTAY-PUNCU-HUANCAVELICA3.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 604777,
+     "at": "2027-01-01T04:25:45+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18064-30DIC2026-VIENTOS-FUERTES-EN-EL-DISTRITO-DE-JUAN-ESPINOZA-MEDRANO-APURIMAC-1-.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 615539,
+     "at": "2027-01-01T04:25:43+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18065-30DIC2026-VIENTOS-FUERTES-EN-EL-DISTRITO-DE-TUMAY-HUARACA-APURIMAC-2.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 536514,
+     "at": "2027-01-01T04:25:41+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18066-31DIC2026-HUAICO-EN-EL-DISTRITO-DE-CHICLA-LIMA-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 560220,
+     "at": "2027-01-01T04:25:39+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18069-31DIC2026-HUAICO-EN-EL-DISTRITO-DE-SAN-PABLO-DE-PILLAO-HUANUCO-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 531894,
+     "at": "2027-01-01T04:25:37+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18070-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-CHUGUR-CAJAMARCA-4.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 616417,
+     "at": "2027-01-01T04:25:35+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18071-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-SAN-FELIPE-CAJAMARCA-2-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 802031,
+     "at": "2027-01-01T04:25:33+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18072-31DIC2026-GRANIZADA-EN-EL-DISTRITO-DE-CHURCAMPA-HUANCAVELICA-2.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 473223,
+     "at": "2027-01-01T04:25:31+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18073-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-ZARUMILLA-TUMBES-4.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 820918,
+     "at": "2027-01-01T04:25:29+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18074-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-ACORIA-HUANCAVELICA-2.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 586937,
+     "at": "2027-01-01T04:25:27+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18076-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-COYLLURQUI-APURIMAC-2.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 597131,
+     "at": "2027-01-01T04:25:25+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18077-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-ANDARAPA-APURIMAC-3.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 559650,
+     "at": "2027-01-01T04:25:23+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18079-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-BUENOS-AIRES-PIURA-2.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 634318,
+     "at": "2027-01-01T04:25:21+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18080-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-MANAS-LIMA-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 438216,
+     "at": "2027-01-01T04:25:19+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18082-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-CONSTITUCION-PASCO-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 419492,
+     "at": "2027-01-01T04:25:13+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18083-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DEPARTAMENTO-DE-PIURA-24.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 2990514,
+     "at": "2027-01-01T04:25:11+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18084-31DIC2026-GRANIZADA-EN-EL-DISTRITO-DE-PALCA-HUANCAVELICA-4.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 359155,
+     "at": "2027-01-01T04:25:09+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18085-31DIC2026-HUAICO-EN-EL-DISTRITO-DE-SAN-GABAN-PUNO-22.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 2625168,
+     "at": "2027-01-01T04:25:07+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18086-31DIC2026-DERRUMBE-DE-CERRO-EN-EL-DISTRITO-DE-QUIRUVILCA-LA-LIBERTAD-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 344369,
+     "at": "2027-01-01T04:25:05+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18087-31DIC2026-GRANIZADA-EN-EL-DISTRITO-DE-ANTA-HUANCAVELICA-3.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 358319,
+     "at": "2027-01-01T04:25:03+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18088-31DIC2026-HUAICO-EN-EL-DISTRITO-DE-PACOCHA-MOQUEGUA-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 478506,
+     "at": "2027-01-01T04:25:01+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18089-31DIC2026-DESLIZAMIENTO-EN-EL-DISTRITO-DE-PARAS-AYACUCHO-2.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 721012,
+     "at": "2027-01-01T04:24:59+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18090-31DIC2026-GRANIZADA-EN-EL-DISTRITO-DE-MANTA-HUANCAVELICA-3.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 395724,
+     "at": "2027-01-01T04:24:57+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18091-31DIC2026-VIENTOS-FUERTES-EN-EL-DISTRITO-DE-CONSTITUCION-PASCO-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 356167,
+     "at": "2027-01-01T04:24:55+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18092-31DIC2026-TORMENTA-ELECTRICA-EN-EL-DISTRITO-DE-ACOBMABILLA-HUANCAVELICA-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 343083,
+     "at": "2027-01-01T04:24:51+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18093-31DIC2026-HUAICO-EN-EL-DISTRITO-DE-CHAPARRA-AREQUIPA-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 576426,
+     "at": "2027-01-01T04:24:53+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18095-31DIC2026-DESLIZAMIENTO-EN-EL-DISTRITO-DE-HUAYLLAY-GRANDE-HUANCAVELICA-2.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 391353,
+     "at": "2027-01-01T04:24:49+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18096-31DIC2026-HUAICO-EN-EL-DISTRITO-DE-CODO-DEL-POZUZO-HUANUCO-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 426145,
+     "at": "2027-01-01T04:24:47+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18097-31DIC2026-EROSION-EN-EL-DISTRITO-DE-HUARIACA-PASCO-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 602532,
+     "at": "2027-01-01T04:24:45+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18098-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-PAITA-PIURA-5.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 624873,
+     "at": "2027-01-01T04:24:43+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18099-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-HUANDO-HUANCAVELICA-1.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 366451,
+     "at": "2027-01-01T04:24:39+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
   "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1271-27DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-LURIGANCHO-CHOSICA-LIMA.pdf": {
    "peru": {
     "peru-server": {
@@ -7737,6 +10014,58 @@
      "http": 200,
      "bytes": 520954,
      "at": "2026-12-31T02:04:33+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1288-30DIC2026-HUAICO-EN-EL-DISTRITO-DE-POROTO-LA-LIBERTAD.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 457535,
+     "at": "2027-01-01T04:25:53+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1290-31DIC2026-HUAICO-EN-EL-DISTRITO-DE-PILPICHACA-HUANCAVELICA.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 603937,
+     "at": "2027-01-01T04:25:15+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1292-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-PAITA-PIURA.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 363862,
+     "at": "2027-01-01T04:24:41+00:00",
+     "vantage": "peru-server",
+     "detail": "",
+     "robots": "allowed"
+    }
+   }
+  },
+  "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-PRELIMINAR-N.o-1293-31DIC2026-HUAICO-EN-EL-DISTRITO-DE-PARIACOTO-ANCASH.pdf": {
+   "peru": {
+    "peru-server": {
+     "class": "ok",
+     "http": 200,
+     "bytes": 393318,
+     "at": "2027-01-01T04:24:37+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -7783,7 +10112,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 29919,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -7826,13 +10155,12 @@
      "vantage": "n8n-aws"
     },
     "n8n-aws-us-east-1": {
-     "class": "empty",
+     "class": "ok",
      "http": 200,
-     "bytes": 0,
-     "at": "2026-12-31T03:52:14+00:00",
-     "detail": "imunify360",
-     "vantage": "n8n-aws-us-east-1",
-     "ok_at": "2026-12-30T03:52:50+00:00"
+     "bytes": 36375,
+     "at": "2027-01-01T03:52:02+00:00",
+     "detail": "",
+     "vantage": "n8n-aws-us-east-1"
     }
    }
   },
@@ -7870,8 +10198,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 45388,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 45824,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -7891,7 +10219,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 8296,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -7932,7 +10260,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 8295,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -7999,7 +10327,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 56413,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -8083,24 +10411,26 @@
      "vantage": "n8n-aws"
     },
     "n8n-aws-us-east-1": {
-     "class": "ok",
+     "class": "empty",
      "http": 200,
-     "bytes": 78191,
-     "at": "2026-12-31T03:52:14+00:00",
-     "detail": "",
-     "vantage": "n8n-aws-us-east-1"
+     "bytes": 0,
+     "at": "2027-01-01T03:52:02+00:00",
+     "detail": "se esperaba un feed y llegó html",
+     "vantage": "n8n-aws-us-east-1",
+     "ok_at": "2026-12-31T03:52:14+00:00"
     }
    },
    "peru": {
     "peru-server": {
-     "class": "ok",
+     "class": "empty",
      "http": 200,
-     "bytes": 78191,
-     "ms": 2518,
-     "detail": "",
+     "bytes": 7636,
+     "ms": 363,
+     "detail": "se esperaba un feed y llegó html",
      "robots": "allowed",
-     "at": "2026-12-31T02:08:53+00:00",
-     "vantage": "peru-server"
+     "at": "2027-01-01T04:28:31+00:00",
+     "vantage": "peru-server",
+     "ok_at": "2026-12-31T02:08:53+00:00"
     }
    }
   },
@@ -8138,8 +10468,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 100716,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 102085,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -8184,8 +10514,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 37291,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 34579,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -8231,7 +10561,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 58911,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -8256,7 +10586,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 737,
-     "at": "2026-12-31T02:00:48+00:00",
+     "at": "2027-01-01T02:48:03+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8285,7 +10615,7 @@
      "ms": 0,
      "detail": "ConnectError: el nombre no tiene una dirección de internet (getaddrinfo)",
      "robots": "allowed",
-     "at": "2026-12-31T02:08:48+00:00",
+     "at": "2027-01-01T04:28:28+00:00",
      "vantage": "peru-server"
     }
    }
@@ -8296,7 +10626,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 603055,
-     "at": "2026-12-31T02:01:51+00:00",
+     "at": "2027-01-01T03:36:00+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8335,7 +10665,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11752755,
-     "at": "2026-12-31T02:02:00+00:00",
+     "at": "2027-01-01T04:03:56+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8348,7 +10678,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 14490155,
-     "at": "2026-12-31T02:01:58+00:00",
+     "at": "2027-01-01T04:03:55+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8361,7 +10691,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 4723362,
-     "at": "2026-12-31T02:02:08+00:00",
+     "at": "2027-01-01T04:04:06+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8374,7 +10704,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 4785683,
-     "at": "2026-12-31T02:02:12+00:00",
+     "at": "2027-01-01T04:04:09+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8387,7 +10717,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 5131323,
-     "at": "2026-12-31T02:02:19+00:00",
+     "at": "2027-01-01T04:04:20+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8413,7 +10743,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 5486926,
-     "at": "2026-12-31T02:02:04+00:00",
+     "at": "2027-01-01T04:04:00+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8426,7 +10756,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 5054066,
-     "at": "2026-12-31T02:02:02+00:00",
+     "at": "2027-01-01T04:03:58+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8452,7 +10782,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 4882349,
-     "at": "2026-12-31T02:02:17+00:00",
+     "at": "2027-01-01T04:04:16+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8465,7 +10795,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 5090054,
-     "at": "2026-12-31T02:02:06+00:00",
+     "at": "2027-01-01T04:04:03+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8478,7 +10808,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 5017859,
-     "at": "2026-12-31T02:02:15+00:00",
+     "at": "2027-01-01T04:04:12+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8517,7 +10847,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11515,
-     "at": "2026-12-31T02:01:50+00:00",
+     "at": "2027-01-01T03:35:58+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8530,7 +10860,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-31T02:02:07+00:00",
+     "at": "2027-01-01T04:04:03+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8556,7 +10886,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-31T02:02:05+00:00",
+     "at": "2027-01-01T04:04:01+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8569,7 +10899,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11632,
-     "at": "2026-12-31T02:01:52+00:00",
+     "at": "2027-01-01T03:36:00+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8595,7 +10925,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11622,
-     "at": "2026-12-31T02:01:54+00:00",
+     "at": "2027-01-01T03:36:02+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8608,7 +10938,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-31T02:02:15+00:00",
+     "at": "2027-01-01T04:04:13+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8621,7 +10951,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-31T02:02:03+00:00",
+     "at": "2027-01-01T04:03:59+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8634,7 +10964,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-31T02:02:09+00:00",
+     "at": "2027-01-01T04:04:06+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8647,7 +10977,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11632,
-     "at": "2026-12-31T02:01:53+00:00",
+     "at": "2027-01-01T03:36:01+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8660,7 +10990,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-31T02:02:17+00:00",
+     "at": "2027-01-01T04:04:16+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8673,7 +11003,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-31T02:02:12+00:00",
+     "at": "2027-01-01T04:04:09+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8699,7 +11029,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11617,
-     "at": "2026-12-31T02:01:55+00:00",
+     "at": "2027-01-01T03:36:03+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8712,7 +11042,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 11426,
-     "at": "2026-12-31T02:02:01+00:00",
+     "at": "2027-01-01T04:03:57+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8738,7 +11068,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 96831,
-     "at": "2026-12-31T02:01:12+00:00",
+     "at": "2027-01-01T02:48:25+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8764,7 +11094,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 57876,
-     "at": "2026-12-31T02:01:10+00:00",
+     "at": "2027-01-01T02:48:23+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8790,7 +11120,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 54610,
-     "at": "2026-12-31T02:01:49+00:00",
+     "at": "2027-01-01T03:35:21+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8803,7 +11133,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 65058,
-     "at": "2026-12-31T02:01:48+00:00",
+     "at": "2027-01-01T03:19:52+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8829,7 +11159,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 49929,
-     "at": "2026-12-31T02:01:11+00:00",
+     "at": "2027-01-01T02:48:24+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8842,7 +11172,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 61556,
-     "at": "2026-12-31T02:01:56+00:00",
+     "at": "2027-01-01T03:36:05+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8868,7 +11198,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 64013,
-     "at": "2026-12-31T02:01:59+00:00",
+     "at": "2027-01-01T04:03:55+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8894,7 +11224,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 10320,
-     "at": "2026-12-31T02:00:40+00:00",
+     "at": "2027-01-01T02:47:56+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -8919,8 +11249,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 381971,
-     "at": "2026-12-31T02:01:23+00:00",
+     "bytes": 382608,
+     "at": "2027-01-01T02:48:34+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -9980,8 +12310,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 625063,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 521035,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10041,8 +12371,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 3323,
-     "at": "2026-12-31T02:00:35+00:00",
+     "bytes": 2966,
+     "at": "2027-01-01T02:47:52+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -10067,8 +12397,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 111910,
-     "at": "2026-12-31T02:01:22+00:00",
+     "bytes": 111902,
+     "at": "2027-01-01T02:48:34+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -10094,7 +12424,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 256,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10104,7 +12434,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 256,
-     "at": "2026-12-31T02:01:12+00:00",
+     "at": "2027-01-01T02:48:25+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -10130,7 +12460,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 8698,
-     "at": "2026-12-31T02:01:18+00:00",
+     "at": "2027-01-01T02:48:30+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -10141,7 +12471,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 8698,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10166,7 +12496,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1418826,
-     "at": "2026-12-31T02:05:28+00:00",
+     "at": "2027-01-01T04:26:12+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -10179,7 +12509,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1513482,
-     "at": "2026-12-31T02:05:23+00:00",
+     "at": "2027-01-01T04:26:07+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -10192,7 +12522,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1634775,
-     "at": "2026-12-31T02:05:19+00:00",
+     "at": "2027-01-01T04:26:02+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -10284,7 +12614,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1560,
-     "at": "2026-12-31T02:00:46+00:00",
+     "at": "2027-01-01T02:48:01+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -10334,7 +12664,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 91814,
-     "at": "2026-12-31T02:00:47+00:00",
+     "at": "2027-01-01T02:48:02+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -10375,8 +12705,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 49071,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 48826,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10416,8 +12746,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 52546,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 54485,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10457,8 +12787,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 50335,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 52103,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10498,8 +12828,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 49064,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 61581,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10524,10 +12854,10 @@
      "class": "empty",
      "http": 200,
      "bytes": 172,
-     "ms": 3446,
+     "ms": 405,
      "detail": "HTML casi vacío",
      "robots": "absent",
-     "at": "2026-12-31T02:08:51+00:00",
+     "at": "2027-01-01T04:28:29+00:00",
      "vantage": "peru-server"
     }
    }
@@ -10565,8 +12895,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 99893,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 104633,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10606,7 +12936,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 2483,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10646,8 +12976,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 13926,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 13730,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10673,14 +13003,15 @@
    },
    "peru": {
     "peru-server": {
-     "class": "ok",
-     "http": 200,
-     "bytes": 3,
-     "ms": 18506,
+     "class": "http-5xx",
+     "http": 503,
+     "bytes": 11832,
+     "ms": 5747,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:09:10+00:00",
-     "vantage": "peru-server"
+     "at": "2027-01-01T04:28:36+00:00",
+     "vantage": "peru-server",
+     "ok_at": "2026-12-31T02:09:10+00:00"
     }
    }
   },
@@ -10763,8 +13094,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 182866,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 181012,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10799,7 +13130,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 534727,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10840,7 +13171,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 14768,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10898,7 +13229,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 14800,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1",
      "robots_read": {
@@ -10922,7 +13253,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 12522,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -10963,7 +13294,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 19452,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11021,7 +13352,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 30525,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1",
      "robots_read": {
@@ -11045,7 +13376,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 12522,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11086,7 +13417,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 23075,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11127,7 +13458,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 12968,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11168,7 +13499,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 39418,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11209,7 +13540,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 19452,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11249,7 +13580,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 149172,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11289,7 +13620,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 12522,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11330,7 +13661,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 13457,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11371,7 +13702,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 23133,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11433,7 +13764,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 2631,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11466,6 +13797,30 @@
      "at": "2026-12-31T04:19:25+00:00",
      "vantage": "github-actions",
      "agente": "proyecto-datos-abiertos/1.0 (programa automatico)"
+    }
+   }
+  },
+  "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/01-2027.pdf": {
+   "n8n": {
+    "n8n-aws-us-east-1": {
+     "class": "challenge",
+     "http": 200,
+     "bytes": 3117,
+     "at": "2027-01-01T03:52:41+00:00",
+     "detail": "human-verification",
+     "vantage": "n8n-aws-us-east-1"
+    }
+   }
+  },
+  "https://www.dhn.mil.pe/Archivos/oceanografia/enfen/comunicado-oficial/02-2027.pdf": {
+   "n8n": {
+    "n8n-aws-us-east-1": {
+     "class": "challenge",
+     "http": 200,
+     "bytes": 3117,
+     "at": "2027-01-01T03:52:41+00:00",
+     "detail": "human-verification",
+     "vantage": "n8n-aws-us-east-1"
     }
    }
   },
@@ -11517,7 +13872,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-31T03:52:51+00:00",
+     "at": "2027-01-01T03:52:41+00:00",
      "detail": "human-verification",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11529,7 +13884,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-31T02:01:28+00:00",
+     "at": "2027-01-01T02:48:39+00:00",
      "vantage": "peru-server",
      "detail": "página de verificación antirobots: no se guarda (no se evade)",
      "robots": "allowed"
@@ -11540,7 +13895,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-31T03:52:51+00:00",
+     "at": "2027-01-01T03:52:41+00:00",
      "detail": "human-verification",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11552,7 +13907,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-31T02:01:27+00:00",
+     "at": "2027-01-01T02:48:37+00:00",
      "vantage": "peru-server",
      "detail": "página de verificación antirobots: no se guarda (no se evade)",
      "robots": "allowed"
@@ -11563,7 +13918,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-31T03:52:51+00:00",
+     "at": "2027-01-01T03:52:41+00:00",
      "detail": "human-verification",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11575,7 +13930,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-31T02:01:31+00:00",
+     "at": "2027-01-01T02:48:41+00:00",
      "vantage": "peru-server",
      "detail": "página de verificación antirobots: no se guarda (no se evade)",
      "robots": "allowed"
@@ -11586,7 +13941,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-31T03:52:51+00:00",
+     "at": "2027-01-01T03:52:41+00:00",
      "detail": "human-verification",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11598,7 +13953,7 @@
      "class": "challenge",
      "http": 200,
      "bytes": 3117,
-     "at": "2026-12-31T02:01:33+00:00",
+     "at": "2027-01-01T02:48:43+00:00",
      "vantage": "peru-server",
      "detail": "página de verificación antirobots: no se guarda (no se evade)",
      "robots": "allowed"
@@ -11623,8 +13978,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 1091270,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 1091290,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11648,8 +14003,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 661542,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 661562,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11668,8 +14023,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 271242,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 271262,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11699,8 +14054,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 271242,
-     "at": "2026-12-31T02:00:22+00:00",
+     "bytes": 271262,
+     "at": "2027-01-01T02:47:44+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -11725,8 +14080,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 196737,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 196757,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11766,8 +14121,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 33648,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 33984,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11807,8 +14162,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 88467,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 89376,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11826,8 +14181,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 358124,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 338939,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11871,8 +14226,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 72623,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 78618,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11896,8 +14251,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 70419,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 70539,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11921,8 +14276,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 75712,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 74830,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11946,8 +14301,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 67395,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 66472,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11971,8 +14326,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 98847,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 99237,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -11996,8 +14351,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 84671,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 83844,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12022,7 +14377,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 77134,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12046,8 +14401,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 192622,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 192148,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12072,7 +14427,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 35022,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12097,7 +14452,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 51068,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12122,7 +14477,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 80759,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12147,7 +14502,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 53324,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12172,7 +14527,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 64541,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12196,8 +14551,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 72169,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 72813,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12221,8 +14576,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 101092,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 102313,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12247,7 +14602,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 69424,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12272,7 +14627,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 81074,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12296,8 +14651,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 80209,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 82519,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12322,7 +14677,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 57047,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12347,7 +14702,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 57677,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12372,7 +14727,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 59252,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12396,8 +14751,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 81919,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 82230,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12421,8 +14776,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 23892,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 23472,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12447,7 +14802,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 66390,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12472,7 +14827,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 66525,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12497,7 +14852,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 75620,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12522,7 +14877,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 39127,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12547,7 +14902,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 70407,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12571,8 +14926,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 68951,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 75031,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12596,8 +14951,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 95867,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 96209,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12634,7 +14989,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 35363,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12653,8 +15008,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 201863,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 204633,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12709,8 +15064,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 303918,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 303581,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12740,8 +15095,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 303918,
-     "at": "2026-12-31T02:00:55+00:00",
+     "bytes": 303581,
+     "at": "2027-01-01T02:48:07+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -12783,7 +15138,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 13085,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1",
      "robots_read": {
@@ -12807,7 +15162,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 228590,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12838,7 +15193,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 228590,
-     "at": "2026-12-31T02:01:04+00:00",
+     "at": "2027-01-01T02:48:17+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -12867,7 +15222,7 @@
      "ms": 0,
      "detail": "ConnectError: el nombre no tiene una dirección de internet (getaddrinfo)",
      "robots": "allowed",
-     "at": "2026-12-31T02:08:48+00:00",
+     "at": "2027-01-01T04:28:28+00:00",
      "vantage": "peru-server"
     }
    }
@@ -12884,8 +15239,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 857658,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 855375,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12958,8 +15313,8 @@
     "n8n-aws-us-east-1": {
      "class": "ok",
      "http": 200,
-     "bytes": 82568,
-     "at": "2026-12-31T03:52:14+00:00",
+     "bytes": 82247,
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -12984,10 +15339,10 @@
      "class": "http-403",
      "http": 403,
      "bytes": 118,
-     "ms": 129,
+     "ms": 106,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:08:49+00:00",
+     "at": "2027-01-01T04:28:29+00:00",
      "vantage": "peru-server"
     }
    }
@@ -13014,7 +15369,7 @@
      "ms": 0,
      "detail": "ConnectError: el nombre no tiene una dirección de internet (getaddrinfo)",
      "robots": "allowed",
-     "at": "2026-12-31T02:08:48+00:00",
+     "at": "2027-01-01T04:28:28+00:00",
      "vantage": "peru-server"
     }
    }
@@ -13062,7 +15417,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 64000,
-     "at": "2026-12-31T02:00:24+00:00",
+     "at": "2027-01-01T02:47:46+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -13111,8 +15466,8 @@
     "peru-server": {
      "class": "ok",
      "http": 200,
-     "bytes": 307949,
-     "at": "2026-12-31T02:00:25+00:00",
+     "bytes": 307947,
+     "at": "2027-01-01T02:47:47+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -13162,7 +15517,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 79727,
-     "at": "2026-12-31T02:00:23+00:00",
+     "at": "2027-01-01T02:47:45+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -13212,7 +15567,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 128265,
-     "at": "2026-12-31T02:00:28+00:00",
+     "at": "2027-01-01T02:47:49+00:00",
      "vantage": "peru-server",
      "detail": "",
      "robots": "allowed"
@@ -13238,7 +15593,7 @@
      "class": "ok",
      "http": 200,
      "bytes": 1975,
-     "at": "2026-12-31T03:52:14+00:00",
+     "at": "2027-01-01T03:52:02+00:00",
      "detail": "",
      "vantage": "n8n-aws-us-east-1"
     }
@@ -13263,10 +15618,10 @@
      "class": "http-403",
      "http": 403,
      "bytes": 118,
-     "ms": 428,
+     "ms": 107,
      "detail": "",
      "robots": "absent",
-     "at": "2026-12-31T02:08:49+00:00",
+     "at": "2027-01-01T04:28:29+00:00",
      "vantage": "peru-server"
     }
    }

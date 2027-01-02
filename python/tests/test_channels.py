@@ -1062,7 +1062,8 @@ def test_the_publishing_run_checks_only_what_it_installs_and_reports_every_failu
     import yaml
 
     wf = yaml.safe_load((obs.REPO / ".github" / "workflows" / "despues-de-publicar.yml").read_text(encoding="utf-8"))
-    run = next(s for s in wf["jobs"]["pruebas"]["steps"] if s.get("name") == "Browser checks against the published site")["run"]
+    sitio = yaml.safe_load((obs.REPO / ".github" / "workflows" / "pruebas-del-sitio.yml").read_text(encoding="utf-8"))
+    run = next(s for s in sitio["jobs"]["navegador"]["steps"] if s.get("name") == "Browser checks against the published site")["run"]
     # La imagen de Playwright trae los tres motores; sobre lo publicado solo corre Chromium.
     for engine in ("webkit", "firefox"):
         assert f"not {engine}" in run, engine
@@ -2036,12 +2037,13 @@ def test_the_pr_and_the_publishing_run_check_the_browser_in_the_same_environment
     por su cuenta (la prueba siguiente mira el guion)."""
     base = "-m browser --site-dir=../public"
     assert _args_navegador("observatory.yml") == '-m "nucleo and browser" --site-dir=../public'
-    assert _args_navegador("despues-de-publicar.yml") == f"{base} --junitxml=test-results/navegador.xml"
-    # El PR reparte la suite entre varios equipos (test_ci_gate.py mira que no falte ninguna prueba) y pide diagnóstico: lo que agrega
+    parte = "--parte=${{ matrix.parte }}"
+    assert _args_navegador("pruebas-del-sitio.yml") == f"{base} {parte}/3 --junitxml=test-results/navegador-${{{{ matrix.parte }}}}.xml"
+    # Los dos reparten la suite entre tres equipos (test_ci_gate.py y test_despues_de_publicar.py miran que no falte ninguno). El PR pide diagnóstico: lo que agrega
     # solo elige pruebas o informa, nunca cambia el entorno (ni navegadores, ni imagen, ni letras).
     pr = _args_navegador("ci.yml")
     assert pr.startswith(base), pr
-    extra = [t for t in pr[len(base):].replace("--parte=${{ matrix.parte }}/3", "").split() if t != "\\"]
+    extra = [t for t in pr[len(base):].replace(f"{parte}/3", "").split() if t != "\\"]
     assert set(extra) <= {"-vv", "--durations=30", "-o", "faulthandler_timeout=120",
                           "--junitxml=test-results/browser.xml"}, extra
 
@@ -2065,7 +2067,7 @@ def test_the_browser_checks_run_in_parallel():
 
 def test_the_offline_suite_runs_in_parallel_everywhere():
     """En serie tardaba 8,5 min en cada PR, en cada publicación y en la sonda semanal; con los 4 núcleos, unos 3."""
-    commands = [r for name in ("ci.yml", "despues-de-publicar.yml") for r in _corridas(name) if '-m "not browser' in r]
+    commands = [r for name in ("ci.yml", "pruebas-del-sitio.yml") for r in _corridas(name) if '-m "not browser' in r]
     commands += [line for line in (obs.REPO / ".github" / "scripts" / "registry-gate.sh").read_text(encoding="utf-8").splitlines()
                  if '-m "not browser' in line]
     assert len(commands) == 3

@@ -167,7 +167,7 @@ def test_la_flecha_el_pronostico_y_su_aviso_salen_en_los_cuatro_niveles(abre, di
         expect(con).to_contain_text("vs mismo día, semana anterior", use_inner_text=True)
         expect(con.locator(".tb-pronostico-num")).to_contain_text("Próx. sem. ≈", use_inner_text=True)
         expect(sin.locator(".tb-pronostico-num")).to_have_text("Pronóstico: aún faltan datos", use_inner_text=True)
-        expect(page.locator("[data-pantalla='1'] .tb-kpi:has([data-kpi='agua']) .tb-pronostico-num")).to_have_text(re.compile(r"^Próx\. sem\. ≈ [\d,.]+ en curso$"), use_inner_text=True)
+        expect(page.locator("[data-pantalla='1'] .tb-kpi:has([data-kpi='agua']) .tb-pronostico-num")).to_have_text(re.compile(r"^Próx\. sem\. ≈ [\d,.]+ \([\d,.]+–[\d,.]+\) en curso$"), use_inner_text=True)
         assert page.evaluate(CORTADOS) == [], diseno
 
 

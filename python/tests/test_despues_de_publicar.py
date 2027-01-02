@@ -77,9 +77,28 @@ def test_antes_de_publicar_solo_corre_el_nucleo_y_despues_todo():
     assert _pytest_de(_flujo("observatory"), "build") == [
         f'{pytest_} -m "nucleo and not browser"',
         f'{navegador} -m "nucleo and browser" --site-dir=../public']
-    assert _pytest_de(_flujo("despues-de-publicar"), "pruebas") == [
-        f'{pytest_} -m "not browser and not proceso" --junitxml=test-results/unitarias.xml',
-        f'{navegador} -m browser --site-dir=../public --junitxml=test-results/navegador.xml -k "not webkit and not firefox"']
+    sitio = _flujo("pruebas-del-sitio")
+    assert _flujo("despues-de-publicar")["jobs"]["pruebas"]["uses"] == "./.github/workflows/pruebas-del-sitio.yml"
+    assert _pytest_de(sitio, "unitarias") == [f'{pytest_} -m "not browser and not proceso" --junitxml=test-results/unitarias.xml']
+    assert _pytest_de(sitio, "navegador") == [
+        f'{navegador} -m browser --site-dir=../public --parte=${{{{ matrix.parte }}}}/3 '
+        '--junitxml=test-results/navegador-${{ matrix.parte }}.xml -k "not webkit and not firefox"']
+
+
+def _con(trabajos: dict, accion: str, campo: str) -> list:
+    """Lo que cada paso que usa esa acción pone en un campo."""
+    return [s["with"].get(campo) for j in trabajos.values() for s in j.get("steps", []) if s.get("uses", "").startswith(accion)]
+
+
+def test_corren_las_tres_partes_y_el_aviso_espera_el_informe_de_cada_una():
+    """Una parte que nadie corre, o cuyo informe nadie espera, dejaría de mirar un tercio de las pantallas en silencio."""
+    trabajos = _flujo("pruebas-del-sitio")["jobs"]
+    partes = trabajos["navegador"]["strategy"]
+    assert (partes["matrix"], partes["fail-fast"]) == ({"parte": list(range(1, A.PARTES + 1))}, False)
+    assert set(A.INFORMES) == {"unitarias.xml"} | {f"navegador-{n}.xml" for n in partes["matrix"]["parte"]}
+    assert _con(trabajos, "actions/upload-artifact@", "name") == ["pruebas-tras-publicar-unitarias", "pruebas-tras-publicar-navegador-${{ matrix.parte }}"]
+    aviso = {"aviso": _flujo("despues-de-publicar")["jobs"]["aviso"]}
+    assert [_con(aviso, "actions/download-artifact@", c) for c in ("pattern", "merge-multiple", "path")] == [["pruebas-tras-publicar-*"], [True], ["resultados"]]
 
 
 def test_nada_mas_ocupa_el_grupo_de_publicacion():
@@ -96,21 +115,27 @@ def test_las_pruebas_corren_sin_secretos_ni_permiso_de_escritura():
     """Instalan y corren código de terceros en un flujo que tiene los permisos de main."""
     trabajos = _flujo("despues-de-publicar")["jobs"]
     pruebas = trabajos["pruebas"]
-    assert set(pruebas["permissions"].values()) == {"read"} and "secrets." not in yaml.safe_dump(pruebas)
+    sitio = _flujo("pruebas-del-sitio")
+    assert set(pruebas["permissions"].values()) == set(sitio["permissions"].values()) == {"read"}
+    assert "secrets" not in yaml.safe_dump([pruebas, sitio]) and "permissions" not in yaml.safe_dump(sitio["jobs"])
     # Ningún trabajo deja su token en el disco mientras instala paquetes.
-    copias = [s["with"]["persist-credentials"] for j in trabajos.values() for s in j["steps"] if s.get("uses", "").startswith("actions/checkout@")]
-    assert copias == [False] * len(trabajos)
+    copias = _con({**trabajos, **sitio["jobs"]}, "actions/checkout@", "persist-credentials")
+    assert copias == [False] * (len(trabajos) - 1 + len(sitio["jobs"]))
 
 
-def test_una_corrida_reemplazada_no_le_quita_el_turno_a_otra_y_una_suite_empezada_termina():
+def test_una_corrida_reemplazada_no_le_quita_el_turno_a_otra():
     trabajos = _flujo("despues-de-publicar")["jobs"]
     assert "concurrency" not in trabajos["corrida"]
     assert (trabajos["incidencias"]["needs"], trabajos["incidencias"]["if"]) == ("corrida", "needs.corrida.outputs.empezo == 'si'")
     assert (trabajos["pruebas"]["needs"], trabajos["pruebas"]["if"]) == ("corrida", "needs.corrida.outputs.deploy == 'success'")
     assert [trabajos[n]["concurrency"]["cancel-in-progress"] for n in ("incidencias", "pruebas")] == [False, False]
-    # Una suite colgada es una falla de su paso (se avisa), no una cancelación del trabajo (no se avisa).
-    limites = [s["timeout-minutes"] for s in trabajos["pruebas"]["steps"] if "timeout-minutes" in s]
-    assert len(limites) == 2 and sum(limites) + 10 <= trabajos["pruebas"]["timeout-minutes"]
+
+
+def test_una_suite_colgada_es_una_falla_de_su_paso():
+    """Se avisa; la cancelación del trabajo, no."""
+    for trabajo in _flujo("pruebas-del-sitio")["jobs"].values():
+        limites = [s["timeout-minutes"] for s in trabajo["steps"] if "timeout-minutes" in s]
+        assert len(limites) == 1 and sum(limites) + 10 <= trabajo["timeout-minutes"]
 
 
 def _pasos(flujo: str, trabajo: str) -> dict[str, dict]:
@@ -137,18 +162,25 @@ def _informe(carpeta: Path, nombre: str, casos: str) -> None:
     (carpeta / nombre).write_text(f'<testsuites><testsuite name="pytest">{casos}</testsuite></testsuites>', encoding="utf-8")
 
 
+def _pasan(carpeta: Path, *partes: int) -> None:
+    for n in partes:
+        _informe(carpeta, f"navegador-{n}.xml", '<testcase classname="t" name="bien"/>')
+
+
 def test_lee_las_pruebas_que_fallaron_de_los_informes(tmp_path):
+    _pasan(tmp_path, 1, 3)
     _informe(tmp_path, "unitarias.xml", '<testcase classname="tests.test_a" name="test_bien"/><testcase classname="tests.test_a" name="test_salta"><skipped/></testcase>'
                                         '<testcase classname="tests.test_a" name="test_mal[x-1]"><failure message="m">t</failure></testcase>')
-    _informe(tmp_path, "navegador.xml", '<testcase classname="tests.test_b" name="test_roto"><error message="m">t</error></testcase>')
+    _informe(tmp_path, "navegador-2.xml", '<testcase classname="tests.test_b" name="test_roto"><error message="m">t</error></testcase>')
     assert A.fallas(tmp_path, "failure") == ["test_a::test_mal[x-1]", "test_b::test_roto"]
 
 
 def test_una_suite_cortada_no_se_calla_aunque_la_otra_diga_que_fallo(tmp_path):
+    _pasan(tmp_path, 1, 2)
     _informe(tmp_path, "unitarias.xml", '<testcase classname="t" name="a"><failure message="m">t</failure></testcase>')
     una, cortada = A.fallas(tmp_path, "failure")
-    assert una == "t::a" and "las pruebas de navegador" in cortada and "unitarias" not in cortada
-    (tmp_path / "navegador.xml").write_text("<testsuites><testsuite", encoding="utf-8")  # el disco se llenó a la mitad
+    assert una == "t::a" and "navegador, parte 3 de 3" in cortada and "unitarias" not in cortada and "parte 1" not in cortada
+    (tmp_path / "navegador-3.xml").write_text("<testsuites><testsuite", encoding="utf-8")  # el disco se llenó a la mitad
     assert A.fallas(tmp_path, "failure") == [una, cortada]
     assert A.fallas(tmp_path, "success") == [una]
 
@@ -206,11 +238,11 @@ def test_una_suite_que_no_termino_no_pasa_por_buena(tmp_path, monkeypatch, capsy
         _informe(tmp_path, "unitarias.xml", informe)
     assert A.main(["--resultados", str(tmp_path), "--paso", paso, "--corrida", CORRIDA, "--revision", REVISION]) == 0
     assert capsys.readouterr().out.startswith(esperado)
-    assert ("las pruebas de navegador: su lista falta" in str(gh.issues)) == (paso == "failure")
+    assert ("parte 3 de 3: su lista falta" in str(gh.issues)) == (paso == "failure")
 
 
 class _ConCorridas(FakeGitHub):
-    """Las corridas del flujo, por número, con la conclusión de su trabajo «pruebas»."""
+    """Las corridas del flujo, por número, con cómo terminó su suite. GitHub no lista «aviso» hasta que la suite termina."""
 
     def __init__(self, corridas: dict[int, str | None], caida: bool = False):
         super().__init__([])
@@ -227,7 +259,10 @@ class _ConCorridas(FakeGitHub):
         if path.endswith("/runs"):
             return {"workflow_runs": [{"id": 900 + n, "run_number": n} for n in sorted(self.corridas, reverse=True)]}
         n = int(path.split("/")[3]) - 900
-        return {"jobs": [{"name": "corrida", "conclusion": "success"}, {"name": "pruebas", "conclusion": self.corridas[n]}]}
+        suite = self.corridas[n]
+        aviso = {None: [], "success": [None], "failure": ["success"]}.get(suite, ["skipped"])
+        return {"jobs": [{"name": "corrida", "conclusion": "success"}, {"name": "pruebas / navegador (1)", "conclusion": suite},
+                         *({"name": "aviso", "conclusion": a} for a in aviso)]}
 
 
 @pytest.mark.parametrize("corridas, caida, abre", [
