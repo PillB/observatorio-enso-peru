@@ -181,6 +181,7 @@ El 30 de diciembre de 2026 el limón al por mayor pasó de S/ 1,94 a 5,47 en un 
 * **Toda la lluvia es de la versión rápida de la NASA, desde el 1 de enero de 2027.** Lo vio Cultivos: hasta setiembre de 2025 la historia venía de la definitiva (527, 574, 852 y 519 mm) y lo de después, de la rápida, que en los años de mucha
   lluvia da más. Salen los mismos cuatro años y las mismas frases. Cambió una, que Validación volvió a firmar: decía «desde 1998, esos dos meses no habían pasado de 30 mm», y en la rápida fueron 65 en 2000, y antes de junio de ese año no hay nada. También 2001 y 2002 pasan los 400 mm, en las dos versiones, y la cosecha por mes empieza en 2007: por eso la frase dice «desde 2007». Ahora dice «Desde 2000, esos
   dos meses no habían pasado de 70 mm». La raya de la apuesta no se mueve y se juzga con la rápida, que es la única que habrá en mayo.
+  Revisado el 2 de enero, con la definitiva sobre todos los cultivos de Sullana: pasan los 400 mm los mismos seis años, de 409 a 854 mm, y el año seco con más lluvia llega a 327. Pero 2002 pasa solo por 9 mm. Por eso la raya de 400 vale para la versión rápida, y las dos no se mezclan.
 
 ### Las que quedan cerradas
 
