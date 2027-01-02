@@ -67,17 +67,17 @@ describe('lo guardado', () => {
   });
 
   it('reintentar, chocar, corregir, el historial y el CSV van como sin cifrar', async () => {
-    const igual = { corte: hace(5), valor: 1111 };
+    const igual = { corte: hace(5), valor: 31415926 };
     assert.equal((await pon(igual)).status, 201);
     assert.equal((await (await pon(igual)).json()).repetido, true);
     const choque = await pon({ valor: 7 }, 0);
     assert.equal(choque.status, 409);
-    assert.equal((await choque.json()).vigente.valor, 1111);
-    await pon({ valor: 2222, corte: hace(1) }, 1);
-    assert.deepEqual((await lee(`historial?id=${ID}`)).revisiones.map((r) => r.valor), [2222, 1111]);
-    assert.deepEqual((await llega()).indicadores[0].serie.map((p) => p.valor), [1111, 2222]);
-    assert.match(await (await pedir(env, 'exportar?tipo=indicador', { cookie: admin })).text(), /2222/);
-    assert.doesNotMatch(respaldo(), /1111|2222/);
+    assert.equal((await choque.json()).vigente.valor, 31415926);
+    await pon({ valor: 27182818, corte: hace(1) }, 1);
+    assert.deepEqual((await lee(`historial?id=${ID}`)).revisiones.map((r) => r.valor), [27182818, 31415926]);
+    assert.deepEqual((await llega()).indicadores[0].serie.map((p) => p.valor), [31415926, 27182818]);
+    assert.match(await (await pedir(env, 'exportar?tipo=indicador', { cookie: admin })).text(), /27182818/);
+    assert.doesNotMatch(respaldo(), /31415926|27182818/);
   });
 
   it('solo se cifran los indicadores: los demás tipos quedan como estaban', async () => {

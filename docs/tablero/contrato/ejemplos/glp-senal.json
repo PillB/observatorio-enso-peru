@@ -1,0 +1,188 @@
+{
+ "schema": "glp-senal/1",
+ "nota": "Señal a prueba de este observatorio, no oficial. Dice en qué provincias menos grifos de lo habitual registraron su precio de GLP vehicular en OSINERGMIN dos días seguidos: un posible desabastecimiento, sin confirmar. No ve un desabastecimiento de todo el país, ni balones, gasolina o diésel. Que una provincia no salga no quiere decir que haya gas.",
+ "estado": "bien",
+ "motivo": null,
+ "origen": "semilla",
+ "leidoEn": null,
+ "datosHasta": "2026-12-29",
+ "desde": null,
+ "intento": null,
+ "marca": null,
+ "pais": {
+  "habituales": 785,
+  "sin2": 30
+ },
+ "provincias": [
+  {
+   "ubigeo": "0218",
+   "habituales": 23,
+   "sin2": 0,
+   "puntos": -4,
+   "posible": false
+  },
+  {
+   "ubigeo": "0401",
+   "habituales": 49,
+   "sin2": 15,
+   "puntos": 29,
+   "posible": true
+  },
+  {
+   "ubigeo": "0701",
+   "habituales": 27,
+   "sin2": 0,
+   "puntos": -4,
+   "posible": false
+  },
+  {
+   "ubigeo": "1101",
+   "habituales": 27,
+   "sin2": 0,
+   "puntos": -4,
+   "posible": false
+  },
+  {
+   "ubigeo": "1102",
+   "habituales": 15,
+   "sin2": 0,
+   "puntos": -4,
+   "posible": false
+  },
+  {
+   "ubigeo": "1201",
+   "habituales": 30,
+   "sin2": 0,
+   "puntos": -4,
+   "posible": false
+  },
+  {
+   "ubigeo": "1301",
+   "habituales": 50,
+   "sin2": 0,
+   "puntos": -4,
+   "posible": false
+  },
+  {
+   "ubigeo": "1401",
+   "habituales": 44,
+   "sin2": 0,
+   "puntos": -4,
+   "posible": false
+  },
+  {
+   "ubigeo": "1501",
+   "habituales": 305,
+   "sin2": 0,
+   "puntos": -6,
+   "posible": false
+  },
+  {
+   "ubigeo": "1505",
+   "habituales": 18,
+   "sin2": 0,
+   "puntos": -4,
+   "posible": false
+  },
+  {
+   "ubigeo": "1506",
+   "habituales": 15,
+   "sin2": 0,
+   "puntos": -4,
+   "posible": false
+  },
+  {
+   "ubigeo": "2001",
+   "habituales": 24,
+   "sin2": 1,
+   "puntos": 0,
+   "posible": false
+  },
+  {
+   "ubigeo": "2301",
+   "habituales": 20,
+   "sin2": 10,
+   "puntos": 47,
+   "posible": true
+  }
+ ],
+ "dias": [
+  {
+   "dia": "2026-12-16",
+   "juzgadas": 14,
+   "posibles": []
+  },
+  {
+   "dia": "2026-12-17",
+   "juzgadas": 14,
+   "posibles": []
+  },
+  {
+   "dia": "2026-12-18",
+   "juzgadas": 14,
+   "posibles": []
+  },
+  {
+   "dia": "2026-12-19",
+   "juzgadas": 13,
+   "posibles": []
+  },
+  {
+   "dia": "2026-12-20",
+   "juzgadas": 14,
+   "posibles": []
+  },
+  {
+   "dia": "2026-12-21",
+   "juzgadas": 14,
+   "posibles": []
+  },
+  {
+   "dia": "2026-12-22",
+   "juzgadas": 13,
+   "posibles": []
+  },
+  {
+   "dia": "2026-12-23",
+   "juzgadas": 14,
+   "posibles": []
+  },
+  {
+   "dia": "2026-12-24",
+   "juzgadas": 13,
+   "posibles": []
+  },
+  {
+   "dia": "2026-12-25",
+   "juzgadas": 13,
+   "posibles": []
+  },
+  {
+   "dia": "2026-12-26",
+   "juzgadas": 13,
+   "posibles": []
+  },
+  {
+   "dia": "2026-12-27",
+   "juzgadas": 13,
+   "posibles": [
+    "0401"
+   ]
+  },
+  {
+   "dia": "2026-12-28",
+   "juzgadas": 13,
+   "posibles": [
+    "2301"
+   ]
+  },
+  {
+   "dia": "2026-12-29",
+   "juzgadas": 13,
+   "posibles": [
+    "0401",
+    "2301"
+   ]
+  }
+ ]
+}
