@@ -5,16 +5,17 @@ Los datos son inventados, con un daño conocido puesto a mano.
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
-from enso.cadenas import macro_datos as d
-from enso.cadenas import macro_efecto as e
-from enso.cadenas import macro_insumo as mi
-from enso.cadenas import macro_pronostico as pr
-from enso.cadenas import macro_var as v
-from enso.cadenas import macro_versiones as ve
-from enso.cadenas.refresco import FuenteCambio
+np = pytest.importorskip("numpy")
+
+from enso.cadenas import macro_datos as d  # noqa: E402
+from enso.cadenas import macro_efecto as e  # noqa: E402
+from enso.cadenas import macro_insumo as mi  # noqa: E402
+from enso.cadenas import macro_pronostico as pr  # noqa: E402
+from enso.cadenas import macro_var as v  # noqa: E402
+from enso.cadenas import macro_versiones as ve  # noqa: E402
+from enso.cadenas.refresco import FuenteCambio  # noqa: E402
 
 
 def _doc(nombres, periodos):

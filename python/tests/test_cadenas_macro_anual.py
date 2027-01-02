@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
-from enso.cadenas import macro_anual as an
-from enso.cadenas import macro_danios as da
-from tools import cadenas_macro_anual as t
+np = pytest.importorskip("numpy")
+
+from enso.cadenas import macro_anual as an  # noqa: E402
+from enso.cadenas import macro_danios as da  # noqa: E402
+from tools import cadenas_macro_anual as t  # noqa: E402
 
 
 @pytest.fixture
