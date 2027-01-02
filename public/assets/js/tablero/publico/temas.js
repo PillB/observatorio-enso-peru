@@ -10,6 +10,7 @@ import { lecturas } from '../lecturas.js';
 import { afuera } from '../modelo1.js';
 import { detalleDimension, susPrecios } from '../pantalla1.js';
 import { chip, enlace, hora } from '../piezas.js';
+import { LECTURA_GLP } from '../senal-glp.js';
 import { horasDesde } from '../tiempo.js';
 
 const API = '/api/tablero/publico';
@@ -87,12 +88,12 @@ function repone(caja, { boton, otro, abiertos }) {
 export async function montar(caja, { resto, anota }) {
   const id = caja.dataset.subpestana, { tema } = TEMAS[id];
   let doc = await pide(), pestana = PESTANAS.includes(resto) ? resto : 'resumen', falla = false, dibujado = null;
-  const precios = tema === 'combustible' ? lecturas({ lista: [LECTURA_PRECIOS], avisa: () => dibuja(), pide: (documento, signal) => fetch(new URL(documento, new URL('../../../../tablero/', import.meta.url)), { signal, cache: 'no-cache' }) }) : null;
+  const precios = tema === 'combustible' ? lecturas({ lista: [LECTURA_PRECIOS, LECTURA_GLP], avisa: () => dibuja(), pide: (documento, signal) => fetch(new URL(documento, new URL('../../../../tablero/', import.meta.url)), { signal, cache: 'no-cache' }) }) : null;
   const limites = geografia({ avisa: () => dibuja() });
 
   function dibuja() {
     if (!caja.isConnected) return;
-    const nuevo = String(html`${falla ? html`<p class="tb-nota" role="status" data-desde="1">No llegó la última actualización. Se muestra lo anterior, con su hora.</p>` : ''}${pagina(id, doc, Date.now(), { pestana, geo: limites.datos, ...(precios && { precios: precios.doc('precios') }) })}`);
+    const nuevo = String(html`${falla ? html`<p class="tb-nota" role="status" data-desde="1">No llegó la última actualización. Se muestra lo anterior, con su hora.</p>` : ''}${pagina(id, doc, Date.now(), { pestana, geo: limites.datos, ...(precios && { precios: precios.doc('precios'), glp: precios.doc('glp') }) })}`);
     if (nuevo === dibujado) return; // quien lee con teclado o con lector de pantalla no pierde su lugar
     const antes = enUso(caja);
     caja.innerHTML = dibujado = nuevo;

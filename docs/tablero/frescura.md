@@ -4,7 +4,7 @@ Medido el 28 de diciembre de 2026 a las 21:50 de Lima, con una lectura completa 
 foto de ese día: lo de hoy está en la ventana de fuentes del tablero y en `freshness` de `data/dashboard.json`. Los plazos y de quién es cada
 atraso están en [externo](externo.md#fuentes-atrasadas).
 
-El tablero intenta leer todo cada 15 minutos (hasta el 31 de diciembre de 2026, cada hora). Leer más seguido no trae nada más nuevo de una fuente que publica una vez por semana o por mes: solo muestra antes lo que publique.
+Con [Google Cloud](nube.md) instalado el tablero lee todo cada 15 minutos; sin él, cada 75 a 90. Leer más seguido no trae nada más nuevo de una fuente que publica una vez por semana o por mes: solo muestra antes lo que publique.
 
 ## Lo que pasa de cuatro días
 
@@ -25,7 +25,7 @@ Un corte de agua, un tramo cerrado o una emergencia que sigue abierta lleva la f
 
 ## Lo que va hasta hoy de cada enfermedad
 
-El número grande de una enfermedad en «Hoy» y en «Desde el 1 nov» es todo lo notificado desde el 1 de noviembre hasta el último corte de su fuente: lo de
+El número grande de una enfermedad en «Hoy» y en «Total» es todo lo notificado desde el 1 de noviembre hasta el último corte de su fuente: lo de
 antes más lo nuevo. Como los últimos días aún se completan, la tarjeta dice «parcial».
 
 | Enfermedad | Hasta cuándo suma | De dónde sale |

@@ -119,7 +119,7 @@ def test_se_reconoce_una_rama_y_no_un_atributo_de_la_pagina():
 def test_every_data_branch_named_in_the_code_is_listed():
     doc = _doc()
     branches = _ramas("\n".join(p.read_text(encoding="utf-8", errors="replace") for g in CODIGO for p in ROOT.glob(g) if p.is_file()))
-    # Las que existían el 29 de diciembre de 2026, contadas con `git ls-remote`, más la de los PDF a mano.
-    assert {"data-archive", "data-cortes-agua", "data-cortes-luz", "data-dengue", "data-ecmwf", "data-estaciones", "data-manual", "data-n8n", "data-peru",
+    # Las que existían el 29 de diciembre de 2026, contadas con `git ls-remote`, más la de los PDF a mano y la del GLP vehicular, que nace en su primera corrida.
+    assert {"data-archive", "data-cortes-agua", "data-cortes-luz", "data-dengue", "data-ecmwf", "data-estaciones", "data-glp", "data-manual", "data-n8n", "data-peru",
             "data-vias-mtc"} <= branches, sorted(branches)
     assert sorted(b for b in branches if f"| `{b}` |" not in doc) == [], "ramas de datos sin fila en docs/infraestructura.md"

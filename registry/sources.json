@@ -1,6 +1,6 @@
 {
  "schema": "enso-source-registry/1",
- "generated_at": "2026-12-31T19:33:04+00:00",
+ "generated_at": "2027-01-01T21:37:42+00:00",
  "rules": {
   "peru-server": "si y solo si geoblocked es true (alguna URL geobloqueada; ver by_url)",
   "robots": "sin canales si robots.txt prohíbe la URL, salvo los feeds de noticias con reader: solo actions, como mucho cada 20 h; by_url robots unknown (nadie pudo leer su robots.txt): n8n y el pipeline lo leen antes de pedirla; by_url hop: destino de una redirección cuyo robots.txt no respondió (robots queda unknown), y quien pida la URL lee también el de ese destino",
@@ -85,8 +85,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -209,8 +208,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -271,8 +269,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -333,8 +330,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -395,8 +391,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -457,8 +452,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -519,8 +513,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -581,8 +574,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -753,8 +745,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -813,8 +804,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -873,8 +863,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -933,8 +922,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -993,8 +981,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -1053,8 +1040,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -1113,8 +1099,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -1173,8 +1158,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -1233,8 +1217,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -1293,8 +1276,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -1353,8 +1335,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -1471,8 +1452,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -1580,22 +1560,19 @@
    "notes": "tipo de medio: radio; alcance: general",
    "tier": 1,
    "geoblock": {
-    "status": "open",
+    "status": "down",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1",
      "peru-server"
     ],
-    "open_from": [
-     "n8n",
-     "peru"
-    ],
+    "open_from": [],
     "us": {
-     "class": "ok",
+     "class": "empty",
      "http": 200
     },
     "peru": {
-     "class": "ok",
+     "class": "empty",
      "http": 200,
      "robots": "allowed"
     },
@@ -1604,18 +1581,20 @@
      "robots": "unreachable"
     },
     "n8n": {
-     "class": "ok",
+     "class": "empty",
      "http": 200
     }
    },
    "channels": [
+    "actions",
     "n8n"
    ],
-   "geoblocked": false,
+   "geoblocked": null,
    "by_url": {
     "https://radiosantarosa.com.pe/feed/": {
-     "status": "open",
+     "status": "down",
      "channels": [
+      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -1704,8 +1683,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -1882,8 +1860,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -1944,8 +1921,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -2006,8 +1982,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -2068,8 +2043,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -2130,8 +2104,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -2191,8 +2164,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -2638,8 +2610,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -2699,8 +2670,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -3038,8 +3008,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -3263,8 +3232,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -3324,8 +3292,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -3385,8 +3352,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -3554,8 +3520,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -3723,8 +3688,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -3839,8 +3803,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -4053,15 +4016,17 @@
    "notes": "tipo de medio: digital; alcance: local",
    "tier": 1,
    "geoblock": {
-    "status": "down",
+    "status": "open",
     "from": [
      "github-actions",
      "n8n-aws-us-east-1"
     ],
-    "open_from": [],
+    "open_from": [
+     "n8n"
+    ],
     "us": {
-     "class": "challenge",
-     "robots": "unreachable"
+     "class": "ok",
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -4069,20 +4034,18 @@
      "robots": "unreachable"
     },
     "n8n": {
-     "class": "empty",
+     "class": "ok",
      "http": 200
     }
    },
    "channels": [
-    "actions",
     "n8n"
    ],
-   "geoblocked": null,
+   "geoblocked": false,
    "by_url": {
     "https://prensachalaca.com/feed/": {
-     "status": "down",
+     "status": "open",
      "channels": [
-      "actions",
       "n8n"
      ],
      "robots": "allowed"
@@ -4120,8 +4083,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -4289,8 +4251,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -4350,8 +4311,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -4411,8 +4371,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -4580,8 +4539,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -4641,8 +4599,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -4810,8 +4767,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -4871,8 +4827,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -5204,8 +5159,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -5373,8 +5327,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -5434,8 +5387,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -5603,8 +5555,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -5664,8 +5615,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -5833,8 +5783,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -6002,8 +5951,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -6063,8 +6011,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -6124,8 +6071,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -6242,8 +6188,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -6354,8 +6299,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -6523,8 +6467,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -6584,8 +6527,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -6753,8 +6695,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -6814,8 +6755,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -6932,8 +6872,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -7044,8 +6983,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -7105,8 +7043,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -7166,8 +7103,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -7500,8 +7436,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -7561,8 +7496,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -7787,8 +7721,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -7905,8 +7838,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -8017,8 +7949,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -8078,8 +8009,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -8304,8 +8234,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -8473,8 +8402,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -8533,8 +8461,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -8740,8 +8667,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -8822,8 +8748,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -8901,8 +8826,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -8978,8 +8902,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -9052,8 +8975,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -9115,8 +9037,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -9178,8 +9099,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -9241,8 +9161,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -9303,8 +9222,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -9365,8 +9283,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -9427,8 +9344,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -9489,8 +9405,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -9557,8 +9472,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -9675,8 +9589,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -9791,8 +9704,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -9853,8 +9765,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -9913,8 +9824,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -9974,8 +9884,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -10035,8 +9944,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -10096,8 +10004,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -10157,8 +10064,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -10220,8 +10126,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -10287,8 +10192,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -10352,8 +10256,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -10413,8 +10316,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -10474,8 +10376,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -10535,8 +10436,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -10596,8 +10496,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -10657,8 +10556,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -10718,8 +10616,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -10779,8 +10676,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -10840,8 +10736,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -10963,8 +10858,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -11028,8 +10922,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": null,
     "actions": {
@@ -11186,8 +11079,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -11262,8 +11154,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -11474,8 +11365,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -11664,6 +11554,59 @@
    }
   },
   {
+   "id": "susalud-recursos-2026",
+   "group": "susalud",
+   "name": "Recursos de salud por establecimiento, 2026: consultorios, camas y personal",
+   "institution": "SUSALUD",
+   "url": "http://datos.susalud.gob.pe/dataset/consulta-recursos-de-salud-2026",
+   "expect": "html",
+   "method": "html",
+   "kind": "document-list",
+   "home": "http://datos.susalud.gob.pe/dataset/consulta-recursos-de-salud-2026",
+   "alt_urls": [],
+   "hazards": [],
+   "interval_minutes": 1440,
+   "needs_browser": false,
+   "follow": {
+    "pattern": "[^\\\"'\\s<>]*/Consulta_A_Recursos_Salud_\\d{4}_\\d{1,2}\\.csv",
+    "max": 1,
+    "order": "desc"
+   },
+   "archive": true,
+   "notes": "una página por año y un archivo por mes: se toma el último, y lo lee enso.tablero.ext_clinicas",
+   "tier": 2,
+   "geoblock": {
+    "status": "suspected-geoblock",
+    "from": [
+     "github-actions"
+    ],
+    "open_from": [],
+    "us": {
+     "class": "timeout",
+     "robots": "allowed"
+    },
+    "peru": null,
+    "actions": {
+     "class": "timeout",
+     "robots": "allowed"
+    },
+    "n8n": null
+   },
+   "channels": [
+    "peru-server"
+   ],
+   "geoblocked": true,
+   "by_url": {
+    "http://datos.susalud.gob.pe/dataset/consulta-recursos-de-salud-2026": {
+     "status": "suspected-geoblock",
+     "channels": [
+      "peru-server"
+     ],
+     "robots": "allowed"
+    }
+   }
+  },
+  {
    "id": "memoria-archive-web-archive-org-cdx-search-cdx",
    "group": "archive",
    "name": "Wayback Machine: índice de notas de 1997-98",
@@ -11682,21 +11625,19 @@
    "n8n": false,
    "tier": 1,
    "geoblock": {
-    "status": "geoblocked",
+    "status": "down",
     "from": [
      "github-actions",
      "peru-server"
     ],
-    "open_from": [
-     "peru"
-    ],
+    "open_from": [],
     "us": {
      "class": "timeout",
      "robots": "unreachable"
     },
     "peru": {
-     "class": "ok",
-     "http": 200,
+     "class": "http-5xx",
+     "http": 503,
      "robots": "absent"
     },
     "actions": {
@@ -11706,14 +11647,14 @@
     "n8n": null
    },
    "channels": [
-    "peru-server"
+    "actions"
    ],
-   "geoblocked": true,
+   "geoblocked": null,
    "by_url": {
     "https://web.archive.org/cdx/search/cdx?url=elcomercio.com.pe/*&from=1997&to=1998&limit=5&output=json": {
-     "status": "geoblocked",
+     "status": "down",
      "channels": [
-      "peru-server"
+      "actions"
      ],
      "robots": "allowed"
     }
@@ -12850,8 +12791,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -12915,8 +12855,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -12980,8 +12919,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "absent"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -13219,8 +13157,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -13284,8 +13221,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": {
      "class": "ok",
@@ -13349,8 +13285,7 @@
     ],
     "us": {
      "class": "ok",
-     "http": 200,
-     "robots": "allowed"
+     "http": 200
     },
     "peru": {
      "class": "ok",

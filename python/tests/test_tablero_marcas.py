@@ -90,8 +90,8 @@ def test_en_papel_y_con_los_colores_del_sistema_las_marcas_se_quedan(abre, dia_c
 def test_el_color_de_un_numero_sale_al_pasar_y_con_el_teclado_y_tocar_su_borde_lleva_al_mapa(abre, dia_con_modelos):  # noqa: F811
     page, _ = abre(_con_rojos_adentro(dia_con_modelos))
     globo = page.locator("#explica")
-    con_color = page.locator(".tb-kpi:has(.tb-sem) .tb-num, .tb-en-linea button:has(.tb-sem)")
-    assert con_color.count() >= 3
+    con_color = page.locator(".tb-kpi:has(.tb-sem) .tb-num")
+    assert con_color.count() >= 2
     for boton in con_color.all():
         color = boton.locator(".tb-sem .visually-hidden").first.text_content().split(",")[0]
         page.mouse.move(2, 2)
@@ -111,8 +111,8 @@ def test_el_color_de_un_numero_sale_al_pasar_y_con_el_teclado_y_tocar_su_borde_l
     assert page.locator(".tb-num[data-kpi][aria-pressed='true']").count() == 1, "donde estaba la marca, el toque es del número"
 
 
-def test_abrir_la_lista_de_un_renglon_no_deja_su_explicacion_encima(abre, dia_con_modelos):  # noqa: F811
+def test_abrir_la_lista_de_un_numero_no_deja_su_explicacion_encima(abre, dia_con_modelos):  # noqa: F811
     page, _ = abre(dia_con_modelos)
-    page.locator(".tb-en-linea button[data-explica]").first.click()
+    page.locator(".tb-kpi[data-explica] .tb-i[data-lista]").first.click()
     expect(page.locator("#detalle")).to_be_visible()
     expect(page.locator("#explica")).to_be_hidden()

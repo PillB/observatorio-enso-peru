@@ -60,6 +60,10 @@ def sitio(request):
 API = "**/api/tablero/**"
 
 
+#: La página se llama siempre igual, pase lo que pase.
+NOMBRE = "Tablero estratégico El Niño"
+
+
 class Api:
     """La API de mentira: qué documentos da y con qué código. Cuenta lo que le piden."""
 
@@ -253,15 +257,15 @@ def _con_hechos_graves() -> dict:
 @pytest.mark.browser
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
-def test_con_el_titular_y_la_etiqueta_mas_largos_quien_informa_se_lee_en_un_renglon_por_fuente(abre, request, letra, ancho, alto):
-    """Quien informa quedaba en 60 px y cinco renglones, y la página pedía bajar 50 px (visto el 28 de diciembre de 2026)."""
+def test_el_nombre_y_la_etiqueta_mas_larga_van_en_un_renglon_y_lo_grave_en_la_cinta(abre, request, letra, ancho, alto):
+    """La noticia del día como título parecía una clasificación. El nombre no cambia; la noticia sigue, con quien informa, en la cinta."""
     page, _ = abre(_con_hechos_graves(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
-    assert page.locator(".tb-cab h1").inner_text() == "Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en 3 lugares de Arequipa"
+    assert page.locator(".tb-cab h1").inner_text() == NOMBRE
     assert page.locator(".tb-cab .tb-ejemplo").inner_text() == "Frente interno y Lluvia prevista: datos de ejemplo"
-    fuentes = page.locator(".tb-segun span")
-    assert fuentes.count() == 2 and fuentes.evaluate_all("l => l.every((e) => e.scrollWidth <= e.clientWidth)"), "ninguna queda cortada"
-    altos = page.locator(".tb-cab h1, .tb-segun span").evaluate_all("l => l.map((e) => e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight))")
-    assert max(altos) < 1.5, altos  # el titular y cada fuente, en un renglón
+    cinta = page.locator("#cinta").inner_text()
+    assert "Al menos 90 fallecidos por huaicos" in cinta and "Panamericana Sur cerrada en 3 lugares de Arequipa" in cinta and "COEN" in cinta and "MTC" in cinta
+    altos = page.locator(".tb-cab h1, .tb-cab .tb-ejemplo").evaluate_all("l => l.map((e) => e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight))")
+    assert max(altos) < 2, altos  # la etiqueta tiene su relleno: dos renglones pasarían de 2
     assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
 
 
@@ -722,7 +726,7 @@ def _con_luz_y_rojos(*rojos: str) -> dict:
 def test_la_luz_y_los_rojos_que_ningun_numero_explica_caben_a_la_vez(abre, request, letra, rojos, ancho, alto):
     page, _ = abre(_con_luz_y_rojos(*rojos), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]"))
-    assert tarjeta.locator(".tb-kpi [data-kpi=luz]").is_visible() and tarjeta.locator(".tb-tema-mas:not(.tb-en-linea) > span").count() == len(rojos) + 1
+    assert tarjeta.locator(".tb-kpi [data-kpi=luz]").is_visible() and tarjeta.locator(".tb-tema-mas:not(.tb-en-linea) > span").count() == len({*rojos} - {"alimentos"}) + 1, "los alimentos tienen su ventana"
     assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
 
 
@@ -802,7 +806,8 @@ def test_un_dia_real_cabe_en_una_vista_sin_texto_cortado(abre, request, monkeypa
 @pytest.mark.browser
 def test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle(abre):
     """Las quince filas están una vez cada una: en el detalle de su tema o, si no es de ninguno de los cinco, al pie. Y la tarjeta nombra
-    la fila que la pone en rojo, aunque ninguno de sus dos números la cuente o ese número hoy falte."""
+    la fila que la pone en rojo, aunque ninguno de sus dos números la cuente o ese número hoy falte. Solo los alimentos no se nombran:
+    no dan color a la tarjeta y tienen su propia ventana."""
     page, _ = abre(_lleno())
     vistas, sin_nombrar = page.locator("[data-seccion=afuera] [data-dimension]").evaluate_all("l => l.map(e => e.dataset.dimension)"), []
     for tema in page.locator("[data-tema]").evaluate_all("l => l.map(e => e.dataset.tema)"):
@@ -815,7 +820,7 @@ def test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle
                 sin_nombrar.append(titulo)
         page.locator("#detalle [data-cerrar]").click()
     assert sorted(vistas) == sorted({*DIMENSIONES, "combustible", "luz", "lagunas", "medicinas", "enfermedades"})
-    assert sin_nombrar == []
+    assert sin_nombrar == ["Alimentos"]
 
 
 @pytest.mark.browser
@@ -1094,7 +1099,7 @@ def _callan() -> dict:
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
 def test_lo_que_deja_de_llegar_no_parece_mejora_y_cabe_en_una_vista(abre, request, letra, ancho, alto):
     page, _ = abre(_callan(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
-    assert page.locator(".tb-cab h1").inner_text().startswith("Sin dato nuevo de lluvia: estaba en rojo en ")
+    assert page.locator(".tb-cab h1").inner_text() == NOMBRE
     assert "No llegó un dato más nuevo" in page.locator(".tb-tema", has=page.locator("[data-tema='inundacion']")).inner_text()
     assert page.locator(".tb-bloque-num b").all_inner_texts() == ["Sin dato"] * 5
     assert page.locator(".tb-bloques", has_text="ayer").count() == 0
@@ -1286,8 +1291,13 @@ def test_con_tema_oscuro_el_papel_sale_claro_y_la_pantalla_vuelve(abre):
 
 # --- Accesibilidad --------------------------------------------------------------------------------------------------
 
-AXE = """async (tags) => (await axe.run(document, {runOnly: {type: 'tag', values: tags}, rules: {'heading-order': {enabled: true}}})).violations
-  .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)"""
+#: La cinta va pegada al pie: lo que tapa se alcanza al deslizar, y axe lo mide sin deslizar. Se suelta mientras mide, y ella también se revisa.
+#: Que no tape lo que se enfoca lo cuida ``test_tablero_cinta_pie.py`` con el tabulador.
+AXE = """async (tags) => { const cinta = document.querySelector('#cinta'); cinta?.style.setProperty('position', 'static');
+    const malas = (await axe.run(document, {runOnly: {type: 'tag', values: tags}, rules: {'heading-order': {enabled: true}}})).violations
+  .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+    cinta?.style.removeProperty('position');
+    return malas; }"""
 
 
 @pytest.mark.browser

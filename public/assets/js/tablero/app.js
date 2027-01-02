@@ -21,7 +21,7 @@ import { efectos } from './efectos-vista.js';
 import { conPlazo, Tarda } from './espera.js';
 import { atributos, pon } from './estilos.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
-import { hechosGraves } from './hechos.js';
+import { hechosEnCinta, hechosGraves } from './hechos.js';
 import { SIN_LEER as RADAR_SIN_LEER } from './ciudades.js';
 import { reune } from './indicadores.js';
 import { alElegir } from './combustibles.js';
@@ -35,6 +35,7 @@ import { INDICE, TODAS, visor } from './planos.js';
 import { detalleRuta, susCortes, tablaCierres, tablaRutas } from './desvios-vista.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
+import { explicaPrueba } from './en-prueba.js';
 import { explicador } from './explica.js';
 import { cauces } from './cauces.js';
 import { fueraDeVista } from './fuera-de-vista.js';
@@ -66,6 +67,7 @@ import { DE_BASE_TEXTO } from './texto-nivel.js';
 import { cincoTemas, contexto, TEMAS } from './temas.js';
 import { detalleLugar, detalleSemaforo, detalleTema, explicaCapaDe, explicaNumero, explicaSemaforo, explicaTema, listaDe, tablaLugares } from './temas-vista.js';
 import { detalleTipos } from './a-hoy.js';
+import { detalleColumnas } from './dos-columnas.js';
 import { detalleUmbrales } from './umbrales-vista.js';
 import { detalleVariacion } from './variacion-vista.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
@@ -198,9 +200,11 @@ function nombreZona(docs, codigo) {
   return lugares.find((a) => a.codigo === codigo)?.nombre || DEP_NAMES[codigo] || `la zona ${codigo}`;
 }
 
-const datoFranja = ({ que, cuanto, abre: accion }) => html`<li>${que} ${accion ? html`<button type="button" class="tb-link" data-${accion}>${cuanto}<span class="visually-hidden">: ver cuáles</span></button>` : html`<b>${cuanto}</b>`}</li>`;
+const datoFranja = ({ que, cuanto, abre: accion, oido = 'ver cuáles' }) => html`<li>${que} ${accion ? html`<button type="button" class="tb-link" data-${accion}>${cuanto}<span class="visually-hidden">: ${oido}</span></button>` : html`<b>${cuanto}</b>`}</li>`;
 
-/** Lo que ya pasó manda sobre lo que se avisa; sin nada grave, abre el aviso. */
+/** La página se llama siempre igual. Con la noticia del día ahí, parecía una clasificación; lo grave va primero en la cinta. */
+const NOMBRE = 'Tablero estratégico El Niño';
+/** Lo que encabeza el papel, que no lleva la cinta. Lo que ya pasó manda sobre lo que se avisa; sin nada grave, abre el aviso. */
 const queAbre = (v) => (v.graves ? v.graves.texto : titular(v.filas));
 const FRASE = {
   1: queAbre,
@@ -209,22 +213,23 @@ const FRASE = {
   4: queAbre,
 };
 
-/** Quién informa lo del titular y a qué hora. Va a su lado; en el televisor no cabe ahí y va primero en la franja. */
-const segun = (v) => (v.graves && pantallaActual() !== 2 ? v.graves.fuentes : []);
-const alLado = (v) => (segun(v).length && !modo.activo() ? html`<p class="tb-segun">${segun(v).map((x) => html`<span>${x}</span>`)}</p>` : '');
-const conSegun = (v) => [...(segun(v).length && modo.activo() ? [{ que: 'Según', cuanto: segun(v).join(' · ') }] : []), ...franja(v)];
-
-/** Desde cuántas letras el titular va algo más chico, para que siga en un renglón y no empuje los temas fuera de la pantalla. */
-const LARGA = 62;
+/** Los rojos de hoy: lo grave que ya pasó y, detrás, los avisos y eventos. */
+const rojosDe = (v) => [...hechosEnCinta(v.graves, v.filas), ...alertasRojas(v.filas)];
+/** Quien ocultó la cinta sigue viendo cuántos rojos hay, y con un toque vuelve. En la sala se ve siempre. */
+const conCinta = () => modo.activo() || propia.cinta();
+function enRojo(v) {
+  const n = new Set(rojosDe(v).map((a) => a.tema)).size, sabe = v.docs.externo?.indicadores.length && !sinRojos(v.filas, v.docs.externo, v.t).falta;
+  return `${n || sabe ? n : 's/d'}${n && !sabe ? ' o más' : ''}`;
+}
+const sinCinta = (v) => (conCinta() ? [] : [{ que: 'Temas en rojo', cuanto: enRojo(v), abre: 'muestracinta', oido: 'mostrar la cinta de avisos' }]);
 /** Qué periodo se mira. En «Cómo amaneció» va en el panel de afuera, que es lo que cambia; plegado, arriba. En la sala el panel solo lo dice, y se cambia con un botón de los de abajo. */
 const enSuPanel = (v) => pantallaActual() === 1 && !modo.activo() && !v.disposicion?.plegadas.includes('afuera');
 const elPeriodo = (enPanel) => (modo.activo() ? propia.periodoDicho() : elSelector(enPanel));
 const deSala = () => (modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>${pantallaActual() === 1 ? propia.otroPeriodo() : ''}` : '');
 const elSelector = (va) => (va ? propia.periodos() : '');
 function cabecera(v, e, enPanel) {
-  const frase = FRASE[pantallaActual()](v);
-  return html`<header class="tb-cab"><div class="tb-cab-1"><h1${String(frase).length > LARGA ? html` class="tb-larga"` : ''}>${frase}</h1>${alLado(v)}${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
-    <div class="tb-cab-2">${elSelector([1, 4].includes(pantallaActual()) && !enPanel && !modo.activo())}<ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul>${menu(lasQueVe(e.acceso), SUBPESTANAS, pantallaActual())}
+  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${NOMBRE}</h1>${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
+    <div class="tb-cab-2">${elSelector([1, 4].includes(pantallaActual()) && !enPanel && !modo.activo())}<ul class="tb-franja">${[...sinCinta(v), ...franja(v)].map(datoFranja)}</ul>${menu(lasQueVe(e.acceso), SUBPESTANAS, pantallaActual())}
     <div class="tb-botones">${modo.activo() ? '' : html`${propia.boton()}${datos.boton(e)}`}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${deSala()}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
     <div class="tb-avisos" role="status">${[...porQueOtra(e.acceso, pedida(), location.hash), ...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : [...propia.avisos(), ...datos.avisos(e)])].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
@@ -298,7 +303,7 @@ function dibuja(e) {
   cierraLoQuitado(e);
   if (nadie) { dibujaIngreso(e); banda.pone(null); return; }
   vista = calcula(e);
-  banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
+  banda.pone($('#pantallas').hidden || !conCinta() ? null : rojosDe(vista), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
   propia.sigue(vista, e.ultima);
   const v = paraDibujar(), enPanel = enSuPanel(v); // el detalle siempre sale de la vista entera
   atencion.sigue({ ...vista, bloques: estaciones && vista.bloques }, v.temas); // sin saber dónde queda cada agencia, sus cuentas todavía cambian solas
@@ -344,7 +349,7 @@ const contraLoOficial = () => ({ deAfuera: vista.filas.flatMap((f) => [...f.list
 
 function cuerpoDe(id) {
   const f = vista.filas.find((x) => x.id === id);
-  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos, precios: sitio.doc('precios'), ...contraLoOficial() }) };
+  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos, precios: sitio.doc('precios'), glp: sitio.doc('glp'), ...contraLoOficial() }) };
   if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>${vista.sinInterno ? 'Su cuenta no incluye la información interna. Si la necesita, pídala a quien administra el tablero.' : 'Ingrese para verlos.'}</p>` };
   if (LISTAS[id]) return LISTAS[id]();
   const b = vista.bloques.find((x) => x.id === id);
@@ -393,7 +398,7 @@ const diceMas = (x) => Boolean(x.largo && (x.tramo || x.desdeNov || x.sinTotal |
 function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
   if (!x) return;
-  abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${diceMas(x) ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : html`${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}${detalleUmbrales(x, vista.filas)}`, partes('externo'));
+  abre(`${x.hay ? `${x.columnas?.grande ?? x.grande} ` : ''}${x.que}`, html`${diceMas(x) ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : html`${detalleColumnas(x)}${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}${detalleUmbrales(x, vista.filas)}`, partes('externo'));
 }
 /** El número elegido va al mapa. Si no tiene lugares, o la persona quitó o plegó el mapa, se abre su lista. */
 function llevaAlMapa(id) {
@@ -536,6 +541,7 @@ const ACCIONES = {
   sala: () => modo.cambia(),
   pausa: () => modo.pausa(),
   detiene: () => banda.pausa(),
+  muestracinta: () => { propia.ponCinta(true); $('#cinta [data-detiene], #cinta .tb-cinta-via[tabindex]')?.focus(); },
   novedad: pasaNovedad,
   visto: () => { atencion.visto(); alDia(); $('#pantallas .tb-banda')?.focus({ preventScroll: true }); },
   abre: abreNovedad,
@@ -712,7 +718,7 @@ function siTarda() {
 }
 
 async function empieza() {
-  explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), numero: explicaUno, tema: (id) => explicaTema(temaDe(id), vista.t) } });
+  explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), numero: explicaUno, tema: (id) => explicaTema(temaDe(id), vista.t), prueba: explicaPrueba } });
   seLee();
   noche.addEventListener('change', () => propia.aspecto());
   escucha();

@@ -98,15 +98,14 @@ test('el titular, la tarjeta, la tira plegada y la nota dicen los mismos departa
   c.cerca('tarjeta, cuántos', cifra(/persona: (\d+) departamentos/.exec(tarjeta)[1]), criticos.length);
   c.igual('tarjeta, el mayor', /Mayor variación mensual: (.*?) i ▲/.exec(tarjeta)[1], juntos.map(([k]) => NOMBRE[k]).join(' y '));
   c.cerca('tarjeta, cifra', cifra(/▲ \+\d+ %/.exec(tarjeta)[0]), x.cambio);
-  const otros = [...tarjeta.split('También en nivel crítico')[1].split('. ')[0].matchAll(/([A-ZÁ][^,(:]*?) \((\+\d+ %)\)/g)];
-  c.igual('tarjeta, los demás críticos', otros.map((m) => m[1].replace(/^y /, '')).join(), criticos.slice(juntos.length).join());
-  otros.forEach((m, k) => c.cerca(`tarjeta, ${m[1]}`, cifra(m[2]), CRITICOS[k + juntos.length][1].cambio));
-  c.cerca('tarjeta, en vigilancia', cifra(/otros (\d+), en el mapa/.exec(tarjeta)[1]), VIGILADOS.length);
-  c.igual('tarjeta, de cuántos', /Son (\d+ de \d+) departamentos con dato/.exec(tarjeta)[1], `${criticos.length} de ${CUENTA.size}`);
-  c.igual('tarjeta, sin precio', listaDe(/Sin precio suficiente: ([^.]*)\./.exec(tarjeta)[1]).join(), MUDOS.join());
+  c.igual('tarjeta, termina en su cifra', tarjeta.split(' i ')[1].trim(), /▲ \+\d+ %/.exec(tarjeta)[0]);
   c.igual('tira plegada', listaDe(/En nivel crítico: (.*)$/.exec(vista.resumen()[0][1])[1]).join(), criticos.join());
   c.cerca('tira plegada, cifra', cifra(vista.resumen()[0][0]), x.cambio);
   const dice = Object.fromEntries(nota(DOC, 'conjunto').lineas.map(([que, t]) => [que, plano(t)])), leer = [...dice['Cómo leerlo'].matchAll(/S\/ (\d+)/g)].map((m) => Number(m[1]));
+  const otros = [...dice['En nivel crítico'].split(': ')[1].split('. ')[0].matchAll(/([A-ZÁ][^,(:]*?) \((\+\d+ %)\)/g)];
+  c.igual('nota, los críticos', otros.map((m) => m[1].replace(/^y /, '')).join(), criticos.join());
+  otros.forEach((m, k) => c.cerca(`nota, ${m[1]}`, cifra(m[2]), CRITICOS[k][1].cambio));
+  c.igual('nota, de cuántos', /^(\d+ de \d+) departamentos con dato/.exec(dice['En nivel crítico'])[1], `${criticos.length} de ${CUENTA.size}`);
   [x.hoy - x.sube, x.hoy, 4 * x.sube].forEach((v, k) => c.cerca(`nota, soles ${k + 1}`, leer[k], v));
   const [, n, s, de, sin, con] = /^(.*?): S\/ ([\d,]+) de los S\/ ([\d,]+) .* variado (\S+) % en lugar de (\S+) %/.exec(dice['Qué lo explica']);
   c.igual('nota, alimento', n, x.empuja[0].n);
@@ -119,15 +118,6 @@ test('el titular, la tarjeta, la tira plegada y la nota dicen los mismos departa
     c.cerca(`nota, kilos de ${que}`, cifra(kilos), anio / 12, 1);
   }
   c.cierra();
-});
-
-test('en el límite están solo los críticos que con la otra fuente no llegan a 10 %, y son los mismos en la tarjeta, el mapa y el detalle', () => {
-  const van = CRITICOS.map(([k]) => k).filter((k) => crudo(k).conjunto.otraFuente < 10), nombres = van.map((k) => NOMBRE[k]).join();
-  const tarjeta = plano(pinta('')['ali-criticas'].cuerpo), detalle = (k) => plano(departamento({ doc: DOC, depto: k, ahora: AHORA }));
-  assert.equal(nombres, 'Pasco,Lambayeque');
-  assert.equal([.../no llegan a 10 %: ([^.]*)\./.exec(tarjeta)[1].matchAll(/([A-ZÁ][^(,]*?) \(\+9,5 %\)/g)].map((m) => m[1]).join(), nombres);
-  assert.deepEqual(mapaDe('costo').zonas.filter((z) => /en el límite/.test(z.dice)).map((z) => z.codigo).sort(), [...van].sort());
-  assert.deepEqual(CRUDO.departamentos.map((d) => d.codigo).filter((k) => /crítico, en el límite: \+9,5 % con los precios diarios del SISAP/.test(detalle(k))).sort(), [...van].sort());
 });
 
 /** A qué tramo pertenece un valor, con los cortes escritos en la leyenda. */

@@ -68,7 +68,7 @@ const DE_LA_PAGINA = {
   'n-ingreso': (doc) => {
     const con = doc.alimentos.filter((x) => x.lima), hoy = con.reduce((a, x) => a + x.lima.toneladas, 0), antes = con.reduce((a, x) => a + veniaALima(x.lima), 0), tarde = con.filter((x) => x.lima.hasta);
     if (!antes) return ['de cambio en lo que llega a Lima', null, 'No llegó el ingreso a Lima'];
-    return ['de cambio en lo que llega a Lima, de los alimentos de esta página', pct(100 * (hoy / antes - 1), 1), [['Qué es', `${fmtNumber(Math.round(hoy))} t de ${con.length} alimentos, ${dice(doc).id === 'hoy' ? 'frente al mismo día de la semana anterior' : esDelMes(doc) ? 'frente a los mismos días de noviembre' : dice(doc).frente}.`], ...(tarde.length ? [['Con otro día', `Su mercado reportó por última vez antes: ${lista(tarde.map((x) => `${x.n.toLowerCase()} (${fechaCorta(x.lima.hasta)})`))}.`]] : []), ['Fuente', deMidagri(doc, 'lima')]]];
+    return ['de cambio en lo que llega a Lima, de los alimentos de esta página', pct(100 * (hoy / antes - 1), 1), [['Qué es', `${fmtNumber(Math.round(hoy))} t de ${con.length} alimentos, ${dice(doc).id === 'hoy' ? 'frente al mismo día de la semana anterior' : esDelMes(doc) ? `frente a los mismos días de ${dice(doc).antes}` : dice(doc).frente}.`], ...(tarde.length ? [['Con otro día', `Su mercado reportó por última vez antes: ${lista(tarde.map((x) => `${x.n.toLowerCase()} (${fechaCorta(x.lima.hasta)})`))}.`]] : []), ['Fuente', deMidagri(doc, 'lima')]]];
   },
   'n-mayor': (doc) => {
     const [x] = doc.alimentos.filter((y) => y.mayor).sort((a, b) => b.mayor.cambio - a.mayor.cambio);

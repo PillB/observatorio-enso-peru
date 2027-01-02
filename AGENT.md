@@ -147,6 +147,10 @@ A test earns its place only if it can fail for a plausible bug.
   `round(…, 6)`), just above.
 - **Every bug fix ships with a test that fails on the old code.** Run it on the old code once to prove it.
 - **No skipping, xfail-ing or loosening a test to get green.** If a test is wrong, fix it and say why in the commit.
+- **Hash the file only to prove that nobody touched it**: a download, a copy, the collector kit, a generated file that someone
+  imports. To know whether something that matters changed, compare the content: the rows, the rule, or `enso/huella.py` for a
+  program (comments do not count) and for a ZIP (its dates do not count). Never write today's hash or today's measurement in a test as
+  the expected value. If an exact hash is right, its failure says what to do.
 - **Reject on sight**: a constant compared with itself; an expected value computed by the code under test; invented data
   made with the code's own thresholds or imports; a snapshot nobody reads.
 - **Require**: a fixture that does not import from the source tree; positive and negative cases, including hard
@@ -448,6 +452,7 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
   fails if a program stops at a government `robots.txt`, or if any code file in the repository starts to treat one: do not
   relax it without the owner's word. Still in force there: the `Crawl-delay` (a pause, never a refusal), our own
   generic name, and a refusal of the page itself (a 403 or an anti-robot check), which is never evaded (section 5).
+- **Anything shown on trial gets the "t", not a written label** (the owner, 30 December 2026): `conPrueba(name, id)` in `public/assets/js/tablero/en-prueba.js`, on the name and never on a number.
 - Every trade-off goes in the PR description (section 1.4).
 
 **Ask Mirloct where their work goes; never choose for them** (the owner's rule, December 2026: we had written down a

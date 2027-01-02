@@ -1,17 +1,16 @@
 // Los indicadores del frente interno que se escriben directamente en la consola: el último valor de cada uno, sin plazo, con su fecha y cuánto cambió.
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
-import { enSuOrden, TEMAS_INTERNOS } from './indicadores-base.js';
+import { deHaceUnaSemana, enSuOrden, TEMAS_INTERNOS } from './indicadores-base.js';
 import { hora } from './piezas.js';
-import { diaLima, DIA, fechaConAno, ms, reloj } from './tiempo.js';
+import { diaLima, fechaConAno, ms, reloj } from './tiempo.js';
 import { conSigno } from './variacion-vista.js';
 
 const cifra = (x) => `${fmtNumber(x.valor, 2)}${x.unidad ? ` ${x.unidad}` : ''}`;
 
 /** Con qué se compara el último valor: el de una semana antes, si hay uno de entre 7 y 14 días; si no, el anterior. */
 function referencia(serie) {
-  const ultimo = ms(serie.at(-1).corte), antes = serie.slice(0, -1), dias = (p) => (ultimo - ms(p.corte)) / DIA;
-  const semana = antes.findLast((p) => dias(p) >= 7 && dias(p) < 14);
+  const antes = serie.slice(0, -1), semana = deHaceUnaSemana(serie);
   return semana ? { punto: semana, semana: true } : antes.length ? { punto: antes.at(-1), semana: false } : null;
 }
 
@@ -32,11 +31,11 @@ export function cambioDe({ serie, sentido }, ahora) {
 export function conDirectos(bloques, doc) {
   if (!bloques || !doc) return bloques;
   return bloques.map((b) => {
-    const directos = enSuOrden(doc.indicadores.filter((x) => x.tema === b.id));
-    if (!directos.length) return b;
+    const directos = enSuOrden(doc.indicadores.filter((x) => x.tema === b.id)), { ilegibles = 0 } = doc;
+    if (!directos.length) return ilegibles ? { ...b, ilegibles } : b;
     const [primero, ...resto] = directos, titulo = TEMAS_INTERNOS.find((t) => t.id === b.id).nombre;
     return {
-      id: b.id, titulo, directos, grande: cifra(primero), texto: [primero.nombre, ...resto.map((x) => `${x.nombre}: ${cifra(x)}`)].join('. '), cifras: directos.map(cifra).join(' · '),
+      id: b.id, titulo, directos, ilegibles, grande: cifra(primero), texto: [primero.nombre, ...resto.map((x) => `${x.nombre}: ${cifra(x)}`)].join('. '), cifras: directos.map(cifra).join(' · '),
       vencidos: 0, quienes: [], hora: directos.map((x) => x.corte).sort()[0], hay: true, nada: false, extra: '',
     };
   });
@@ -53,10 +52,14 @@ export function vistaDirecto(b, ahora) {
 export const deTira = (b) => b.directos.map((x) => [cifra(x), x.nombre, false]);
 
 /** Con algún indicador cargado, los temas que nadie reportó caben en una línea; sin ninguno, cada bloque dice que no tiene datos. */
-const seJuntan = (bloques) => bloques.some((b) => b.directos);
+const seJuntan = (bloques) => bloques.some((b) => b.directos || b.ilegibles);
 const callado = (b) => b.nada && !b.hay;
 export const conCifras = (bloques) => (seJuntan(bloques) ? bloques.filter((b) => !callado(b)) : bloques);
+const sinLeer = (n) => html`<li class="tb-otros" data-ilegibles="${n}"><strong>${n === 1 ? 'Hay un indicador guardado que no se puede leer' : `Hay ${n} indicadores guardados que no se pueden leer`}.</strong> Avise a quien administra el Tablero.</li>`;
+/** Con alguno que no se puede leer no se dice «sin datos»: podría ser de cualquiera de esos temas. */
 export function sinCifras(bloques) {
+  const mal = bloques.find((b) => b.ilegibles);
+  if (mal) return sinLeer(mal.ilegibles);
   const son = seJuntan(bloques) ? bloques.filter(callado) : [];
   return son.length ? html`<li class="tb-otros">Sin datos todavía: ${son.map((b) => b.titulo).join(', ')}.</li>` : '';
 }

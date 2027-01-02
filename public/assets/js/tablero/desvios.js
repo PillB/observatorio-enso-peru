@@ -3,6 +3,7 @@
 // que el MTC escribe junto a cada tramo cerrado, que llegan solas con el reporte del día.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { pideJson } from './cortes-geo.js';
+import { enElPais } from './donde.js';
 import { cerradasDe, cortesDe, sinComparar } from './desvios-cortes.js';
 import { lee } from './desvios-lee.js';
 import { llegoDelMtc, vigentesDelMtc } from './desvios-mtc.js';
@@ -107,9 +108,21 @@ export function puntosDe({ vistas, donde }, pais) {
   return [...m].map(([codigo, rutas]) => ({ codigo, rutas, xy: sitioDe(codigo, pais) })).filter((p) => p.xy);
 }
 
-/** Dónde va la cruz de cada vía cerrada: una por lugar, en el país también. */
-export function crucesDe({ cierres, donde }, pais) {
-  const m = new Map();
-  for (const c of cierres) if (c.codigo.startsWith(donde)) m.set(c.codigo, [...(m.get(c.codigo) || []), c]);
-  return [...m].map(([codigo, suyos]) => ({ codigo, suyos, xy: sitioDe(codigo, pais) })).filter((p) => p.xy);
+/** El punto que da la fuente en el dibujo, o null: uno que no son dos números, o fuera del país, no se usa. */
+function suPunto({ punto }, pais) {
+  if (!pais.lonLat || !Array.isArray(punto) || punto.length !== 2 || !punto.every(Number.isFinite)) return null;
+  const [x, y] = enElPais(pais, punto);
+  return x >= 0 && y >= 0 && x <= pais.width && y <= pais.height ? [x, y] : null;
+}
+/** Dónde va la cruz de cada vía cerrada: en el punto que da el MTC o, sin él, en el centro de su distrito o provincia (``exacto`` false).
+ * ``cerca``: las de un mismo distrito a menos de esa distancia van en una sola, que así se puede tocar. */
+export function crucesDe({ cierres, donde }, pais, cerca = 1) {
+  const cruces = [];
+  for (const c of cierres.filter((x) => x.codigo.startsWith(donde))) {
+    const suyo = suPunto(c, pais), exacto = Boolean(suyo), xy = suyo || sitioDe(c.codigo, pais);
+    const junto = xy && cruces.find((k) => k.codigo === c.codigo && k.exacto === exacto && Math.hypot(k.xy[0] - xy[0], k.xy[1] - xy[1]) < cerca);
+    if (junto) junto.suyos.push(c);
+    else if (xy) cruces.push({ codigo: c.codigo, suyos: [c], xy, exacto });
+  }
+  return cruces.sort((a, b) => a.exacto - b.exacto); // las exactas se dibujan encima de los aros
 }

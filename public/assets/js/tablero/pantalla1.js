@@ -23,6 +23,7 @@ import { loTapado, palabraDe } from './nivel-tema.js';
 import { DISPOSICION, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.js';
 import { chip, chipResultado, enlace, hora, luz } from './piezas.js';
 import { colorPropio, esEvento, esProvisional, ordena, temaDe } from './reciente.js';
+import { senalGlp } from './senal-glp.js';
 import { DE_BASE_TEXTO } from './texto-nivel.js';
 import { claveSemaforo, panelMapa, resumenMapa, tarjeta, tiraMapa } from './temas-vista.js';
 import { sinCierres, sinProvincias, sinVias, viasDe } from './vias.js';
@@ -96,7 +97,9 @@ const botonDesglose = (desglose, { pliega }, diseno, compara) => (pliega && !com
 const CON_SU_FECHA = new Set(['enfermedades']), CON_SU_PLAZO = new Set(['medicinas']);
 /** En un periodo, el mapa de un aviso o de lo que está abierto sigue siendo el de ahora, y lo dice. */
 const deCuandoEs = ({ capa, periodo = 'hoy' }) => (periodo === 'hoy' || CON_SU_FECHA.has(CAPAS[capa.id]?.tema) || CON_SU_PLAZO.has(capa.id) ? '' : ', hoy');
-const queMira = ({ capa, depto, numero, periodo }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : `${capa.titulo}${deCuandoEs({ capa, periodo })}`}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
+/** Una tasa se dice al lado del título: en un teléfono la leyenda queda fuera de la pantalla, y 40 se leería como 40 casos. */
+const porGente = ({ unidad }) => (/por 100\s000 habitantes/.test(unidad) ? ', por 100\u00a0000 habitantes' : '');
+const queMira = ({ capa, depto, numero, periodo }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : `${capa.titulo}${porGente(capa)}${deCuandoEs({ capa, periodo })}`}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
 const deAdentro = (bloques, fuera, ahora) => (bloques ? html`<ul class="tb-bloques">${conCifras(bloques).map((b) => bloque(b, ahora))}${sinCifras(bloques)}${quitado(fuera, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`);
 
 /** En una vista propia, lo que no entra se corre dentro de su sección y la página no crece (T710). La sala y el papel no llevan ninguna. */
@@ -222,8 +225,8 @@ function detalleLagunas(fila, ahora) {
   return html`<p class="tb-nota" data-desde="1"><strong>${leidas ? `${fmtNumber(leidas)} de ${n(suyas.length, 'laguna leída', 'lagunas leídas')}` : 'No se leyó ninguna laguna'}.</strong> <span data-desde="3">El color es el del INAIGEM. Un nivel crítico no es un desborde.</span></p>${comun(fila, ahora)}`;
 }
 
-/** Los precios de los grifos van después de las emergencias y antes de «Para mirar», también cuando no hay ninguna emergencia. Quien no los pidió no los lleva. */
-export const susPrecios = (id, ahora, vista) => (id === 'combustible' && 'precios' in vista ? vistaPrecios(vista.precios, ahora) : '');
+/** La señal de GLP, a prueba, y los precios de los grifos van después de las emergencias y antes de «Para mirar», también cuando no hay ninguna emergencia. Quien no los pidió no los lleva. */
+export const susPrecios = (id, ahora, vista) => (id === 'combustible' ? html`${'glp' in vista ? senalGlp(vista.glp, ahora) : ''}${'precios' in vista ? vistaPrecios(vista.precios, ahora) : ''}` : '');
 const detalleCombustible = (fila, ahora, vista) => comun(fila, ahora, false, susPrecios(fila.id, ahora, vista));
 
 const PROPIOS = { combustible: detalleCombustible, agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz };
