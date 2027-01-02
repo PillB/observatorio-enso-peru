@@ -97,4 +97,43 @@ Programa: `python -m enso.cadenas.efectos_por_dia DATOS`. Sin más, dice qué se
 
 # Lo que salió
 
-Pendiente.
+Abierto una vez, el 2 de enero de 2027, a las 01:37 de Lima, después de subir lo de arriba (`37462918e`) y de contestar los dos ataques.
+
+| En los días 1 a 3 después del cierre | Protesta | Naturaleza |
+|---|---|---|
+| **Falta, de cada 100 toneladas usuales** | **20** (13 a 25) | 2 (−4 a 8) |
+| Supera a, de cada 100 fechas falsas | 100 | 46 |
+| En los siete días de antes | 2 (−3 a 7) | 0 |
+| Sin cada episodio, uno por uno | 14 a 23 | −2 a 4 |
+| Sin Arequipa | 16 | 2 |
+| Sin otros cierres cerca | 20 | 1 |
+| Sin dividir por las demás provincias | 30 | 2 |
+| Solo cierres en otra provincia (no decide) | 26, con 277 casos | 7, con 160 casos |
+| En los días 4 a 13 | faltan 5 (−1 a 10) | nada |
+| En los 14 días | **falta lo de 1,2 días** (0,4 a 1,7) | nada |
+| **Con la regla** | **Pasa. «No llega»** | **No pasa** |
+
+**Protesta: pasa las cinco.** De cada 100 toneladas que esas provincias suelen mandar, en los tres días siguientes dejan de llegar 20, y después no llegan de más. Como queda más de la mitad cuando el cierre es en otra provincia,
+se puede decir «por el cierre» y no solo «en los días de una protesta».
+
+**Derrumbes, huaicos y ríos: no se ve, y una falta de más de 9 de cada 100 se habría visto.** No quiere decir que un huaico no importe: los de las vías en concesión, como la Carretera Central en 2017, no están aquí.
+
+## Lo que se atacó después, sin que la regla lo pidiera
+
+Es exploración: no cambia el veredicto.
+
+| Ataque | Qué sale |
+|---|---|
+| ¿Es parejo? | **No.** Baja en 12 de 17 episodios. Lo hacen los paros grandes: noviembre de 2020, 48 menos; marzo de 2022, 35; noviembre de 2022, 18. El episodio del medio, 6 |
+| ¿Y por año? | 2020 y 2022, mucho; 2019, 6; 2021 y 2023, nada |
+| ¿Es el bloqueo del sur? | No. Sin diciembre de 2022 a marzo de 2023 quedan 21 |
+| ¿Son pocas provincias? | La del medio, entre 302 casos que suelen mandar algo, pierde 21. Una de cada cinco no manda nada en los tres días |
+| Paso restringido y no cerrado | 3. A medio cierre, casi nada |
+| Provincias del mismo departamento cuya ruta **no** pasa por el cierre | No bajan (8 más) |
+| ¿Cuánto es para Lima entera? | En esos días faltó, de cada 100 toneladas que Lima suele recibir de las provincias, 5 en noviembre de 2020 y 4 en marzo y abril de 2022. En los demás episodios, 1 o menos |
+| La otra fuente, la Defensoría, que solo dice la provincia | 2. En la mayoría de sus bloqueos la vía que va a Lima sigue abierta |
+
+**Cómo se dice:** «Cuando una protesta cerró del todo la vía, en los tres días siguientes dejó de llegar a Lima cerca de la quinta parte de lo que mandan las provincias que quedan detrás, y no llegó después». Con dos avisos: es un
+promedio de paros muy distintos, y **no es cuánto menos llega a Lima en total**, porque las demás provincias siguen mandando.
+
+**Estado:** hallazgo de 2019 a 2023, sin firma. Espera la prueba única de Validación con 2024 a 2026. No va a la página.
