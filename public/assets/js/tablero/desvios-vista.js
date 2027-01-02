@@ -45,7 +45,7 @@ function noSeLee({ doc, donde }) {
 function deCuando({ doc, falla }, ahora) {
   if (!doc) return '';
   const copia = falla ? ` No se pudo volver a leer: es la copia de ${cuando(new Date(doc.leida).toISOString(), ahora)}.` : '', dia = fechaConAno(doc.revisado, ahora);
-  if (sinRevisar(doc, ahora)) return html`<p class="tb-falta tb-de-la-lista" role="status">Esta lista es del ${dia} y puede haber cambiado. Pregunte antes de salir.${copia}</p>`;
+  if (sinRevisar(doc, ahora)) return html`<p class="tb-falta tb-de-la-lista" role="status" data-desde="1">Esta lista es del ${dia} y puede haber cambiado. Pregunte antes de salir.${copia}</p>`;
   return html`<p class="tb-nota tb-de-la-lista" data-desde="1">${doc.demo ? 'Rutas inventadas, de ejemplo. ' : ''}Lista revisada el ${dia}.${copia}</p>`;
 }
 
