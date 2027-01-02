@@ -37,7 +37,7 @@ from . import firma_cuentas as cuentas
 from .firma_cuentas import DEL_EXAMEN, MOVIDOS, PRIMERO, SELLO, SEMANA, Cuenta, Tramo, Tramos
 from .pronostico_firma import FIRMA
 from .pronostico_panel import DatosNoSirven, Uso, Vista, lunes_entre
-from .pronostico_salto import DEMASIADO
+from .pronostico_salto import limite
 
 LARGA, CORTA, ANIO, CADA, AHORA = 26, 8, 52, 13, 4
 #: Lo mínimo que contiene el rango de 80 %, en la ventana larga y en la corta, y en un solo alimento.
@@ -339,9 +339,9 @@ def tramos(bases: dict) -> Tramos:
     salen = {}
     for p, b in bases.items():
         if b.get("firma"):
-            salen |= {(p, r): (Tramo(r, hasta=b["freno"], salto=DEMASIADO),) for r in (_simple(b), b["modelo"]) if r}
+            salen |= {(p, r): (Tramo(r, hasta=b["freno"], salto=limite(r)),) for r in (_simple(b), b["modelo"]) if r}
         if m := b.get("movidas"):
-            salen[p, m["modelo"]] = (Tramo(m["modelo"]), Tramo(m["modelo"] + MOVIDOS, max(b["freno"], m["masDe"]), m["hasta"], DEMASIADO))
+            salen[p, m["modelo"]] = (Tramo(m["modelo"]), Tramo(m["modelo"] + MOVIDOS, max(b["freno"], m["masDe"]), m["hasta"], limite(m["modelo"])))
     return salen
 
 

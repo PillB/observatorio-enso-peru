@@ -458,6 +458,16 @@ def test_lo_que_calla_por_un_salto_tampoco_cuenta_ni_para_la_firmada_ni_para_la_
     assert {c.regla: c.casos for c in salen} == cuentan
 
 
+@pytest.mark.parametrize("salto, cuentan", [(5.0, {"dia+salto": 1, SIMPLE: 0}), (5.01, {"dia+salto": 0, SIMPLE: 0}), (2.0, {"dia+salto": 1, SIMPLE: 1})])
+def test_la_regla_que_mira_el_salto_cuenta_hasta_cinco_y_la_simple_a_la_que_bajaria_hasta_dos(salto, cuentan):
+    """Cada una calla donde se acaba su propio examen. Con un solo límite, la firmada perdería casos que sí mostró, o la simple ganaría otros que nunca mostró."""
+    como, paso = viva.tramos({"precio-mayor": base(modelo="dia+salto")}), {**dias(PRIMERO - SEMANA, 2.0), **dias(PRIMERO, 2.15)}
+    una = sello(movido=0.4, salto=salto, regla="dia+salto")
+    las_dos = {**{k: v for k, v in una.items() if k != "huella"}, "respuestas": [*una["respuestas"], {**una["respuestas"][0], "regla": SIMPLE}]}
+    salen = cuentas.de_sellos({PRIMERO: {**las_dos, "huella": _firme(las_dos)}}, {"precio-mayor": verdad(paso)}, como)
+    assert {c.regla: c.casos for c in salen} == cuentan
+
+
 # --- Con lo de verdad ------------------------------------------------------------------------------------------------------
 
 def firmadas() -> list[tuple[str, str]]:
