@@ -55,13 +55,17 @@ const seLeyo = (i) => i.estado !== 'sin_dato';
 /** Lo que se cerró lo sigue diciendo un reporte atrasado; que no se haya cerrado nada más, ya no: ese cero va como lo que no se sabe. */
 const sinCeros = (cuentas, dia) => new Map([...cuentas].map(([c, v]) => [c, totalDe(v) ? v : { ...v, aMedias: true, dice: `ninguna en el reporte del ${dia}` }]));
 
-/** ``conUltimo``: si no llegó un reporte nuevo, vale el último (``valeElUltimo``). ``tarde`` dice entonces de qué día es. */
+/** Los conteos y los hechos que valen. ``conUltimo``: si no llegó un reporte nuevo, los del último (``valeElUltimo``). ``tarde`` dice entonces de qué día es. */
+function loLeido(lista, conUltimo) {
+  const conteos = lista.filter((i) => ['vias', 'vias-provincia'].includes(i.familia) && i.valor !== null && seLeyo(i)), delPais = conteos.filter((i) => i.familia === 'vias');
+  if (!conUltimo || !delPais.length || delPais.some(vivo)) return { conteos: conteos.filter(vivo), hechos: eventosDe(lista, ...HECHOS), tarde: '' };
+  return { conteos, hechos: lista.filter((i) => HECHOS.includes(i.familia) && seLeyo(i)), tarde: fechaCorta(diaLima(ms(delPais[0].datosHasta))) };
+}
+
 export function leeVias(lista, { conUltimo = false } = {}) {
-  const todos = lista.filter((i) => i.familia === 'vias' && i.valor !== null && seLeyo(i)), atrasado = conUltimo && todos.length > 0 && !todos.some(vivo), leido = atrasado ? seLeyo : vivo;
-  const conteos = todos.filter(leido), pais = conteos.find((i) => i.ambito.codigo === 'PE'), leidos = conteos.filter((i) => i.ambito.nivel === 'departamento');
-  const hechos = (atrasado ? lista.filter((i) => HECHOS.includes(i.familia) && seLeyo(i)) : eventosDe(lista, ...HECHOS)).filter((i) => i.ambito.codigo !== 'PE');
-  const tarde = atrasado ? fechaCorta(diaLima(ms(todos[0].datosHasta))) : '', segunDia = (cuenta) => (tarde ? sinCeros(cuenta, tarde) : cuenta);
-  const deptos = segunDia(cuentas(leidos, hechos, 2)), provincias = cuentas(lista.filter((i) => i.familia === 'vias-provincia' && i.valor !== null && leido(i)), hechos, 4);
+  const { conteos, hechos: todos, tarde } = loLeido(lista, conUltimo), hechos = todos.filter((i) => i.ambito.codigo !== 'PE');
+  const pais = conteos.find((i) => i.ambito.codigo === 'PE'), leidos = conteos.filter((i) => i.familia === 'vias' && i.ambito.nivel === 'departamento');
+  const segunSuLista = cuentas(leidos, hechos, 2), deptos = tarde ? sinCeros(segunSuLista, tarde) : segunSuLista, provincias = cuentas(conteos.filter((i) => i.familia === 'vias-provincia'), hechos, 4);
   return {
     deptos, finos: new Map([...cuentas([], hechos, 6)].map(([c, { rango, dice: dicho }]) => [c, { rango, dice: dicho }])), corte: 'distrito', de: leidos.length ? leidos : hechos,
     tarde, ...(tarde && { incompletos: new Set(deptos.keys()) }), provincias: provinciasDe(deptos, provincias), pais: pais ? deConteo(pais) : suma([...deptos.values()]), cerradas: hechos.filter((i) => i.familia === 'tramo').map(cerrada),
