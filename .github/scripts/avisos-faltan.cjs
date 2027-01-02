@@ -25,6 +25,10 @@ const MAX_MAPAS = 7;
 /** Después del último número conocido se miran hasta MAX_NUEVOS, y se para tras HUECO seguidos sin mapa (enso/avisos_mapas.py). */
 const HUECO = 3, MAX_NUEVOS = 20;
 const LIMA_MS = 5 * 3_600_000;
+/** La capa de ríos responde a veces sin ningún aviso y, segundos después, con todos: 11 de 36 lecturas el 31-12-2026 de 14:45 a 15:00
+ *  de Lima, hasta dos seguidas. Vacía se vuelve a pedir, como en enso/news.py; si sigue vacía se cree, que fuera de lluvias lo está. */
+const VACIA_VECES = 5, VACIA_PAUSA_MS = 10_000;
+const pausa = (ms) => new Promise((sigue) => { setTimeout(sigue, ms); });
 
 async function filas(fetch, url) {
   const r = await fetch(url, { signal: AbortSignal.timeout(30_000) });
@@ -38,9 +42,18 @@ const numero = (nivel) => Number(/\d+/.exec(String(nivel))?.[0]);
 /** Un nivel que no se entiende cuenta como fuerte: el error ruidoso. */
 const fuerte = (nivel, desde) => !(numero(nivel) < desde);
 
-async function rios(fetch, alertas) {
+async function listaDeRios(fetch, espera) {
+  let suyos = await filas(fetch, RIOS);
+  for (let i = 0; i < VACIA_VECES && !suyos.length; i += 1) {
+    await espera(VACIA_PAUSA_MS);
+    suyos = await filas(fetch, RIOS);
+  }
+  return suyos;
+}
+
+async function rios(fetch, alertas, espera) {
   const hay = new Set(alertas.filter((a) => a.source === DE_RIOS).map((a) => /N° 0*(\d+)/.exec(a.title)?.[1]));
-  const suyos = await filas(fetch, RIOS);
+  const suyos = await listaDeRios(fetch, espera);
   if (suyos.some((p) => !Number.isInteger(p.num_aviso))) throw new Error('un aviso llegó sin número: ¿cambió la capa?');
   return suyos.filter((p) => !hay.has(String(p.num_aviso)))
     .map((p) => ({ clave: `H${p.num_aviso}`, nombre: `aviso hidrológico N° ${p.num_aviso}`, fuerte: fuerte(p.nivel, NARANJA_RIOS) }));
@@ -87,9 +100,9 @@ function porMirar(alertas, ahora) {
 }
 
 /** {faltan: [{clave, nombre, fuerte}], entero}. Una capa que no responde no tapa a las otras: se avisa, y `entero` dice que no se miró todo. */
-async function compara({ fetch, core, alertas, ahora = Date.now() }) {
+async function compara({ fetch, core, alertas, ahora = Date.now(), espera = pausa }) {
   const anios = porMirar(alertas, ahora), out = { faltan: [], entero: anios.length > 0 };
-  const lecturas = [['avisos hidrológicos', () => rios(fetch, alertas)],
+  const lecturas = [['avisos hidrológicos', () => rios(fetch, alertas, espera)],
     ...anios.map(([anio, desde]) => [`avisos meteorológicos de ${anio}`, () => siguientes(fetch, anio, desde, ahora)])];
   if (!anios.length) core.warning('avisos meteorológicos: el sitio no tiene ninguno, y no se sabe por qué número seguir');
   for (const [que, lee] of lecturas) {

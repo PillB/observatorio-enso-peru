@@ -8032,7 +8032,7 @@
    "id": "observatorio",
    "nombre": "MINSA, CDC Perú: Observatorio de Clima y Salud",
    "url": "https://app7.dge.gob.pe/maps2/shiny_observatorio_web/",
-   "que": "Casos por distrito y semana desde 2018: con ellos se ajustó y se probó el modelo, y se cierra cada año."
+   "que": "Casos por distrito y semana desde 2018."
   },
   {
    "id": "era5-land",

@@ -70,9 +70,12 @@ function aOtraHora(i) {
 export function antesDe(i, ahora) {
   const dia = diaLima(ms(i.datosHasta)), dias = Math.round((ms(`${dia}T00:00:00Z`) - ms(`${diaLima(ms(i.anterior.datosHasta))}T00:00:00Z`)) / DIA);
   if (dias <= 0) return '';
+  return `${haceCuanto(dias, dia === diaLima(ahora))}${aOtraHora(i)}`;
+}
+function haceCuanto(dias, esDeHoy) {
   if (dias === 7) return 'la semana anterior';
-  if (dia === diaLima(ahora)) return dias === 1 ? `ayer${aOtraHora(i)}` : `hace ${dias} días`;
-  return dias === 1 ? 'el día anterior' : `${dias} días antes`;
+  if (dias === 1) return esDeHoy ? 'ayer' : 'el día anterior';
+  return esDeHoy ? `hace ${dias} días` : `${dias} días antes`;
 }
 
 /** «faltan 31 reportes»: una cuenta del COEN a la que le falta leer parte lo dice en su nombre (ext_coen.py). Sin decirlo, 64 después de 90 parece que bajó. */

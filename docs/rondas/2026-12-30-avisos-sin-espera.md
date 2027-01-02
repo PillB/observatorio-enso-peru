@@ -34,6 +34,7 @@ Se simularon con la hora de emisión de 90 avisos de ríos y 11 meteorológicos,
 5. El 1 de enero la numeración vuelve a 1, y un número menor que el último parecería ya visto. Fixed: `en enero la numeración empieza de nuevo y el aviso 1 no se pierde`.
 6. Se cierra la incidencia porque el SENAMHI no respondió. Fixed: `la incidencia no se repite, suma los nuevos y se cierra cuando el sitio los tiene; si no se pudo mirar todo, sigue abierta`.
 7. Un número menor que el último del sitio se perdió en el lector y nadie lo busca. Gap: se mira solo hacia adelante; lo cubre la validación diaria de los datos, que va aparte.
+8. La lista de ríos llega vacía y se da por «no falta ninguno». Pasó: el 31 de diciembre a las 7:09 faltaban ocho, y a las 8:30 la vuelta dijo «ninguno» con el sitio aún sin publicar. De 36 lecturas entre las 14:45 y las 15:00, 11 llegaron vacías, hasta dos seguidas. Fixed: `la lista de ríos que llega vacía se vuelve a pedir antes de decir que no falta ninguno`.
 
 ## Compensaciones
 
@@ -43,3 +44,4 @@ Se simularon con la hora de emisión de 90 avisos de ríos y 11 meteorológicos,
 | T841 | 2026-12-30 | Solo los avisos del SENAMHI | Un sismo, un oleaje o un tsunami siguen esperando la publicación | Son otras fuentes, con otra forma de saber qué es nuevo; va en otra PR | Con esa PR |
 | T842 | 2026-12-30 | Se mira lo que falta, no lo que sobra | Un aviso que el SENAMHI canceló o bajó sigue en el sitio hasta la publicación siguiente | Exagera, no calla. En ríos, la baja llega como un aviso nuevo y sí se publica | Si se ve un aviso retirado más de medio día |
 | T843 | 2026-12-30 | La espera depende del reloj del tablero | Con n8n y Cloudflare detenidos, GitHub da una vuelta cada 4 a 8 horas y la espera vuelve a ser la de hoy | Los dos relojes ya tienen su aviso | Si `api/tablero/salud` pasa de 3 horas |
+| T1913 | 2026-12-31 | Una lista de ríos vacía se pide hasta seis veces, cada 10 segundos, y después se cree | Si las seis llegan vacías por la falla, ese aviso espera la vuelta siguiente; fuera de la temporada de lluvias cada vuelta tarda 50 segundos más | Si las fallas fueran independientes, con 1 de cada 3 sería 1 de cada 700 vueltas; tratarla como caída dejaría avisos y una incidencia abiertos todo el invierno | Si se ven tres vacías seguidas |

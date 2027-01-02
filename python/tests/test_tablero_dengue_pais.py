@@ -17,7 +17,7 @@ import pytest
 from dengue_muestra import AHORA, leida, validar
 from enso.tablero import den_aciertos, den_lista, den_modelo as dm, den_pais as dp, dengue
 from enso.tablero.den_lista import Ventana
-from test_tablero_dengue_archivo import sin_lugar
+from test_tablero_dengue_archivo import con_modelo, registro, sin_lugar
 from tools import dengue_pais as t
 
 HOY, SEMANA = date(2026, 12, 30), timedelta(weeks=1)
@@ -225,7 +225,7 @@ def test_una_prueba_que_ya_no_pasa_o_vieja_se_dice():
 
 
 #: Lo que falta hacer, revisar o aprobar va en docs/operaciones.md. ``dengue-pie.js`` pone cada aviso y cada fuente en la página tal como vienen.
-PARA_ADENTRO = re.compile(r"\btoca\b|revis|prob(?:ó|ado|ar)|prueba|aprob|aprueb|pendiente|todavía|hasta que|no la use|falta (?:que|rehacer)|provisional|borrador|\bregla\b", re.I)
+PARA_ADENTRO = re.compile(r"\btoca\b|revis|prob(?:ó|ado|ar)|prueba|aprob|aprueb|pendiente|todavía|hasta que|no la use|falta (?:que|rehacer)|provisional|borrador|\bregla\b|ajust|se cierra|se pierden", re.I)
 
 
 def _en_cada_caso() -> list[tuple[dict, list[dict]]]:
@@ -255,6 +255,17 @@ def test_si_la_proyeccion_falla_se_dice_cuanto_y_por_que_guiarse_y_nada_mas():
     """Sin el consejo, quien planifica tendría que adivinar qué hacer con «acertó 0 de 6»."""
     assert _avisos([])["den-proyeccion-fuera"] == (
         "La proyección de casos del país acertó su rango 0 de las últimas 6 veces. Es mejor guiarse por los casos ya notificados.")
+
+
+def test_los_avisos_del_modelo_y_las_fuentes_tampoco(tmp_path, monkeypatch):
+    """Son de la lista por distrito y los pone la misma página. Qué hacer con cada uno va en docs/operaciones.md."""
+    monkeypatch.setattr(dengue.den_archivo, "sin_cerrar", lambda *_: True)
+    febrero = date(2028, 2, 1)
+    dichos = {a["codigo"]: a["texto"] for a in [*dengue._avisos_de_fecha(febrero, febrero, False), *dengue._aviso_de_cierre(tmp_path, 2026, date(2027, 2, 10)),
+                                                *den_aciertos.juzga(registro(*[con_modelo(100)] * 6))]}
+    assert set(dichos) == {"den-modelo-viejo", "den-anio-sin-cerrar", "den-peor-que-el-mapa"}
+    assert list(filter(PARA_ADENTRO.search, [*dichos.values(), *(f["que"] for f in dengue.FUENTES)])) == []
+    assert "12/12/2026" in dichos["den-modelo-viejo"] and "2026 siguen incompletas" in dichos["den-anio-sin-cerrar"] and dichos["den-peor-que-el-mapa"].endswith("Use el mapa.")
 
 
 def test_la_proyeccion_vieja_dice_hasta_cuando_llega_su_historia():
