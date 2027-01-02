@@ -1,5 +1,6 @@
 // Qué se puede medir en cada tema: la lista de donde salen los indicadores listos y las fórmulas de cada persona. Aquí solo se
 // describe cada medida; los datos llegan en las filas de modelo1.js. Para agregar una, una línea: su tema sale de su fila.
+import { CON_VENTANA } from './modelo1.js';
 import { temaDeFila } from './temas.js';
 
 /** Los lugares que se cuentan: su nombre y cuántos deberían venir, para decir cuántos faltan. Con ``null`` no se sabe. */
@@ -113,8 +114,8 @@ export const MEDIDAS = [
   medida('transporte', 'vias-crecida', 'km de vía nacional con crecida prevista en rojo', { por: 'departamento', certeza: 'modelo' }),
   medida('combustible', 'combustible', 'emergencias abiertas de suministro de combustible o gas'),
   medida('alimentos', 'mercado-total', 'toneladas de alimentos que entraron al mercado mayorista de Lima', { sitio: '15' }),
-  medida('alimentos', 'mercado-total-cambio', 'ingreso de alimentos al mercado mayorista de Lima frente a las cuatro semanas anteriores', { ya: 'alimentos', sitio: '15', tipo: 'porcentaje', signo: true }),
-  medida('alimentos', 'precio-papa', 'precio de la papa al por mayor en Lima, en soles por kilo', { ...PRECIO, ya: 'papa' }),
+  medida('alimentos', 'mercado-total-cambio', 'ingreso de alimentos al mercado mayorista de Lima frente a las cuatro semanas anteriores', { sitio: '15', tipo: 'porcentaje', signo: true }),
+  medida('alimentos', 'precio-papa', 'precio de la papa al por mayor en Lima, en soles por kilo', PRECIO),
   ...[['cebolla', 'la cebolla'], ['limon', 'el limón'], ['tomate', 'el tomate'], ['zanahoria', 'la zanahoria'], ['pollo', 'el pollo vivo']].map(([id, dice]) => medida('alimentos', `precio-${id}`, `precio ${dice.startsWith('el ') ? `d${dice}` : `de ${dice}`} al por mayor en Lima, en soles por kilo`, PRECIO)),
   medida('alimentos', 'ayuda-alimentos', 'lugares con alimentos para los afectados, entregados o anunciados en 30 días', { junta: ['lugar distinto', 'lugares distintos'], nota: 'Es una señal parcial: los lugares que nombran las notas del PAE, el INDECI y el MIDIS. Dice a dónde va la ayuda y no dónde falta comida: un lugar que no figura puede necesitarla igual.' }),
   medida('social', 'protestas', 'notas de la Defensoría sobre protestas en 7 días'),
@@ -151,5 +152,5 @@ const DE_LA_TARJETA = [
 ];
 const POR_ID = new Map([...MEDIDAS, ...DE_LA_TARJETA].map((m) => [m.id, m]));
 export const medidaDe = (id) => POR_ID.get(id) || null;
-/** Las que se pueden ofrecer en un tema: las que alguna fuente llena. */
-export const medidasDe = (tema) => MEDIDAS.filter((m) => m.tema === tema && !m.sinLector);
+/** Las que se pueden ofrecer en un tema: las que alguna fuente llena y no tienen su propia ventana. */
+export const medidasDe = (tema) => MEDIDAS.filter((m) => m.tema === tema && !m.sinLector && !CON_VENTANA.has(m.fila));

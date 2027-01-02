@@ -94,6 +94,31 @@ test('sin EsSalud, o sin su mes, la página queda como estaba', () => {
   }
 });
 
+const clinica = (codigo, camas, n, mes = 'noviembre de 2026') => ({ ...cama(codigo, camas, null, 'clinicas-camas'), nombre: `Camas en ${n} establecimientos privados, ${mes}`, nivel: null, fuente: 'clinicas-camas', datosHasta: '2026-12-01T04:59:59Z' });
+const CON_CLINICAS = [...CON_ESSALUD, clinica('PE', 6868, 317), clinica('15', 3000, 120), clinica('07', 200, 9), { ...clinica('23', 1, 1), nombre: 'Camas en 1 establecimiento privado, noviembre de 2026' }];
+
+test('las clínicas dicen cuántas camas tienen, nunca cuántas están ocupadas, y no cambian lo demás', () => {
+  const d = lee(doc(CON_CLINICAS), AHORA), arriba = plano(titular({ d, ahora: AHORA })), s = secciones({ d, tipo: 'camas', marcado: '', geo: { pais: null, falla: '' } }, todas);
+  assert.match(arriba, /^70 % de las camas de hospital del país/, 'la cifra del país sigue siendo la del MINSA');
+  assert.match(arriba, /EsSalud: 80 % 800 de 1000/);
+  assert.match(arriba, /Clínicas: 6868 camas en total en 317 establecimientos privados, noviembre de 2026/);
+  const zonas = plano(s['cam-zonas'].cuerpo);
+  assert.match(zonas, /Clínicas 3200 camas/, 'Lima y Callao suman');
+  assert.match(zonas, /Clínicas 1 cama /);
+  assert.equal(zonas.match(/Clínicas /g).length, 2, 'una zona sin clínicas no escribe un cero');
+  const fila = (c) => plano(String(s['cam-deptos'].cuerpo).split(`data-fila="${c}"`)[1].split('</tr>')[0]);
+  assert.match(fila('15'), / 90 % 450 de 500 3000$/);
+  assert.match(fila('20'), / s\/d$/);
+});
+
+test('sin el total de las clínicas, la página queda como estaba', () => {
+  for (const filas of [CON_ESSALUD, [...CON_ESSALUD, clinica('15', 3000, 120)], [...CON_ESSALUD, clinica('PE', 6868, 317, 'un mes')]]) {
+    const d = lee(doc(filas), AHORA), s = secciones({ d, tipo: 'camas', marcado: '', geo: { pais: null, falla: '' } }, todas);
+    assert.equal(d.clinicas, null);
+    assert.doesNotMatch(plano(`${titular({ d, ahora: AHORA })} ${s['cam-zonas'].cuerpo} ${s['cam-deptos'].cuerpo}`), /Clínicas|SUSALUD/);
+  }
+});
+
 test('septiembre se lee con «p» o sin ella', () => {
   for (const mes of ['setiembre de 2026', 'septiembre de 2026']) assert.equal(lee(doc([...DIA, essalud('PE', 800, 1000, mes)]), AHORA).essalud?.mes, mes);
 });

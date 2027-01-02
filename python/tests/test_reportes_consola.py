@@ -280,6 +280,39 @@ def test_si_la_sesion_vencio_no_sale_como_del_publico(base, persona):
     expect(s.locator("#r-vista")).to_contain_text("Todavía no hay reportes")
 
 
+def test_sin_entrar_lo_dice_y_al_volver_de_entrar_se_puede_enviar_sin_recargar(request, persona):
+    with servidor(request) as base:  # solo para quienes prueban: sin QA_PUBLICO
+        p = persona(base)
+        en_el_sitio(p, base)
+        p.locator("#rep-boton").click()
+        aviso = p.locator("#rep-entrar")
+        expect(aviso).to_contain_text("entre con su cuenta")
+        assert not _violations(p, _axe_source())
+        llena(p, "Escrito antes de entrar")
+        p.get_by_role("button", name="Guardar el reporte").click()
+        expect(p.locator("#rep-dice")).to_contain_text("Guardado en este navegador")
+        p.locator("[data-parte=escribe]").click()
+        llena(p, "A medio escribir")
+        with p.expect_popup() as otra:
+            aviso.get_by_role("link").click()
+        c = otra.value
+        c.locator("#t-usuario").fill("prueba1")
+        c.locator("#t-clave").fill(CLAVE)
+        c.keyboard.press("Enter")
+        expect(c.locator("#t-app")).to_be_visible()
+        p.route("**/api/qa/estado", lambda r: r.abort(), times=1)
+        p.evaluate("window.dispatchEvent(new Event('focus'))")  # al volver no hay conexión: no se sabe, y no se queda así
+        expect(aviso).to_be_hidden()
+        p.evaluate("window.dispatchEvent(new Event('focus'))")
+        expect(p.get_by_role("button", name="Enviar el reporte")).to_be_visible()
+        expect(aviso).to_be_hidden()
+        assert p.locator("#rep-titulo").input_value() == "A medio escribir"
+        p.locator("[data-parte=lista]").click()
+        p.locator(".rep-lista summary").click()
+        p.get_by_role("button", name="Enviar este reporte").click()
+        expect(p.locator("#rep-dice")).to_contain_text("Es el reporte número 1")
+
+
 def test_guardar_no_envia_aunque_el_servidor_conteste_mientras_se_guarda(base, persona):
     p = persona(base, "prueba1")
     en_el_sitio(p, base)

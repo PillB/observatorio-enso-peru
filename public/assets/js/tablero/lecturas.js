@@ -1,8 +1,9 @@
 // Los documentos públicos del sitio que resume la pestaña «Indicadores»: avisos, boletín, radar, series del océano, memoria de
-// desastres, la revisión de estaciones y los precios de combustible. Se piden con la sesión abierta, cada uno a su ritmo; si uno falla, queda el
+// desastres, la revisión de estaciones, los precios de combustible y la señal de GLP. Se piden con la sesión abierta, cada uno a su ritmo; si uno falla, queda el
 // anterior y su edad se juzga al leerlo.
 import { LECTURA_PRECIOS } from './combustibles.js';
 import { conPlazo, ESPERA } from './espera.js';
+import { LECTURA_GLP } from './senal-glp.js';
 
 const REINTENTO = 5 * 60e3;
 
@@ -15,6 +16,7 @@ export const LECTURAS = [
   { id: 'desbordes', documento: 'estaciones/desbordes.json', minutos: 720 },
   { id: 'memoria', documento: '../assets/historico/resumen.json', minutos: 720 },
   LECTURA_PRECIOS,
+  LECTURA_GLP,
 ];
 
 /** ``pide(documento, signal)`` → Response; ``avisa()`` corre cuando algo llega o falla. ``doc(id)``: undefined mientras se lee

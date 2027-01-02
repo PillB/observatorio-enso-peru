@@ -863,6 +863,9 @@ export function corta(dicho) {
   return enteros.length ? `${enteros.join(', ')} y ${grupo}` : grupo;
 }
 
+/** Las filas que tienen su propia ventana pública: en las tarjetas de «Cómo amaneció» no se nombran ni dan color. Siguen en «Detalle». */
+export const CON_VENTANA = new Set(['alimentos']);
+
 export const rangoDe = (f) => (/^r[1-3]$/.test(f.chip) ? Number(f.chip[1]) : 0);
 
 /** Lo que dejó de llegar y estaba igual o peor que lo peor confirmado va primero: si no, un aviso rojo que no se pudo leer

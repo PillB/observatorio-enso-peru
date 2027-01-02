@@ -6,9 +6,12 @@
 //
 // Cuando no queda nada sin cifrar, otros dos disparadores rechazan un indicador sin cifrar, venga de donde venga.
 //
+// Si la llave se perdió del todo, se empieza de nuevo con otra: lo que ya no se puede leer pasa a `indicadores_apartados`, sin borrarse, y deja de impedir que
+// se guarde. Si la llave aparece, tools/tablero_descifra.py lo lee de un respaldo.
+//
 // También cuenta con qué cifrado de conexión entra la gente, sin decir quién: hace falta antes de exigir uno poscuántico.
 
-import { enLima, REGISTROS_SIN_CAMBIOS } from './tablero-base.js';
+import { enLima, REGISTROS_SIN_BORRADO, REGISTROS_SIN_CAMBIOS } from './tablero-base.js';
 import { abrir, diceFalla, estaCifrado, FallaDeCifrado, llavero, sellar } from './tablero-cifrado.js';
 import { fail, json, nowIso } from './sesion.js';
 
@@ -35,7 +38,7 @@ async function llavesDe(env) {
   }
 }
 
-/** {llave, problema, total, sinCifrar, danados, conOtra, faltan, cerrado}. `conOtra`: cifrados con una llave de antes que sigue puesta. `faltan`: huellas de llaves que no están. */
+/** {llave, problema, total, sinCifrar, danados, conOtra, faltan, cerrado, ilegibles}. `ilegibles`: los dañados y los de llaves que no están. `conOtra`: cifrados con una llave de antes que sigue puesta. `faltan`: huellas de llaves que no están. */
 export async function comoVa(db, env) {
   const [{ results: grupos }, { results: cierres }] = await db.batch([
     db.prepare(`SELECT ${huellaDe('r.cuerpo')} AS k, COUNT(*) AS n ${DE_INDICADORES} GROUP BY 1`),
@@ -45,6 +48,7 @@ export async function comoVa(db, env) {
   return {
     llave: activa, problema, total: cuenta(grupos, () => true), sinCifrar: cuenta(grupos, (g) => g.k === null), danados: cuenta(grupos, (g) => g.k === ''),
     conOtra: cuenta(grupos, (g) => hay.has(g.k) && g.k !== activa), faltan: grupos.map((g) => g.k).filter((k) => k && !hay.has(k)), cerrado: cierres.length === CIERRE.length,
+    ilegibles: cuenta(grupos, (g) => g.k !== null && !hay.has(g.k)),
   };
 }
 
@@ -89,6 +93,7 @@ const cambia = (db, { session, consola, ip }, filas, llave) => {
 /** POST cifrado {huella}: la de la copia que la persona guardó, calculada en su navegador. Sin una copia que sirva no se cifra nada. */
 export async function cifrarGuardados(c) {
   const { db, env, body } = c, antes = await comoVa(db, env);
+  if (body.empezar) return empezarDeNuevo(c, antes);
   if (antes.problema) return fail(503, antes.problema);
   if (!antes.llave) return fail(409, 'Todavía no hay una llave puesta en Cloudflare (TABLERO_CIFRADO). No se cambió nada.');
   if (antes.faltan.length) return fail(409, diceFalla({ clase: 'falta-llave', cual: antes.faltan.join(', ') }));
@@ -98,6 +103,43 @@ export async function cifrarGuardados(c) {
   const queda = await comoVa(db, env);
   if (!queda.sinCifrar && !queda.cerrado) await db.batch(CIERRE.map((s) => db.prepare(s)));
   return json({ ...queda, cerrado: !queda.sinCifrar, hechas: filas.length });
+}
+
+// --- Empezar de nuevo sin la llave -------------------------------------------------------------------------------------
+
+const APARTADOS = `CREATE TABLE IF NOT EXISTS indicadores_apartados (apartado_en TEXT NOT NULL, n INTEGER NOT NULL, demo INTEGER NOT NULL, tipo TEXT NOT NULL, id TEXT NOT NULL,
+  rev INTEGER NOT NULL, corte TEXT NOT NULL, autor TEXT NOT NULL, confirmaciones INTEGER NOT NULL, cuerpo TEXT NOT NULL, guardado_en TEXT NOT NULL)`;
+const COLUMNAS = 'demo, tipo, id, rev, corte, autor, confirmaciones, cuerpo, guardado_en';
+/** Los de una llave perdida o que ni eso dicen. ?1: las huellas perdidas, en JSON. */
+const PERDIDOS = (c) => `demo = 0 AND tipo = 'indicador' AND (${huellaDe(c)} = '' OR ${huellaDe(c)} IN (SELECT value FROM json_each(?1)))`;
+
+/** Todo en una transacción. Si de un indicador queda algo que sí se lee, su valor más nuevo vuelve a ser el vigente. */
+const aparta = (db, { session, consola, ip }, antes) => {
+  const perdidas = JSON.stringify(antes.faltan);
+  return db.batch([
+    db.prepare(APARTADOS),
+    db.prepare(`INSERT INTO indicadores_apartados (apartado_en, n, ${COLUMNAS}) SELECT ?2, n, ${COLUMNAS} FROM registros WHERE ${PERDIDOS('cuerpo')}`).bind(perdidas, nowIso()),
+    db.prepare('DROP TRIGGER IF EXISTS registros_sin_borrado'),
+    db.prepare(`DELETE FROM registros WHERE ${PERDIDOS('cuerpo')}`).bind(perdidas),
+    db.prepare(REGISTROS_SIN_BORRADO),
+    db.prepare(`DELETE FROM vigentes WHERE ${PERDIDOS('cuerpo')}`).bind(perdidas),
+    db.prepare(`INSERT INTO vigentes (${COLUMNAS}) SELECT ${COLUMNAS} FROM registros r WHERE demo = 0 AND tipo = 'indicador'
+      AND NOT EXISTS (SELECT 1 FROM vigentes v WHERE v.demo = 0 AND v.tipo = 'indicador' AND v.id = r.id)
+      AND n = (SELECT x.n FROM registros x WHERE x.demo = 0 AND x.id = r.id ORDER BY x.corte DESC, x.rev DESC LIMIT 1)`),
+    consola.auditStmt(db, session.username, 'cifrar', ip, null, { apartados: antes.ilegibles, perdidas: antes.faltan, llave: antes.llave }),
+  ]);
+};
+
+/** POST cifrado {empezar: true, huella, faltan}: `huella` es la de la copia de la llave nueva; `faltan`, lo que la persona vio que se perdía. */
+async function empezarDeNuevo(c, antes) {
+  const { db, env, body } = c, igual = (a, b) => Array.isArray(a) && [...a].sort().join() === [...b].sort().join();
+  if (antes.problema) return fail(503, antes.problema);
+  if (!antes.ilegibles) return fail(409, 'Todo lo guardado se puede leer: no hace falta empezar de nuevo. No se cambió nada.');
+  if (!antes.llave) return fail(409, 'Primero ponga la llave nueva en Cloudflare (TABLERO_CIFRADO) y espere a que se publique. No se cambió nada.');
+  if (body.huella !== antes.llave) return fail(409, 'Esa copia no es la llave nueva que usa el sitio. No se cambió nada.');
+  if (!igual(body.faltan, antes.faltan)) return fail(409, 'Cambió qué llaves faltan desde que abrió esta página. Recárguela y revise. No se cambió nada.');
+  await aparta(db, c, antes);
+  return json({ ...await comoVa(db, env), apartados: antes.ilegibles });
 }
 
 // --- Con qué conexión se entra ---------------------------------------------------------------------------------------
