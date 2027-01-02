@@ -129,7 +129,7 @@ def test_con_todas_las_pestanas_y_botones_el_menu_no_se_corta(abre, request, dia
     page, _ = abre(_con_permiso(_callado(dia_con_modelos)), ancho=1440, alto=900, nav=request.getfixturevalue(letra))
     for ancho in (1280, 1300, 1366, 1440, 1536, 1600, 1920):
         page.set_viewport_size({"width": ancho, "height": 900})
-        assert page.locator(".tb-nav").evaluate("(e) => [e.children.length, e.scrollWidth - e.clientWidth]") == [8, 0], ancho
+        assert page.locator(".tb-nav").evaluate("(e) => [e.children.length, e.scrollWidth - e.clientWidth]") == [9, 0], ancho
 
 
 @pytest.mark.browser

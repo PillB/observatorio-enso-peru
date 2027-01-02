@@ -167,7 +167,8 @@ una prueba falla si las listas difieren, si queda sin página, si no existe o si
 
 Con `antesDe: 2` en su línea de `subpestanas.js`, la subpestaña sale también en el menú de pantallas, a la izquierda de la que lleva ese
 número en `acceso.js`. Al abrirla, la cabecera muestra ese mismo menú (`menu.js`) y no el de los datos públicos. Hoy la usan
-[Alimentos y cosechas](alimentos.md) y [Combustibles](combustibles-visor.md), en ese orden. A 1366 px caben en una línea; otra pide cambiar ese menú.
+[Alimentos y cosechas](alimentos.md), [Diez visores de alimentos](visores.md) y [Combustibles](combustibles-visor.md), en ese orden. `enMenu` es su nombre
+corto en ese menú. Quitar `antesDe` la deja solo entre los datos públicos, con la misma dirección.
 
 ## Lo que hace el anfitrión
 

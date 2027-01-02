@@ -85,7 +85,7 @@ def test_ninguna_ventana_habla_del_proyecto_ni_empieza_con_minuscula(abre, dia_c
     assert not chicas, "\n".join(chicas)
 
 
-@pytest.mark.parametrize("tema", ["tormentas", "dengue", "dengue/aciertos", "agua", "vias", "combustible", "medicinas", "precios", "protestas", "alimentos", "combustibles"])
+@pytest.mark.parametrize("tema", ["tormentas", "dengue", "dengue/aciertos", "agua", "vias", "combustible", "medicinas", "precios", "protestas", "alimentos", "visores", "combustibles"])
 def test_la_pagina_publica_de_cada_tema_tampoco(abre, dia_con_modelos, tema):  # noqa: F811
     page, _ = abre(copy.deepcopy(dia_con_modelos), periodo="hoy")
     page.evaluate("(h) => { location.hash = h; }", f"#/publico/{tema}")

@@ -120,7 +120,7 @@ def test_el_nivel_de_cada_texto_es_uno_de_los_cuatro():
 # --- En el navegador -------------------------------------------------------------------------------------------------------------
 
 PROPIAS = ["", "#/viene", "#/indicadores", "#/detalle/rios", "#/detalle/agua"]
-PUBLICAS = ["tormentas", "dengue", "agua", "vias", "combustible", "precios", "alimentos", "combustibles"]
+PUBLICAS = ["tormentas", "dengue", "agua", "vias", "combustible", "precios", "alimentos", "visores", "combustibles"]
 RUTAS = PROPIAS + [f"#/publico/{x}" for x in PUBLICAS]
 #: Una frase de este largo, a la vista con «Esencial», explica: los datos del día 29 más largos son listas de nombres, y esas van en ``li``, ``td`` o ``dd``.
 LARGO = 110
@@ -195,7 +195,7 @@ def test_una_ventana_con_poco_texto_ofrece_verlo_todo_y_la_siguiente_vuelve_a_lo
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("ruta", ["#/publico/alimentos", "#/publico/combustibles", "#/publico/tormentas"])
+@pytest.mark.parametrize("ruta", ["#/publico/alimentos", "#/publico/visores", "#/publico/combustibles", "#/publico/tormentas"])
 def test_lo_plegado_que_se_abre_se_lee_con_poco_texto(abre, dia_29, ruta):  # noqa: F811
     """Abrir un plegable ya es pedir lo que lleva: con «Esencial» salía vacío, y ahí no hay «Ver todo el texto»."""
     page, _ = abre(dia_29, ahora=EL_29)

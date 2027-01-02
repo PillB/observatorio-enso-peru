@@ -585,6 +585,7 @@ body.tb :is(h1, h2, h3, h4, p, dt, dd, th, td:not(.tb-prob), li, label, small, b
   .tb-capas { gap: 6px 0.25rem; padding-top: 7px; } .tb-fila, button[data-indicador] { min-height: 24px; } .tb-capa, .tb-sub-capas .tb-capa { min-height: 18px; line-height: 1; padding: 0 0.4rem; font-size: 0.7rem; }
   .tb-mapa-pie .tb-btn { font-size: 0.7rem; } .tb-cinta-rotulo { padding: 0.05rem 0.4rem; font-size: 0.8rem; } .tb-cinta li small { font-size: 0.68rem; padding: 0 0.25rem; }
 }
+@media screen and (min-width: 1440px) and (min-height: 540px) { .tb-cab-2 .tb-nav:where(:not(.tb-nav-pub)) a { padding-inline: 0.25rem; font-size: 0.72rem; } html:not(.tb-sala) .tb-cab-2 .tb-franja { column-gap: 0.7rem; font-size: 0.86rem; } } /* con nueve pestañas le quedaba menos ancho a la franja, que sumaba un renglón, y la pantalla de 1920 se pasaba 11 px */
 @media screen and (min-width: 1366px) { .tb-cabe { --tb-abajo: 35.4rem; } }
 @media screen and (min-width: 1440px) { .tb-cabe { --tb-abajo: 34.1rem; } .tb-cab-2 :is(.tb-nav a, .tb-btn) { white-space: nowrap; } html:not(.tb-sala) .tb-cab-2 { gap: 0.6rem; } html:not(.tb-sala) .tb-cab-2 > .tb-nav:not(.tb-nav-pub) { flex-shrink: 0; } /* con siete pestañas el menú se cortaba: cede la franja, que sabe partirse */ html:not(.tb-sala) .tb-cab-2:has(> .tb-periodo) { flex-wrap: wrap; } .tb-main .tb-kpi .tb-num { line-height: 1.12; } .tb-main { --tb-n: 1.65rem; } }
 @media screen and (min-width: 1100px) and (min-height: 540px) and (max-height: 800px) {
@@ -956,7 +957,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-prob b { font-size: 1.15rem; }
   .tb-sala .tb-nav, .tb-sala .tb-botones { position: fixed; z-index: 5; bottom: 1rem; box-shadow: 0 0.2rem 1.2rem rgba(8, 18, 29, 0.45); transition: opacity 0.3s; }
   html.tb-sala:has(.tb-main > .tb-cinta:not([hidden])) :is(.tb-nav, .tb-botones) { bottom: 4.2rem; } /* sobre la cinta, que va pegada al pie */
-  .tb-sala .tb-nav { translate: 0 -3.6rem; } /* encima de los botones: con ocho pestañas no caben lado a lado */
+  .tb-sala .tb-nav { translate: 0 -3.6rem; } /* encima de los botones: con nueve pestañas no caben lado a lado */
   .tb-sala .tb-nav { left: 1rem; }
   .tb-sala .tb-botones { right: 1rem; padding: 0.4rem; border-radius: 8px; background: var(--bg-elev); }
   .tb-quieta, .tb-quieta * { cursor: none; }

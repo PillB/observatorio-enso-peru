@@ -1,0 +1,11 @@
+import v1 from './v01-motor.js';
+import v2 from './v02-rios.js';
+import v3 from './v03-capas.js';
+import v4 from './v04-bloques.js';
+import v5 from './v05-red.js';
+import v6 from './v06-tablero.js';
+import v7 from './v07-cascada.js';
+import v8 from './v08-quiebre.js';
+import v9 from './v09-loma.js';
+import v10 from './v10-bifurcacion.js';
+export const V = [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10];

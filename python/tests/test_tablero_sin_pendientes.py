@@ -54,7 +54,7 @@ def _cadenas(x):
     return [x] if isinstance(x, str) else []
 
 
-@pytest.mark.parametrize("carpeta", ["alimentos", "combustibles"])
+@pytest.mark.parametrize("carpeta", ["alimentos", "combustibles", "visores"])
 def test_tampoco_los_datos_que_la_pagina_escribe_tal_cual(carpeta):
     archivos = sorted((RAIZ / "public/assets/tablero" / carpeta).glob("*.json"))
     assert archivos
