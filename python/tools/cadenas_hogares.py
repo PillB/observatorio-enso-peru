@@ -4,6 +4,8 @@
     cd python && python -m tools.cadenas_hogares potencia --crudo /tmp/enaho --precios CIUDAD.csv.gz
     cd python && python -m tools.cadenas_hogares pasos    --crudo /tmp/enaho --precios CIUDAD.csv.gz   (segundo modelo, sin kilos)
     cd python && python -m tools.cadenas_hogares regiones --crudo /tmp/enaho --precios CIUDAD.csv.gz   (segundo modelo)
+    cd python && python -m tools.cadenas_hogares prediccion --crudo /tmp/enaho --precios CIUDAD.csv.gz   (2025, solo con precios)
+    cd python && python -m tools.cadenas_hogares examen   --crudo /tmp/enaho --precios CIUDAD.csv.gz --validacion   (abre 2025, una vez)
 
 `--crudo` guarda los ZIP de los módulos 07 (alimentos) y 34 (sumaria), y los baja si faltan.
 """
@@ -94,14 +96,14 @@ def precios(csv: Path, alimento: str) -> pd.DataFrame:
 
 
 def _numero(a: argparse.Namespace) -> str:
-    f = lee(a.crudo, a.ano)
+    f = lee(a.crudo, a.ano, a.validacion)
     p = h.perdida(f)
     return f"{p.round(1).to_string()}\nEn total, S/ {p['total'].sum() / 1e9:.2f} mil millones al año con 10 % más."
 
 
-def _todo(a: argparse.Namespace) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Hogares de ciudad de los años abiertos, y los precios de todos los años."""
-    f = pd.concat([lee(a.crudo, ano) for ano in ANOS], ignore_index=True)
+def _todo(a: argparse.Namespace, anos: tuple[int, ...] = ANOS) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Hogares de ciudad de esos años, y los precios de todos los años."""
+    f = pd.concat([lee(a.crudo, ano, a.validacion) for ano in anos], ignore_index=True)
     p = pd.concat([precios(a.precios, x).assign(alimento=x) for x in {**h.ALIMENTOS, **h.SIN_ALCANCE}], ignore_index=True)
     return f[f["urbano"]], p.assign(x=np.log(p["precio"]))
 
@@ -114,10 +116,14 @@ def _potencia(a: argparse.Namespace) -> str:
     return h.alcance(h.por_azar(t, p[["alimento", "dep", "mes", "x"]], repartos, "dep")).round(2).sort_values().to_string()
 
 
-def _regiones(a: argparse.Namespace) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """La tabla del segundo modelo y el precio de cada región, también en los años que solo sirven para el azar."""
-    f, p = _todo(a)
-    gente = (f["factor"] * f["personas"]).groupby(f["dep"]).sum()
+def _regiones(a: argparse.Namespace, anos: tuple[int, ...] = ANOS) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """La tabla del segundo modelo y el precio de cada región, también en los años que solo sirven para el azar.
+
+    El peso de cada departamento sale siempre de los años abiertos, para que el examen no cambie lo que ya se calculó.
+    """
+    f, p = _todo(a, anos)
+    abiertos = f[f["ano"].isin(ANOS)]
+    gente = (abiertos["factor"] * abiertos["personas"]).groupby(abiertos["dep"]).sum()
     x = r.precio_region(p[p["alimento"].isin(h.ALIMENTOS)], gente)
     return r.tabla(f, x), x
 
@@ -133,7 +139,24 @@ def _modelo_regiones(a: argparse.Namespace) -> str:
     return "\n\n".join(f"{k}\n{v.round(3).to_string()}" for k, v in r.informe(t, x).items())
 
 
-CUENTAS = {"numero": _numero, "potencia": _potencia, "pasos": _pasos, "regiones": _modelo_regiones}
+def _prediccion(a: argparse.Namespace) -> str:
+    """Lo que se espera en 2025, en %, escrito antes de abrirlo. Cada celda pesa los hogares que suele tener."""
+    t, x = _regiones(a)
+    hogares = t.assign(del_ano=t["mes"].str[5:]).groupby(["alimento", "region", "del_ano"])["n"].mean().rename("n")
+    nuevo = x[x["mes"].str[:4] == str(h.EXAMEN)].assign(del_ano=lambda d: d["mes"].str[5:])
+    nuevo = nuevo.merge(hogares.reset_index(), on=["alimento", "region", "del_ano"]).drop(columns="del_ano")
+    return (100 * r.prediccion(t, nuevo)).round(1).to_string()
+
+
+def _examen(a: argparse.Namespace) -> str:
+    """Solo Validación, una vez. Sin `--validacion`, la lectura de 2025 se niega."""
+    t, _ = _regiones(a, (*ANOS, h.EXAMEN))
+    es_nuevo = t["mes"].str[:4] == str(h.EXAMEN)
+    return r.examen(t[~es_nuevo].reset_index(drop=True), t[es_nuevo].reset_index(drop=True)).to_string()
+
+
+CUENTAS = {"numero": _numero, "potencia": _potencia, "pasos": _pasos, "regiones": _modelo_regiones,
+           "prediccion": _prediccion, "examen": _examen}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -142,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--crudo", type=Path, required=True)
     p.add_argument("--precios", type=Path)
     p.add_argument("--ano", type=int, default=2024)
+    p.add_argument("--validacion", action="store_true", help="abre la Enaho 2025: solo Validación, una sola vez")
     a = p.parse_args(argv)
     if a.que != "numero" and a.precios is None:
         p.error(f"{a.que} necesita --precios")

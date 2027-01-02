@@ -5,14 +5,15 @@ import pytest
 
 from enso.cadenas import hogares as h
 from enso.cadenas import hogares_regiones as r
+from tools import cadenas_hogares as lector
 
 REGIONES = sorted(set(r.REGION.values()))
 B = {"cebolla": -0.5, "papa": -0.3, "tomate": 0.0}
 PASO = {"cebolla": 0.7, "papa": 0.6, "tomate": 0.0}
 
 
-def _mundo(semilla=1, b=B, moda=0.0, anos=range(2019, 2027)):
-    """Precios de ocho años y kilos de tres. Hay cosecha, un mes malo de cada región y, si `moda`, un alimento de moda en 2023."""
+def _entero(semilla=1, moda=0.0, b=B, anos=range(2019, 2027)):
+    """Ocho años. Hay cosecha, un mes malo de cada región y, si `moda`, un alimento de moda en 2023."""
     azar, filas = np.random.default_rng(semilla), []
     meses = [f"{a}-{m:02d}" for a in anos for m in range(1, 13)]
     malo = {(z, m): azar.normal(0, 0.3) for z in REGIONES for m in meses}
@@ -24,7 +25,12 @@ def _mundo(semilla=1, b=B, moda=0.0, anos=range(2019, 2027)):
                 sube = 5 * moda if (a, m[:4]) == ("papa", "2023") else 0
                 y = b[a] * x + sube - 2 * cosecha[i % 12] + malo[z, m] + azar.normal(0, 0.02)
                 filas.append((a, z, m, x, y, PASO[a] * x + malo[z, m] + azar.normal(0, 0.02), 100 + 50 * (z == "Lima")))
-    t = pd.DataFrame(filas, columns=["alimento", "region", "mes", "x", "y", "v", "n"])
+    return pd.DataFrame(filas, columns=["alimento", "region", "mes", "x", "y", "v", "n"])
+
+
+def _mundo(semilla=1, moda=0.0):
+    """Precios de ocho años y kilos de tres."""
+    t = _entero(semilla, moda)
     return t[t["mes"].str[:4].isin(r.ANOS)].reset_index(drop=True), t[["alimento", "region", "mes", "x"]]
 
 
@@ -147,3 +153,75 @@ def test_los_casos_se_cuentan_por_su_peso():
 
 def test_los_meses_seguidos_de_un_lado_son_una_racha():
     assert r.rachas(pd.Series([0, 3, 3, 0, 0, -3, 3, 0, 0, 0, 0, 0])) == 3
+
+
+def _examen(nuevo_b, semilla=1):
+    """Tres años con una respuesta y dos nuevos, 2025 y 2026, con la que se diga."""
+    t = _entero(semilla)
+    nuevo = t[t["mes"] >= "2025"].reset_index(drop=True)
+    cambia = nuevo["alimento"].map(nuevo_b) - nuevo["alimento"].map(B)
+    return t[t["mes"].str[:4].isin(r.ANOS)].reset_index(drop=True), nuevo.assign(y=nuevo["y"] + cambia * nuevo["x"])
+
+
+def test_el_examen_pasa_lo_que_sigue_y_tumba_lo_que_desaparece_o_se_voltea():
+    s = r.examen(*_examen(B))
+    assert s["bloques"] == 8 and s["dice"] == "pasa"
+    assert r.examen(*_examen(dict.fromkeys(B, 0.0)))["dice"] == "falla"
+    assert r.examen(*_examen({a: -b for a, b in B.items()}))["pendiente"] < 0
+
+
+def test_la_prediccion_sale_de_los_precios_y_no_necesita_kilos():
+    """Papa 30 % más cara y los otros dos igual: su precio relativo sube dos tercios de eso, y los kilos lo siguen."""
+    viejo, _ = _mundo()
+    nuevo = viejo[viejo["mes"].str[:4] == "2024"].drop(columns=["y", "v"])
+    usual = viejo.assign(c=viejo["mes"].str[5:]).groupby(["alimento", "region", "c"])["x"].mean()
+    x = [usual[a, z, m[5:]] + 0.3 * (a == "papa") for a, z, m in zip(nuevo["alimento"], nuevo["region"], nuevo["mes"])]
+    s = r.prediccion(viejo, nuevo.assign(x=x).reset_index(drop=True)).loc[("papa", "2024")]
+    assert s["precio"] == pytest.approx(0.2) and s["kilos"] == pytest.approx(-0.3 * 0.2, abs=0.01)
+    assert s["li95"] < s["kilos"] < s["ls95"]
+
+
+def test_el_examen_carga_con_el_error_de_lo_calculado_antes():
+    """Kilos nuevos casi sin ruido y viejos con mucho: lo que baila la pendiente viene de antes, y el rango lo dice."""
+    viejo, nuevo = _examen(B)
+    llave = viejo["alimento"] + r.bloques(viejo["mes"]).astype(str)
+    azar, sale = np.random.default_rng(5), []
+    for _ in range(40):
+        golpe = llave.map({k: azar.normal(0, 0.15) for k in llave.unique()})
+        # El golpe va solo en lo que enseña la pendiente: el nivel usual de cada mes se deja como estaba.
+        golpe -= golpe.groupby([viejo["alimento"], viejo["region"], viejo["mes"].str[5:]]).transform("mean")
+        sale.append(r.examen(viejo.assign(y=viejo["y"] + golpe), nuevo))
+    s = pd.DataFrame(sale)
+    from scipy.stats import t as student
+    ee = (s["ls95"] - s["li95"]).astype(float) / 2 / student.ppf(0.975, 7)
+    assert 0.6 < s["pendiente"].astype(float).std() / ee.mean() < 1.6
+
+
+def _hogares(monkeypatch, abiertos):
+    """Un lector de mentira: 40 hogares por departamento y mes, y anota qué años se pidieron."""
+    def lee(crudo, ano, validacion=False):
+        h.exige_abierto(ano, validacion)
+        abiertos.append(ano)
+        azar, filas = np.random.default_rng(ano), []
+        for z, d in enumerate(("15", "20", "04")):
+            for m in range(1, 13):
+                f = pd.DataFrame({"dep": d, "mes": f"{ano}-{m:02d}", "ano": ano, "factor": 1.0 + 9 * (ano == 2025), "personas": 3, "urbano": True}, index=range(40))
+                filas.append(f.assign(**{k: azar.uniform(5, 15, 40) for a in h.ALIMENTOS for k in (a, f"soles_{a}")}))
+        return pd.concat(filas)
+    monkeypatch.setattr(lector, "lee", lee)
+    azar = np.random.default_rng(0)
+    monkeypatch.setattr(lector, "precios", lambda csv, a: pd.DataFrame(
+        [(d, f"{y}-{m:02d}", azar.uniform(1, 3)) for d in ("15", "20", "04") for y in range(2019, 2026) for m in range(1, 13)], columns=["dep", "mes", "precio"]))
+
+
+def test_el_examen_no_corre_sin_validacion_y_la_prediccion_no_abre_2025(monkeypatch, capsys):
+    abiertos: list[int] = []
+    _hogares(monkeypatch, abiertos)
+    base = ["--crudo", "x", "--precios", "y"]
+    with pytest.raises(h.ExamenCerrado):
+        lector.main(["examen", *base])
+    abiertos.clear()
+    lector.main(["prediccion", *base])
+    assert abiertos == [2022, 2023, 2024] and "2025" in capsys.readouterr().out
+    lector.main(["examen", *base, "--validacion"])
+    assert abiertos[-1] == 2025 and "pendiente" in capsys.readouterr().out

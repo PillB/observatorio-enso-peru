@@ -166,6 +166,54 @@ def versiones(t: pd.DataFrame, quedan: list[str]) -> pd.Series:
     return pd.Series(v | {f"sin {z}": promedio(t[t["region"] != z], quedan)[0] for z in sorted(t["region"].unique())})
 
 
+def _contra_lo_usual(antes: pd.DataFrame, nuevo: pd.DataFrame) -> pd.DataFrame:
+    """Precio nuevo menos el promedio de la misma región y mes en los años de antes. Si hay kilos, también los kilos."""
+    llave, que = ["alimento", "region", "del_ano"], [c for c in ("x", "y") if c in nuevo]
+    usual = antes.assign(del_ano=antes["mes"].str[5:]).groupby(llave)[que].mean().add_prefix("usual_").reset_index()
+    t = nuevo.assign(del_ano=nuevo["mes"].str[5:]).merge(usual, on=llave)
+    return t.assign(**{f"d{c}": t[c] - t[f"usual_{c}"] for c in que})
+
+
+def _por_alimento(t: pd.DataFrame, alimentos: list[str]) -> np.ndarray:
+    """El precio de cada alimento en su columna, sin lo que mueve a los ocho en esa región y mes."""
+    suyo = (t["alimento"].to_numpy()[:, None] == np.array(alimentos)).astype(float)
+    return h._quita(suyo * t[["dx"]].to_numpy(), t["n"].to_numpy(float), [pd.factorize(t["region"] + t["mes"])[0]])
+
+
+def prediccion(antes: pd.DataFrame, nuevo: pd.DataFrame) -> pd.DataFrame:
+    """Lo que se espera ver en los años nuevos, solo con sus precios: cambio de los kilos frente a los otros alimentos, en log."""
+    b, cov, alimentos, g = ajusta(antes)
+    t = _contra_lo_usual(antes, nuevo)
+    x, critico, sale = _por_alimento(t, alimentos), student.ppf(0.975, g - 1), []
+    for (a, ano), d in t.groupby(["alimento", t["mes"].str[:4]]):
+        w = np.average(x[d.index], axis=0, weights=d["n"])
+        ee = np.sqrt(w @ cov @ w)
+        sale.append({"alimento": a, "ano": ano, "precio": w[alimentos.index(a)], "kilos": w @ b, "li95": w @ b - critico * ee, "ls95": w @ b + critico * ee})
+    return pd.DataFrame(sale).set_index(["alimento", "ano"])
+
+
+def examen(antes: pd.DataFrame, nuevo: pd.DataFrame) -> pd.Series:
+    """Una sola pendiente entre lo que pasó y lo calculado, los alimentos juntos: 1 si acierta, 0 si el precio no dice nada.
+
+    El rango junta el error de los meses nuevos, por bloques, con el de las pendientes calculadas antes.
+    """
+    b, cov, alimentos, _ = ajusta(antes)
+    t = _contra_lo_usual(antes, nuevo)
+    n = t["n"].to_numpy(float)
+    x = _por_alimento(t, alimentos)
+    dy = h._quita(t[["dy"]].to_numpy(), n, [pd.factorize(t["region"] + t["mes"])[0]])[:, 0]
+    calculado = x @ b
+    fuerza = (n * calculado ** 2).sum()
+    pendiente = (n * calculado * dy).sum() / fuerza
+    notas = pd.Series(n * calculado * (dy - pendiente * calculado)).groupby(bloques(t["mes"])).sum()
+    g = len(notas)
+    de_b = (x * (n * calculado)[:, None]).sum(axis=0) / fuerza
+    ee = np.sqrt((notas ** 2).sum() / fuerza ** 2 * g / (g - 1) + de_b @ cov @ de_b)
+    medio = student.ppf(0.975, g - 1) * ee
+    return pd.Series({"pendiente": pendiente, "li95": pendiente - medio, "ls95": pendiente + medio, "bloques": g,
+                      "dice": h.veredicto(pendiente - medio, pendiente + medio)})
+
+
 def informe(t: pd.DataFrame, precio: pd.DataFrame) -> dict[str, pd.DataFrame | pd.Series]:
     s = pasos(t)
     quedan = list(s.index[s["queda"]])

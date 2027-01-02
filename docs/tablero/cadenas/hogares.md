@@ -1,8 +1,48 @@
 # Cuánto menos compran las familias cuando un alimento sube
 
-Diseño del 2 de enero de 2027, escrito antes de estimar. **El primer modelo se estimó y se descartó** ese mismo día. Nada de aquí está en la pantalla.
+2 de enero de 2027. Nada de aquí está en la pantalla. **El primer modelo se descartó. El segundo pasó por poco la prueba del azar, y le falta el examen con 2025.**
 
-## Lo que pasó
+## El segundo modelo: lo que dio
+
+**Cuando un alimento sube 10 % más que los otros siete, en las ciudades se compran 2,0 % menos kilos de él** (de 1,2 a 2,7), en promedio de los ocho. Por cada 10 % que de verdad pagan de más, 3,4 % menos (de 2,2 a 4,6).
+Es una asociación de 2022 a 2024, no una frase para la pantalla hasta que pase el examen.
+
+| Qué se miró | Salió |
+|---|---|
+| Azar: los precios de otros años, 227 maneras | p = 0,022; se pedía 0,025 o menos. **Pasa por poco** |
+| Lo mismo sin precios de 2025 ni 2026, 71 maneras | p = 0,014, lo menor que se puede sacar |
+| Sin cada año | de 1,5 a 2,1 % |
+| Sin cada región, sin cada departamento | de 1,7 a 2,2 % |
+| Solo dentro de cada año | 1,6 % |
+
+**Alimento por alimento** (cambio de los kilos con 10 % más de precio de mercado), ninguno con frase propia todavía:
+
+| Limón | Tomate | Cebolla | Papa | Fideos | Pollo | Huevos | Plátano |
+|---|---|---|---|---|---|---|---|
+| −4,3 | −2,5 | −2,1 | −1,5 | −1,4 | −1,4 | −1,3 | −1,3 |
+| p 0,018 | 0,026 | 0,022 | 0,85 | 0,92 | 0,89 | 0,97 | 1,00 |
+
+Solo el limón pasa la prueba conjunta y las reglas de los casos. La cebolla pasa la prueba, pero más de la mitad de su peso es de un solo año.
+
+**Ensayo en orden de tiempo:** con 2022 y 2023 se calculó 2024. La pendiente entre lo que pasó y lo calculado fue 0,92 (de 0,10 a 1,74); 1 es acertar. No es a ciegas: las reglas se escribieron viendo los tres años.
+Dejando fuera 2022, 0,47 (de −0,23 a 1,18): no dice nada.
+
+## El examen, escrito antes de abrir la Enaho 2025
+
+Una sola pendiente, los ocho alimentos juntos. **Pasa** si su rango deja fuera el 0 e incluye el 1. **Falla** si deja fuera el 1. Si incluye los dos, no dice nada.
+Con kilos inventados: si la respuesta sigue, pasa 90 de cada 100 veces y falla 3; si desapareció, pasa 1. Si los golpes del mercado duran más de lo medido, 78, 7 y 2. Una respuesta de la mitad pasaría 30 a 32 veces.
+
+Lo que se espera en 2025 frente a 2022-2024, comparado con los otros alimentos, en %. El rango es solo el de la respuesta; el año trae además lo suyo:
+
+| | Papa | Pollo | Huevos | Fideos | Cebolla | Tomate | Limón | Plátano |
+|---|---|---|---|---|---|---|---|---|
+| Precio | −5,5 | −5,0 | −8,5 | 1,7 | −3,7 | 7,6 | −1,9 | 10,1 |
+| Kilos | 0,8 | 0,7 | 1,1 | −0,4 | 0,8 | −2,3 | 0,8 | −1,6 |
+| Rango | 0,1 a 1,6 | 0,1 a 1,3 | −0,3 a 2,5 | −0,7 a −0,1 | 0,4 a 1,1 | −3,0 a −1,6 | 0,6 a 1,1 | −3,4 a 0,3 |
+
+Lo corre Validación, una vez: `python -m tools.cadenas_hogares examen --validacion …`. Los meses de 2026 no entran: vienen en otros archivos, sin el módulo de hogares. Siguen cerrados.
+
+## El primer modelo: lo que pasó
 
 Los ocho alimentos dieron cero: con el precio de cada ciudad y mes, los kilos no cambian (cebolla, de −0,04 a 0,05; papa, de −0,20 a 0,29). **Eso no dice que las familias no reaccionen.** Ese precio no es el que pagan:
 cuando el SIEA dice que en una ciudad un alimento se aparta 1 % del resto del país, ahí las familias pagan entre 0,04 y 0,29 % más por kilo. Con el precio de todo el país, entre 0,5 y 1,0.
@@ -27,7 +67,7 @@ Los ocho pesan 20 de cada 100 soles de comida: si el movimiento fuera todo ciert
 
 **Cómo decirlo:** el precio por departamento es «en los mercados de la ciudad», no «lo que pagan las familias». El movimiento de todo el país sí sirve para las dos cosas.
 
-## El segundo modelo
+## Las reglas del segundo modelo, escritas antes de mirar los kilos
 
 Compara un alimento con los otros siete, por región y mes. Solo entra el alimento cuyo precio de mercado mueve con claridad lo que se paga (F de 10 o más).
 Un solo número principal, el promedio de esos alimentos, con p ≤ 0,025 porque es el segundo intento. No habrá un tercero con estos años. La Enaho 2025 sigue cerrada.
