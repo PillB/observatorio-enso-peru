@@ -563,6 +563,7 @@ def _watchdog(minutes: float, root: Optional[Path]) -> threading.Timer:
 
 def collect_and_push(*, do_push: bool, do_dispatch: bool, state: dict, root: Optional[Path] = None) -> dict:
     """Una recolección completa. Devuelve el resultado o lanza ``Problem``."""
+    from tools import collector_noche
     from tools import peru_collector as pc
 
     token = os.environ.get("GITHUB_TOKEN", "").strip()
@@ -586,6 +587,7 @@ def collect_and_push(*, do_push: bool, do_dispatch: bool, state: dict, root: Opt
             "os": platform.platform(terse=True), "python": platform.python_version(), "git": git_version(),
             "consecutive_failures": state.get("consecutive_failures", 0),
             "token_expires_at": info["token_expires_at"],
+            "glp_noche": collector_noche.para_el_latido(state),
         })
         if not ok:
             hint = "Si se repite, ejecutar la verificación: puede ser la conexión o un bloqueo de las fuentes."
@@ -696,6 +698,36 @@ def run(*, scheduled: bool = False, do_push: bool = True, do_dispatch: bool = Tr
     return code
 
 
+def cuenta_la_noche(root: Optional[Path] = None, now: Optional[datetime] = None, equipo=None) -> bool:
+    """El disparo de las 0:20: las cuentas de GLP de la noche que terminó (``collector_noche``). Una falla suya no cambia el resultado de la
+    recolección. ``False`` solo si el equipo se está apagando."""
+    from tools import collector_noche
+
+    ahora, token = (now or datetime.now(timezone.utc)).astimezone(LIMA), os.environ.get("GITHUB_TOKEN", "").strip()
+
+    def anota(hecho: dict) -> None:
+        write_state({**read_state(root), "glp_noche": hecho}, root)
+
+    watchdog = _watchdog(collector_noche.TOPE_MIN, root)  # colgada, la tarea no volvería a dispararse nunca
+    restore = catch_sigterm()  # al apagar el equipo, lo bajado se borra antes de terminar
+    try:
+        if token and collector_noche.toca(read_state(root).get("glp_noche") or {}, ahora):
+            with run_lock(root):
+                hecho = collector_noche.intenta(equipo or collector_noche.equipo(token), ahora, anota)
+            log(f"GLP, noche del {hecho['noche']}: {hecho['motivo'] or 'ok'} — {hecho['dice']}")
+    except Problem as p:
+        log(f"GLP: {p}")
+    except Stopped as exc:
+        log(f"AVISO GLP: {exc}")
+        return False
+    except Exception as exc:  # la recolección sigue
+        log(f"ERROR GLP: {type(exc).__name__}")
+    finally:
+        watchdog.cancel()
+        restore()
+    return True
+
+
 def alert(state: dict) -> None:
     """Aviso en el escritorio tras fallas seguidas o con el token por vencer (uno por día)."""
     today = datetime.now(LIMA).date().isoformat()
@@ -721,6 +753,8 @@ def status_text(root: Optional[Path] = None) -> str:
         return "Todavía no hay corridas registradas."
     lines = [f"{k}: {s[k]}" for k in ("last_attempt", "result", "detail", "hint", "last_success",
                                       "consecutive_failures", "summary", "token_expires_at", "duration_s") if s.get(k) not in (None, "")]
+    if glp := s.get("glp_noche"):
+        lines.append(f"GLP de la noche del {glp['noche']}: {glp['motivo'] or 'ok'} — {glp['dice']}")
     return "\n".join(lines)
 
 
@@ -758,6 +792,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     dispatch = not args.sin_dispatch and os.environ.get("ENSO_DISPATCH", "1") != "0"
     with logging_to_file():
         log(f"recolector {kit_version()} · {platform.platform(terse=True)} · Python {platform.python_version()}")
+        if args.programado and not args.sin_subir and not os.environ.get("ENSO_RELAY_REMOTE") and not cuenta_la_noche():
+            return EXIT_STOPPED
         return run(scheduled=args.programado, do_push=not args.sin_subir, do_dispatch=dispatch)
 
 

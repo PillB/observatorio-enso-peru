@@ -8,6 +8,7 @@
 
 La copia se escribe primero en esta máquina (``PENDIENTES``) y de ahí sube a ``glp-noche.json``, en la rama data-combustibles: sin red, la
 noche espera y va con la siguiente. Hasta ``ABRE`` no sube nada, porque enero de 2027 se juzga a ciegas. Aquí solo se dicen totales del país.
+El recolector del Perú la corre a las 0:20 (``tools/collector_noche.py``), con otro repositorio en ``ENSO_GLP_NOCHE_GIT``.
 Código de salida: 0, o 1 si algo no se guardó o no subió, con el motivo. El interruptor es ``config/glp-noche.json``.
 """
 
@@ -52,7 +53,7 @@ def pendientes() -> Path:
 def activo(ruta: Path) -> bool:
     """Un interruptor que no se entiende no se toma por encendido ni por apagado: lo dice y para."""
     doc = json.loads(ruta.read_text(encoding="utf-8"))
-    if doc not in ({"activo": True}, {"activo": False}) or type(doc["activo"]) is not bool:
+    if not isinstance(doc, dict) or not {"activo"} <= set(doc) <= {"activo", "equipo"} or any(type(v) is not bool for v in doc.values()):
         raise LecturaCaida("config/glp-noche.json no dice si las cuentas están encendidas")
     return doc["activo"]
 
@@ -97,7 +98,7 @@ def _esperan() -> tuple[dict[Path, tuple[str, dict]], list[Path]]:
 
 def _git(*args: str, entra: str | None = None, env: dict | None = None) -> str:
     try:
-        r = subprocess.run(["git", *args], cwd=RAIZ, input=entra, capture_output=True, encoding="utf-8", timeout=ESPERA_S,
+        r = subprocess.run(["git", *args], cwd=os.environ.get("ENSO_GLP_NOCHE_GIT") or RAIZ, input=entra, capture_output=True, encoding="utf-8", timeout=ESPERA_S,
                            env={**os.environ, "GIT_TERMINAL_PROMPT": "0", **(env or {})})
     except subprocess.TimeoutExpired:
         raise NoSube(f"git {args[0]} no terminó en {ESPERA_S} segundos") from None

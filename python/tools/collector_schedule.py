@@ -6,7 +6,7 @@
 * Linux (Raspberry Pi incluida): líneas en el crontab del usuario.
 
 La tarea se dispara a la hora de Lima indicada (21:00) y luego cada 30
-minutos hasta las 23:30, además de al iniciar sesión o al encender. Cada
+minutos hasta las 23:30, a las 0:20, además de al iniciar sesión o al encender. Cada
 disparo corre ``tools.collector_service --programado``, que solo recolecta
 si todavía falta la copia del día: los disparos extra son reintentos y la
 recuperación de una recolección perdida con el equipo apagado.
@@ -45,6 +45,8 @@ CRON_TAG = "# observatorio-enso-recolector"
 MARKER = ".instalacion-recolector"
 RETRY_EVERY_MIN = 30
 RETRY_SPAN_H = 3
+#: Un disparo más, a las 0:20 de Lima: las cuentas de GLP de la noche que terminó (``collector_noche``). En Windows no lo hay.
+NOCHE = (0, 20)
 COMMAND = ["-m", "tools.collector_service", "--programado"]
 #: PATH de la tarea en macOS y Linux: cron da solo /usr/bin:/bin y launchd poco más.
 BASE_PATH = ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
@@ -56,18 +58,23 @@ def lima_slots(at: str = "21:00") -> list[tuple[int, int]]:
     return [divmod((start + k * RETRY_EVERY_MIN) % 1440, 60) for k in range(RETRY_SPAN_H * 60 // RETRY_EVERY_MIN)]
 
 
+def _hora_local(h: int, m: int, tz: Optional[ZoneInfo], day: date) -> str:
+    t = datetime(day.year, day.month, day.day, h, m, tzinfo=LIMA)
+    return f"{t.astimezone(tz) if tz else t.astimezone():%H:%M}"
+
+
 def local_times(at: str = "21:00", tz: Optional[ZoneInfo] = None, day: Optional[date] = None) -> list[str]:
     """Horas locales (HH:MM) de los disparos que caen a ``at`` de Lima y sus reintentos.
     Perú no tiene horario de verano; si el equipo usa otra zona con horario
     de verano, la conversión vale para el día de la instalación (la
     verificación avisa)."""
     day = day or datetime.now(LIMA).date()
-    out = []
-    for h, m in lima_slots(at):
-        t = datetime(day.year, day.month, day.day, h, m, tzinfo=LIMA)
-        local = t.astimezone(tz) if tz else t.astimezone()
-        out.append(f"{local:%H:%M}")
-    return out
+    return [_hora_local(h, m, tz, day) for h, m in lima_slots(at)]
+
+
+def disparos(at: str = "21:00", tz: Optional[ZoneInfo] = None, day: Optional[date] = None) -> list[str]:
+    """Los de la recolección y el de las 0:20, sin repetir."""
+    return list(dict.fromkeys([*local_times(at, tz, day), _hora_local(*NOCHE, tz, day or datetime.now(LIMA).date())]))
 
 
 def lima_offset_matches() -> bool:
@@ -379,7 +386,7 @@ def kick(python: str, root: Path = ROOT) -> bool:
 
 
 def install(python: str, root: Path = ROOT, at: str = "21:00") -> str:
-    times = local_times(at)
+    times = disparos(at)
     if sys.platform == "darwin":
         return install_launchd(python, root, times)
     if os.name == "nt":
@@ -406,7 +413,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             print("\n".join(local_times(args.hora)))
         elif args.accion == "instalar":
             print(f"Tarea programada: {install(args.python, ROOT, args.hora)}")
-            print(f"Disparos (hora local): {', '.join(local_times(args.hora))} y al iniciar sesión o encender")
+            print(f"Disparos (hora local): {', '.join(disparos(args.hora))} y al iniciar sesión o encender")
         elif args.accion == "quitar":
             # La tarea es una por usuario: si es de otra instalación que sigue en el equipo, no se toca.
             other = owner_elsewhere(ROOT)

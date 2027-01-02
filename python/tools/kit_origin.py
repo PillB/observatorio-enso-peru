@@ -38,9 +38,10 @@ DATE = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
 #: La dirección del sitio va en una cabecera de cada pedido: con una letra que no es ASCII, el recolector no pide nada.
 CONTACT = re.compile(r"https://[!-~]{1,200}")
 #: Los archivos del repositorio que van al kit, como los elige ``collector_kit.kit_files`` (``test_kit_origin.py`` las compara).
-SHIPPED = re.compile(r"python/enso/.+|python/requirements\.txt|config/.+\.yaml|docs/servidor-peru\.md|LICENSE"
+SHIPPED = re.compile(r"python/enso/.+|python/requirements\.txt|config/.+\.yaml|config/glp-noche\.json|docs/servidor-peru\.md|LICENSE"
                      r"|collector/lanzadores/.+|collector/(?!\.gitignore$|\.env$)[^/]+"
-                     r"|python/tools/(?:__init__|peru_collector|probe_sources|kit_origin|senamhi_clave|collector_(?:service|schedule|check))\.py")
+                     r"|python/tools/(?:__init__|peru_collector|probe_sources|kit_origin|senamhi_clave"
+                     r"|collector_(?:service|schedule|check|noche)|combustibles_(?:noche|precios))\.py")
 
 
 def blob_sha(data: bytes) -> str:

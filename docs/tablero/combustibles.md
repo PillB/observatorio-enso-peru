@@ -84,8 +84,10 @@ pedido a OSINERGMIN**, hace cuántos días registró cada grifo, por provincia. 
 * **Enero de 2027 se juzga a ciegas.** Hasta el 15 de febrero de 2027 las copias esperan en la máquina que las hizo, sin subir, y la pantalla solo dice el total del país.
 * **Cuánto guarda:** 400 noches. Menos de 2 MB.
 
-**Nadie las corre solas todavía.** Salen cada vez que alguien ejecuta `scripts/combustibles-precios.sh`. El flujo de n8n del colega hace su propia cuenta de precios y no
-hace esta. Para que sea cada noche, una computadora encendida tiene que correr el script a las 0:20.
+**Las corre solas el equipo del Perú**, a las 0:20 de Lima (`tools/collector_noche.py`), desde que se instala esta versión del recolector en una Mac o en Linux; en Windows
+ese disparo no existe todavía. Baja el Excel una vez por noche y no insiste. Si dormía, corre al despertar, hasta el mediodía. Si OSINERGMIN se lo niega descansa siete días.
+También salen cada vez que alguien ejecuta `scripts/combustibles-precios.sh`: si coinciden, queda la copia más cercana a la medianoche. El flujo de n8n del colega hace su
+propia cuenta de precios y no hace esta. En el equipo, `collector_service --estado` dice cómo fue la última noche.
 
 Para estimar un día: `cd python && python3 -m tools.combustibles_noche --rehace 2027-03-05`. Por provincia da el mínimo, el máximo y cuántos grifos registraron en los
 últimos 30 días, con `"estimado": true`. Si falta esa noche usa una de las tres siguientes, y el rango se ensancha. `"completo": false` avisa que al día le faltaban horas.
@@ -101,6 +103,7 @@ o si el archivo está dañado o desapareció, y lo cierra solo.
 | No hay red, o la rama no se deja escribir | La noche espera en `~/.local/state/observatorio-enso/glp-noche` y va con la siguiente | Nada. Para no esperar: `cd python && python3 -m tools.combustibles_noche` |
 | El total de grifos salta más de 20 % de una noche a otra | La noche espera. Si el número nuevo sigue más de siete días, se acepta solo y entran las que esperaban | Mirar si OSINERGMIN cambió el archivo |
 | `glp-noche.json` está dañado, o alguien lo borró | No lo pisa ni empieza de cero. Las noches esperan | La vuelta atrás, abajo |
+| El equipo del Perú no debe pedirlo más | Con `{"activo": true, "equipo": false}` en `config/glp-noche.json` no pide nada desde esa noche, sin tocar el equipo. El script sigue | Al volver a `true` continúa |
 | Hay que apagarlas | Con `{"activo": false}` en `config/glp-noche.json` no cuenta ni avisa. Lo guardado queda y los precios siguen | Al volver a `true` continúa |
 
 La vuelta atrás, con `BUENO` en lugar del último commit que lo tenía sano (`git log origin/data-combustibles -- glp-noche.json`):

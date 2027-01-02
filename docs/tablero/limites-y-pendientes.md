@@ -84,6 +84,10 @@ probar, qué falta hacer, quién lo pidió o quién lo tiene que aprobar, va aqu
   resto.
 - Un grifo puede callar por un feriado, una falla del registro o un cierre. Por eso se dice «posible».
 - No mira balones, gasolina ni diésel. Revisa unas 15 provincias; en las demás hay menos de 12 grifos con GLP.
+- La lista la leen dos equipos, pero es **una sola fuente**: si OSINERGMIN deja de publicarla, no hay señal desde ninguno de los dos.
+- Falta ver si el servidor de OSINERGMIN acepta mandar solo el final de la lista. Si no, desde marzo la lista pasa de los 300 MB que
+  puede bajar el equipo del Perú, y queda un solo lector: GitHub.
+- Una negativa de OSINERGMIN al equipo del Perú deja esa noche sin lectura: GitHub no la pide hasta la noche siguiente.
 - Cómo se calcula, de dónde sale y cómo se apaga: [glp-senal.md](glp-senal.md).
 
 ## Medicinas
