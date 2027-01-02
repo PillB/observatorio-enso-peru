@@ -115,6 +115,52 @@ Orígenes de 2005 a 2016, 144 meses. Cuánto menos falla el VAR con el índice d
 de la validación: se pide una mejora de 5 % y el mar dio 2,7 en el PBI y casi nada en lo demás. Hasta un modelo perfecto, con un daño del tamaño oficial, lo pasaría 15 veces de 100.
 Abrirlo no contestaría la pregunta y gastaría diez años de datos que otra mejor puede necesitar. Ningún pronóstico de estos va a una pantalla.
 
+## Combustible, luz y comida en un solo sistema de ecuaciones
+
+**La regla, escrita antes de ver un resultado (2 de enero, 01:30 de Lima).**
+
+El petróleo en soles pasa al grifo. El combustible, la luz, la cosecha, el dólar y los granos del mundo pasan a la comida. La cosecha responde al precio y al mar. Cada ecuación parte de lo que dicen la teoría y los estudios, y los meses la mueven. El petróleo, los granos y
+el dólar se quedan en su último valor: nadie les gana a doce meses con regularidad. El sistema se resuelve mes a mes, hasta 12 adelante.
+
+* **Compiten seis:** la mitad del sistema con la autorregresión, que es la principal; el sistema; el sistema que corrige lo que venía fallando; un VAR bayesiano; un VAR que conoce la cuerda que une los precios (VECM); y el promedio de los cuatro caminos.
+* **Deciden el combustible y la comida.** La luz va aparte: la tarifa de la casa existe sola recién desde 2010; antes venía con el agua y el teléfono.
+* **Qué es ganar:** 5 % menos pérdida que la autorregresión, menos también que la mejor de tres reglas simples, p ≤ 2/64 entre los que compiten juntos, en dos de tres tramos, sin su mejor año, y con un rango de 80 % que acierte de 70 a 90. Después, cada precio sigue solo si gana 5 % por sí mismo.
+* **Al lado, sin decidir:** el sistema sin enlaces; con las teorías el doble de anchas; y sabiendo el petróleo que vino, que nunca se dice como acierto.
+* Se elige con 2005-2016. De 2017 en adelante no se abre aquí.
+
+## ¿Ayuda mirar varios mercados a la vez?
+
+**No. Basta con un mercado a la vez.** 60 alimentos frescos del mayorista de Lima, de 2019 a 2025, por períodos de cuatro semanas. La regla se escribió antes y se escondió cada año por turno. Código: `mercados_juntos.py`.
+
+| El cambio del precio se explica con | Falla menos que la fila de arriba | p | Años que gana, de 7 |
+|---|---|---|---|
+| La estación, más lo que llegó de ese alimento | 6,1 % que la estación sola | 0,016 | 7 |
+| Y además, lo que llegó de los de su grupo | 0,2 % que con lo suyo solo | 0,27 | 6 |
+| O lo que llegó de todos los demás, en un sistema | 0,3 % que con lo suyo solo | 0,27 | 5 |
+| O cada alimento moviendo a cada otro | 0,0 % | 1 | 2 |
+
+Se pedía 5 %. El limón no entra: tiene precio en 1 909 días y la regla pedía 2 200.
+
+* **No es un pronóstico,** porque lo que llegó se da por conocido. Tampoco una causa: con el precio alto se manda más.
+* **Una elasticidad publicada no sirve para pasar de toneladas a precio.** Con −0,93, 10 % menos de comida la haría 17 % más cara. Usada así falla casi el doble que no decir nada.
+* **Un error mío, corregido después de mirar.** La primera vez el último renglón dio −87 %: el año con que se escogía cuánto encoger estaba dentro de su propia estación. Hay una prueba que falla con ese código. Las otras ganancias no cambiaron.
+
+Un modelo de varios mercados queda para escenarios: «si llega tanto menos, ¿qué precios caben?». Su oferta tendría que salir de estudios, porque siete años son siete cosechas.
+
+## ¿El mar dice algo del precio seis meses después?
+
+**No se ve.** Precio en chacra de papa, cebolla, limón, tomate y camote, de 2001 a 2015 y de 2017 a 2025; 206 meses por alimento. La regla se escribió antes, con una sola señal: el índice de la costa. Código: `mar_precio.py`.
+
+| Con el mar, falla menos que la regla simple | Papa | Cebolla | Limón | Tomate | Camote |
+|---|---|---|---|---|---|
+| % | −1,6 | 0,3 | 5,9 | 4,8 | 4,6 |
+
+Se pedía 5 % en tres de cinco y una p de 0,031 o menos; salió uno de cinco y 0,22.
+
+* **Si cada grado subiera el precio 10 %, se habría visto 50 veces de 71;** si lo subiera 5 %, 8 de 71. Sin ningún efecto, 0 de 71.
+* Se aprende también de campañas posteriores, y eso favorece al mar. Ni así pasa.
+* Son precios corregidos después, no los que se sabían ese mes. La zanahoria no tiene precio antes de 2017; por eso va el camote.
+
 ## Por dónde se va: la tabla de insumo y producto
 
 **Firmado por la validación, que resolvió la tabla por otro camino y llegó a lo mismo.** Se cita así, siempre con sus dos años y nunca como lo que hizo El Niño: «En 2023 el campo, la pesca y la harina de pescado produjeron menos que en 2022, y eso quitó cerca de medio punto del PBI: 0,36 lo suyo y 0,09 lo que dejaron de comprar».
@@ -204,6 +250,9 @@ python -m tools.cadenas_macro insumo CARPETA mip_basico_2007_corrientes_101_nac_
 python -m tools.cadenas_macro_anual baja CARPETA
 python -m tools.cadenas_macro_anual potencia CARPETA
 python -m tools.cadenas_macro_anual danios CARPETA
+python -m tools.cadenas_sistema baja CARPETA precios-del-mundo.xlsx
+python -m tools.cadenas_sistema corre CARPETA
+python -m tools.cadenas_sistema juzga CARPETA
 ```
 
 `danios` lee `macro-danios-fuentes.csv`, con cada cifra copiada a mano de su documento y su enlace. Los soles de 2025 salen con los precios del PBI. En el cuadro de la CAF, lo roto en electricidad dice 11 millones de dólares, pero sus propias sumas piden 111: se usa 111.
