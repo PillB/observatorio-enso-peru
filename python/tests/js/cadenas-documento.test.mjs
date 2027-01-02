@@ -963,6 +963,8 @@ test('la cadena de El Niño: lo que se espera dice cuánto, quién y qué día, 
   falla('K12', cuesta({ dice: 'Son casi 30 000 millones de soles, según Uno, cifra provisional.' }));
   const empleos = (m, mas = {}) => suCaja('calor', { dice: 'Uno calcula 20 000 menos en 2027, además de los 81 000 de 2026.', esperado: dijo(-20000, { ...VENCE, cuando: '2027', cita: '81,000 jobs in 2026 and 20,000 in 2027', otroAno: { valor: -81000, cuando: '2026', ...m } }), ...mas });
   assert.doesNotThrow(con(empleos())); assert.doesNotThrow(con(empleos({}, { dice: 'Además de los 81\u00a0000 de 2026, Uno calcula 20 000 menos.' })));
+  const baja = (valor, cita = 'Pesca: -35,7 % en 2026 y 14,9 % en 2027') => empleos({ valor }, { dice: 'En 2026 habría caído 35,7 %, y en 2027 quedaría 26 % por debajo.', esperado: dijo(-26, { ...VENCE, cuando: '2027', cita, otroAno: { valor, cuando: '2026' } }) });
+  for (const v of [-35.7, -36]) assert.doesNotThrow(con(baja(v))); noEncadena('la cifra del otro año', baja(-35), baja(-37), baja(-35.6), baja(-36, 'Pesca: 14,9 % en 2027, y en 2026 menos'));
   noEncadena('la cifra del otro año', ...[{ valor: 81000 }, { valor: '-81000' }, { valor: -1000 }, { valor: -810 }, { cuando: '2027' }, { cuando: '2025' }, { cuando: '202' }, { cuando: 'verano de 2026' }].map((m) => empleos(m)), empleos({}, { esperado: dijo(-20000, { ...VENCE, cuando: '2027', cita: '20,000 in 2027', otroAno: { valor: -81000, cuando: '2026' } }) }), empleos({}, { dice: 'Uno calcula 20 000 menos en 2027.' }), empleos({}, { dice: 'Uno calcula 81 000 menos.' }));
   const sinCifra = (mas) => suCaja('salud', mas);
   noEncadena('le quedó algo de 2027', sinCifra({ otrosEsperado: [dijo(1)] }), sinCifra({ vuelve: [{ desde: '2027-07', dice: 'en julio', ...DE_QUIEN }] }), sinCifra({ porDuracion: dura }), sinCifra({ partes: [elAno(2027, 1, { esperado: true })] }));
@@ -1208,9 +1210,9 @@ test('lo que ya cambió lo básico lleva las cuatro semanas que terminan el día
 });
 
 test('la frase de lo básico da el rango de 8 de cada 10, y si queda todo de un lado del cero, el de 9', () => {
-  const dice = (p10, p90, nombre = 'Piura', p05 = p10 - 2, p95 = p90 + 2) => costaria({ nombre, cambio: { ...PIURA.cambio, p05, p10, p90, p95 } }).match(/^En (.+), comer lo básico costaría (.+) en las próximas cuatro semanas que en las cuatro que terminaron\.$/).slice(1);
-  assert.deepEqual(dice(-2.1, 8.9), ['Piura', 'de 2 % menos a 9 % más']);
-  assert.deepEqual(dice(3.4, 8.6, 'Callao'), ['el Callao', 'de 1 a 11 % más']);
+  const dice = (p10, p90, nombre = 'Piura', p05 = p10 - 2, p95 = p90 + 2) => costaria({ nombre, cambio: { ...PIURA.cambio, p05, p10, p90, p95 } }).match(/^En los mercados (del? .+), lo básico costaría (.+) en las próximas cuatro semanas que en las cuatro que terminaron\.$/).slice(1);
+  assert.deepEqual(dice(-2.1, 8.9), ['de Piura', 'de 2 % menos a 9 % más']);
+  assert.deepEqual(dice(3.4, 8.6, 'Callao'), ['del Callao', 'de 1 a 11 % más']);
   assert.deepEqual([dice(-0.4, 6)[1], dice(-0.6, 6)[1], dice(-5, 0.3)[1], dice(-5, 0.5)[1]], ['de 2 % menos a 8 % más', 'de 1 % menos a 6 % más', 'de 7 % menos a 2 % más', 'de 5 % menos a 1 % más']);
 });
 

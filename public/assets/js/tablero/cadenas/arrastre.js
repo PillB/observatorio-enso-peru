@@ -3,7 +3,7 @@ import { html } from '../../lib/dom.js';
 import { enlace } from '../piezas.js';
 import { lista } from '../publico/alimentos-modelo.js';
 import { loQueHacen } from './adapta.js';
-import { CLASES, EN_LA_CLAVE, conArticulo, conSuUnidad, deQuienEs, dosPuntos, enCorto, enLaTabla, enQue, enSoles, entera, fue, loUltimo, num, pregunta, quienEs, quienesLoCalculan, segun, suAno, titular } from './arrastre-dice.js';
+import { CLASES, EN_LA_CLAVE, conArticulo, conSuUnidad, deQuienEs, dosPuntos, enCorto, enLaTabla, enQue, enQueAnos, enSoles, entera, fue, loUltimo, num, pregunta, quienEs, quienesLoCalculan, segun, suAno, titular } from './arrastre-dice.js';
 import { aparte, suCadena } from './arrastre-modelo.js';
 import { mesDe } from './chacra-dice.js';
 import { COLOR, claveDeTomas, columnas, entradas, historia, medidas, tubos, velo } from './arrastre-vistas.js';
@@ -25,8 +25,7 @@ const creceMenos = ({ ultimo: x, esperado }) => (esperado && x?.sinElNino ? html
 const DE_CADA_CIEN = /(de \d+ a \d+ de cada 100)/;
 /** De qué años son, contados de sus casos, y si esta vez va para otra. Dice por dónde va el mar y no cuánto se pescará. */
 const ORDINAL = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima'];
-const suAnoCorto = ({ cuando }) => cuando.match(/\d{4}/g).map((x, i) => (i ? x.slice(2) : x)).join('-\u2060'); // «2023-24» no se parte en dos renglones
-const sexta = ({ casos, ahora: ano }) => html`<p data-desde="2">Pasó en ${lista(casos.map(suAnoCorto))}.${ano ? ` Ahora el mar ya estuvo cálido de abril a setiembre de ${ano - 1} y sigue cálido: si dura hasta marzo, sería la ${ORDINAL[casos.length]} vez.` : ''}</p>`;
+const sexta = ({ casos, ahora: ano }) => html`<p data-desde="2">Pasó ${enQueAnos(casos)}.${ano ? ` Ahora el mar ya estuvo cálido de abril a setiembre de ${ano - 1} y sigue cálido: si dura hasta marzo, sería la ${ORDINAL[casos.length]} vez.` : ''}</p>`;
 const lasOtrasVeces = ({ otrasVeces: x }) => (x ? html`<div class="arr-veces" data-desde="2"><h3>Otras veces</h3><p data-desde="2">${entera(x.dice).split(DE_CADA_CIEN).map((t, i) => (i % 2 ? html`<strong>${t}</strong>` : t))}</p>${sexta(x)}</div>` : '');
 /** La que entra a la economía con su tubo a la medida y cuenta otra cosa: cuántos puntos son, los mismos de «se espera» en el dibujo de la economía. Era la línea más gruesa y la única sin su cifra. Si su frase ya dice cuántos, no se repite. */
 function suTajada(m, c) {

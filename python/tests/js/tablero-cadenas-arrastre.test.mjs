@@ -123,7 +123,7 @@ test('lo que pasó las otras veces va aparte, con su título, lejos de lo que se
   const de = (fecha, id = 'pesca', puesta = id) => ver(puesta, { x: hace(con(id, { otrasVeces: { ...VEZ, vence: { fecha } } })) }), aparteVan = (h) => h.match(/<div class="arr-veces" data-desde="2"><h3>Otras veces<\/h3>([\s\S]*?)<\/div><\/div>/)?.[1], h = de('2027-05-20');
   const AHORA = ' Ahora el mar ya estuvo cálido de abril a setiembre de 2026 y sigue cálido: si dura hasta marzo, sería la tercera vez.'; assert.equal(limpio(aparteVan(h)), `${VEZ.dice}Pasó en 1992 y 1997.${AHORA}`);
   const sigue = (hoy, m = {}) => limpio(aparteVan(ver('pesca', { x: hace({ ...PIEZA, cajas: PIEZA.cajas.map((c) => ({ ...c, ...(c.esperado ? { esperado: { ...c.esperado, vence: { fecha: '2027-12-31' } } } : {}), ...(c.id === 'pesca' ? { otrasVeces: { ...VEZ, ...m } } : {}) })) }, hoy) }))).slice(VEZ.dice.length); assert.deepEqual(['2027-03-31', '2027-04-01', '2027-05-20'].map((x) => sigue(x)), [`Pasó en 1992 y 1997.${AHORA}`, 'Pasó en 1992 y 1997.', 'Pasó en 1992 y 1997.']); // pasado marzo, «si dura hasta marzo» ya no va
-  assert.equal(sigue('2027-01-01', { vence: { fecha: '2027-11-20' }, casos: [{ cuando: 'octubre de 1997 a marzo de 1998', valor: 61 }, { cuando: 'abril a setiembre de 1998', valor: 15 }] }), 'Pasó en 1997-\u206098 y 1998.'); // si vence en otra época, habla de otros meses assert.deepEqual([...h.matchAll(/<strong>(de \d[^<]*)</g)].map(([, x]) => x.replace(/\u00a0/g, ' ')), ['de 15 a 61 de cada 100']);
+  assert.equal(sigue('2027-01-01', { vence: { fecha: '2027-11-20' }, casos: [{ cuando: 'octubre de 1997 a marzo de 1998', valor: 61 }, { cuando: 'abril a setiembre de 1998', valor: 15 }] }), 'Pasó dos veces entre 1997 y 1998.'); // si vence en otra época, habla de otros meses assert.deepEqual([...h.matchAll(/<strong>(de \d[^<]*)</g)].map(([, x]) => x.replace(/\u00a0/g, ' ')), ['de 15 a 61 de cada 100']);
   assert.match(limpio(h), /La pesca bajaría\.La pesca mejoraría[\s\S]*A dónde lleva[\s\S]*Otras vecesLas dos veces/);
   const enTabla = (x) => [...x.slice(x.indexOf('<details')).matchAll(/otras veces<\/th><th scope="col">([^<]*)<[\s\S]*?<tbody>([\s\S]*?)<\/tbody>[\s\S]*?<p class="tb-nota" data-desde="1">([\s\S]*?)<\/p>/g)].map(([, ...y]) => y.map(limpio));
   const USUAL = 'Lo usual es lo que se pescaba en esos mismos meses cuando el mar no estuvo cálido.', CASOS = ['De cada 100 toneladas', 'Abril de 199261Octubre de 199715'];
@@ -248,6 +248,19 @@ test('una cifra de unos meses dice cuáles: con el año solo se leía como de to
   const de = (cuando, evento) => D.suAno({ cuando, evento, unidad: 'x' });
   assert.deepEqual(['enero y febrero de 2027', 'enero a noviembre de 2023', 'febrero de 1998', 'setiembre de 2026', 'verano de 2027', '2027', '1998, en un pueblo', '2026 y 2027'].map((x) => de(x)), ['ene y feb 2027', 'ene a nov 2023', 'feb 1998', 'set 2026', 'verano 2027', '2027', '1998', '2026-27']);
   const x = hace(con('precios', { esperado: { ...PIEZA.cajas.find((c) => c.id === 'precios').esperado, valor: 7, masDe: true, cuando: 'enero y febrero de 2027' } })); assert.match(seLee(boton(ver(null, { x }), 'precios')), /ene y feb 2027 más de \+7/);
+});
+
+test('la pesca contra el año antes de cada El Niño: en la caja, en corto; al abrirla y para quien escucha, qué cuenta', () => {
+  const U = '% contra el año antes de El Niño', x = hace({ ...PIEZA, cajas: PIEZA.cajas.map((c) => (c.id === 'pesca' ? { ...c, unidad: U, esperado: { ...c.esperado, valor: -26, unidad: U, otroAno: { valor: -36, cuando: '2026' } }, antes: { ...c.antes, valor: -10, unidad: U } } : c)) });
+  const h = ver('pesca', { x }), caja = boton(h, 'pesca'); assert.match(caja, /<small>% contra antes<\/small>/); assert.match(caja, /visually-hidden">\. Pesca: cuánto produce, % contra el año antes de El Niño</);
+  assert.match(limpio(h.match(/class="arr-otras"><h3>[\s\S]*?<\/h3>/)[0].slice(18)), /^Pesca: cuánto produce, % contra el año antes de El Niño$/); assert.match(limpio(boton(ver('pesca', { x, mide: FONO }), 'pesca')), /2026, −36; 2027, −26; 1998, −10/);
+});
+
+test('los años de las otras veces: dos medios años que comparten uno van juntos, y los demás con su nombre corto', () => {
+  const medio = (x) => ({ cuando: x.includes('-') ? `octubre de ${x.split('-')[0]} a marzo de ${x.split('-')[1]}` : `abril a setiembre de ${x}` }), dice = (...l) => D.enQueAnos(l.map(medio)).replace(/\u2060/g, '');
+  assert.equal(dice('1992', '1997-1998', '1998', '2015-2016', '2023-2024'), 'en 1992, dos veces entre 1997 y 1998, y en 2015-16 y 2023-24'); // la frase firmada
+  assert.deepEqual([dice('1992'), dice('1992', '1997'), dice('1992', '1995', '1997'), dice('1997-1998', '1998'), dice('1997-1998', '1998', '2016')], ['en 1992', 'en 1992 y 1997', 'en 1992, 1995 y 1997', 'dos veces entre 1997 y 1998', 'dos veces entre 1997 y 1998, y en 2016']);
+  assert.deepEqual([dice('1997', '1997-1998', '1998-1999'), dice('1997-1998', '1998', '2015-2016', '2016')], ['tres veces entre 1997 y 1999', 'dos veces entre 1997 y 1998, y dos veces entre 2015 y 2016']);
 });
 
 test('lo contado en un lugar y unos días lleva los dos, y el campo dice cuántos puntos le quita a la economía, que es lo que mide su línea', () => {

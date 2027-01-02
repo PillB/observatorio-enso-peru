@@ -25,7 +25,9 @@ const suCosto = ({ valor, enSoles: s }, bien) => bien(s) && s.unidad === SOLES &
 
 /** El otro año del mismo El Niño, de la misma fuente: con uno solo, el golpe parece de otro tamaño. Está en la frase y en la cita, con su año. */
 const MILES = /(\d)[\s,](?=\d{3}(?!\d))/gu, junta = (t) => (t ?? '').replace(MILES, '$1');
-const loDiceAhi = (x) => (t) => new RegExp(`(^|\\D)${Math.abs(x.valor)}(\\D|$)`, 'u').test(junta(t)) && t.includes(x.cuando);
+const susNumeros = (t) => (junta(t).match(/\d+(?:[.,]\d+)?/gu) ?? []).map((n) => Number(n.replace(',', '.')));
+/** Con la misma cifra o con la que redondea: la caja dice −36 y la frase, 35,7. */
+const loDiceAhi = (x) => (t) => susNumeros(t).some((n) => [n, Math.round(n)].includes(Math.abs(x.valor))) && t.includes(x.cuando);
 const suOtroAno = ({ dice, esperado: { otroAno: x, valor, cuando, cita } }) => num(x.valor) && Math.sign(x.valor) === Math.sign(valor) && /^20\d\d$/.test(x.cuando) && x.cuando < cuando && [dice, cita].every(loDiceAhi(x));
 
 /** Las entradas del tubo de la economía se dibujan a escala: si no suman el total, el dibujo miente. Y el total de su año es la cifra de la caja. */
