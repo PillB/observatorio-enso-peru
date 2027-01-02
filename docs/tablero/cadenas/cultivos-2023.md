@@ -176,3 +176,56 @@ la región Lima sola salen 5; con Ica y con Arequipa, 4. Van las dos, y si el ve
 * **Pasar P2 va a decir poco.** Puesta en los años sin esas noches, la predicción de 2023 le gana a «como un año usual» en 3 de 6 (2017, 2018 y 2022): en esos años la región Lima también rindió menos. La regla decía dos o más.
 * **P3 tiene un lugar que no se puede creer.** A nombre de la provincia de Lima llegaron de setiembre a diciembre 5, 18, 20 y 1 mil toneladas en 2019, 2020, 2021 y 2022. Eso no es la cosecha: es a quién se le pone el nombre. P3 se cuenta con
   los siete, como está escrito, y otra vez sin esa provincia. Si no dicen lo mismo, «no alcanza».
+
+## Resultado
+
+2 de enero de 2027. Salió de `abre.py`, tal como se selló; está entero en `revision/cadena-2023/res2023.txt`. Las cifras de la papa se volvieron a sacar con otro programa, sin usar el primero, y dan lo mismo.
+
+**La cadena no se cae, pero pierde tres piezas de la papa y las dos del limón.** Acertó que la hectárea rendiría menos en la región Lima. No acertó cuánto, ni en qué meses, ni cuán calurosas serían las noches. Y el 1 de abril de 2023, lo primero que
+la pantalla habría dicho era «menos de 1 de cada 100 kg». Faltaron 5.
+
+| | Resultado | La cadena dijo | Pasó |
+|---|---|---|---|
+| **P1.** ¿El peor caso era el peor? | **Falla** | Ninguna noche pasaría al tercer camino. Se le perdonaban 7 de 36 casillas | Lo pasó en 9, todas de lo sembrado en junio y julio, cerca de 1 °C en los valles de Lima. En lo sembrado en abril y mayo las noches fueron 1 °C más frescas que ese camino |
+| **P2.** ¿La noche dice lo que rinde la hectárea? | **Pasa** | Región Lima, 15 % menos (18 con 5 meses). Ica, 0. Arequipa, 0,4 menos | **34**, 4 y 13 % menos. Error 11,8 puntos (11,0), contra 17,0 de «año usual» y 16,0 del año anterior |
+| **P3.** ¿Y lo que manda cada valle? | **Pasa, por poco** | De 12 a 20 % menos en los cinco de Lima | Error 14,0 puntos (13,4), contra 16,6 y 20,8. Sin la provincia de Lima: 9,63, y había que bajar de 9,66 |
+| **P4.** ¿Acierta qué mes cae más? | **Falla** | De agosto a diciembre, 26, 19, 19, 16 y 10 % menos: cada vez menos | 23, 18, 16, **42 y 51** % menos. El orden sale al revés: −0,6 |
+| **P5.** ¿La frase de los kilos? | **No alcanza** | Tercer camino, de 1,4 a 5,9 (2,4 a 9,8). El que se esperaba, de 0 a 0,3 (0,2 a 0,9) | 5,0. Cae dentro, pero con los tres años más parecidos cae fuera (0 a 0,8), y dos de los cuatro años sin esas noches también caen dentro |
+| **Tomate y zanahoria** | **Pasan** | No pierden | Tomate, de 2 a 4 % más. Zanahoria, 6 % menos, como en otros años |
+| **Choclo** | **Pasa, por dos décimas** | No pierde | 9,8 % menos en Lima. Con 10 fallaba |
+| **Cebolla y camote** | **No se puede probar** | Ningún lugar nuevo pasa su límite | |
+| **Limón, flor** | **No alcanza** | 10 % menos, o peor, de setiembre a diciembre | 5 % menos. Piura, donde más calor hizo, 4 % más. La baja es de Lambayeque (43 % menos), que ya venía de 53 % menos en 2022 |
+| **Limón, lluvia** | **Falla** | 38 % menos en agosto y setiembre | 14 % menos. Error 24,5, contra 13,7 y 11,4 |
+
+### Lo que no se puede decir aunque haya pasado
+
+* **«La cadena acertó 2023».** Lima perdió más que lo más que decía la regla: 34 %, y el rango llegaba a 28 (a 33 con 5 meses). Arequipa perdió 13 % y la cadena no avisó.
+* **«Fue el calor».** Lo que salió es «con esas noches». Ese año el fertilizante venía caro, y Yaku inundó en marzo los mismos valles. Que noviembre y diciembre cayeran más, con noches menos calurosas, apunta a algo que la regla no mira.
+* **«Pasó P2, entonces sirve».** La misma predicción le gana a «como un año usual» en 3 de los 6 años sin esas noches. Contra el año anterior es una prueba nueva, y una sola.
+* **«Los valles más calurosos mandan menos».** Huaura tuvo las noches más calurosas y mandó 6 % menos; se esperaba 20. Huaral mandó 5 % más; se esperaba 12 menos. P3 pasa por Barranca, Cañete y la provincia de Lima.
+* **«Faltaron 5 de cada 100 kg por el calor».** Más de la mitad es de la provincia de Lima, y esa cifra depende de a quién se le pone el nombre: sin ella faltan 2,3. Y a Lima entró **6 % más papa** que lo usual, de otras regiones.
+
+### Lo que vi después de abrir, que no cuenta para el veredicto
+
+* P3 en los años sin esas noches: con los siete, la predicción de 2023 le gana a «como siempre» en ninguno de los cuatro (en uno, con 5 meses). No es puro azar.
+* **El limón de 2023 depende de años que vinieron después.** La pantalla dice que faltó 26 %, contra los años secos de tres antes a tres después. La cosecha de agosto y setiembre saltó de unas 35 mil toneladas (2020 a 2022) a unas 47 (2024 a 2026).
+  Contra los de antes, que es lo único que se sabía, faltó 14 %. Y se cosechó más que en 2019, que fue seco: 30,6 mil toneladas contra 29,1.
+
+## Qué se quita
+
+| Por | Frase | Dónde |
+|---|---|---|
+| P5 | «Solo por el calor, de cada 100 kg de papa que entran a Lima de setiembre a diciembre, los valles de la costa dejarían de mandar menos de 1», y las que siguen: «Si durara hasta noviembre, de 2 a 7», «Si durara todo 2027, de 2 a 8» | El Niño en 2027 |
+| P5 | «Si se repitiera el calor de julio a diciembre de 2026, que ningún pronóstico da: de 2 a 13 de cada 100 kg de papa» | El Niño en 2027 |
+| P5 | «¿Cuánta papa dejarían de mandar los valles de la costa…?», con su respuesta | En la chacra |
+| P4 | «…que rendirían de X a Y % menos» en cada mes, y la franja «rendiría de menos, según estudios» | El Niño en 2027 |
+| P4 | Lo que perdería cada siembra, mes por mes | En la chacra |
+| P4 | «Que cada hectárea rinda menos por el calor de las noches no alcanza para explicar diciembre: quita de 14 a 47 %». En diciembre de 2023 la regla quitaba de 6 a 30 %, según los meses que se cuenten, y se perdió 51: no sirve para decir qué explica un mes | En la chacra |
+| P1 | El nombre «El peor caso». Queda «Todo 2027» | El Niño en 2027 |
+| Limón, flor | Su calor: «Con lo que se espera, haría calor de más en…» y su franja | El Niño en 2027 |
+| Limón, lluvia | Lo decide Métodos: la frase cuenta los años, y no espera nada para 2027 | Limón |
+
+**Qué queda:** de dónde vendría la papa, el tomate y la cebolla con más calor del que les conviene, sin decir cuánto se pierde mes por mes. Que en la papa, según estudios, la hectárea rinde menos con noches de más de 15 °C, con una sola cifra de toda la
+temporada. Y lo que pasó en 2023, al lado: la región Lima rindió 34 % menos, Ica 4 y Arequipa 13.
+
+**Lo que esto deja de decir, y se paga:** la pantalla pierde su única cifra de kilos para 2027. La alternativa era dejarla con un rango más ancho. No la recomiendo: el rango ya es ancho, y por eso la cumplen años sin calor.
