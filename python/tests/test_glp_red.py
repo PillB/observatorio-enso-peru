@@ -86,8 +86,20 @@ class Pedido(BaseHTTPRequestHandler):
     def _entera(self, modo: dict, marca: dict) -> None:
         if modo.get("comprime") and "gzip" in self.headers.get("Accept-Encoding", ""):
             return self._manda(200, gzip.compress(self.server.contenido, 1), Content_Encoding="gzip", **marca)
+        if modo.get("calla_el_largo"):
+            return self._sin_largo()
         corta = modo.get("corta")
         return self._manda(200, self.server.contenido[:corta], len(self.server.contenido) if corta else None, **marca)
+
+    def _sin_largo(self) -> None:
+        self.send_response(200)
+        self.send_header("Connection", "close")
+        self.end_headers()
+        try:
+            self.wfile.write(self.server.contenido)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        self.close_connection = True
 
     def _una_parte(self, marca: dict) -> None:
         todo = self.server.contenido
@@ -100,7 +112,7 @@ class Pedido(BaseHTTPRequestHandler):
 def pide(monkeypatch):
     """Pide la lista a un servidor de prueba. Devuelve (la lectura, las pausas que hizo)."""
     monkeypatch.setattr(red, "FINAL", FINAL)
-    monkeypatch.setattr(red, "GRANDE", len(GRANDE) // 2)
+    monkeypatch.setattr(red, "VECES", 1)
 
     def _pide(s: Servidor, marca: dict | None = None, quieta: bool = False, **mas):
         pausas: list[float] = []
@@ -147,10 +159,74 @@ def test_si_el_final_no_sirve_se_lee_entero_una_vez(por_que, modo, contenido, pi
 
 def test_una_lista_corta_no_se_parte(pide, monkeypatch):
     """Enero: 100 MB se piden enteros."""
-    monkeypatch.setattr(red, "GRANDE", 10 ** 9)
+    monkeypatch.setattr(red, "FINAL", len(GRANDE))
     with Servidor(rangos=True) as s:
         assert pide(s)[0].como == "entero"
         assert _rangos(s) == [(LISTA, PRIMERO), (LISTA, None)]
+
+
+@pytest.fixture
+def por_dia(monkeypatch):
+    """En la lista inventada un día pesa menos: el final de siete días son nueve de estos."""
+    pesa = len(GRANDE) // 50
+    monkeypatch.setattr(red, "POR_DIA", pesa)
+    return pesa
+
+
+def test_con_memoria_se_pide_un_final_mas_corto(pide, por_dia):
+    with Servidor(rangos=True) as s:
+        r, pausas = pide(s, medida=red.Medida(dias=7))
+        assert _rangos(s) == [(LISTA, PRIMERO), (LISTA, f"bytes={len(GRANDE) - 9 * por_dia}-{len(GRANDE) - 1}")]
+        assert (s.mandados, pausas) == (red.PRIMERO + 9 * por_dia, [red.PAUSA])
+    assert r.como == "final" and 7 <= max(r.lector.por_dia) - min(r.lector.por_dia) <= 9
+
+
+def test_si_el_final_corto_no_alcanza_los_dias_se_pide_el_de_siempre(pide, por_dia, monkeypatch):
+    monkeypatch.setattr(red, "POR_DIA", por_dia // 2)
+    with Servidor(rangos=True) as s:
+        r, _ = pide(s, medida=red.Medida(dias=7))
+        assert [x for _, x in _rangos(s)][2:] == [f"bytes={len(GRANDE) - FINAL}-{len(GRANDE) - 1}"]
+    assert r.como == "final" and len(r.lector.registros) == 718
+
+
+def test_lo_que_pesa_mas_de_lo_que_se_puede_bajar_se_corta_antes(pide):
+    """Si OSINERGMIN no da partes, dice cuánto pesa la lista entera: se corta ahí, sin recibirla y sin pedirla otra vez."""
+    with Servidor() as s, pytest.raises(red.MuyPesada) as e:
+        pide(s, medida=red.Medida(tope=len(GRANDE) - 1))
+    assert len(s.pedidos) == 1 and str(len(GRANDE)) in str(e.value)
+    with Servidor() as s:
+        assert pide(s, medida=red.Medida(tope=len(GRANDE)))[0].como == "entero"
+
+
+def test_el_limite_suma_todos_los_pedidos_de_la_noche(pide):
+    """El final no sirvió: lo que ya se bajó cuenta, y la lista entera ya no cabe."""
+    with Servidor(rangos=True, crece=7) as s, pytest.raises(red.MuyPesada):
+        pide(s, medida=red.Medida(tope=len(GRANDE) + red.PRIMERO - 1))
+
+
+def test_si_no_dice_cuanto_pesa_se_corta_al_llegar_al_limite(pide):
+    with Servidor(calla_el_largo=True) as s:
+        with pytest.raises(red.SinTiempo) as e:
+            pide(s, medida=red.Medida(tope=len(GRANDE) // 2))
+    assert e.value.tope
+    with Servidor(calla_el_largo=True) as s:
+        assert pide(s, medida=red.Medida(tope=len(GRANDE)))[0].lector.filas > 0
+
+
+def test_el_limite_mide_lo_que_pasa_por_la_conexion(pide):
+    """Comprimida pesa la quinta parte, y eso es lo que baja la casa."""
+    with Servidor(comprime=True) as s:
+        r, _ = pide(s, medida=red.Medida(tope=len(GRANDE) // 5))
+    assert r.bytes == len(GRANDE)
+
+
+def test_github_no_tiene_limite_de_peso_y_pide_sus_43_dias():
+    assert red.Medida() == (red.PLAZO, float("inf"), 43) and red.Medida().finales() == [(200_000_000, 43)]
+
+
+def test_una_noche_cualquiera_el_peru_pide_54_megas():
+    """Siete días y dos de más, a 6 MB. Si perdió tantas noches que ya no es más corto, el de siempre."""
+    assert red.Medida(dias=7).finales() == [(54_000_000, 7), (200_000_000, 43)] and len(red.Medida(dias=40).finales()) == 1
 
 
 def test_se_acepta_comprimida(pide):
@@ -284,7 +360,8 @@ def test_con_un_200_sin_contenido_queda_lo_ultimo_bueno_y_la_noche_siguiente_se_
     assert (sale, antes["estado"], m.ubigeos(antes)) == (0, "bien", ["2301"])
     sale, vacia = corre(b"", 1)
     assert sale == 1 and vacia.pop("intento") == {"en": glp.iso(m.ahora(m.HOY + timedelta(1))), "como": "nada", "motivo": "red"}
-    assert vacia == {k: v for k, v in antes.items() if k != "intento"}
+    assert vacia.pop("lecturas")["github"]["cuenta"] == antes["lecturas"]["github"]["cuenta"]
+    assert vacia == {k: v for k, v in antes.items() if k not in ("intento", "lecturas")}
     sale, despues = corre(m.lista(hasta=m.HOY + timedelta(2)), 2)
     assert (sale, despues["estado"], despues["intento"]["motivo"]) == (0, "bien", None)
     assert despues["datosHasta"] > antes["datosHasta"]
@@ -338,7 +415,7 @@ def test_otras_maneras_de_contestar_que_no_hay_nada(estado, pide):
 def test_pasado_el_plazo_se_suelta(pide):
     reloj = iter(range(0, 10 ** 6, 10))
     with Servidor() as s, pytest.raises(red.NoLlego) as e:
-        pide(s, reloj=lambda: next(reloj), plazo=30)
+        pide(s, reloj=lambda: next(reloj), medida=red.Medida(plazo=30))
     assert e.value.motivo == "red" and "plazo" in str(e.value)
 
 

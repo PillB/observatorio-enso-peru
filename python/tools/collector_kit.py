@@ -30,7 +30,7 @@ from tools.kit_origin import BOM, shipped_form  # noqa: F401 — BOM lo leen las
 REPO = Path(__file__).resolve().parents[2]
 NAME = "recolector-peru"
 TOOLS = ["__init__.py", "peru_collector.py", "probe_sources.py", "collector_service.py", "collector_schedule.py",
-         "collector_check.py", "kit_origin.py", "senamhi_clave.py"]
+         "collector_check.py", "kit_origin.py", "senamhi_clave.py", "collector_noche.py", "combustibles_noche.py", "combustibles_precios.py"]
 #: Archivos del repositorio que van al kit (ruta en el repo -> ruta en el kit).
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
 EXECUTABLE = {".sh", ".command"}
@@ -49,6 +49,7 @@ def kit_files(repo: Path = REPO) -> dict[str, Path]:
     for t in TOOLS:
         files[f"python/tools/{t}"] = repo / "python" / "tools" / t
     add_tree(repo / "config", "config", "*.yaml")
+    files["config/glp-noche.json"] = repo / "config" / "glp-noche.json"  # lo lee la cuenta; el que manda es el de GitHub
     for p in sorted((repo / "collector").iterdir()):
         if p.is_file() and p.name not in (".env", ".gitignore", "LEEME.txt"):
             files[f"collector/{p.name}"] = p

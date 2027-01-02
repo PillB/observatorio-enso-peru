@@ -58,7 +58,14 @@ def test_el_documento_solo_tiene_las_claves_del_contrato(tmp_path):
     lista.write_bytes(m.lista(callan=m.calla(m.TACNA, .6, m.HOY - timedelta(3), m.HOY)))
     glp.leer(_args(tmp_path / "s.json", lista), m.ahora(), None)
     doc = json.loads((tmp_path / "s.json").read_text(encoding="utf-8"))
-    assert set(doc) == {"schema", "nota", "estado", "motivo", "origen", "leidoEn", "datosHasta", "desde", "intento", "marca", "pais", "provincias", "dias"}
+    assert set(doc) == {"schema", "nota", "estado", "motivo", "origen", "leidoEn", "datosHasta", "desde", "intento", "marca", "pais", "provincias", "dias",
+                        "lector", "relevo", "difieren", "lecturas"}
+    assert doc["lecturas"]["peru"] is None and set(doc["lecturas"]["github"]) == {"en", "motivo", "cuenta"}
+    assert set(doc["lecturas"]["github"]["cuenta"]) == {"dia", "habituales", "posibles"}
+    _claves_de_las_listas(doc)
+
+
+def _claves_de_las_listas(doc: dict) -> None:
     assert {k for p in doc["provincias"] for k in p} == {"ubigeo", "habituales", "sin2", "puntos", "posible"}
     assert {k for d in doc["dias"] for k in d} == {"dia", "juzgadas", "posibles"}
 

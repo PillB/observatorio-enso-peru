@@ -23,10 +23,11 @@ servidor, y un uso así pone en riesgo la cuenta (T34). Además atrasa u omite l
 
 ## Instalarlo
 
-Lo hace quien tiene la facturación de Google, en [Cloud Shell](https://shell.cloud.google.com), con una línea:
+Lo hace quien tiene la facturación de Google, en [Cloud Shell](https://shell.cloud.google.com), con una línea. En lugar de `COMMIT` va el número entero del commit que se va a instalar: el
+instalador corre con los permisos de quien lo pega, y así corre lo que se revisó y no lo último que haya entrado a `main`.
 
 ```bash
-d=$(mktemp -d) && git clone -q --depth 1 https://github.com/PillB/observatorio-enso-peru "$d" && bash "$d/nube/tablero/instala.sh" --nuevo
+c=COMMIT; d=$(mktemp -d) && git clone -q --no-checkout --filter=tree:0 https://github.com/PillB/observatorio-enso-peru "$d" && git -C "$d" checkout -q "$c" && bash "$d/nube/tablero/instala.sh" --nuevo
 ```
 
 1. Crea un proyecto propio, aparte del de las tormentas, con dos cuentas: una que lee y otra que solo puede encenderla.
@@ -35,9 +36,24 @@ d=$(mktemp -d) && git clone -q --depth 1 https://github.com/PillB/observatorio-e
 4. Enciende el reloj y muestra una clave, una sola vez. Va en Cloudflare, *Workers & Pages* → `enso-peru` → *Settings* → *Variables and Secrets* → *Production*, como **Secret**, con el
    nombre `TABLERO_NUBE_TOKEN`. Vale desde la publicación siguiente del sitio. Hasta entonces cada vuelta dice `No autorizado` y sigue GitHub.
 
-**Se actualiza solo.** Cada vuelta baja los lectores de `main` (8 MB, unos 3 segundos) y corre esos: un lector corregido llega al sitio en la vuelta siguiente, y el registro dice
-qué commit corrió. Si GitHub no contesta o el código nuevo no arranca, corre el del día de la instalación y la línea sale como `WARNING`, con el porqué. Quien puede cambiar `main` puede
-cambiar lo que corre en ese proyecto, con la clave que abre tres documentos: es lo mismo que ya pasa con las lecturas de GitHub (T1088).
+**Ningún código nuevo corre sin aprobarlo.** Google corre el commit que se instaló, y sigue con ese aunque `main` cambie. Para pasar a otro, quien tiene la cuenta de Google pega esta
+línea en Cloud Shell; el instalador la muestra al final, con el proyecto ya escrito:
+
+```bash
+gcloud run services update tablero --project=PROYECTO --region=us-east1 --update-env-vars=ENSO_APROBADO=COMMIT
+```
+
+1. **Antes,** mirar qué cambia en `https://github.com/PillB/observatorio-enso-peru/compare/ANTERIOR...COMMIT`, que el commit esté en `main` y que sus pruebas hayan pasado.
+2. **Después,** la vuelta siguiente baja ese commit (8 MB, unos 3 segundos), lo corre, y el registro dice `programa …, aprobado`. Para volver atrás, la misma línea con el commit de antes.
+3. **Si no se aprueba nada,** las lecturas siguen cada 15 minutos con el código de antes. Lo nuevo, como un lector corregido, espera.
+
+Tiene que ser el número entero, de 40 letras y números: `main` o uno cortado no valen, porque pueden pasar a ser otro código. La línea no corre nada del repositorio.
+
+| Protege de | No protege de |
+|---|---|
+| Que quien cambie `main`, o entre a la cuenta de GitHub, cambie lo que corre en Google o se lleve la clave | Que se apruebe un código malo sin mirarlo |
+| Que corra otro código con el número del aprobado: `git` comprueba cada archivo | Quien entre a la cuenta de Google |
+| Que un error recién unido a `main` llegue a estas lecturas | Las lecturas de GitHub y las páginas, que siguen lo que haya en `main` |
 
 **Hay que volver a instalar** solo si cambian las bibliotecas (`python/requirements.txt`), el servidor que espera el pedido o el `Dockerfile`; lo primero lo dice el registro.
 
@@ -45,7 +61,7 @@ cambiar lo que corre en ese proyecto, con la clave que abre tres documentos: es 
 Google se detiene y lo dice.
 
 ```bash
-d=$(mktemp -d) && git clone -q --depth 1 https://github.com/PillB/observatorio-enso-peru "$d" && bash "$d/nube/tablero/instala.sh"
+c=COMMIT; d=$(mktemp -d) && git clone -q --no-checkout --filter=tree:0 https://github.com/PillB/observatorio-enso-peru "$d" && git -C "$d" checkout -q "$c" && bash "$d/nube/tablero/instala.sh"
 ```
 
 `--estado` dice cómo le fue en las últimas vueltas, `--clave` hace otra clave y `--quitar` borra el proyecto; GitHub lo cubre solo.
@@ -83,7 +99,7 @@ Cada vuelta deja una línea en el registro, `INFO` o `ERROR`, con la causa. `--e
 | `no respondieron N de 46 fuentes. No se envía` | Las instituciones no atienden a Google, o la primera vuelta no alcanzó a leer todo | Nadie si es la primera: la siguiente tiene lo que esta guardó. Si sigue, mirar `faltan` |
 | `alimentos: no se envía, lo lee GitHub` | Una fuente rechazó el pedido | El equipo: probar **una vez** desde el Perú con el mismo nombre; si también rechaza, parar |
 | `el tablero no guardó …: HTTP 401` o `503` | Falta la clave en Cloudflare, o el sitio no se publicó desde que se puso | Quien instala |
-| `con los lectores de la instalación: …` | No se pudo usar el código de `main`. Se leyó y se envió igual, con el del día en que se instaló | Nadie si es una vez. Si dice `instala.sh`, quien instala; si dice `no arranca`, el equipo |
+| `con los lectores de la instalación: …` | No se pudo usar el código aprobado. Se leyó y se envió igual, con el del día en que se instaló | Nadie si es una vez. Si dice `instala.sh`, quien instala; si dice `no es un commit entero`, quien aprobó; si dice `no arranca`, el equipo |
 | `esta vuelta no recuerda las anteriores` | El depósito no contesta. Se leyó y se envió igual | Nadie; si sigue, mirar los permisos |
 | `el documento no cumple el contrato` | Un lector cambió algo | El equipo |
 | `no terminó en N segundos`, `faltó memoria` | Un lector se trabó. El otro sigue | El equipo, si se repite |

@@ -7,6 +7,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 IMAGEN="${1:-tablero:prueba}"
 [[ $# -gt 0 ]] || docker build --quiet --file nube/tablero/Dockerfile --tag "$IMAGEN" . >/dev/null
 
+# Como si después de instalar se hubiera aprobado este mismo commit: así se prueba que el contenedor lo baja de GitHub. Tiene que estar subido.
+APROBADO="$(git rev-parse HEAD)"
 DEPOSITO=http://127.0.0.1:4443 LECTURA=http://127.0.0.1:8080 TABLERO=http://127.0.0.1:8099
 pide() { curl --noproxy '*' --silent "$@"; }
 python3 nube/tormentas/de_mentira.py &
@@ -15,6 +17,7 @@ docker run --detach --rm --name deposito-de-mentira --network host \
   fsouza/fake-gcs-server@sha256:797ce226d62f947c009dc40246b30cfb456b8473d8241407f9d6f2c04e4d69ef -scheme http -host 127.0.0.1 -port 4443 -public-host 127.0.0.1:4443 >/dev/null
 docker run --detach --name lectura --network host --cpus 0.25 --memory 512m --read-only --tmpfs /tmp --env HTTPS_PROXY --env NO_PROXY=127.0.0.1 --env ENSO_CUBETA=memoria \
   --env TABLERO_NUBE_TOKEN=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef --env ENSO_SITIO="$TABLERO" --env GCE_METADATA_HOST=127.0.0.1:8099 \
+  --env ENSO_INSTALADO=0000000000000000000000000000000000000000 --env ENSO_APROBADO="$APROBADO" \
   --env STORAGE_EMULATOR_HOST="$DEPOSITO" "$IMAGEN" >/dev/null
 trap 'docker logs lectura | tail -40; kill "$MENTIRA"; docker rm --force lectura >/dev/null; docker stop deposito-de-mentira >/dev/null' EXIT
 pide --fail --retry 10 --retry-connrefused --retry-delay 1 --header 'Content-Type: application/json' --data '{"name": "memoria"}' "$DEPOSITO/storage/v1/b?project=x" >/dev/null
@@ -28,6 +31,7 @@ espera "$(pide --request POST "$LECTURA/vuelta")" 'ya hay una vuelta en marcha' 
 wait "$PRIMERA"
 dijo="$(</tmp/primera.json)"
 echo "$dijo"
+espera "$dijo" "programa ${APROBADO:0:9}, aprobado" 'corrió el código aprobado, bajado de GitHub'
 espera "$dijo" '"segundos":' 'la vuelta terminó y dice cómo le fue'
 espera "$(pide "$DEPOSITO/storage/v1/b/memoria/o")" 'tablero.tar' 'quedó guardado lo que recuerda'
 externo="$(pide "$TABLERO/api/tablero/externo")" alimentos="$(pide "$TABLERO/api/tablero/alimentos")"

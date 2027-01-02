@@ -1883,7 +1883,7 @@ def test_the_kit_does_not_fetch_again_the_coen_pdfs_that_the_published_copy_keep
     monkeypatch.setenv("GITHUB_TOKEN", "ficticio")
     answers = [httpx.Response(200, json=published), httpx.Response(500)]
     monkeypatch.setattr(pc.httpx, "get", lambda url, **k: httpx.Response(
-        (r := answers.pop(0)).status_code, content=r.content, request=httpx.Request("GET", url)))
+        (r := answers.pop(0) if "index.json" in url else httpx.Response(404)).status_code, content=r.content, request=httpx.Request("GET", url)))
     portal = _coen_paged(now)[0]
     for name, kept in (("con-copia", {page(9000)}), ("github-caido", set())):
         idx = _collect(tmp_path, monkeypatch, portal, {"sources": []}, name=name)

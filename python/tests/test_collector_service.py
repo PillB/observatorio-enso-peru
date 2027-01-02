@@ -287,7 +287,7 @@ def test_the_branch_never_gets_the_name_of_the_computer(home, peru_network, remo
                           check=True).stdout.decode("utf-8", "replace")
     # El diagnóstico es una lista cerrada: antes de agregar un dato del equipo, ver qué dice de quien lo usa.
     assert set(remote_file(remote, pc.HEARTBEAT)["collector"]) == {
-        "tz", "contract", "runner", "kit", "os", "python", "git", "consecutive_failures", "token_expires_at"}
+        "tz", "contract", "runner", "kit", "os", "python", "git", "consecutive_failures", "token_expires_at", "glp_noche"}
     assert '"reachable"' in seen
     assert "zoraidina" not in seen.lower()
 

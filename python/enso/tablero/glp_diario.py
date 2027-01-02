@@ -46,7 +46,7 @@ def dias_enteros(inicio: int, vistos: Iterable[int]) -> list[int]:
     return sorted(d for d in vistos if d - 1 in vistos and d > inicio and d >= DESDE)
 
 
-def _bien(dias: object) -> bool:
+def bien(dias: object) -> bool:
     return isinstance(dias, dict) and all(
         _DIA.fullmatch(d) and isinstance(c, dict) and TOTAL in c and all(_LUGAR.fullmatch(k) and type(n) is int and n >= 0 for k, n in c.items())
         for d, c in dias.items())
@@ -60,16 +60,22 @@ def abre(ruta: Path) -> dict[str, dict[str, int]]:
         doc = json.loads(ruta.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         raise NoSeEntiende(f"{ruta.name} no se pudo leer ({type(e).__name__})") from None
-    if not isinstance(doc, dict) or doc.get("schema") != ESQUEMA or not _bien(doc.get("dias")):
+    if not isinstance(doc, dict) or doc.get("schema") != ESQUEMA or not bien(doc.get("dias")):
         raise NoSeEntiende(f"{ruta.name} no tiene la forma {ESQUEMA}")
     return doc["dias"]
+
+
+def _fila(c: Mapping[str, int], lugares: Iterable[str]) -> dict[str, int]:
+    """Quien leyó la lista (``Counter``) sabe que la provincia que no aparece tiene cero. El equipo del Perú calla las chicas: de una que
+    no nombra no se sabe nada, y no se anota."""
+    return {k: c[k] for k in sorted(lugares) if k in c or isinstance(c, Counter)}
 
 
 def junta(antes: Mapping[str, dict], nuevas: Mapping[int, Counter]) -> dict[str, dict[str, int]]:
     """Lo guardado con lo leído hoy, que manda. Una provincia entra cuando llega a ``MINIMO`` grifos, y desde entonces se cuenta
     siempre: si un día cae a cero, se guarda el cero. Las que nunca llegan solo van en el total, para no señalar a un negocio."""
     lugares = {k for c in antes.values() for k in c} | {k for c in nuevas.values() for k, n in c.items() if k and n >= MINIMO} | {TOTAL}
-    dias = dict(antes) | {date.fromordinal(d).isoformat(): {k: c[k] for k in sorted(lugares)} for d, c in nuevas.items()}
+    dias = dict(antes) | {date.fromordinal(d).isoformat(): _fila(c, lugares) for d, c in nuevas.items()}
     return {d: dias[d] for d in sorted(dias)[-GUARDA:]}
 
 
@@ -79,9 +85,19 @@ def texto(dias: Mapping[str, dict]) -> str:
     return f'{{"schema":{json.dumps(ESQUEMA)},"nota":{json.dumps(NOTA, ensure_ascii=False)},"dias":{{\n{filas}\n}}}}\n'
 
 
-def anota(ruta: Path, registros: Mapping[tuple, set], inicio: int, vistos: Iterable[int]) -> int:
+def por_dia(registros: Mapping[tuple, set], inicio: int, vistos: Iterable[int]) -> dict[int, Counter]:
+    """{día: cuenta} de todo lo que esta lectura permite contar."""
+    return {d: cuenta(registros, d) for d in dias_enteros(inicio, vistos)}
+
+
+def publicables(nuevas: Mapping[int, Counter]) -> dict[str, dict[str, int]]:
+    """Lo que el equipo del Perú puede subir: el total y las provincias que algún día de estos llegan a ``MINIMO``."""
+    lugares = {TOTAL} | {k for c in nuevas.values() for k, n in c.items() if k and n >= MINIMO}
+    return {date.fromordinal(d).isoformat(): {k: c[k] for k in sorted(lugares)} for d, c in nuevas.items()}
+
+
+def anota(ruta: Path, nuevas: Mapping[int, Mapping]) -> int:
     """Suma al archivo los días de esta lectura y dice cuántos. Sin días que contar no toca nada."""
-    nuevas = {d: cuenta(registros, d) for d in dias_enteros(inicio, vistos)}
     if not nuevas:
         return 0
     todo = texto(junta(abre(ruta), nuevas))
