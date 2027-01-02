@@ -5,7 +5,7 @@ calienta. Eso no dice que El Niño no haga daño: una pérdida de PBI del tamañ
 Con toda la historia, un PBI que se queda 5 % más abajo durante todo un segundo año no cuadra con estos datos. Uno que toca el 5 % solo en su peor momento no se puede descartar. Sin 1997-98, ninguno de los dos.
 
 **La validación repitió con su propio programa el efecto y la potencia, y los firmó para documentos, no para la pantalla** (1 de enero de 2027, hora de Lima). Le da lo mismo: PBI de −0,2 [−2,1 a 1,6] ese año y −0,8 [−3,2 a 1,6] al terminar el segundo,
-con p de 0,83. La frase sobre el 5 % es la suya; la mía decía de más. **La tabla de insumo y producto sigue sin firma: no se cita.**
+con p de 0,83. La frase sobre el 5 % es la suya; la mía decía de más. También firmó, como cuenta y solo para documentos, la tabla de insumo y producto.
 
 Código: `python/enso/cadenas/macro_*.py` y `python/tools/cadenas_macro.py`. Nada de esto está en la pantalla.
 
@@ -71,7 +71,7 @@ Ese rango deja fuera de marzo de 2020 a diciembre de 2021. Sirve para medir El N
 | Manufactura primaria | −1,6 [−5,9 a 2,7] | −0,1 [−5,5 a 5,4] |
 | Comida, sobre lo que no es comida | 0,3 [−2,4 a 2,9] | −1,1 [−4,6 a 2,4] |
 
-El rango crece mucho en el PBI y en la comida. En los otros tres casi no cambia, o se angosta un poco. El PBI y la comida se citan con los dos rangos. Este segundo la validación no lo ha repetido.
+El rango crece mucho en el PBI y en la comida. En los otros tres casi no cambia, o se angosta un poco. El PBI y la comida se citan con los dos rangos. La validación repitió también este segundo, y tampoco ve nada: PBI de −0,9 [−4,7 a 2,8] al terminar el segundo año, con p de 0,93.
 
 * **Ninguna se ve,** en la cuenta principal ni en ninguna de las doce que van a su lado. La más cerca es el campo, contando solo el calor: p de 0,14.
 * **El primer año todos los signos son los que se esperan:** menos producción y comida más cara. Con estos rangos, el signo solo no prueba nada.
@@ -117,7 +117,7 @@ Abrirlo no contestaría la pregunta y gastaría diez años de datos que otra mej
 
 ## Por dónde se va: la tabla de insumo y producto
 
-**Sin firma todavía: no se cita.**
+**Firmado por la validación, que resolvió la tabla por otro camino y llegó a lo mismo.** Se cita así, siempre con sus dos años y nunca como lo que hizo El Niño: «En 2023 el campo, la pesca y la harina de pescado produjeron menos que en 2022, y eso quitó cerca de medio punto del PBI: 0,36 lo suyo y 0,09 lo que dejaron de comprar».
 
 Otra cuenta, que no necesita muchos El Niño. Se toma lo que de verdad dejaron de producir los cultivos, lo pecuario, la pesca y la harina de pescado, y se busca en la [tabla del INEI de 2007](https://www.inei.gob.pe/estadisticas/indice-tematico/matriz-insumo-producto-13673/), de 101 actividades, cuánto
 dejan de comprarles a los demás. Puntos de PBI:
@@ -128,13 +128,13 @@ dejan de comprarles a los demás. Puntos de PBI:
 | 2023 contra 2022 | −0,36 | **−0,45** | −0,50 |
 | Noviembre de 2025 a octubre de 2026, contra los doce meses de antes | −0,29 | **−0,38** | −0,40 |
 
-Contra lo que esas actividades solían crecer de 2009 a 2019, la cifra del medio es −0,70 en 1998, −0,70 en 2023 y −0,64 en los últimos doce meses. Esta segunda comparación se agregó después de ver la primera.
+Contra lo que esas actividades solían crecer de 2009 a 2019, la cifra del medio es −0,70 en 1998, −0,70 en 2023 y −0,64 en los últimos doce meses. Esta segunda comparación se agregó después de ver la primera: no se cita.
 
 * **Por el campo y la pesca se va cerca de medio punto del PBI de un año.** Si un El Niño quita más, el resto tiene que venir de otra parte: caminos y casas perdidos, menos gasto de las familias, inversión que se detiene, o crisis que coincidieron.
 * **Más de la mitad en 1998 y en 2026 es harina de pescado,** aunque pesa 0,4 % del PBI de 2007.
-* **Es aritmética, no un efecto.** Cuenta toda la caída de esas actividades, la haya causado El Niño o no.
+* **Es aritmética, no un efecto.** Cuenta toda la caída de esas actividades, la haya causado El Niño o no. En 2023 también hubo sequía, y los cultivos cayeron por las dos cosas.
 * **En 1998 el techo sale menor que la cifra del medio** porque ese año los cultivos crecieron y entregaron más.
-* La tabla tiene 19 años, supone que se compra siempre en las mismas proporciones, y no cuenta los sueldos que se dejan de gastar.
+* La tabla tiene 19 años, supone que se compra siempre en las mismas proporciones, y no cuenta los sueldos que se dejan de gastar, los caminos y casas perdidos, ni el pescado congelado y en conserva, que pesa más de la mitad que la harina.
 
 ## Lo que se cede
 
