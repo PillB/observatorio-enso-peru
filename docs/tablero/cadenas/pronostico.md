@@ -284,7 +284,7 @@ Además tiene que correr sin tarjeta gráfica, en pocos minutos, una vez por sem
 
 ## Lo que salió en 2022 y 2023
 
-Las notas se abrieron juntas, el 1 de enero de 2027, cuando terminó la última de las 70 corridas. Cuánto menos pierde cada familia que la mejor regla simple, en %, con el mejor de sus juegos de datos:
+Las notas se abrieron juntas, el 1 de enero de 2027, cuando terminó la última de las 71 corridas. Cuánto menos pierde cada familia que la mejor regla simple, en %, con el mejor de sus juegos de datos:
 
 | | Precio mayorista, contra `ultimo-dia` | A 1, 2, 3 y 4 semanas | Toneladas, contra `arima` | A 1, 2, 3 y 4 semanas |
 |---|---|---|---|---|
