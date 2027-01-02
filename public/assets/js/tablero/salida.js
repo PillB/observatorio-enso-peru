@@ -7,15 +7,15 @@ import { conPlazo } from './espera.js';
 export const MARCA = 'salida-pendiente-tablero';
 export const CADA_INTENTO = 60e3;
 
-/** ¿Quedó cerrada? Un 401 también lo es (ya no había sesión), y también si este navegador ya entró con otra cuenta. */
-async function cerro(r) {
-  if (r.ok || r.status === 401) return true;
-  return r.status === 409 && Boolean((await r.json().catch(() => ({}))).otraCuenta);
+/** Cómo quedó: «cerrada» (un 401 también lo es: ya no había sesión), «otra» si en este navegador ya entró otra cuenta, que sigue abierta, o «pendiente». */
+async function comoQuedo(r) {
+  if (r.ok || r.status === 401) return 'cerrada';
+  return r.status === 409 && (await r.json().catch(() => ({}))).otraCuenta ? 'otra' : 'pendiente';
 }
 
 /**
  *   pide(signal) → Response del cierre
- *   dice(como): «cerrando», «cerrada» o «pendiente»; se llama en cada paso
+ *   dice(como): «cerrando», «cerrada», «otra» o «pendiente»; se llama en cada paso
  *   ocupado(): si alguien está ingresando ahora; un cierre en ese momento podría llevarse su sesión nueva
  */
 export function salida({ pide, dice, ocupado = () => false, almacen = () => localStorage, reloj = globalThis }) {
@@ -40,11 +40,11 @@ export function salida({ pide, dice, ocupado = () => false, almacen = () => loca
     // Otra pestaña quitó la marca: cerró esa sesión o entró alguien. Insistir cerraría la sesión de esa persona.
     if (guardada && !marcada()) { termina(); dice('cerrada'); return; }
     const mio = control = new AbortController();
-    const cerrada = await conPlazo((signal) => pide(signal).then(cerro), { reloj, control: mio }).catch(() => false);
+    const como = await conPlazo((signal) => pide(signal).then(comoQuedo), { reloj, control: mio }).catch(() => 'pendiente');
     if (control !== mio) return;
     control = null;
-    if (cerrada) termina();
-    dice(cerrada ? 'cerrada' : 'pendiente');
+    if (como !== 'pendiente') termina();
+    dice(como);
   }
 
   return {

@@ -11,7 +11,7 @@ import { INDICE } from './planos.js';
 import { caja } from './cortes-geo.js';
 import { capaDe, dondeDe, pinesDe } from './donde.js';
 import { gravedadDe } from './gravedad.js';
-import { ponIconos, senalesDe } from './senales.js';
+import { cierresDe, ponCierres, ponIconos, senalesDe } from './senales.js';
 import { dibujaPines, mapaDepto, mapaDetalle, mapaPais } from './mapa.js';
 
 const DEPTOS = Object.keys(DEP_NAMES);
@@ -87,9 +87,14 @@ function pinesDelNumero({ kpi, depto }, donde, { pais, distritos }, estaciones) 
   return pines.length ? dibujaPines(pines, kpi, anchoVisto(depto, { pais, distritos }), donde.porValor) : '';
 }
 
-/** Los íconos van en el país por departamento, sin nada más encima: con los pines de un número o los desvíos no se leería ninguno. */
-const vanIconos = (estado, capa, datos) => estado.iconos && !estado.kpi && !estado.desvios && queDibuja(estado, capa, datos) === 'pais';
-const iconosDe = (capas, pais) => ponIconos(pais, (codigo) => senalesDe(capas, codigo));
+/** Los íconos van sin nada más encima: con los pines de un número o los desvíos no se leería ninguno. Los de cada departamento, solo en el país por
+ * departamento; las vías cerradas, también de cerca y por distrito, cada una en su lugar. */
+const vanCierres = (estado, capa, datos) => estado.iconos && !estado.kpi && !estado.desvios && Boolean(datos.pais) && ['pais', 'detalle', 'depto'].includes(queDibuja(estado, capa, datos));
+function iconosDe(estado, capa, capas, datos) {
+  if (!vanCierres(estado, capa, datos)) return '';
+  const { pais } = datos, que = queDibuja(estado, capa, datos), cerca = que === 'depto' ? estado.depto : '';
+  return html`${que === 'pais' ? ponIconos(pais, (codigo) => senalesDe(capas, codigo)) : ''}${ponCierres(pais, cierresDe(capas, cerca), anchoVisto(cerca, datos))}`;
+}
 /** Otra vez el mismo número lo quita. ``capa``: la suya; si no tiene, queda la que se miraba. */
 function conNumero(estado, id, capa) {
   if (estado.kpi === id) return { ...estado, kpi: '' };
@@ -132,14 +137,16 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
     pide,
     /** Quita del mapa el número que ya no está en la pantalla: sus pines quedarían sin nadie que diga qué son. */
     deja(ids) { if (estado.kpi && !ids.includes(estado.kpi)) { estado = { ...estado, kpi: '' }; donde = null; } },
+    /** Entró otra persona: empieza con el mapa de siempre. */
+    olvida() { estado = INICIAL; donde = null; },
     /** Pone el dibujo en su lugar, si está a la vista y cambió. */
     pinta() {
       const sitio = raiz();
       if (!sitio || !capas) return;
-      const c = capa(), clave = [estado.capa, Boolean(c.porCasos), estado.depto, queDibuja(estado, c, limites.datos), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones()), Boolean(susCauces()?.doc), huellaRutas(suyas), vanIconos(estado, c, limites.datos) && DEPTOS.map((d) => senalesDe(capas, d).join()).join(';')].join('|');
+      const c = capa(), clave = [estado.capa, Boolean(c.porCasos), estado.depto, queDibuja(estado, c, limites.datos), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones()), Boolean(susCauces()?.doc), huellaRutas(suyas), vanCierres(estado, c, limites.datos) && [...DEPTOS.map((d) => senalesDe(capas, d).join()), ...cierresDe(capas).map((x) => [x.id, x.punto, x.que])].join(';')].join('|');
       if (clave === antes && sitio.childElementCount) return;
       antes = clave;
-      sitio.innerHTML = dibujoDe(estado, c, limites.datos, marcasDeRutas(estado, suyas, limites.datos) || pinesDelNumero(estado, donde, limites.datos, estaciones()), html`${caucesDelMapa(estado, c, limites.datos, rios.datos)}${vanIconos(estado, c, limites.datos) ? iconosDe(capas, limites.datos.pais) : ''}`).toString();
+      sitio.innerHTML = dibujoDe(estado, c, limites.datos, marcasDeRutas(estado, suyas, limites.datos) || pinesDelNumero(estado, donde, limites.datos, estaciones()), html`${caucesDelMapa(estado, c, limites.datos, rios.datos)}${iconosDe(estado, c, capas, limites.datos)}`).toString();
     },
     acciones: {
       capa: (id) => pone({ ...estado, capa: id, porDepto: abrePorDepto(id), kpi: '' }),

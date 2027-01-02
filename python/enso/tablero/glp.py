@@ -5,8 +5,9 @@
     python -m enso.tablero.glp sitio --doc senal.json --salida public/tablero/glp/senal.json
 
 Solo salen cuentas por provincia y día. Una falla de la red deja el documento anterior y anota el intento; un archivo cortado,
-con otro formato o con cuentas que no se creen esconde la señal y dice por qué. ``config/senal-glp.json`` la apaga entera.
-Salida: 0 bien (también si no había nada nuevo), 1 si la lectura falló o la señal quedó escondida.
+con otro formato o con cuentas que no se creen esconde la señal y dice por qué. ``config/senal-glp.json`` tiene dos interruptores:
+``encendida``, la señal, y ``cuentas``, lo que se guarda para el año siguiente. Con los dos apagados no se pide nada.
+Salida: 0 bien (también si no había nada nuevo), 1 si la lectura falló, la señal quedó escondida o ``cuentas.json`` no se pudo guardar.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Callable, Iterable, Iterator, NamedTuple
 
-from . import glp_regla as regla
+from . import glp_diario as diario, glp_regla as regla
 from .ext_base import LIMA, desde_iso, iso
 from .glp_cuenta import ArchivoRaro, Lector, lee
 
@@ -27,6 +28,8 @@ RAIZ = Path(__file__).resolve().parents[3]
 SEMILLA = Path(__file__).resolve().parent / "datos" / "glp_semilla.csv"
 INTERRUPTOR = RAIZ / "config" / "senal-glp.json"
 ESQUEMA, MUESTRA = "glp-senal/1", 14
+#: Junto al documento quedan las cuentas que pasan de un año al otro (``glp_diario``). El sitio no las publica.
+CUENTAS = "cuentas.json"
 NOTA = ("Señal a prueba de este observatorio, no oficial. Dice en qué provincias menos grifos de lo habitual registraron su precio de GLP vehicular en "
         "OSINERGMIN dos días seguidos: un posible desabastecimiento, sin confirmar. No ve un desabastecimiento de todo el país, ni balones, gasolina o diésel. "
         "Que una provincia no salga no quiere decir que haya gas.")
@@ -171,10 +174,10 @@ def inicial() -> dict:
 
 # --- La corrida de cada día ------------------------------------------------------------------------------------------
 
-def encendida(ruta: Path = INTERRUPTOR) -> bool:
-    """Solo ``true`` la enciende: si el archivo falta o no se entiende, queda apagada."""
+def encendida(ruta: Path = INTERRUPTOR, *, que: str = "encendida") -> bool:
+    """La señal o, con ``que="cuentas"``, lo que se guarda para el año siguiente. Solo ``true`` enciende: si falta o no se entiende, apagada."""
     try:
-        return json.loads(ruta.read_text(encoding="utf-8")).get("encendida") is True
+        return json.loads(ruta.read_text(encoding="utf-8")).get(que) is True
     except (OSError, ValueError, AttributeError):
         return False
 
@@ -238,8 +241,8 @@ def _vale_la_de_antes(nuevo: dict, antes: dict, hoy: date) -> bool:
     return nuevo["estado"] == "sin_historia" and antes["estado"] == "bien" and hoy - date.fromisoformat(antes["datosHasta"]) <= VIGENCIA
 
 
-def corre(antes: dict | None, ahora: datetime, archivos: list[Path], baja: Callable) -> dict:
-    """El documento de hoy. ``antes``: el de la última corrida; ``ahora``: con la zona de Lima."""
+def corre(antes: dict | None, ahora: datetime, archivos: list[Path], baja: Callable, anota: Callable = lambda registros, tramo: None) -> dict:
+    """El documento de hoy. ``antes``: el de la última corrida; ``ahora``: con la zona de Lima; ``anota`` recibe cada lectura que se cree."""
     from .glp_red import NoLlego
     en, base, hoy = iso(ahora), antes or inicial(), ahora.date()
     try:
@@ -247,6 +250,7 @@ def corre(antes: dict | None, ahora: datetime, archivos: list[Path], baja: Calla
         if lector is None:
             return base | {"intento": {"en": en, "como": como, "motivo": None}}
         nuevo = de_lectura(lector, hoy, como == "final", base)
+        anota(lector.registros, tramo(lector, hoy, como == "final"))
     except NoLlego as e:  # lo de antes sigue siendo cierto, con su fecha
         print(f"::warning::GLP: no se pudo leer la lista ({e.motivo}): {e}")
         return base | {"intento": {"en": en, "como": "nada", "motivo": e.motivo}}
@@ -260,19 +264,43 @@ def corre(antes: dict | None, ahora: datetime, archivos: list[Path], baja: Calla
     return nuevo | {"origen": "osinergmin", "leidoEn": en, "marca": marca, "intento": intento}
 
 
+def _anotador(ruta: Path) -> tuple[Callable, list]:
+    """Lo que guarda las cuentas de dos días junto al documento, y la lista de sus fallas. Una falla suya no toca la señal."""
+    fallas: list[str] = []
+
+    def anota(registros: dict, t: Tramo) -> None:
+        if not encendida(que="cuentas"):
+            return
+        try:
+            print(f"GLP: {diario.anota(ruta, registros, t.inicio, t.vistos)} días en {ruta.name}")
+        except (diario.NoSeEntiende, OSError) as e:
+            fallas.append(type(e).__name__)
+            print(f"::error::GLP: las cuentas para enero no se guardaron y el archivo queda como estaba: {e}")
+    return anota, fallas
+
+
+def _hay_para_que() -> bool:
+    """La lista se pide para la señal o para las cuentas. Con la señal apagada lo dice, para que nadie tome la corrida por un descuido."""
+    if encendida():
+        return True
+    cuentas = encendida(que="cuentas")
+    print(f"::notice::GLP: señal apagada en config/senal-glp.json; {'se lee solo para guardar las cuentas' if cuentas else 'no se pide nada'}.")
+    return cuentas
+
+
 def leer(a: argparse.Namespace, ahora: datetime, baja: Callable) -> int:
-    if not encendida():
-        print("::notice::GLP: apagada en config/senal-glp.json; no se pide nada.")
+    if not _hay_para_que():
         return 0
     antes = _abre(a.doc)
     espera = None if a.archivo else toca_esperar(antes, ahora, a.forzar)
     if espera:
         print(f"::notice::GLP: hoy no se pide: {espera}.")
         return int(bool(antes["intento"]["motivo"]))  # si la última falló, esto no la arregla
-    doc = corre(antes, ahora, a.archivo, baja)
+    anota, fallas = _anotador(a.doc.with_name(CUENTAS))
+    doc = corre(antes, ahora, a.archivo, baja, anota)
     _guarda(a.doc, doc)
     print(f"GLP: {doc['estado']}, datos hasta {doc['datosHasta']}, {len(doc['provincias'])} provincias, posibles: {[p['ubigeo'] for p in doc['provincias'] if p['posible']]}")
-    return 1 if doc["intento"]["motivo"] else 0
+    return 1 if doc["intento"]["motivo"] or fallas else 0
 
 
 def sitio(a: argparse.Namespace) -> int:

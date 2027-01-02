@@ -74,6 +74,7 @@ NO_SON_LISTA = {
     "lib/lista.js": {"lista.slice(0, tope)": "es ``corta``: devuelve cuántos faltan"},
     "lib/zones.js": {"c.slice(0, digits)": "código UBIGEO"},
     "tablero/publico/alimentos-senales.js": {"son.slice(0, 1)": "sin ninguno en riesgo, el más alto, y lo dice: «el más alto»"},
+    "tablero/publico/alimentos-vias.js": {"van.slice(0, A_LA_VISTA)": "tres a la vista; «Ver las otras N» abre las demás"},
     "tablero/publico/alimentos-ficha.js": {"dia.slice(0, 4)": "el año de una fecha", "l.slice(0, MUEVEN)": "«3 de 7»: la línea dice cuántos hay y la lista de abajo los trae todos"},
     "tablero/publico/alimentos-vistas.js": {
         "doc).slice(0, 1)": "la primera tarjeta es del que más sube; su «i» nombra a los demás críticos",

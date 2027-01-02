@@ -73,7 +73,7 @@ const CAMBIA = { medida: mide, depto: (e, v) => elige(e, v, false), vista: (e, v
 
 function escucha(e) {
   e.caja.addEventListener('click', (ev) => {
-    const boton = ev.target.closest('button[data-vista], path[data-depto]');
+    const boton = ev.target.closest('button[data-vista], :is(path, polygon)[data-depto]');
     if (!boton) return;
     ev.stopPropagation(); // las pantallas con cuenta usan las mismas marcas y no deben moverse
     if (boton.dataset.vista !== undefined) compara(e, boton.dataset.vista, boton.dataset.de);

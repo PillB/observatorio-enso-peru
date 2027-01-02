@@ -62,20 +62,21 @@ async function monta({ sub, resto }, caja, anota, empieza) {
 /** abre(hash) dibuja la subpestaña que pide la dirección y dice si pedía alguna. Repetir la misma dirección no la rehace.
  * ``empieza(sub, caja)`` y ``termina()``: la vista personal de una que declara sus secciones (pantalla-suya.js). */
 export function anfitrion({ raiz, lista, pantallas = SIN_SESION, reloj = globalThis, direccion = globalThis.location, historia = globalThis.history, registra = console.error, empieza = () => null, termina = () => {}, texto = () => DE_BASE_TEXTO }) {
-  let abierta = null, puesto = '';
+  let abierta = null, puesto = '', cargando = Promise.resolve();
 
   /** Para la subpestaña que cambia lo que muestra sin rehacerse: deja ``resto`` en la dirección, y así se guarda o se envía.
    *  Solo escribe si la dirección sigue siendo la que se abrió (E26): entre un cambio de dirección y su «hashchange» la caja
    *  vieja sigue en el documento, y devolvería a la persona a donde ya no está. */
   const anotador = (p, caja) => (resto) => {
     if (!caja.isConnected || direccion.hash !== abierta) return;
-    historia.replaceState(null, '', `#/publico/${p.id}${resto && `/${resto}`}`);
+    historia.replaceState(historia.state ?? null, '', `#/publico/${p.id}${resto && `/${resto}`}`);
     abierta = direccion.hash; // como la dejó el navegador, que codifica tildes y espacios
   };
 
   function cierra() {
     if (abierta) termina();
     abierta = null;
+    cargando = Promise.resolve();
     raiz.replaceChildren();
     return false;
   }
@@ -114,9 +115,10 @@ export function anfitrion({ raiz, lista, pantallas = SIN_SESION, reloj = globalT
     abierta = hash;
     raiz.innerHTML = String(marco(p, lista, pantallas(), texto));
     puesto = String(navega(p, lista, pantallas()));
-    llena(p);
+    cargando = llena(p);
     return true;
   }
 
-  return { abre };
+  /** ``listo()``: una promesa que se cumple cuando lo abierto terminó de dibujarse, o falló. */
+  return { abre, listo: () => cargando };
 }

@@ -75,7 +75,8 @@ probar, qué falta hacer, quién lo pidió o quién lo tiene que aprobar, va aqu
 
 - **Es una señal a prueba, sin confirmar.** Con los registros de septiembre a diciembre de 2026 dio cinco señales en 1821 días de
   provincia: cuatro del desabastecimiento de fines de diciembre y una sin explicación conocida. Son pocos casos.
-- En febrero de 2027 se revisa si acertó, con los registros de enero y la misma regla. Si no pasa, se apaga.
+- En febrero de 2027 se revisa si acertó, con los registros de enero y la misma regla. Si no pasa, se apaga la señal; las cuentas por
+  provincia se siguen guardando, sin mostrarse, para buscar una regla que sirva en enero de 2028.
 - **No ve un desabastecimiento de todo el país.** Compara cada provincia con las demás. Si callan grifos en todo el país, la señal se
   esconde, y no distingue si falló el registro o si falta GLP. Uno nacional que callara a menos de la cuarta parte de los grifos no la
   esconde.
