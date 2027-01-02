@@ -44,3 +44,8 @@ la publicación y salió de la pantalla todo lo que se apoyaba en eso.
 * **T2.** La página dice de dónde vendría la comida con más calor del que le conviene, y no cuánto faltaría. También se van «Próximos meses», lo que mandaron los valles la temporada pasada y desde qué mes 1983 se apartó de 1998: vivían en el mismo bloque y ningún alimento tiene esa firma.
 * **Un documento de antes se acepta, y sus pérdidas no se leen.** La frase nueva de 2023 sale desde la primera ronda que corra con este programa.
 * **T3.** El lunes, el limón no lleva rango al por mayor: saltó de S/ 2,01 a 5,54 el 30 de diciembre. Lleva lo que ya pasó.
+
+## Cómo se probó todo junto
+
+Fuera de GitHub, con todo unido y el documento de esa madrugada: 3 270 pruebas de la página, 2 783 de los programas de la ruta y de sus pronósticos, 58 de las páginas públicas y 52 de «Tormentas», todas bien. A la vista, las seis
+pantallas en una computadora de 1366 puntos y en un teléfono de 390: nada se sale ni queda vacío.
