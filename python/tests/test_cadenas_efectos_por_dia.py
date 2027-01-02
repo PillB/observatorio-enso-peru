@@ -241,12 +241,13 @@ def test_aparte_los_cierres_en_otra_provincia(carpeta):
     e = dia.envios(carpeta, semana_de(date(2022, 6, 6)), semana_de(FIN))
     assert len(dia.mira(e.toneladas, dia.historia(carpeta, e.origenes, "protesta")[dia.en_dias(dia.verdaderas(e))]).dia) == 1
     assert dia._en_otra_provincia(carpeta, e, "protesta", 0.0)["casos"] == 0
-    rutas = (carpeta / "rutas-a-lima.csv").read_text(encoding="utf-8")
-    (carpeta / "otra").mkdir()
+    otra = carpeta / "otra"
+    otra.mkdir()
     for nombre in ("siea-origen.csv.gz", "provias-emergencias.csv.gz"):
-        (carpeta / "otra" / nombre).write_bytes((carpeta / nombre).read_bytes())
-    (carpeta / "otra" / "rutas-a-lima.csv").write_text(rutas + "0401,1,1201,PE-3S\n", encoding="utf-8")
-    assert dia._en_otra_provincia(carpeta / "otra", e, "protesta", 0.1) == {"casos": 1, "dias1a3": pytest.approx(-0.1)}
+        (otra / nombre).write_bytes((carpeta / nombre).read_bytes())
+    (otra / "rutas-a-lima.csv").write_text("origen,ruta,provincia,vias\n0401,1,1201,PE-3S\n1201,1,2001,PE-1N\n", encoding="utf-8")
+    # Ahora la cerrada es la 0401, que manda lo de siempre mientras la 1201, abierta, manda la mitad: le sobra el doble.
+    assert dia._en_otra_provincia(otra, e, "protesta", 0.1) == {"casos": 1, "dias1a3": pytest.approx(1 - 0.1)}
 
 
 def test_la_orden_entera(carpeta, monkeypatch):
