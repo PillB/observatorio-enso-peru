@@ -1,0 +1,103 @@
+# ¿Del clima a la cosecha, se habría visto venir 2023?
+
+Cultivos, 2 de enero de 2027. Lo pidió Métodos (`revision/quiebres-metodos.md`, secciones 2 y 4, en la carpeta del proyecto): esconder 2023 de la cadena y pedirle que lo diga.
+**Esta primera parte se escribió y se subió antes de calcular nada.** Lo que salga va abajo, y lo de arriba no se toca.
+
+**Un solo año no prueba nada.** Si pasa, no se gana una prueba. Si falla, se cae lo que se apoya en eso.
+
+## Por qué 2023 es la pregunta justa
+
+El 30 de marzo de 2023 el ENFEN dijo que El Niño seguiría «por lo menos hasta julio». Duró hasta febrero de 2024. Hoy espera que el de ahora termine en julio o agosto, y la pantalla dibuja tres caminos: lo que se espera (1998), hasta
+noviembre (1983) y todo el año (1983 y, desde setiembre, 2015). Con esa misma regla, el 1 de abril de 2023 la pantalla habría dibujado los mismos tres. Pasó el tercero.
+
+## Qué aprendió de 2023, y cómo se aprende sin él
+
+Nada medido de enero de 2023 en adelante entra en lo que se aprende, tampoco 2024 a 2026. De la temperatura de enero a marzo de 2023 se usa lo que ya se había medido el 1 de abril.
+
+| Pieza | Hoy sale de | En esta prueba |
+|---|---|---|
+| Temperatura de cada valle (aeropuertos y NASA) | 2012 a 2025 | 2012 a 2022 |
+| En qué meses se siembra | Cifras de cierre hasta 2023 | Hasta 2022 |
+| Cuántos meses de la siembra a la cosecha (5, 4, 5 y 4) | El número que mejor junta siembras y cosechas, 2016 a 2025 | La misma regla, con 2016 a 2022 |
+| Cuánto manda cada lugar a Lima | Los últimos cuatro años | 2019 a 2022 |
+| Lo usual de las cosechas y de lo que llega | 2019 a 2022 | Igual |
+| El límite de cada cultivo y cuánto se pierde | Estudios. Los de la papa son de 1990 a 2019. Ninguno usa cosechas del Perú de 2023 | Igual |
+| La raya de lluvia del limón (400 mm) | 2001 a 2026 | 2001 a 2022: la mitad entre el año seco que más llovió y el lluvioso que menos |
+| **A ojo:** que solo la papa diga cuánto pierde | Lo decidí viendo caer a la región Lima en 2023 | Predicen todos los que tienen cifra en un estudio: papa, tomate, zanahoria y choclo |
+| **A ojo:** Islay aparte, y Huaura y Arequipa solo con su valle | El 1 de enero de 2027, viendo caer a Arequipa | Como hoy, y otra vez con los seis lugares del comienzo. Si el resultado cambia, no se da por bueno |
+| **A ojo:** 1983 y 2015 como el camino largo | Por lo que dicen los modelos del mar para 2027 | Como hoy, y otra vez con los tres años de 1981 a 2022 cuyas noches de enero a marzo más se parecieron a las de 2023 |
+
+## Lo que ya vi, y por eso no cuenta a favor
+
+* **Papa, región Lima, setiembre a diciembre de 2023:** 34 % menos por hectárea. Ica, 4 % menos. Arequipa, en setiembre y octubre, 16 % menos.
+* La regla de hoy esperaba 17 % menos en Lima (de 10 a 32), y los cinco valles de Lima mandaron 19 % menos.
+* Diciembre rindió peor que agosto, con noches menos calientes.
+* **Región Lima, agosto a diciembre:** choclo, 9 % menos; camote, 5 % más.
+* **Limón:** en agosto y setiembre de 2023 faltó, entre 22 y 64 %. En Piura el año entero cerró en +2 %.
+* En tomate y cebolla de Lima e Ica, «nada claro».
+
+**No he visto:** lo que los tres caminos habrían dicho el 1 de abril de 2023, qué sale con lo aprendido hasta 2022, lo que mandó cada valle por separado, el rival del año anterior, ni lo de tomate, cebolla y zanahoria mes por mes o región por región.
+
+## Las dos predicciones
+
+* **A, el 1 de abril de 2023:** sin saber qué noches vendrían, con los tres caminos. Es lo que la pantalla hace hoy.
+* **B, con las noches que hubo:** la temperatura de abril a noviembre de 2023, estimada con lo aprendido hasta 2022. Prueba solo el paso de la noche a la cosecha.
+
+**Los dos rivales:** «como un año usual» (el promedio de 2019 a 2022) y «como el año anterior» (2022). **El error** es la distancia, en puntos de lo usual, entre lo que se dijo y lo que se midió. Las cosechas, con cifra de cierre del MIDAGRI.
+Cada lugar pesa las hectáreas que tenía en 2012. Lo que la regla no mira pesa y no pierde. Una región donde la regla mira menos de la mitad no entra.
+
+## Qué es pasar y qué es fallar
+
+### Papa
+
+| | Pregunta | Pasa si | Falla si |
+|---|---|---|---|
+| **P1** | ¿El peor caso era de verdad el peor? Noche medida por el SENAMHI en 2023 contra el tercer camino, en cada lugar y siembra de abril a julio | En 8 de cada 10 casillas o más, la noche no pasó al tercer camino por más de 0,9 °C | En más de 2 de cada 10 lo pasó |
+| **P2** | ¿La noche dice lo que rinde la hectárea? B, región Lima, Ica y Arequipa, setiembre a diciembre juntos | El error medio es menor que el de los dos rivales | Alguno de los dos empata o gana |
+| **P3** | ¿Y lo que manda cada valle? B, siete valles por separado, kilos de setiembre a diciembre | Igual que P2 | Igual que P2 |
+| **P4** | ¿Acierta qué mes cae más? B, región Lima, de agosto a diciembre | El orden de los cinco meses coincide 0,5 o más (Spearman) | Menos de 0,5. Por lo que ya vi, creo que falla |
+| **P5** | ¿La frase de los kilos? A, de cada 100 kg de papa que entran a Lima de setiembre a diciembre, cuántos dejaron de mandar los siete valles | Lo medido cae dentro de lo que decía el tercer camino | Cae fuera |
+
+### Los que tienen cifra en un estudio: tomate, zanahoria y choclo
+
+B, por región, lo que se cosechó de julio a diciembre de 2023.
+
+* **Si la cadena dice 3 % menos o peor en alguna región:** pasa si su error medio es menor que el de los dos rivales. Falla si no.
+* **Si dice menos de 3 % en todas:** es lo mismo que decir «año usual», y no le puede ganar. Pasa si ninguna región rindió más de 10 % por debajo de lo usual y, a la vez, menos que en todos los años de 2017 a 2022. Falla si alguna sí: hubo una caída y la cadena no avisó.
+
+### Los que tienen límite y no cifra: cebolla y camote
+
+B, cada región en cada mes de cosecha, de julio a diciembre de 2023. Una casilla «pasa» si más de la mitad de lo que se mira ahí tuvo más calor que su límite y en un año usual no.
+
+* **Pasa** si las casillas que pasan rindieron, en promedio, 5 puntos menos que las demás, o peor, y menos que lo usual.
+* **Falla** si rindieron igual o mejor que las demás, o igual o mejor que lo usual.
+* En el medio, «no alcanza». Con menos de cuatro casillas de un lado, «no se puede probar».
+
+### Limón
+
+* **La flor y el calor.** B: si las noches de mayo a agosto de 2023 pasaron el límite, lo que se cosechó de setiembre a diciembre en Piura, Lambayeque y Tumbes tendría que ser 10 % menor que lo usual o menos. Falla si fue igual o mayor. En el medio, «no alcanza».
+  Aunque pase, no dice que fue el calor: ese año también llovió.
+* **La lluvia.** Con la raya aprendida hasta 2022 y la lluvia de enero a abril de 2023 (se sabe el 1 de mayo), la cadena dice que en agosto y setiembre falta lo que faltó, en el año del medio, en los otros años lluviosos. Pasa si su error es menor que el de los dos rivales. Falla si no.
+  Lo usual son los tres años secos anteriores. Esa cuenta es de Métodos; aquí solo se le esconde 2023.
+
+### Para no creerle a la suerte
+
+Se ponen las predicciones B de papa para 2023 en cada año de 2017 a 2022, que no tuvieron esas noches. Si ahí también les gana a «como un año usual» en dos de los seis o más, pasar P2 dice poco, y se escribe.
+
+**La cadena entera se cae si falla P2.** Todo lo que dice cuánto se pierde pasa por ahí. Por lo que ya vi, P2 debería ganarle a «como un año usual», y por eso ganarle no dice nada nuevo. Contra el año anterior no sé qué sale.
+
+## Qué frases se apoyan hoy en esta cadena, y qué se quita si falla
+
+| Si falla | Se quita de la pantalla | Queda |
+|---|---|---|
+| **P2** | «Solo por el calor, de cada 100 kg de papa que entran a Lima de setiembre a diciembre, los valles de la costa dejarían de mandar menos de 1. Si durara todo 2027, de 2 a 8». «Si se repitiera el calor de julio a diciembre de 2026… de 2 a 13». En la tabla, «que rendirían de 9 a 29 % menos» y todas las de su columna. La franja «rendiría de menos, según estudios». En «En la chacra»: «la hectárea rendiría de 19 a 61 % menos», la columna «La hectárea rinde, según estudios», los casos como 1998 y 1983, y «Que cada hectárea rinda menos por el calor de las noches no alcanza para explicar diciembre: quita de 14 a 47 %» | De dónde vendría la papa con más calor del que le conviene, sin decir cuánto se pierde |
+| **P1** | El nombre «El peor caso», y cualquier frase que lo use como techo. En su lugar, «Si durara todo 2027», con una línea: en 2023 las noches pasaron lo que ese camino decía | Los tres caminos, como ejemplos |
+| **P3 o P5** | Las dos frases de los kilos a Lima | Lo que pierde la hectárea |
+| **P4** | La pérdida mes por mes: la columna de la tabla y los casos por siembra | Una sola cifra de toda la temporada |
+| **Tomate o zanahoria** | Su fila en «El Niño en 2027» y su calor en «Todo el camino». La zanahoria hoy no tiene fila | La tabla de límites con su estudio |
+| **Cebolla** | Lo mismo | Lo mismo |
+| **Limón, flor** | Su fila: «casi todo vendría de donde haría más calor del que le conviene» | La lluvia, y lo que se cosechó en 1998 y en 1983 |
+| **Limón, lluvia** | «Cuando de enero a abril llueven 400 mm o más en Sullana, la cosecha de limón de agosto y setiembre suele ser menor» pasa de «suele» a contar los años, sin esperar nada para 2027. Lo decide Métodos | Los años, uno por uno |
+| **Choclo o camote** | Nada: no están en «El Niño en 2027» | Su línea en la tabla de límites, con lo que pasó en 2023 |
+
+**No se apoyan en ella:** lo que se cosechó en 1983 y en 1998, los precios de 1998, los meses con el mar cálido, la tabla del ENFEN, y lo que se sembró con menos lluvia. Esta última la midió Efectos con campañas que incluyen 2022-23 y 2023-24: también le toca esconder 2023, y no es esta prueba.

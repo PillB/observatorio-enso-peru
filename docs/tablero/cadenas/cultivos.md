@@ -346,6 +346,8 @@ Hectáreas que las oficinas agrarias informaron en todo el país, cada campaña 
 7. **De enero a marzo, 1983 y 1998 se leen como el peor caso y son menos.** `Fixed:` ese calor va en blanco, y hasta el 31 de marzo el calendario lleva la frase «Hasta marzo, el mar estaría más caliente que en 1983 y en 1998»: sin ella no entra. `Gap:` la lluvia de esos meses sí es la de esos años, y la pantalla tiene que decirlo.
 8. **La cuenta sirve hoy y la página la rechaza en julio.** `Fixed:` se simularon las rondas de 2027, semana por semana, con un año inventado y semanas sin leer: la página aceptó todas, los tres caminos se juntan a medida que se mide, y el 1 de enero de 2028 se calla. La primera vez un valle salía un mes entero por una sola semana sin leer.
 
+**¿Se habría visto venir 2023 con 2023 escondido?** La pregunta, con qué es pasar y qué es fallar en cada cultivo, está en [cultivos-2023.md](cultivos-2023.md).
+
 ## La cosecha de cada mes
 
 `cultivos_cosecha.py` mira en cada ronda si salió una edición nueva de «El Agro en Cifras» y suma ese mes de Lima, Ica y Arequipa a `midagri-papa.csv.gz`. `cultivos_rinde.py` escribe con eso la última parte de «En el Perú», y juzga
