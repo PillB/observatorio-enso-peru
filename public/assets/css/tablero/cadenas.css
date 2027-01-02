@@ -897,8 +897,6 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .dur-cinta .dur-c-fuerte { font-weight: 700; }
 [data-subpestana=cadenas] .dur-hay { fill: var(--cas-hay); }
 [data-subpestana=cadenas] .dur-quita { fill: var(--dur-tinta); }
-[data-subpestana=cadenas] .dur-quiza { fill: var(--cha-menos); fill-opacity: 0.3; }
-[data-subpestana=cadenas] .dur-menos { fill: var(--cha-menos); }
 [data-subpestana=cadenas] .dur-manga { fill: none; stroke: var(--fg-2); stroke-width: 1; stroke-opacity: 0.7; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .dur-prende { fill: var(--cha-calor); stroke: var(--cha-calor); stroke-width: 2; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .dur-quien { margin: 0; font-size: 0.95rem; font-weight: 600; line-height: 1.25; }
@@ -910,7 +908,6 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .cad-clave .dur-c-hay { background: var(--cas-hay); }
 [data-subpestana=cadenas] .cad-clave .dur-c-prende { background: color-mix(in srgb, var(--cha-calor) 50%, var(--bg-elev)); box-shadow: inset 0 0 0 2px var(--cha-calor); }
 [data-subpestana=cadenas] .cad-clave .dur-c-manga { background: none; box-shadow: inset 0 0 0 1px var(--fg-2); }
-[data-subpestana=cadenas] .cad-clave .dur-c-menos { background: var(--cha-menos); }
 [data-subpestana=cadenas] .cad-clave .dur-c-dura { background: var(--dur-tinta); box-shadow: inset 0 0 0 1px var(--cad-vidrio); }
 [data-subpestana=cadenas] .dur-ahora { stroke: var(--fg); stroke-width: 2; vector-effect: non-scaling-stroke; }
 [data-subpestana=cadenas] .dur-pasa { fill: var(--cha-calor); }
@@ -928,7 +925,6 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .dur-otro { fill: var(--cad-vidrio); fill-opacity: 0.55; } [data-subpestana=cadenas] .dur-seria { fill: var(--dur-calida); } [data-subpestana=cadenas] .dur-ya { fill: var(--cha-calor); }
 [data-subpestana=cadenas] .dur-segun { fill: var(--cad-vidrio); fill-opacity: 0.22; }
 [data-subpestana=cadenas] .dur-rayita { fill: var(--cad-vidrio); fill-opacity: 0.45; } [data-subpestana=cadenas] .dur-entre-rayas { stroke: var(--bg-elev); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
-[data-subpestana=cadenas] .dur-papel { fill: var(--bg-elev); }
 [data-subpestana=cadenas] .dur-nada { fill: var(--fg-2); }
 [data-subpestana=cadenas] .cad-clave .dur-c-pasa { background: var(--cha-calor); }
 [data-subpestana=cadenas] .dur-ahora { fill: var(--fg); }
@@ -987,13 +983,11 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas][data-ancha] .dur-entonces { grid-column: 3; }
 [data-subpestana=cadenas] .dur-cuales { flex-wrap: wrap; gap: 1px; margin: 0.8rem 0 0.4rem; background: var(--line); } [data-subpestana=cadenas] .dur-cuales button { flex: 1 0 auto; border: 0; }
 [data-subpestana=cadenas] .dur-sin-meses { padding-block: 0.35rem; } [data-subpestana=cadenas] .dur-sin-meses > * { margin: 0; align-self: center; } [data-subpestana=cadenas] .dur-sin-meses > .dur-quien { padding-left: calc(0.4rem + 4px); } [data-subpestana=cadenas] .dur-aceituna h3 { scroll-margin-top: 1rem; }
-[data-subpestana=cadenas] .dur-llueve { padding-top: 0.4rem; border-top: 1px solid var(--cad-vidrio); } [data-subpestana=cadenas] .dur-llueve h3 { margin: 0.2rem 0; font-size: 0.95rem; } [data-subpestana=cadenas] .dur-llueve h3 small { color: var(--fg-2); font-weight: 400; }
 [data-subpestana=cadenas] .dur-dicho { margin: 0; font-size: 0.85rem; }
 [data-subpestana=cadenas] .dur-entonces { margin: 0 0 0.25rem; color: var(--fg-2); font-size: 0.8rem; }
 [data-subpestana=cadenas] .dur-suyo h3 { margin: 0; font-size: 1rem; }
-[data-subpestana=cadenas] .dur-suyo p { font-size: 0.78rem; font-weight: 400; color: var(--fg-2); }
 [data-subpestana=cadenas] .dur-que-es { padding: 0.2rem 0; font-size: 0.82rem; }
-[data-subpestana=cadenas] .dur-de-100 span { margin-right: 0.9rem; }
+[data-subpestana=cadenas] .dur-de-100 span { display: inline-block; margin-right: 0.9rem; } [data-subpestana=cadenas] .dur-titulo { margin: 0 0 0.3rem; font-size: 1rem; }
 [data-subpestana=cadenas] button.dur-quien { padding: 0.15rem 0.4rem; border: 0; border-left: 4px solid transparent; border-radius: 4px; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
 [data-subpestana=cadenas] button.dur-quien:hover { background: var(--bg-sunk); }
 [data-subpestana=cadenas] button.dur-quien[aria-pressed=true] { border-left-color: var(--brand); background: var(--bg-sunk); }

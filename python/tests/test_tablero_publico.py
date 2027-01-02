@@ -597,20 +597,20 @@ LETREROS = """() => {
 
 
 @pytest.mark.browser
-def test_el_nino_en_2027_se_abre_con_lo_que_se_espera_y_el_peor_caso_no_lo_quita(abre):
+def test_el_nino_en_2027_se_abre_con_lo_que_se_espera_y_otro_camino_no_lo_quita(abre):
     assert revisa(abre, "cadenas/nino", ids=None, rama=rama_con_nino) == []
     page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_nino)
     page.get_by_role("button", name="El Niño en 2027", exact=True).click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/nino"
-    espera, peor = (page.get_by_role("button", name=re.compile(x)) for x in ("^Lo que se espera", "^El peor caso: todo 2027"))
-    assert [x.get_attribute("aria-pressed") for x in (espera, peor)] == ["true", "false"]
-    peor.click()
+    espera, todo = (page.get_by_role("button", name=re.compile(x)) for x in ("^Lo que se espera", "^Todo 2027"))
+    assert [x.get_attribute("aria-pressed") for x in (espera, todo)] == ["true", "false"]
+    todo.click()
     page.locator(".dur-con", has_text="si durara todo 2027").first.wait_for()
     assert page.locator(".cad-respuesta").inner_text().startswith("Se espera que El Niño termine entre julio y agosto")
-    page.get_by_role("button", name="Limón", exact=True).click()
-    assert page.locator(".dur-suyo h3").inner_text() == "Limón" and peor.get_attribute("aria-pressed") == "true"
+    page.get_by_role("button", name="Cebolla", exact=True).click()
+    assert [page.locator(x).inner_text() for x in (".dur-suyo h3", ".cad-segunda strong")] + [todo.get_attribute("aria-pressed")] == ["Cebolla", "Cebolla.", "true"]
     page.get_by_role("button", name="De dónde llega").click()
-    assert page.evaluate("location.hash") == "#/publico/cadenas/limon"
+    assert page.evaluate("location.hash") == "#/publico/cadenas/cebolla"
 
 
 def rama_con_aceituna(route):
@@ -640,7 +640,7 @@ def test_en_un_telefono_la_aceituna_sale_debajo_de_su_boton_y_al_irse_de_la_vist
     page.keyboard.press("Enter")
     page.locator(".dur-cuales + .dur-aceituna").wait_for()
     assert [boton.get_attribute("aria-pressed"), boton.evaluate("(x) => x === document.activeElement"), page.locator(".dur-alimentos").count()] == ["true", True, 0]
-    page.get_by_role("button", name=re.compile("^El peor caso")).click()
+    page.get_by_role("button", name=re.compile("^Todo 2027")).click()
     assert page.locator(".dur-cuales + .dur-aceituna").count() == 1
     page.get_by_role("button", name="De dónde llega", exact=True).click()
     page.get_by_role("button", name="El Niño en 2027", exact=True).click()
@@ -652,13 +652,14 @@ def test_en_un_telefono_la_aceituna_sale_debajo_de_su_boton_y_al_irse_de_la_vist
 def test_en_un_telefono_los_alimentos_van_antes_del_dibujo_y_cada_uno_lleva_al_suyo(abre):
     """Quien leía «de papa» antes que los otros nombres cerraba la página."""
     page, _, _ = abre("#/publico/cadenas/nino", ids=None, rama=rama_con_nino, ancho=390, alto=844)
-    limon = page.locator(".dur-cuales").get_by_role("button", name="Limón", exact=True)
-    limon.wait_for()
+    boton = {x: page.locator(".dur-cuales").get_by_role("button", name=x, exact=True) for x in ("Cebolla", "Limón")}
+    boton["Cebolla"].wait_for()
     assert page.evaluate("document.querySelector('.dur-cuales').getBoundingClientRect().bottom <= document.querySelector('.dur-maquina').getBoundingClientRect().top")
-    limon.focus()
-    page.keyboard.press("Enter")
-    assert page.evaluate("() => { const { bottom } = document.querySelector('.dur-cuales').getBoundingClientRect(), x = document.querySelector('.dur-cuales + .cad-segunda'); return x.innerText.startsWith('Limón.') && x.getBoundingClientRect().top - bottom < 16; }")
-    assert [page.locator(".dur-suyo h3").inner_text(), limon.get_attribute("aria-pressed"), limon.evaluate("(x) => x === document.activeElement")] == ["Limón", "true", True]
+    for nombre, dibujos in (("Cebolla", 1), ("Limón", 0)):  # el limón no tiene siembras en la cuenta: dice lo suyo, y no queda el dibujo de otro
+        boton[nombre].focus()
+        page.keyboard.press("Enter")
+        assert page.evaluate("(n) => { const { bottom } = document.querySelector('.dur-cuales').getBoundingClientRect(), x = document.querySelector('.dur-cuales + .cad-segunda'); return x.innerText.startsWith(`${n}.`) && x.getBoundingClientRect().top - bottom < 16; }", nombre)
+        assert [page.locator(".dur-suyo h3", has_text=nombre).count(), page.locator(".dur-alimentos").count(), boton[nombre].get_attribute("aria-pressed"), boton[nombre].evaluate("(x) => x === document.activeElement")] == [dibujos, dibujos, "true", True]
 
 
 @pytest.mark.browser

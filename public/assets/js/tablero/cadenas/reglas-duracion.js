@@ -16,7 +16,7 @@ const seguidos = (l) => l?.length > 0 && l.every((m, i) => esMes(m.mes) && (i ==
 const nombra = (cita, mes) => new RegExp(`${MES[Number(mes.slice(5)) - 1]}(?!\\p{L})`, 'iu').test(cita);
 const acaba = ({ termina: t, comunicado: { cita } }) => t === null || (t?.length === 2 && t.every(esMes) && ordenados(t.map(cuenta)) && t.every((m) => nombra(cita, m)) && cita.includes(t[1].slice(0, 4)));
 const delComunicado = (x, hoy) => /^\d{1,2}-20\d\d$/.test(x.comunicado?.numero) && esFecha(x.comunicado.fecha) && x.comunicado.fecha <= hoy && (x.proximo === null || (esFecha(x.proximo) && x.proximo > x.comunicado.fecha));
-/** Los dos El Niño más fuertes acaban en su último mes cálido. El tercer camino es el peor caso: no acaba, y dice de qué años se arma. */
+/** Los dos El Niño más fuertes acaban en su último mes cálido. El tercer camino no acaba, y dice de qué años se arma. */
 const CALIDO = 0.5, esCalido = (v) => num(v) && v > CALIDO, doce = (l) => l?.length === 12;
 const comoFue = ({ termina: t, mar }) => esMes(t) && doce(mar) && mar.every(num) && mar.findLastIndex(esCalido) + 1 === Number(t.slice(5));
 /** Sigue a 1983 hasta que cambia de año: si no, sus meses no son de ninguno de los dos. */

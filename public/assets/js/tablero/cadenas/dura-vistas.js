@@ -73,8 +73,6 @@ export function calor(m, de, c, va, mide) {
   const mucho = Math.max(...m.caminos.flatMap(de));
   return tira(m, de(c), (i) => entreDos(va, (x) => de(x)[i] ?? 0) / mucho, enEsteAno(m, va), { ...mide, clase: 'dur-tibia', bajo: 'dur-fresca', cifra: mide.ancha ? conMas : (v) => conMas(v).replace('+', '') });
 }
-/** De cada 100 kg, cuántos vendrían de donde llueve fuerte. Son partes de cien: la casilla se enciende con su cifra. ``de``: los doce meses de un camino, o los de un año usual para todos. */
-export const agua = (m, de, c, va, mide) => tira(m, de(c), (i) => entreDos(va, (x) => de(x)[i] ?? 0) / 100, enEsteAno(m, va), { ...mide, clase: 'dur-fresca', bajo: 'dur-fresca', cifra: String });
 /** Lo que costó de más en un año que ya pasó. De 5 en 5: lo usual son dos años. Del doble para arriba, la casilla va encendida del todo: la misma vara para todos los alimentos. */
 export const loCaro = (m, l, mide) => tira(m, l, (i) => l[i] / 100, sola, { ...mide, clase: 'dur-caro', bajo: 'dur-barato', cifra: (v) => conSigno(v, mide.ancha) });
 const deA5 = (v) => Math.round(Math.abs(v) / 5) * 5, conSigno = (v, ancha) => (deA5(v) ? `${v < 0 ? '−' : ancha ? '+' : ''}${deA5(v)}` : '0');
@@ -85,19 +83,17 @@ const deA5 = (v) => Math.round(Math.abs(v) / 5) * 5, conSigno = (v, ancha) => (d
 const LLENO = 0.86 * MES, TRAMOS = 18;
 /** Casi derecho: con las puntas más verticales, un tubo de cinco meses se vuelve un hilo a la mitad. */
 const CURVA = 0.3, anda = (t) => mezcla(t, t * t * (3 - 2 * t), CURVA);
-const pierde = (x, que) => (Number.isFinite(x?.[que]) ? Math.min(1, Math.abs(x.alMenos && que === 'mas' ? 100 : x[que]) / 100) : 0);
 /** Un tubo que baja de su mes de siembra, arriba, al de su cosecha, abajo. ``desde`` y ``hasta``: qué parte de su ancho, de 0 a 1, contada desde la derecha; cada una cambia con lo que lleva andado. */
 function baja([x0, x1], ancho, alto, desde, hasta) {
   const lado = (parte) => Array.from({ length: TRAMOS + 1 }, (_, k) => { const t = k / TRAMOS, x = mezcla(x0, x1, anda(t)); return `${n1(x + ancho * (0.5 - parte(x)))} ${n1(t * alto)}`; });
   return `M${lado(hasta).join('L')}L${lado(desde).reverse().join('L')}Z`;
 }
-/** Después de sus días de calor, lo anaranjado es lo que viene de donde hizo más del que le conviene, y lo morado, lo que rinde de menos. */
+/** Después de sus días de calor, lo anaranjado es lo que viene de donde hizo más del que le conviene. */
 function tuboDe(m, f, s, va, { alto, mayor }) {
   const de = [s.siembra, s.cosecha].map((ym) => (enElEje(m, ym) + 0.5) * MES), ancho = Math.max(4, (LLENO * s.parte) / mayor), a = Math.max(de[0], enElEje(m, s.riesgo[0]) * MES), b = Math.max(a + 1, Math.min(de[1], (enElEje(m, s.riesgo[1]) + 1) * MES));
   const lleva = (x) => Math.max(0, Math.min(1, (x - a) / (b - a))), nada = () => 0, hasta = (v) => (x) => v * lleva(x), parte = (v) => entreDos(va, (c) => v(suParte(f, s, c)));
-  const rinde = (que) => (x) => suPasa(s, x) * pierde(x, que); // lo que rinde de menos es parte de lo que pasa calor, no de todo el tubo
   const trozo = (clase, v) => (v > 0.004 ? html`<path class="${clase}" d="${baja(de, ancho, alto, nada, hasta(v))}"/>` : '');
-  return html`<path class="${suParte(f, s, va.a) ? 'dur-hay' : 'dur-segun'}" d="${baja(de, ancho, alto, nada, () => 1)}"/>${trozo('dur-pasa', parte((x) => suPasa(s, x)))}${trozo('dur-papel', parte(rinde('mas')))}${trozo('dur-quiza', parte(rinde('mas')))}${trozo('dur-menos', parte(rinde('menos')))}`;
+  return html`<path class="${suParte(f, s, va.a) ? 'dur-hay' : 'dur-segun'}" d="${baja(de, ancho, alto, nada, () => 1)}"/>${trozo('dur-pasa', parte((x) => suPasa(s, x)))}`;
 }
 export function tubos(m, f, va, { tubos: alto }) {
   const mayor = Math.max(...f.siembras.map((s) => s.parte));

@@ -5,6 +5,7 @@ import { lista } from '../publico/alimentos-modelo.js';
 import { enlace } from '../piezas.js';
 import { entera } from './arrastre-dice.js';
 import { deMesAMes } from './casos-dice.js';
+import { entonces } from './dura-dice.js';
 import { loQueCosto, seguidos, suCosecha } from './dura-modelo.js';
 import { loCaro, mesesDeAntes } from './dura-vistas.js';
 import { conArticulo } from './origen-nombres.js';
@@ -60,6 +61,8 @@ const suCosechaDe = ({ cuando, valor, mar }) => html`<tr><th scope="row">${cuand
 export const laAceituna = ({ frase, fuentes, casos }) => html`<div class="dur-dos dur-aceituna"><div><h3 tabindex="-1">La aceituna, después de un invierno con el mar muy cálido</h3><p class="dur-frase" data-desde="2">${entera(frase)}</p>
     <p class="tb-nota" data-desde="1">${fuentes.map((q, i) => html`${i ? '; ' : ''}${enlace(q.url, q.quien)}`)}.</p></div>
     <table class="ace-tabla"><thead><tr><th scope="col">Cosecha de</th><th scope="col">Mar en invierno, grados más que lo usual</th><th scope="col">De cada 100 toneladas usuales</th></tr></thead><tbody>${casos.map(suCosechaDe)}</tbody></table></div>`;
+/** El que no tiene siembras en la cuenta dice solo cuánto se cosechó otros años: sin él, quien lo cultiva creería que la lista no es para él. */
+export const sinSusMeses = (f) => html`<li class="dur-alimento dur-sin-meses"><span class="dur-quien">${f.nombre}</span><p class="dur-entonces" data-desde="1">${entonces(f)}</p></li>`;
 /** Su renglón en la lista de las cosechas, sin meses y sin casillas: una vacía se leería como un pronóstico. Lleva su razón: sola, se juntaba con «el calor de 1998» del dibujo; y dice cómo fue el último invierno, que si no cada uno lo ponía de su cuenta. Quien compra aceitunas cerraba la página ahí: «una lista que termina sin lo mío me dice que no es para mí». */
 export const suRenglon = ({ aceituna: x }) => (x ? html`<li class="dur-alimento dur-sin-meses"><span class="dur-quien">Aceituna</span><div class="dur-entonces"><span data-desde="2">Al año siguiente de un invierno con el mar muy cálido, el país cosechó menos de la mitad de lo usual: ${lista(x.casos.map((c) => `${c.cuando}`))}. El invierno de ${x.ahora.invierno} fue tan cálido como el mayor de esos.</span> <button type="button" class="cad-ver" data-baja="aceituna">Ver esas cosechas</button></div></li>` : '');
 /** En un teléfono el cuadro de la aceituna sale debajo de su botón (dura.js), y aquí no se repite. */
