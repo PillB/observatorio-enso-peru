@@ -349,7 +349,7 @@ def _git(donde: Path, *orden: str) -> str:
 
 @pytest.fixture
 def repositorio(servidor, tmp_path, monkeypatch):
-    """Un repositorio de verdad en el disco, con otro programa en ``main``; el de la instalación dice «viejo»."""
+    """Un repositorio de verdad en el disco, con otro programa en ``main``, que ``pone`` aprueba si no se le dice que no; el de la instalación dice «viejo»."""
     repo = tmp_path / "repo"
     (repo / "python/tools").mkdir(parents=True)
     (repo / "public").mkdir()
@@ -358,32 +358,66 @@ def repositorio(servidor, tmp_path, monkeypatch):
         shutil.copy(RAIZ / "python" / n, repo / "python")
     _git(tmp_path, "init", "-q", "-b", "main", str(repo))
     _git(repo, "config", "uploadpack.allowFilter", "true")
+    _git(repo, "config", "uploadpack.allowAnySHA1InWant", "true")  # como GitHub
 
-    def pone(cuerpo: str, **otros: str) -> str:
+    def pone(cuerpo: str, aprueba: bool = True, **otros: str) -> str:
         (repo / "python/tools/tablero_nube.py").write_text(cuerpo)
         for n, x in otros.items():
             (repo / "python" / f"{n}.txt").write_text(x)
         _git(repo, "add", "-A")
         _git(repo, "commit", "-qm", "x")
-        return _git(repo, "log", "-1", "--format=%h")
+        commit = _git(repo, "rev-parse", "HEAD")
+        if aprueba:
+            monkeypatch.setenv(nube.APROBADO, commit)
+        return commit
     _hijo(tmp_path, monkeypatch, DICE % "viejo")
     monkeypatch.setattr(nube, "REPO", f"file://{repo}")
     monkeypatch.setenv(nube.SECRETO, CLAVE)
+    monkeypatch.setenv(nube.INSTALADO, "0" * 40)
     return pone
 
 
-def test_cada_vuelta_corre_el_codigo_de_main_y_dice_cual(repositorio, servidor):
-    """El contenedor es una foto: un lector corregido no llegaba al sitio hasta que alguien volviera a instalar."""
+def test_lo_que_entra_a_main_no_corre_hasta_que_se_aprueba(repositorio, servidor, monkeypatch):
+    """Quien cambia ``main`` no cambia lo que corre en Google, ni recibe la clave."""
+    repositorio(DICE % "malo", aprueba=False)
+    for aprobado in (None, "", "0" * 40):
+        if aprobado is not None:
+            monkeypatch.setenv(nube.APROBADO, aprobado)
+        dice = servidor.post("/vuelta").json()
+        assert (dice["quien"], dice["programa"]) == ("viejo", "programa 000000000, el de la instalación"), aprobado
+    bueno = repositorio(DICE % "bueno")
+    repositorio(DICE % "malo", aprueba=False)
+    dice = servidor.post("/vuelta").json()
+    assert (dice["quien"], dice["programa"]) == ("bueno", f"programa {bueno[:9]}, aprobado")
+
+
+@pytest.mark.parametrize("raro", [lambda c: "main", lambda c: "HEAD", lambda c: c[:12], lambda c: c.upper(), lambda c: f"{c}0", lambda c: "--upload-pack=touch x", lambda c: f"{c}\nmain"])
+def test_solo_vale_un_commit_entero(repositorio, servidor, monkeypatch, raro):
+    """Una rama o un número cortado pueden pasar a ser otro código después de aprobarlos."""
+    commit = repositorio(DICE % "nuevo")
+    monkeypatch.setenv(nube.APROBADO, raro(commit))
+    dice = servidor.post("/vuelta").json()
+    assert dice["quien"] == "viejo" and dice["programa"] == f"{nube.VIEJO}: ENSO_APROBADO no es un commit entero, de 40 letras y números"
+
+
+def test_un_commit_que_no_existe_no_corre_otro_en_su_lugar(repositorio, servidor, monkeypatch):
+    repositorio(DICE % "nuevo")
+    monkeypatch.setenv(nube.APROBADO, "a" * 40)
+    dice = servidor.post("/vuelta").json()
+    assert dice["quien"] == "viejo" and dice["programa"].startswith(f"{nube.VIEJO}: ")
+
+
+def test_al_aprobar_otro_la_vuelta_siguiente_lo_corre_y_dice_cual(repositorio, servidor):
     uno = repositorio(DICE % "uno")
-    assert {k: v for k, v in servidor.post("/vuelta").json().items() if k in ("quien", "programa", "clave")} == {"quien": "uno", "programa": f"programa {uno}", "clave": CLAVE}
+    assert {k: v for k, v in servidor.post("/vuelta").json().items() if k in ("quien", "programa", "clave")} == {"quien": "uno", "programa": f"programa {uno[:9]}, aprobado", "clave": CLAVE}
     dos = repositorio(DICE % "dos")
-    assert servidor.post("/vuelta").json()["programa"] == f"programa {dos}" != f"programa {uno}"
+    assert servidor.post("/vuelta").json()["programa"] == f"programa {dos[:9]}, aprobado" and uno != dos
 
 
 @pytest.mark.parametrize("cuerpo, otros, por", [
     ("import no_existe", {}, "no arranca"),
     (DICE % "nuevo", {"requirements": "otra==1\n"}, "pide otras bibliotecas: hay que correr instala.sh")])
-def test_si_el_codigo_de_main_no_sirve_corre_el_de_la_instalacion_y_dice_por_que(repositorio, servidor, cuerpo, otros, por):
+def test_si_el_codigo_aprobado_no_sirve_corre_el_de_la_instalacion_y_dice_por_que(repositorio, servidor, cuerpo, otros, por):
     repositorio(cuerpo, **otros)
     dice = servidor.post("/vuelta")
     assert dice.status_code == 200 and dice.json()["quien"] == "viejo" and dice.json()["programa"].startswith(f"{nube.VIEJO}: ") and por in dice.json()["programa"]
@@ -404,7 +438,7 @@ def test_si_github_no_contesta_o_tarda_corre_el_de_la_instalacion(repositorio, s
     assert time.monotonic() - empezo < 6, "no se espera más de lo que se dice"
 
 
-def test_una_vuelta_que_falla_con_el_codigo_de_main_no_se_repite_con_el_otro(repositorio, servidor):
+def test_una_vuelta_que_falla_con_el_codigo_aprobado_no_se_repite_con_el_otro(repositorio, servidor):
     """Que una fuente falle no es culpa del código: repetir serían dos lecturas a las mismas instituciones."""
     repositorio("import json; print(json.dumps({'fallas': ['no llegó'], 'message': 'no llegó', 'quien': 'nuevo'}))")
     dice = servidor.post("/vuelta")
