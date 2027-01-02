@@ -87,19 +87,19 @@ def _perdida(q, z, t):
     return (torch.maximum(t * d, (t - 1) * d).mean(-1) * hay).sum() / hay.sum()
 
 
-def _entrena(ajusta: list, prueba: list, niveles: Sequence[float], semilla: int):
+def _entrena(ajusta: list, prueba: list, niveles: Sequence[float], semilla: int, hace=None, paso_de: float = 1e-3, vueltas: int = VUELTAS, lote: int = LOTE):
     import copy
 
     import torch
 
     torch.manual_seed(semilla)
     azar, t = torch.Generator().manual_seed(semilla), torch.tensor(niveles, dtype=torch.float32)
-    red = _red(ajusta[0].shape[1], ajusta[1].shape[1], ajusta[2].shape[1], len(niveles))
-    paso = torch.optim.AdamW(red.parameters(), lr=1e-3, weight_decay=1e-2)
+    red = (hace or _red)(ajusta[0].shape[1], ajusta[1].shape[1], ajusta[2].shape[1], len(niveles))
+    paso = torch.optim.AdamW(red.parameters(), lr=paso_de, weight_decay=1e-2)
     mejor, guardada, sin_mejorar = float("inf"), None, 0
-    for _ in range(VUELTAS):
+    for _ in range(vueltas):
         red.train()
-        for k in torch.randperm(len(ajusta[0]), generator=azar).split(LOTE):
+        for k in torch.randperm(len(ajusta[0]), generator=azar).split(lote):
             paso.zero_grad()
             _perdida(red(ajusta[0][k], ajusta[1][k]), ajusta[2][k], t).backward()
             paso.step()
