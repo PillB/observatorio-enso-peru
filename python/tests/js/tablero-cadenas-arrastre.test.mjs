@@ -226,10 +226,16 @@ test('una caja de la economía dice qué son sus puntos mientras quite; si algú
   assert.match(ver(), /<th scope="row">Pesca: lo que le quita a la economía del país, en puntos<\/th>/);
 });
 
+test('lo que una caja pesa en la economía va antes de sus barras, y el resto de su frase debajo, sin cambiar una palabra', () => {
+  const PESA = 'La pesca es menos de 1 de cada 100 soles de lo que produce el país: por eso le quita 0,1 puntos.', SIGUE = 'En 2026 habría producido 36 % menos.';
+  const suyo = (dice) => { const h = ver('pobreza', { x: hace(con('pobreza', { dice })) }), d = h.slice(h.indexOf('class="arr-otras"'), h.indexOf('De dónde le llega')), i = d.indexOf('class="arr-historia"'); assert.ok(i > 0); return [d.slice(d.indexOf('</h3>'), i), d.slice(i)].map((x) => [...x.matchAll(/<p data-desde="2">([^<]*)<\/p>/g)].map(([, t]) => t.replace(/\u00a0/g, ' ')).join('|')); };
+  assert.deepEqual([`${PESA} ${SIGUE}`, PESA, SIGUE, `${SIGUE} ${PESA}`].map(suyo), [[PESA, SIGUE], [PESA, ''], ['', SIGUE], ['', `${SIGUE} ${PESA}`]]);
+});
+
 test('una cifra con condición va con ella o no va en la caja: la repetían como un hecho', () => {
   const dice = (x) => ({ dice: x, unidad: 'empleos', esperado: { ...PIEZA.cajas.find((c) => c.id === 'pobreza').esperado, cuando: '2027', valor: -20000, otroAno: { valor: -81000, cuando: '2026' } }, otrosEsperado: [], antes: undefined, otrosAntes: [] }), x = (t) => hace(con('pobreza', dice(t)));
   const suyas = (t) => [...boton(ver(null, { x: x(t) }), 'pobreza').matchAll(/<i>(20\d\d)<\/i>([\s\S]*?)<\/span>/g)].map(([, ano, v]) => `${ano} ${limpio(v)}`.replace(/\u00a0/g, ' ')), TARDE = 'Si la pesca de 2027 empieza tarde, 20 000 menos; 81 000 en 2026.';
-  assert.deepEqual(['Serían 20 000 menos.', TARDE, 'Si llueve mucho, 20 000 menos.', 'Siembran menos y eso empieza tarde, dicen.', 'Si la cosecha empieza tarde, 20 000 menos.'].map(suyas), [['2026 −81 000', '2027 −20 000'], ['2026 −81 000', '2027 −20 000 si empieza tarde'], ['2026 −81 000'], ['2026 −81 000', '2027 −20 000'], ['2026 −81 000']]); // lo que empieza es la pesca y no otra cosa
+  assert.deepEqual(['Serían 20 000 menos.', TARDE, 'Si llueve mucho, 20 000 menos.', 'Siembran menos y eso empieza tarde, dicen.', 'Si la cosecha empieza tarde, 20 000 menos.'].map(suyas), [['2026 −81 000', '2027 −20 000'], ['2026 −81 000', '2027 −20 000 si pescan tarde'], ['2026 −81 000'], ['2026 −81 000', '2027 −20 000'], ['2026 −81 000']]); // lo que empieza es la pesca y no otra cosa
   const h = ver('pobreza', { x: x(TARDE) }); assert.match(limpio(h.match(/class="arr-historia"[\s\S]*?<\/ul>/)[0]).replace(/\u00a0/g, ' '), /2027−20 000 si la pesca empieza tarde/); assert.match(limpio(h.slice(h.indexOf('<details'))).replace(/\u00a0/g, ' '), /2027: −20 000 si la pesca empieza tarde\./);
   const otra = ver('pobreza', { x: x('Si llueve mucho, 20 000 menos.') }); assert.doesNotMatch(limpio(otra.match(/class="arr-historia"[\s\S]*?<\/ul>/)[0]), /2027/); assert.match(otra.slice(otra.indexOf('<details')), /<td>Si llueve mucho, 20 000 menos\. </); // sin saber decirla en corto, la cifra se queda en su frase
   assert.match(limpio(boton(ver('pobreza', { x: x(TARDE), mide: FONO }), 'pobreza')).replace(/\u00a0/g, ' '), /2027, −20 000 si la pesca empieza tarde/); // y para quien escucha

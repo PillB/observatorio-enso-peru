@@ -40,7 +40,7 @@ export function seEspera(c) {
   return a === b ? conMas({ ...c.esperado, unidad: c.unidad }) : c.esperado.masDe ? `de ${conSigno(a, c.unidad)} a más de ${conSigno(b, c.unidad)}` : entre([a, b], c.unidad);
 }
 /** «Si la primera temporada de pesca empieza tarde, serían…»: tres lectores repitieron la cifra como un hecho. Va con su condición, corta en la caja y con qué es lo que empieza donde cabe. ``null`` si su frase trae una que aquí no está, y entonces la cifra se queda en la frase. */
-const CONDICIONES = [[/^Si [^,]*pesca[^,]* empieza tarde,/u, [' si empieza tarde', ' si la pesca empieza tarde']]];
+const CONDICIONES = [[/^Si [^,]*pesca[^,]* empieza tarde,/u, [' si pescan tarde', ' si la pesca empieza tarde']]];
 export const suCondicion = ({ dice }) => (/^Si /u.test(dice ?? '') ? CONDICIONES.find(([asi]) => asi.test(dice))?.[1] ?? null : ['', '']);
 /** Lo que se espera, en la tabla: la cifra con su año y su condición, o la frase entera si la condición no se sabe decir en corto. */
 export const enLaTabla = (c) => (suCondicion(c) ? `${suAno(c.esperado)}: ${seEspera(c)}${suCondicion(c)[1]}.` : c.dice);
