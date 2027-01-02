@@ -117,14 +117,26 @@ def _enlazado(y: np.ndarray, causas: list[np.ndarray], aprende: np.ndarray) -> n
     return x @ b + x[..., 0] * dobla
 
 
-def _libre(resto: np.ndarray, x: np.ndarray, anio: np.ndarray, aprende: np.ndarray) -> np.ndarray:
-    """Cada alimento mueve a cada otro, encogido hacia nada. Cuánto, lo dicen los años que no son el escondido."""
-    z, r = np.nan_to_num(x), np.nan_to_num(resto)
-    def con(fuerza: float, de: np.ndarray) -> np.ndarray:
-        return z @ np.linalg.solve(z[de].T @ z[de] + fuerza * np.eye(z.shape[1]) * (z[de] ** 2).sum(axis=0).mean() / 100, z[de].T @ r[de])
-    def falla(fuerza: float) -> float:
-        return float(sum(abs(r - con(fuerza, aprende & (anio != a)))[aprende & (anio == a)].sum() for a in np.unique(anio[aprende])))
-    return con(min(ENCOGE, key=falla), aprende)
+def _mueven(z: np.ndarray, r: np.ndarray, fuerza: float, de: np.ndarray) -> np.ndarray:
+    return z @ np.linalg.solve(z[de].T @ z[de] + fuerza * np.eye(z.shape[1]) * (z[de] ** 2).sum(axis=0).mean() / 100, z[de].T @ r[de])
+
+
+def _libre(d: Datos, aprende: np.ndarray) -> np.ndarray:
+    """La propia, más cada alimento moviendo a cada otro, encogido hacia nada. Cuánto, lo dicen los años que no son el escondido.
+
+    Cada año de prueba se queda también fuera de su estación: dentro de ella, lo suyo es el resto de los otros con el signo cambiado, y acertarle no cuesta nada.
+    """
+    def limpio(de: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        y, x = _sin_estacion(d.y, d.fase, de), _sin_estacion(d.x, d.fase, de)
+        propia = _enlazado(y, [x], de)
+        return np.nan_to_num(x), np.nan_to_num(y - propia), propia
+    falla = np.zeros(len(ENCOGE))
+    for a in np.unique(d.anio[aprende]):
+        de = aprende & (d.anio != a)
+        z, r, _ = limpio(de)
+        falla += [float(abs(r - _mueven(z, r, k, de))[d.anio == a].sum()) for k in ENCOGE]
+    z, r, propia = limpio(aprende)
+    return propia + _mueven(z, r, ENCOGE[int(falla.argmin())], aprende)
 
 
 def explica(d: Datos, escondido: int) -> dict[str, np.ndarray]:
@@ -134,7 +146,7 @@ def explica(d: Datos, escondido: int) -> dict[str, np.ndarray]:
     grupo, resto = _demas(d, x, aprende)
     propia = _enlazado(y, [x], aprende)
     return {"estacion": np.zeros(y.shape), "publicada": -PUBLICADA * x, "propia": propia, "grupo": _enlazado(y, [x, grupo], aprende),
-            "sistema": _enlazado(y, [x, grupo, resto], aprende), "libre": propia + _libre(y - propia, x, d.anio, aprende)}
+            "sistema": _enlazado(y, [x, grupo, resto], aprende), "libre": _libre(d, aprende)}
 
 
 def errores(d: Datos) -> dict[str, np.ndarray]:

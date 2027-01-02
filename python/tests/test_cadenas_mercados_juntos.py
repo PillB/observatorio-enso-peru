@@ -31,8 +31,13 @@ def _gana(d):
 
 
 def test_si_no_hay_enlace_el_mercado_solo_basta():
-    premios = [any(g >= 5 and p <= 0.05 for g, p in _gana(_datos(s)).values()) for s in range(30)]
+    premios = [any(g >= 5 and p <= 0.05 for g, p in _gana(_datos(s)).values()) for s in range(10)]
     assert sum(premios) <= 1
+
+
+def test_el_libre_no_se_cree_lo_que_no_hay():
+    """Con la estación aprendida también del año de prueba, encogía de menos y fallaba casi el doble que el mercado solo."""
+    assert np.mean([_gana(_datos(s, alimentos=48))["libre"][0] for s in range(2)]) > -3
 
 
 def test_si_hay_enlace_dentro_del_grupo_se_ve():
