@@ -71,6 +71,9 @@ Abierto una vez, el 2 de enero de 2027, a las 00:58 de Lima, después de subir l
 
 **S4: no se ve, y una subida de menos de 5 % no se vería.** El rango deja lugar a lo que se publicó en Colombia y a lo que dicen nuestros eslabones.
 
+**El 2,6 % puede quedarse corto** (lo vio Métodos al revisar). Se compara con los otros alimentos de la misma semana. Si la gente deja el que falta y compra los otros, esos también
+suben, y esa parte se resta. Con estos datos no se puede separar cuánto es.
+
 **S5: el producto de eslabones no se publica.** Da casi lo mismo que el directo, y eso no prueba nada: con rangos así, casi cualquier par se parece.
 
 * **El 6,0 % sin comparar no es el efecto del cierre.** En esas semanas sube toda la comida fresca, también la que no viene por la vía cerrada. Puede ser el mismo paro en otras vías, el diésel o la época. Usarlo sería contar como efecto lo que les pasó a todos.
