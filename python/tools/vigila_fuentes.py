@@ -32,8 +32,8 @@ from enso.vigilancia import Respuesta, en_tabla, le_toca, nuevo_estado, por_avis
 CONFIG = ROOT / "data/vigilancia/fuentes.json"
 #: Una fuente que de pronto manda más que esto no se termina de bajar.
 MAX_BYTES = 8_000_000
-#: Cuánto espera una corrida, ocupando una máquina, para medir también la hora siguiente. El tablero corre cada hora y media como
-#: mucho: si empieza en la primera media hora, la corrida que viene llega a tiempo para la hora siguiente.
+#: Cuánto espera una corrida, ocupando una máquina, para medir también la hora siguiente. Si empieza en la
+#: primera media hora, esa hora le toca a la corrida que viene: esperar más ocuparía la máquina casi todo el día (T894).
 ESPERA_MAX_S = 31 * 60
 PLAZO_S, PROHIBIDO, SIN_ROBOTS = 60, "su robots.txt lo prohíbe", "su robots.txt no respondió: no se pide"
 
