@@ -4,6 +4,7 @@
 /public/tablero/dengue/
 /public/tablero/estaciones/
 /public/tablero/combustibles/
+/public/tablero/glp/
 
 # Python
 __pycache__/

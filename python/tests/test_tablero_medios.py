@@ -62,16 +62,6 @@ def test_en_la_sala_un_rojo_de_departamento_se_ve_aunque_el_pais_no_lo_este(abre
 
 
 @pytest.mark.browser
-def test_en_la_sala_lo_que_va_en_un_renglon_trae_su_cifra(abre, dia_con_modelos):  # noqa: F811
-    """«Papa» sin nada al lado no dice si subió, si bajó o si no llegó."""
-    page, _ = abre(dia_con_modelos, ancho=1920, alto=1080)
-    _en_sala(page)
-    dichos = [" ".join(x.split()) for x in page.locator(".tb-hoja:not([hidden]) .tb-en-linea button").all_inner_texts()]
-    assert dichos and [d for d in dichos if ": " not in d] == []
-    assert any(d.endswith("Papa: s/d") for d in dichos), dichos
-
-
-@pytest.mark.browser
 def test_en_la_sala_la_luz_de_un_modelo_dice_que_es_de_un_modelo(abre, dia_con_modelos):  # noqa: F811
     """Tiene la forma de un aviso oficial: sin la palabra, un pronóstico pasa por una alerta."""
     page, _ = abre(dia_con_modelos, ruta="#/viene", ancho=1920, alto=1080)

@@ -3,6 +3,7 @@
 El 30 de diciembre de 2026 se corrieron una vez las 8.064 combinaciones de diseño, estilo, plegadas, marcas y periodo en cuatro
 pantallas, y 404 mezclas con lo demás. Aquí queda un recorrido corto: cada diseño con cada estilo, y lo que falló.
 """
+import copy
 import itertools
 from datetime import datetime, timezone
 
@@ -20,7 +21,7 @@ EL_29 = datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc)
 DISENOS = ["temas", "desglose", "certeza", "tira", "columnas", "matriz"]
 ESTILOS = ["actual", "informe", "prensa", "control", "senal", "fichas"]
 PERIODOS = ["temporada", "mes", "semana", "hoy"]
-PERIODO_DICHO = {"temporada": "Desde el 1 nov", "mes": "Último mes", "semana": "Última semana", "hoy": "Hoy"}
+PERIODO_DICHO = {"temporada": "Total", "mes": "Último mes", "semana": "Última semana", "hoy": "Hoy"}
 PLEGADAS = [[], ["afuera"], ["mapa"], ["adentro"], ["afuera", "mapa"], ["afuera", "adentro"], ["mapa", "adentro"]]
 TEMAS = ["enfermedades", "inundacion", "huaicos", "servicios", "sanitario"]
 #: Cambios de sobra para que «Vista personal» no entre junto al titular.
@@ -98,6 +99,23 @@ def test_cada_diseno_con_cada_estilo_se_aplica_entra_y_no_pisa_nada(abre, reques
     _revisa(page, [_vista(diseno=d, estilo=e, marcas=(i + i // 6) % 2 == 0, plegadas=PLEGADAS[i % 7], periodo=PERIODOS[(i + i // 6) % 4], modo="dark" if (i // 2) % 2 else "light") for i, (d, e) in cruce], ancho)
 
 
+ANGOSTAS = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) .tb-kpi-dos')].flatMap((e) => {
+  const caja = (x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect(); }, pisa = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 4 && b.top < a.bottom - 4;
+  const dos = e.querySelector('.tb-dos').getBoundingClientRect(), b = e.querySelector('.tb-num > b'), que = [...e.querySelectorAll('.tb-que, .tb-lejos')].map(caja).filter((r) => r.width > 1.5);
+  return [pisa(caja(b), dos) && `${b.textContent} debajo de sus columnas`, que.some((r) => pisa(r, dos)) && `el nombre de ${b.textContent} debajo de sus columnas`, que.some((r) => r.height > 5 * parseFloat(getComputedStyle(e.querySelector('.tb-que')).fontSize)) && `el nombre de ${b.textContent} en más de tres renglones`].filter(Boolean); })"""
+
+
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho, alto", [(1100, 768), (1366, 600), (1366, 768), (1536, 730), (1920, 1080)])
+def test_en_cinco_tiras_el_numero_el_nombre_y_sus_columnas_no_se_pisan(abre, request, dia_29, ancho, alto, letra):  # noqa: F811
+    """En una tira la tarjeta tiene 122 px: el nombre salía de a una letra por renglón, y el número quedaba debajo de «2 meses»."""
+    page = _abre(abre, dia_29, request, ancho, alto, letra)
+    for diseno in ("temas", "tira"):
+        _revisa(page, [_vista(diseno=diseno, periodo="temporada", modo="light")], ancho)
+        assert page.locator(".tb-hoja:not([hidden]) .tb-kpi-dos").count() >= 8
+        assert page.evaluate(ANGOSTAS) == [], diseno
+
+
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize("ancho, alto", [(1100, 768), (1366, 768), (1920, 1080)])
 def test_con_muchos_cambios_y_dos_plegadas_la_pagina_no_crece(abre, request, dia_29, ancho, alto, letra):  # noqa: F811
@@ -140,8 +158,16 @@ def test_el_texto_de_una_tira_de_pie_sigue_en_otro_renglon(abre, request, dia_29
     assert sobra <= 0, "el texto tampoco se sale de su tira"
 
 
+def _sin_imprevistos(dia: dict) -> dict:
+    """El día sin la cuenta de cortes de agua imprevistos: a «Servicios esenciales» le falta un dato que da color."""
+    dia = copy.deepcopy(dia)
+    cuenta = next(i for i in dia["externo"]["indicadores"] if i["id"] == "agua-imprevistos:PE")
+    cuenta.update(estado="sin_dato", motivo="No respondió", valor=None, serie=None)
+    return dia
+
+
 def test_falta_otro_dato_no_pisa_el_promedio(abre, request, dia_con_modelos):  # noqa: F811
-    page = _abre(abre, dia_con_modelos, request, 1100, 768, "browser_letras_anchas", ahora=None)
+    page = _abre(abre, _sin_imprevistos(dia_con_modelos), request, 1100, 768, "browser_letras_anchas", ahora=None)
     _revisa(page, [_vista(diseno="certeza", estilo="fichas", modo="dark", periodo="temporada", niveles=MUCHOS["niveles"], anchos={"afuera": 34, "mapa": 51, "adentro": 15}, plegadas=["adentro"], orden={"amanecio": ["mapa", "adentro", "afuera"]})], 1100)
     assert page.locator(".tb-parcial >> visible=true").count() > 0, "si no está a la vista, no se probó nada"
 
@@ -213,7 +239,7 @@ def test_lo_que_entra_sin_el_lugar_de_la_barra_se_ve_entero(abre, request, dia_2
 
 def test_un_tema_fuera_de_la_vista_dice_el_rojo_que_su_color_no_cuenta(abre, dia_real):  # noqa: F811
     """El botón decía solo «Ámbar: Servicios esenciales»; que un rojo no cuenta lo decía la tarjeta, que no se ve."""
-    page, _ = abre(dia_real, ancho=1366, alto=768)
+    page, _ = abre(_sin_imprevistos(dia_real), ancho=1366, alto=768)
     page.evaluate(_PON, _vista(anchos={"afuera": 34, "mapa": 46, "adentro": 20}, niveles={"servicios": {"metodo": "promedio", "pesos": {}}}))
     boton = page.locator(".tb-saltos [data-salta='servicios']")
     assert boton.is_visible(), "si el tema está a la vista, no se probó nada"

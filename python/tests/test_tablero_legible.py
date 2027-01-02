@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import re
+import time
 from itertools import combinations, pairwise
 
 import pytest
@@ -305,17 +306,21 @@ def test_lo_que_toca_solo_el_borde_de_la_franja_de_las_letras_no_es_su_fondo(fil
 
 
 @pytest.mark.browser
-def test_lo_que_corre_se_mide_contra_su_propio_fondo(browser, monkeypatch):
-    """La cinta de avisos sigue andando mientras se toma la foto: en un equipo lento, el borde de al lado quedaba donde estaba la hora."""
-    page = browser.new_page()
-    # Va y viene sin salir de la ventana, con una raya a cada lado: así da igual en qué momento se mida.
-    raya = '<i style="width:600px;background:#555"></i>'
-    page.set_content(f"""<div id="tren" style="display:flex;width:max-content;margin-left:-600px">{raya}<span style="color:#555;margin:0 3px">10:00</span>{raya}</div>""")
-    page.evaluate("document.querySelector('#tren').animate([{ transform: 'translateX(20px)' }, { transform: 'translateX(620px)' }], { duration: 3000, iterations: Infinity, direction: 'alternate' })")
-    page.wait_for_timeout(300)  # ya andando, como la cinta: la que se para en su primer cuadro se dibuja unos píxeles corrida
-    foto = page.screenshot
-    monkeypatch.setattr(page, "screenshot", lambda **k: (page.wait_for_timeout(400), foto(**k))[1])
-    assert [f.texto for f in legible.mide(page)] == ["10:00"]
-    assert legible.no_se_leen(page) == []
-    assert page.evaluate("document.getAnimations().map((a) => a.playState)") == ["running"], "después de medir, sigue"
-    page.close()
+def test_la_cinta_no_corre_entre_anotar_las_letras_y_la_foto_y_despues_sigue(abre, dia_con_modelos):  # noqa: F811
+    """Si corre, la raya entre dos avisos cae detrás de la hora del vecino y la medida falla sola de vez en cuando."""
+    page, _ = abre(copy.deepcopy(dia_con_modelos))
+    x = "() => document.querySelector('.tb-cinta-tren').getBoundingClientRect().x"
+
+    def avanza(hasta: float) -> bool:
+        """En la página el reloj es falso; la cinta corre con el de verdad, y una máquina lenta tarda en dar el primer paso."""
+        antes, fin = page.evaluate(x), time.monotonic() + hasta
+        while (anda := page.evaluate(x) != antes) is False and time.monotonic() < fin:
+            time.sleep(0.05)
+        return anda
+
+    assert avanza(5), "si la cinta no corre, no se prueba nada"
+    toma, corrio = page.screenshot, []
+    page.screenshot = lambda **como: (corrio.append(avanza(0.5)), toma(**como))[1]
+    assert legible.mide(page, solo=".tb-cinta"), "se midió algo de la cinta"
+    assert corrio == [False]
+    assert avanza(5), "la medida la deja como estaba"

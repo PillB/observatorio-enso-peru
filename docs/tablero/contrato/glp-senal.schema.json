@@ -1,0 +1,290 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "glp-senal/1",
+ "title": "Señal a prueba de posible desabastecimiento de GLP vehicular, por provincia",
+ "$defs": {
+  "utc": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+   "description": "UTC, segundos, con Z"
+  },
+  "dia": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\d$",
+   "description": "día calendario de Lima"
+  },
+  "provincia": {
+   "type": "string",
+   "pattern": "^\\d{4}$",
+   "description": "UBIGEO del INEI"
+  }
+ },
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "nota",
+  "estado",
+  "motivo",
+  "origen",
+  "leidoEn",
+  "datosHasta",
+  "desde",
+  "intento",
+  "marca",
+  "pais",
+  "provincias",
+  "dias"
+ ],
+ "properties": {
+  "schema": {
+   "const": "glp-senal/1"
+  },
+  "nota": {
+   "type": "string",
+   "minLength": 80,
+   "description": "Qué es y qué no ve. Va siempre: el archivo se puede leer fuera de la página"
+  },
+  "estado": {
+   "enum": [
+    "bien",
+    "sin_historia",
+    "oculto",
+    "apagado"
+   ],
+   "description": "«sin_historia»: todavía no hay 28 días con qué comparar. «oculto»: se leyó y no se cree. «apagado»: config/senal-glp.json"
+  },
+  "motivo": {
+   "enum": [
+    null,
+    "formato",
+    "cortado",
+    "atras",
+    "pocos",
+    "pais"
+   ],
+   "description": "Por qué está oculto"
+  },
+  "origen": {
+   "enum": [
+    null,
+    "semilla",
+    "osinergmin"
+   ],
+   "description": "«semilla»: las cuentas de 2026 que vienen con el programa"
+  },
+  "leidoEn": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/utc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Cuándo se leyó la lista de donde salen estas cuentas"
+  },
+  "datosHasta": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/dia"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "El último día completo de la lista"
+  },
+  "desde": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/dia"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Sin historia: el primer día que se podrá juzgar"
+  },
+  "intento": {
+   "anyOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "en",
+      "como",
+      "motivo"
+     ],
+     "properties": {
+      "en": {
+       "$ref": "#/$defs/utc"
+      },
+      "como": {
+       "enum": [
+        "igual",
+        "entero",
+        "final",
+        "nada"
+       ]
+      },
+      "motivo": {
+       "enum": [
+        null,
+        "negado",
+        "mudado",
+        "red",
+        "formato",
+        "cortado",
+        "atras",
+        "pocos",
+        "pais"
+       ]
+      }
+     }
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "El último pedido, haya servido o no"
+  },
+  "marca": {
+   "anyOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "archivo",
+      "etag",
+      "modificado"
+     ],
+     "properties": {
+      "archivo": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "etag": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "modificado": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     }
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Para no bajar otra vez lo que no cambió"
+  },
+  "pais": {
+   "anyOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "habituales",
+      "sin2"
+     ],
+     "properties": {
+      "habituales": {
+       "type": "integer",
+       "minimum": 600
+      },
+      "sin2": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "provincias": {
+   "type": "array",
+   "description": "Solo las que tienen 12 grifos habituales o más: las demás no se juzgan",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "ubigeo",
+     "habituales",
+     "sin2",
+     "puntos",
+     "posible"
+    ],
+    "properties": {
+     "ubigeo": {
+      "$ref": "#/$defs/provincia"
+     },
+     "habituales": {
+      "type": "integer",
+      "minimum": 12,
+      "description": "Grifos que registraron un precio en 20 o más de los 28 días anteriores"
+     },
+     "sin2": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "De esos, los que no registraron ni ese día ni el anterior"
+     },
+     "puntos": {
+      "type": "integer",
+      "minimum": -100,
+      "maximum": 100,
+      "description": "La parte callada menos la del resto del país"
+     },
+     "posible": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "dias": {
+   "type": "array",
+   "maxItems": 14,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "dia",
+     "juzgadas",
+     "posibles"
+    ],
+    "properties": {
+     "dia": {
+      "$ref": "#/$defs/dia"
+     },
+     "juzgadas": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null: ese día no se pudo juzgar"
+     },
+     "posibles": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/provincia"
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -35,6 +35,7 @@ import { INDICE, TODAS, visor } from './planos.js';
 import { detalleRuta, susCortes, tablaCierres, tablaRutas } from './desvios-vista.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
+import { explicaPrueba } from './en-prueba.js';
 import { explicador } from './explica.js';
 import { cauces } from './cauces.js';
 import { fueraDeVista } from './fuera-de-vista.js';
@@ -66,6 +67,7 @@ import { DE_BASE_TEXTO } from './texto-nivel.js';
 import { cincoTemas, contexto, TEMAS } from './temas.js';
 import { detalleLugar, detalleSemaforo, detalleTema, explicaCapaDe, explicaNumero, explicaSemaforo, explicaTema, listaDe, tablaLugares } from './temas-vista.js';
 import { detalleTipos } from './a-hoy.js';
+import { detalleColumnas } from './dos-columnas.js';
 import { detalleUmbrales } from './umbrales-vista.js';
 import { detalleVariacion } from './variacion-vista.js';
 import { volver } from './volver.js';
@@ -371,7 +373,7 @@ const contraLoOficial = () => ({ deAfuera: vista.filas.flatMap((f) => [...f.list
 
 function cuerpoDe(id) {
   const f = vista.filas.find((x) => x.id === id);
-  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos, precios: sitio.doc('precios'), ...contraLoOficial() }) };
+  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos, precios: sitio.doc('precios'), glp: sitio.doc('glp'), ...contraLoOficial() }) };
   if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>${vista.sinInterno ? 'Su cuenta no incluye la información interna. Si la necesita, pídala a quien administra el tablero.' : 'Ingrese para verlos.'}</p>` };
   if (LISTAS[id]) return LISTAS[id]();
   const b = vista.bloques.find((x) => x.id === id);
@@ -420,7 +422,7 @@ const diceMas = (x) => Boolean(x.largo && (x.tramo || x.desdeNov || x.sinTotal |
 function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
   if (!x) return;
-  abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${diceMas(x) ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : html`${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}${detalleUmbrales(x, vista.filas)}`, partes('externo'));
+  abre(`${x.hay ? `${x.columnas?.grande ?? x.grande} ` : ''}${x.que}`, html`${diceMas(x) ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : html`${detalleColumnas(x)}${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}${detalleUmbrales(x, vista.filas)}`, partes('externo'));
 }
 /** El mapa donde van los números. El de «Lo que viene» está siempre en la página, escondido para el papel, y no es este. */
 const elMapa = () => $('#pantallas .tb-hoja:not([hidden]) [data-aparte="mapa"]');
@@ -766,7 +768,7 @@ function siTarda() {
 }
 
 async function empieza() {
-  explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), numero: explicaUno, tema: (id) => explicaTema(temaDe(id), vista.t) } });
+  explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), numero: explicaUno, tema: (id) => explicaTema(temaDe(id), vista.t), prueba: explicaPrueba } });
   seLee();
   noche.addEventListener('change', () => propia.aspecto());
   escucha();

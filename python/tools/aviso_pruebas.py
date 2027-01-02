@@ -1,7 +1,7 @@
 """Abre, actualiza o cierra el issue de las pruebas que fallan después de publicar.
 
 ``observatory.yml`` publica con la revisión corta (``tests/test_nucleo.py``); la suite entera corre después, sobre el
-sitio que ya salió (``despues-de-publicar.yml``), y este módulo cuenta lo que encontró:
+sitio que ya salió (``pruebas-del-sitio.yml``, desde ``despues-de-publicar.yml``), y este módulo cuenta lo que encontró:
 
 * si algo falla y no hay un issue abierto, lo abre con la lista de las pruebas;
 * si ya lo hay, actualiza su texto, y lo comenta solo si la lista cambió;
@@ -30,8 +30,10 @@ FP = "<!-- enso-fp:pruebas-tras-publicar -->"
 LISTA_RE = re.compile(r"<!-- enso-pruebas:([0-9a-f]+) -->")
 TITULO = "[pruebas] El sitio se actualizó, pero hay pruebas que fallan"
 MUESTRA = 40
-#: Los informes que deja el trabajo «pruebas». Si falta uno, esa suite no terminó: lo que falló en la otra no es todo.
-INFORMES = {"unitarias.xml": "las pruebas unitarias", "navegador.xml": "las pruebas de navegador"}
+#: Los informes que deja pruebas-del-sitio.yml. Si falta uno, esa suite no terminó: lo que falló en las otras no es todo.
+PARTES = 3
+INFORMES = {"unitarias.xml": "las pruebas unitarias",
+            **{f"navegador-{n}.xml": f"las pruebas de navegador, parte {n} de {PARTES}" for n in range(1, PARTES + 1)}}
 SIN_LISTA = "(no terminaron {cuales}: su lista falta; vea el registro de la corrida)"
 #: El nombre de una prueba viene del trabajo que corre código de terceros. Con un acento grave o un salto de línea saldría del
 #: recuadro de código del issue y podría traer una mención, un enlace o la marca de otro issue.
@@ -95,7 +97,8 @@ def llega_tarde(gh, numero: int) -> bool:
     try:
         nuevas = [r["id"] for r in gh.req("GET", "/actions/workflows/despues-de-publicar.yml/runs", params={"per_page": 30})["workflow_runs"]
                   if r["run_number"] > numero]
-        return any(j["name"] == "pruebas" and j["conclusion"] in ("success", "failure")
+        # «aviso» empieza solo cuando la suite terminó; si esa corrida no publicó u otra la reemplazó, se omite.
+        return any(j["name"] == "aviso" and j["conclusion"] != "skipped"
                    for n in nuevas for j in gh.req("GET", f"/actions/runs/{n}/jobs")["jobs"])
     except httpx.HTTPError:
         return False

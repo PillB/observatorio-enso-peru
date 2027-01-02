@@ -13,7 +13,7 @@ que no sirven, con su causa. [maquinas-de-estado.md](../maquinas-de-estado.md) y
 | R5 | Los arreglos E27 a E34. E36 lo corrigió el #514 y E35 el #578 | `test_tablero_estados.py`: 12 casos fallan con el código de antes |
 | R6 | Lo parecido: el cierre con otra cuenta estaba igual en las consolas de carga y de lugares. Una prueba esperaba «Sesión cerrada» con la de otra persona abierta: ahora pide que se diga | `si en el navegador ya entró otra cuenta, no se dice «cerrada» a secas: esa sigue abierta` |
 | R7 | Recorrido de cada control en siete pantallas, 24 recorridos al azar de 200 pasos y quince páginas del sitio publicado | `test_en_el_mapa_de_tormentas_cada_boton_hace_algo_o_se_ve_apagado`, que salió de ahí |
-| R7b | La CI falló una vez en el contraste de una hora (4,46 de 4,5). No era el color: la herramienta medía la cinta de avisos mientras corría, y en un equipo lento la foto salía unos píxeles después. Ahora la detiene para medir | `test_lo_que_corre_se_mide_contra_su_propio_fondo` |
+| R7b | La CI falló una vez en el contraste de una hora (4,46 de 4,5). No era el color: la herramienta medía la cinta de avisos mientras corría, y en un equipo lento la foto salía unos píxeles después. Ahora la detiene para medir; quedó el arreglo que otra rama llevó antes a `main` | `test_la_cinta_no_corre_entre_anotar_las_letras_y_la_foto_y_despues_sigue` |
 | R7c | Con Atrás la página volvía siempre arriba (E37). Se usa lo que el sitio ya tenía. No se repone lo elegido en mapas ni filtros: cada pantalla guarda lo suyo, y apretarlo otra vez lo cambiaba | `test_atras_y_adelante_vuelven_a_donde_se_estaba` y los tres que le siguen |
 | R8 | Diez máquinas nuevas (24 a 33) con sus diagramas, y las filas E27 a E37 | Sin prueba: es documentación |
 

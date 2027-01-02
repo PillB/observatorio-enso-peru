@@ -25,9 +25,9 @@ CORTES = "umbrales-semaforo-1"
 
 def test_la_flecha_que_empeora_poco_va_gris_y_su_ventana_dice_los_cortes_sin_el_sustento(abre, dia_real):  # noqa: F811
     page, _ = abre(_con_historia(dia_real), periodo=None)
-    flecha = page.locator("[data-pantalla='1'] [data-kpi='dengue'] ~ .tb-giro")
-    expect(flecha).to_have_class(re.compile(r"tb-giro-gris"))  # 18 000 contra 17 000 es +6 %, y en una semana el medio empieza en 15 %
-    expect(flecha).to_have_attribute("title", re.compile("cambio bajo .medio desde 15 %, alto desde 30 %"))
+    semana = page.locator("[data-pantalla='1'] [data-kpi='dengue'] .tb-dos-f", has_text="1 semana")
+    expect(semana.locator("i")).to_have_class(re.compile(r"tb-giro-gris"))  # 18 000 contra 17 000 es +6 %, y en una semana el medio empieza en 15 %
+    expect(semana).to_have_attribute("title", re.compile("cambio bajo .medio desde 15 %, alto desde 30 %"))
     colores = page.evaluate("""() => ['verde', 'gris', 'ambar', 'roja'].map((g) => { const e = document.createElement('span'); e.className = `tb-giro tb-giro-${g}`; document.querySelector('.tb-main').append(e); const c = getComputedStyle(e).color; e.remove(); return c; })""")
     assert len(set(colores)) == 4
     page.locator("[data-lista='dengue']").first.click()

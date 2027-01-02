@@ -223,3 +223,18 @@ test('el Chira en Sullana lleva el corte provisional de su umbral propuesto, y l
   for (const id of ['poechos-descarga', 'poechos-entrada']) assert.deepEqual(conChira({ ...vieja, id }, umbrales), { ...vieja, id });
   assert.doesNotMatch(JSON.stringify(umbrales), /claude\.ai/, 'un enlace que solo abre su dueño no es un sustento');
 });
+test('el Chira en Sullana dice en cada periodo lo mismo que el Tablero, con el mismo color', () => {
+  const html = readFileSync(new URL('../../../docs/tablero/auditoria/umbrales-del-semaforo.html', import.meta.url), 'utf8'), i = html.indexOf('window.DATOS=') + 13;
+  const { puntos, visor } = JSON.parse(html.slice(i, html.indexOf('</script>', i)).replace(/;?\s*$/, '')).kpis.find((k) => k.id === 'caudal-sullana');
+  const BASE = JSON.parse(readFileSync(new URL('../../../docs/tablero/contrato/ejemplos/externo.json', import.meta.url), 'utf8')), datosHasta = `${puntos.at(-1)[0]}T12:00:00Z`;
+  const tramo = (n) => { const l = puntos.slice(-n); return { valor: Math.max(...l.map((p) => p[1])), desde: l[0][0], hasta: l.at(-1)[0] }; };
+  const fila = { id: 'caudal-maximo:PECHP-SULLANA', nombre: 'Caudal, máximo en 24 horas', dimension: 'rios', clase: 'observado', institucion: 'PECHP', fuente: 'pechp-chira-piura', unidad: 'm3/s', denominador: null, anterior: null, enlace: null, motivo: null, nivel: null, datosHasta, estado: 'vigente', ambito: { nivel: 'estacion', codigo: 'PECHP-SULLANA', nombre: 'Río Chira, Sullana (Piura)' }, valor: puntos.at(-1)[1], periodos: { temporada: tramo(Infinity), mes: tramo(28), semana: tramo(7) } };
+  const doc = { ...BASE, generadoEn: `${puntos.at(-1)[0]}T16:00:00Z`, indicadores: [fila], fuentes: [{ ...BASE.fuentes[0], id: 'pechp-chira-piura', estado: 'ok', datosHasta, maxAtrasoHoras: 36 }] };
+  const tablero = visorDe(doc, ['caudal-sullana']).fichas['caudal-sullana'];
+  assert.deepEqual(Object.keys(visor), ['temporada', 'mes', 'semana', 'hoy']);
+  const junto = (t, de) => Object.fromEntries(Object.entries(t).map(([p, x]) => [p, de(x)]));
+  assert.deepEqual(junto(visor, (x) => [x.v, x.q, x.c, x.d.toLowerCase(), x.k.toLowerCase()]), junto(tablero, (x) => [x.dicho, x.que, x.semaforo.color, x.semaforo.dice, x.semaforo.corte]));
+  const conUno = (v) => conChira({ id: 'caudal-sullana', puntos: [['2026-12-30', v]], corte: {} }, { 'caudal-sullana': { nivel: [1800, 2500] } }).visor.hoy;
+  assert.deepEqual([1799, 1800, 2499, 2500].map((v) => conUno(v).c), ['verde', 'ambar', 'ambar', 'rojo']);
+  assert.equal('k' in conUno(1799), false);
+});
