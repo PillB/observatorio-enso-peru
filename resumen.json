@@ -56,9 +56,9 @@
     "contenidos": 1,
     "contesta": 1.0,
     "edad_p10": 22.41,
-    "edad_p90": 25.02,
+    "edad_p90": 26.02,
     "fechas": 1,
-    "pedidas": 3,
+    "pedidas": 4,
     "vigentes_p10": null
    },
    "nombre": "Caminos departamentales expuestos al aviso de quebradas",
@@ -117,9 +117,9 @@
     "contenidos": 1,
     "contesta": 1.0,
     "edad_p10": 22.41,
-    "edad_p90": 25.02,
+    "edad_p90": 26.02,
     "fechas": 1,
-    "pedidas": 3,
+    "pedidas": 4,
     "vigentes_p10": null
    },
    "nombre": "Caminos vecinales expuestos al aviso de quebradas",
@@ -178,9 +178,9 @@
     "contenidos": 1,
     "contesta": 1.0,
     "edad_p10": 22.41,
-    "edad_p90": 25.02,
+    "edad_p90": 26.02,
     "fechas": 1,
-    "pedidas": 3,
+    "pedidas": 4,
     "vigentes_p10": null
    },
    "nombre": "Lugar de cada centro poblado expuesto al aviso de quebradas",
@@ -239,9 +239,9 @@
     "contenidos": 1,
     "contesta": 1.0,
     "edad_p10": 22.41,
-    "edad_p90": 25.02,
+    "edad_p90": 26.02,
     "fechas": 1,
-    "pedidas": 3,
+    "pedidas": 4,
     "vigentes_p10": null
    },
    "nombre": "Lugar de cada colegio expuesto al aviso de quebradas",
@@ -267,7 +267,7 @@
      "criterio": "edad_p90_max_h",
      "cumple": false,
      "duda": "",
-     "medido": 49.02,
+     "medido": 50.02,
      "umbral": 48
     },
     {
@@ -300,9 +300,9 @@
     "contenidos": 1,
     "contesta": 1.0,
     "edad_p10": 46.41,
-    "edad_p90": 49.02,
+    "edad_p90": 50.02,
     "fechas": 1,
-    "pedidas": 3,
+    "pedidas": 4,
     "vigentes_p10": 0
    },
    "nombre": "Pronóstico de ríos",
@@ -335,7 +335,7 @@
     "edad_p10": null,
     "edad_p90": null,
     "fechas": 0,
-    "pedidas": 3,
+    "pedidas": 4,
     "vigentes_p10": null
    },
    "nombre": "Pronóstico de rayos a 30 minutos",
@@ -368,7 +368,7 @@
     "edad_p10": null,
     "edad_p90": null,
     "fechas": 0,
-    "pedidas": 3,
+    "pedidas": 4,
     "vigentes_p10": null
    },
    "nombre": "Pronóstico de rayos a 60 minutos",
@@ -414,8 +414,8 @@
     "contesta": 1.0,
     "edad_p10": 0.0,
     "edad_p90": 0.01,
-    "fechas": 3,
-    "pedidas": 3,
+    "fechas": 4,
+    "pedidas": 4,
     "vigentes_p10": null
    },
    "nombre": "Rayos observados por el satélite GOES-19",
@@ -448,7 +448,7 @@
      "criterio": "edad_p10_piso_h",
      "cumple": true,
      "duda": "",
-     "medido": 3.1,
+     "medido": 2.25,
      "umbral": -1
     },
     {
@@ -469,14 +469,14 @@
      "criterio": "fechas_frente_base_min",
      "cumple": true,
      "duda": "",
-     "medido": 2.0,
+     "medido": 1.5,
      "umbral": 0.8
     },
     {
      "criterio": "cobertura_min",
      "cumple": true,
      "duda": "",
-     "medido": 0.7778,
+     "medido": 0.8334,
      "umbral": 0.5
     }
    ],
@@ -484,13 +484,13 @@
    "medidas": {
     "atraso_p10": -8.38,
     "atraso_p90": -0.75,
-    "cobertura": 0.7778,
+    "cobertura": 0.8334,
     "contenidos": 0,
     "contesta": 1.0,
-    "edad_p10": 3.1,
+    "edad_p10": 2.25,
     "edad_p90": 10.32,
-    "fechas": 2,
-    "pedidas": 3,
+    "fechas": 3,
+    "pedidas": 4,
     "vigentes_p10": null
    },
    "nombre": "Focos de calor, satélite NOAA-21",
@@ -543,8 +543,8 @@
     "contesta": 1.0,
     "edad_p10": 0.0,
     "edad_p90": 0.01,
-    "fechas": 3,
-    "pedidas": 3,
+    "fechas": 4,
+    "pedidas": 4,
     "vigentes_p10": null
    },
    "nombre": "Sismos, resumen semanal del USGS",
@@ -553,5 +553,5 @@
  ],
  "inicio": "2027-01-02T03:24:20Z",
  "por_probar": {},
- "ultima_ronda": "2027-01-02T06"
+ "ultima_ronda": "2027-01-02T07"
 }
