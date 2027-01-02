@@ -6,6 +6,7 @@ sus propios ``argparse``. El contenedor entero, con las fuentes de verdad, corre
 from __future__ import annotations
 
 import base64
+import fnmatch
 import hashlib
 import json
 import os
@@ -271,7 +272,9 @@ def test_el_ensayo_dice_si_vale_la_pena_encenderlo(en_google, caidas, causa, sir
 # --- Lo que Google llama ------------------------------------------------------------------------------------------------------
 
 @pytest.fixture
-def servidor():
+def servidor(monkeypatch):
+    """Sin salir a GitHub: lo que corre es lo de la instalación, salvo que la prueba ponga un repositorio."""
+    monkeypatch.setattr(nube, "REPO", "file:///no-existe")
     with ThreadingHTTPServer(("127.0.0.1", 0), nube.Contesta) as s:
         threading.Thread(target=s.serve_forever, daemon=True).start()
         with httpx.Client(base_url=f"http://127.0.0.1:{s.server_port}", trust_env=False, timeout=30) as cliente:
@@ -332,6 +335,106 @@ def test_el_registro_es_una_linea_con_su_gravedad(monkeypatch, capsys, fallas, g
     (linea,) = capsys.readouterr().out.splitlines()
     dice = json.loads(linea)
     assert dice["severity"] == gravedad and dice["message"] == ("; ".join(fallas) or "bien: faltan 1 de 46 fuentes del Tablero y 0 de Alimentos")
+
+
+# --- Con qué código -----------------------------------------------------------------------------------------------------------
+
+DICE = "import json, os; print(json.dumps({'fallas': [], 'message': 'bien', 'quien': %r, 'programa': os.environ['ENSO_PROGRAMA'], 'clave': os.environ.get('TABLERO_NUBE_TOKEN')}))"
+
+
+def _git(donde: Path, *orden: str) -> str:
+    quien = ("-c", "user.name=x", "-c", "user.email=x@x", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null")
+    return subprocess.run(["git", "-C", str(donde), *quien, *orden], check=True, capture_output=True, text=True).stdout.strip()
+
+
+@pytest.fixture
+def repositorio(servidor, tmp_path, monkeypatch):
+    """Un repositorio de verdad en el disco, con otro programa en ``main``; el de la instalación dice «viejo»."""
+    repo = tmp_path / "repo"
+    (repo / "python/tools").mkdir(parents=True)
+    (repo / "public").mkdir()
+    (repo / "public/pesado.bin").write_bytes(b"x" * 1000)
+    for n in nube.BIBLIOTECAS:
+        shutil.copy(RAIZ / "python" / n, repo / "python")
+    _git(tmp_path, "init", "-q", "-b", "main", str(repo))
+    _git(repo, "config", "uploadpack.allowFilter", "true")
+
+    def pone(cuerpo: str, **otros: str) -> str:
+        (repo / "python/tools/tablero_nube.py").write_text(cuerpo)
+        for n, x in otros.items():
+            (repo / "python" / f"{n}.txt").write_text(x)
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-qm", "x")
+        return _git(repo, "log", "-1", "--format=%h")
+    _hijo(tmp_path, monkeypatch, DICE % "viejo")
+    monkeypatch.setattr(nube, "REPO", f"file://{repo}")
+    monkeypatch.setenv(nube.SECRETO, CLAVE)
+    return pone
+
+
+def test_cada_vuelta_corre_el_codigo_de_main_y_dice_cual(repositorio, servidor):
+    """El contenedor es una foto: un lector corregido no llegaba al sitio hasta que alguien volviera a instalar."""
+    uno = repositorio(DICE % "uno")
+    assert {k: v for k, v in servidor.post("/vuelta").json().items() if k in ("quien", "programa", "clave")} == {"quien": "uno", "programa": f"programa {uno}", "clave": CLAVE}
+    dos = repositorio(DICE % "dos")
+    assert servidor.post("/vuelta").json()["programa"] == f"programa {dos}" != f"programa {uno}"
+
+
+@pytest.mark.parametrize("cuerpo, otros, por", [
+    ("import no_existe", {}, "no arranca"),
+    (DICE % "nuevo", {"requirements": "otra==1\n"}, "pide otras bibliotecas: hay que correr instala.sh")])
+def test_si_el_codigo_de_main_no_sirve_corre_el_de_la_instalacion_y_dice_por_que(repositorio, servidor, cuerpo, otros, por):
+    repositorio(cuerpo, **otros)
+    dice = servidor.post("/vuelta")
+    assert dice.status_code == 200 and dice.json()["quien"] == "viejo" and dice.json()["programa"].startswith(f"{nube.VIEJO}: ") and por in dice.json()["programa"]
+
+
+def test_si_github_no_contesta_o_tarda_corre_el_de_la_instalacion(repositorio, servidor, monkeypatch, tmp_path):
+    repositorio(DICE % "nuevo")
+    monkeypatch.setattr(nube, "REPO", "file:///no-existe")
+    assert servidor.post("/vuelta").json()["quien"] == "viejo"
+    lento = tmp_path / "bin/git"
+    lento.parent.mkdir()
+    lento.write_text("#!/bin/sh\nexec sleep 30\n")
+    lento.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{lento.parent}:{os.environ['PATH']}")
+    monkeypatch.setattr(nube, "CODIGO_S", 1)
+    empezo = time.monotonic()
+    assert "GitHub no lo dio en 1 segundos" in servidor.post("/vuelta").json()["programa"]
+    assert time.monotonic() - empezo < 6, "no se espera más de lo que se dice"
+
+
+def test_una_vuelta_que_falla_con_el_codigo_de_main_no_se_repite_con_el_otro(repositorio, servidor):
+    """Que una fuente falle no es culpa del código: repetir serían dos lecturas a las mismas instituciones."""
+    repositorio("import json; print(json.dumps({'fallas': ['no llegó'], 'message': 'no llegó', 'quien': 'nuevo'}))")
+    dice = servidor.post("/vuelta")
+    assert dice.status_code == 500 and dice.json()["quien"] == "nuevo"
+
+
+def test_git_no_recibe_la_clave_y_se_presenta_con_el_nombre_de_siempre(monkeypatch, tmp_path):
+    espia = tmp_path / "git"
+    espia.write_text('#!/bin/sh\necho "$TABLERO_NUBE_TOKEN|$*"\n')
+    espia.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    monkeypatch.setenv(nube.SECRETO, CLAVE)
+    assert nube._git("x", hasta=time.monotonic() + 5) == f"|-c http.userAgent={nube.UA} x"
+
+
+def test_bajar_el_codigo_y_la_vuelta_caben_en_lo_que_espera_google():
+    assert nube.CODIGO_S + nube.ARRANCA_S + nube.TOPE_S < 600
+
+
+def test_se_baja_todo_lo_que_copia_el_contenedor():
+    """Una carpeta nueva en el Dockerfile que aquí falte no llegaría a la vuelta."""
+    for de, _ in _copias():
+        assert any(fnmatch.fnmatch(f"/{de}", f"{c}*" if c.endswith("/") else c) or f"/{de}/" == c for c in nube.CARPETAS), de
+
+
+@pytest.mark.parametrize("programa, gravedad", [("programa abc1234", "INFO"), (f"{nube.VIEJO}: GitHub no contestó", "WARNING")])
+def test_el_registro_avisa_si_los_lectores_son_los_de_la_instalacion(monkeypatch, programa, gravedad):
+    monkeypatch.setenv(nube.PROGRAMA, programa)
+    dice = nube._linea({"fuentes": 46, "faltan": [], "alimentos": []}, 3)
+    assert dice["severity"] == gravedad and dice["message"].endswith(f"; {programa}")
 
 
 def _copias() -> list[tuple[str, str]]:
