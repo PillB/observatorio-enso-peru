@@ -225,6 +225,57 @@ def test_de_las_verduras_dos_de_tres_tienen_que_ir_como_el_total(tmp_path, van, 
     assert s.responde(p, p, q, veces=200).cifra.sin_cero(s.Z99) and _palabra(p, q) == palabra
 
 
+# --- La campaña más seca -----------------------------------------------------------------------------------------------------
+
+OTRAS = [c for c in range(2016, 2025) if c not in (2022, 2023)]
+
+
+def _a_mano(p: s.Panel, lugar: str) -> tuple[float, ...]:
+    """Su peso, cuánto se aparta su lluvia antes y al sembrar, lo que se esperaba (0,06 por cada lluvia, sin su recta) y lo sembrado en 2021 y en 2022."""
+    k = p.lugar == lugar
+    antes, al_sembrar, sembrado = (dict(zip(p.campana[k], v[k])) for v in (p.causas["lluvia_antes"], p.causas["lluvia_siembra"], p.sembrado))
+    las_dos = [0.06 * (antes[c] + al_sembrar[c]) for c in (*OTRAS, 2022)]
+    return (float(p.peso[k & (p.campana == 2022)][0]), *(x[2022] - sum(x[c] for c in OTRAS) / 7 for x in (antes, al_sembrar)), las_dos[-1] - np.polyval(np.polyfit(OTRAS, las_dos[:-1], 1), 2022), np.exp(sembrado[2021]),
+            np.exp(sembrado[2022]))
+
+
+def test_de_la_campana_mas_seca_se_dice_lo_que_se_esperaba_sin_haberla_visto(tmp_path):
+    """La raya pone 0,06 por cada lluvia. A las dos escondidas se les pone encima otra cosa, 0,1 y 0,5 menos: si enseñaran algo, lo esperado cambiaría."""
+    p = _panel(tmp_path, lambda a, l, c, x: 0.06 * x - {2022: 0.1, 2023: 0.5}.get(c, 0))
+    p.causas["lluvia_antes"][p.lugar == "04"] = np.nan
+    peso, antes, lluvia, esperado, en_2021, en_2022 = np.array([_a_mano(p, lugar) for lugar in (*SIERRA, "15")]).T
+    x = s.la_mas_seca(p)
+    assert x.departamentos == 5
+    assert (x.antes, x.lluvia, x.esperado, x.cambio) == pytest.approx((*(np.average(v, weights=peso) for v in (antes, lluvia, esperado)), log(peso @ en_2022 / (peso @ en_2021))), abs=1e-9)
+    assert abs(x.esperado) > 0.001 and abs(x.antes - x.lluvia) > 0.01
+
+
+def test_lo_esperado_es_lo_de_la_raya_que_se_aprende_borrando_las_escondidas(tmp_path):
+    """El más grande responde 0,1 y los demás nada. Por el otro camino: se borran las dos campañas, se saca la raya y se pone la lluvia de 2022 de cada uno, sin su propia recta."""
+    p = _panel(tmp_path, lambda a, l, c, x: 0.1 * x * (l == "04") - 0.3 * (c in (2022, 2023)))
+    c = s.Cuenta(p.sin(2022, 2023), LLUVIA.causas)
+    X = c._limpia(c.X * c.raiz[:, None])
+    raya, aparte = np.linalg.solve(X.T @ X, X.T @ c.y), np.zeros(2)
+    for lugar in SIERRA + DE_COSTA:
+        k = (p.lugar == lugar) & (p.campana >= 2016) & ~np.isin(p.campana, (2022, 2023))
+        en = (p.lugar == lugar) & (p.campana == 2022)
+        aparte += p.peso[en][0] * np.array([p.causas[n][en][0] - np.polyval(np.polyfit(p.campana[k], p.causas[n][k], 1), 2022) for n in LLUVIA.causas])
+    assert s.la_mas_seca(p).esperado == pytest.approx(float(aparte @ raya), abs=1e-9)
+    assert 0.01 < raya[1] < 0.05
+
+
+@pytest.mark.parametrize("antes, esperado, cambio, sale", [(5.0, -3.4, -7.0, True), (5.0, -3.5, -7.0, False), (5.0, -0.1, -7.0, True), (5.0, 0.0, -7.0, False), (5.0, 1.0, -7.0, False), (5.0, -2.0, 1.0, False),
+                                                           (10.0, -2.0, -7.0, True), (-10.0, -2.0, -7.0, True), (10.1, -2.0, -7.0, False), (-10.1, -2.0, -7.0, False)])
+def test_la_frase_de_la_mas_seca_solo_vale_si_antes_llovio_como_siempre_y_se_esperaba_menos_de_la_mitad(antes, esperado, cambio, sale):
+    x = s.Seca(log(1 + antes / 100), log(0.58), log(1 + esperado / 100), log(1 + cambio / 100), 13)
+    if not sale:
+        with pytest.raises(ValueError, match="2022-23"):
+            s._dice_la_seca(x)
+        return
+    dice = s._dice_la_seca(x)
+    assert [dice[k] for k in ("campana", "evidencia", "lluviaAntes", "porcentajeDeLluvia", "esperado", "valor", "departamentos")] == ["2022-23", "cuenta", antes, -42.0, esperado, cambio, 13]
+
+
 # --- Lo que sale -------------------------------------------------------------------------------------------------------------
 
 def _hallado(**otra) -> dict[str, s.Hallado]:
@@ -232,21 +283,25 @@ def _hallado(**otra) -> dict[str, s.Hallado]:
     return {k: s.Hallado(s.Cifra(0.1 * n, 0.03), otra.get(k.replace("-", "_"), "no-se-ve"), False, 20 + n, 10 + n) for n, k in enumerate(s.PREGUNTAS, 1)}
 
 
+SECA = s.Seca(log(1.07), log(0.6), log(0.98), log(0.9), 9)
+
+
 def test_la_pieza_trae_las_frases_de_que_campana_a_cual_y_hasta_cuando_vale():
     """A mano, cada una por lo que dice su frase: 0,1 por medio grado, 0,2 por 30 % menos lluvia, 0,3 por 50 % más cara, 0,4 por medio grado."""
-    (x,) = s.arma(_hallado(papa_lluvia="asociacion", verduras_precio="asociacion"), 2000, 2024)["siembra"]
+    (x,) = s.arma(_hallado(papa_lluvia="asociacion", verduras_precio="asociacion"), SECA, 2000, 2024)["siembra"]
     assert (x["campanas"], x["vence"], x["lluvia"]["evidencia"], x["calor"]["evidencia"], x["precio"]["evidencia"]) == ("2000-01 a 2024-25", "2027-12-31", "asociacion", "no-se-ve", "no-se-ve")
     assert [(y["valor"], y["campanas"], y["departamentos"]) for y in (x["calor"]["papa"], x["lluvia"], x["precio"], x["calor"]["verduras"])] == [(5.1, 21, 11), (-6.9, 22, 12), (12.9, 23, 13), (22.1, 24, 14)]
+    assert [x["seca"][k] for k in ("lluviaAntes", "porcentajeDeLluvia", "esperado", "valor", "departamentos")] == [7.0, -40.0, -2.0, -10.0, 9]
 
 
 def test_si_el_calor_dice_una_cosa_de_la_papa_y_otra_de_las_verduras_no_hay_pieza():
     with pytest.raises(ValueError, match="dos frases"):
-        s.arma(_hallado(papa_calor="asociacion"), 2000, 2024)
+        s.arma(_hallado(papa_calor="asociacion"), SECA, 2000, 2024)
 
 
 @pytest.mark.parametrize("generado, quedan", [("2028-01-01T04:59:00Z", 1), ("2028-01-01T05:00:00Z", 0)])
 def test_pasado_su_dia_en_lima_la_pieza_sale_sola_de_la_pagina(generado, quedan):
-    pieza = s.arma(_hallado(), 2000, 2024)
+    pieza = s.arma(_hallado(), SECA, 2000, 2024)
     assert len(documento.vigente({"datosHasta": "2027-12-30", "generado": generado, "pronosticos": [], **pieza})["siembra"]) == quedan
 
 
@@ -256,3 +311,4 @@ def test_lo_que_se_publica_es_lo_que_se_midio():
     assert [(y["valor"], y["rango"], y["campanas"], y["departamentos"]) for y in (x["lluvia"], x["calor"]["papa"], x["calor"]["verduras"], x["precio"])] == [
         (-4.4, [-7.0, -1.7], 25, 13), (-1.4, [-3.7, 1.1], 25, 19), (2.8, [-0.2, 5.8], 25, 15), (1.7, [-1.3, 4.7], 22, 19)]
     assert (x["titulo"], x["lluvia"]["frase"], x["calor"]["frase"], x["precio"]["frase"], x["lluvia"]["evidencia"]) == (s.TITULO, s.LLUVIA, s.CALOR, s.PRECIO, "asociacion")
+    assert x["seca"] == {"frase": s.SECA, "evidencia": "cuenta", "campana": "2022-23", "lluviaAntes": 4.9, "porcentajeDeLluvia": -42.0, "esperado": -2.3, "valor": -7.1, "departamentos": 13}

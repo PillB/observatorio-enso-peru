@@ -18,13 +18,14 @@ import numpy as np
 from .efectos_siembra_panel import filas
 
 #: Validación firmó las frases palabra por palabra. Si al volver a medir cambia una cifra, la página las rechaza hasta que se firmen otras.
-FIRMA = "Validación, 1 de enero de 2027"
+FIRMA = "Validación, 1 y 2 de enero de 2027"
 TITULO = "Qué se sembró en otros años"
 LLUVIA = ("Cuando llueve 30 % menos antes y durante la siembra, la cifra oficial de papa sembrada suele ser 4 % menor (entre 2 y 7 %), en los 13 departamentos donde suele llover en esa "
           "época.")
 CALOR = ("No se ve que un año más caluroso cambie la cifra oficial: con medio grado más, fue de 4 % menor a 1 % mayor en la papa, y de igual a 6 % mayor en cebolla, tomate y zanahoria. "
          "En ninguno de esos años el mar del norte se calentó tanto como en 2026.")
 PRECIO = "Cuando la papa valía 50 % más antes de la siembra, la cifra oficial fue casi la misma: entre 1 % menos y 5 % más."
+SECA = "En 2022-23 llovió casi como siempre antes de sembrar y 42 % menos al sembrar. Con una lluvia así la cifra oficial suele bajar 2 %, y ese año bajó 7 %: la lluvia sola no lo explica."
 FUENTES = [{"institucion": "MIDAGRI, siembras y precio en chacra (SIEA)", "url": "https://siea.midagri.gob.pe/"},
            {"institucion": "Boletines del ministerio de 2001 a 2015, reunidos por Crofils, Gallic y Vermandel (2024)", "url": "https://3wen.github.io/weather-peru/"},
            {"institucion": "SENAMHI, lluvia PISCOp v3.0", "url": "https://doi.org/10.6084/m9.figshare.32411886.v2"},
@@ -36,6 +37,10 @@ VERDURAS = ("cebolla", "tomate", "zanahoria")
 #: Los dos tramos vienen de dos fuentes: el boletín hasta 2015-16 y el anuario desde 2016-17.
 SEGUNDO = 2016
 MAS_SECA = 2022
+#: Las dos campañas de El Niño de 2023, que se esconden para preguntar qué se esperaba de la más seca. La regla: ``efectos-siembra-sin-2023.md``.
+ESCONDIDAS = (2022, 2023)
+#: «Casi como siempre»: ni 10 % más ni 10 % menos.
+CASI = 10
 VECES = 4000
 Z90, Z95, Z99 = 1.645, 1.960, 2.576
 IGUAL = 5.0
@@ -255,6 +260,44 @@ def responde(p: Panel, marzo: Panel, q: Pregunta, veces: int = VECES) -> Hallado
     return Hallado(x, "asociacion" if va else "no-se-ve", not va and -IGUAL <= bajo and alto <= IGUAL, len(np.unique(c.p.campana)), len(np.unique(c.p.lugar)))
 
 
+# --- La campaña más seca -----------------------------------------------------------------------------------------------------
+
+class Seca(NamedTuple):
+    """En veces y en logaritmos, los departamentos juntos según sus hectáreas usuales."""
+
+    antes: float
+    """La lluvia de enero a julio, contra la de las otras campañas de la misma fuente."""
+    lluvia: float
+    """La de la siembra, contra lo mismo."""
+    esperado: float
+    """Lo que decía la raya de la lluvia, aprendida sin las escondidas, contra el nivel y la tendencia de cada departamento."""
+    cambio: float
+    """Lo que se informó, contra un año antes."""
+    departamentos: int
+
+
+def _lo_que_decia(p: Panel, causas: Sequence[str]) -> np.ndarray:
+    """Cada departamento de una campaña escondida lleva su propia casilla: así no enseña nada, y la casilla mide cuánto se aparta. Con la lluvia y sin ella; la diferencia es lo que decía la lluvia."""
+    fuera, raiz = np.isin(p.campana, ESCONDIDAS), np.sqrt(p.peso)
+    base = np.hstack([_fijos(p, False), np.eye(len(fuera))[:, fuera]])
+    sin, con = (np.linalg.lstsq(m * raiz[:, None], p.sembrado * raiz, rcond=1e-10)[0] for m in (base, np.hstack([np.column_stack([p.causas[c] for c in causas]), base])))
+    n, dice = int(fuera.sum()), np.full(len(fuera), np.nan)
+    dice[fuera] = sin[-n:] - con[-n:]
+    return dice
+
+
+def la_mas_seca(p: Panel) -> Seca:
+    q = PREGUNTAS["papa-lluvia"]
+    p = Cuenta(p.solo(q.alimentos), q.causas).p
+    dice, k = _lo_que_decia(p, q.causas), p.campana == MAS_SECA
+    de_antes = {u: s for u, s in zip(p.unidad[p.campana == MAS_SECA - 1], p.sembrado[p.campana == MAS_SECA - 1])}
+    otras = (p.tramo == p.tramo[k][0]) & ~np.isin(p.campana, ESCONDIDAS)
+    w = p.peso[k] / p.peso[k].sum()
+    antes, lluvia = (float(w @ (x[k] - [x[otras & (p.unidad == u)].mean() for u in p.unidad[k]])) for x in (p.causas[c] for c in q.causas))
+    un_ano_antes = np.exp([de_antes[u] for u in p.unidad[k]])
+    return Seca(antes, lluvia, float(w @ dice[k]), log(float(w @ np.exp(p.sembrado[k])) / float(w @ un_ano_antes)), int(k.sum()))
+
+
 # --- Lo que sale -------------------------------------------------------------------------------------------------------------
 
 def _sale(h: Hallado, q: Pregunta) -> dict:
@@ -265,7 +308,15 @@ def _campana(c: int) -> str:
     return f"{c}-{(c + 1) % 100:02d}"
 
 
-def arma(hallado: Mapping[str, Hallado], primera: int, ultima: int) -> dict:
+def _dice_la_seca(x: Seca) -> dict:
+    """Si con esa lluvia se esperara la mitad o más, o si antes de sembrar no hubiera llovido casi como siempre, la frase engañaría: no sale nada."""
+    en = {k: round(100 * (exp(v) - 1), 1) for k, v in (("lluviaAntes", x.antes), ("porcentajeDeLluvia", x.lluvia), ("esperado", x.esperado), ("valor", x.cambio))}
+    if not (en["valor"] < 2 * en["esperado"] < 0 and abs(en["lluviaAntes"]) <= CASI):
+        raise ValueError(f"en {_campana(MAS_SECA)} con su lluvia se esperaba la mitad o más de lo que cambió, o nada, o antes de sembrar no llovió casi como siempre: hace falta otra frase")
+    return {"frase": SECA, "evidencia": "cuenta", "campana": _campana(MAS_SECA), **en, "departamentos": x.departamentos}
+
+
+def arma(hallado: Mapping[str, Hallado], seca: Seca, primera: int, ultima: int) -> dict:
     """Vence dos años y medio después de la última cosecha medida: para entonces el ministerio ya cerró otra campaña y toca volver a medir."""
     de = {k: _sale(h, PREGUNTAS[k]) for k, h in hallado.items()}
     palabra = {k: h.palabra for k, h in hallado.items()}
@@ -274,6 +325,7 @@ def arma(hallado: Mapping[str, Hallado], primera: int, ultima: int) -> dict:
     return {"siembra": [{
         "id": "papa", "firma": FIRMA, "fuentes": FUENTES, "titulo": TITULO, "campanas": f"{_campana(primera)} a {_campana(ultima)}", "vence": f"{ultima + 3}-12-31",
         "lluvia": {"frase": LLUVIA, "evidencia": palabra["papa-lluvia"], "porcentajeDeLluvia": -30, **de["papa-lluvia"]},
+        "seca": _dice_la_seca(seca),
         "calor": {"frase": CALOR, "evidencia": palabra["papa-calor"], "grados": PREGUNTAS["papa-calor"].por, "papa": de["papa-calor"], "verduras": de["verduras-calor"]},
         "precio": {"frase": PRECIO, "evidencia": palabra["papa-precio"], "porcentajeDePrecio": 50, **de["papa-precio"]}}]}
 
@@ -286,7 +338,7 @@ def main(argv: Sequence[str]) -> int:
     hallado = {k: responde(p, marzo, q) for k, q in PREGUNTAS.items()}
     for k, h in hallado.items():
         print(k, h.palabra, "más o menos lo mismo" if h.casi_igual else "", _sale(h, PREGUNTAS[k]))
-    Path(argv[1]).write_text(json.dumps(arma(hallado, int(p.campana.min()), int(p.campana.max())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    Path(argv[1]).write_text(json.dumps(arma(hallado, la_mas_seca(p), int(p.campana.min()), int(p.campana.max())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return 0
 
 

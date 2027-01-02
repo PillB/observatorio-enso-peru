@@ -955,7 +955,7 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .dur-otros { margin-top: 0.8rem; }
 [data-subpestana=cadenas] .dur-dos { display: grid; gap: 1rem 2rem; }
 [data-subpestana=cadenas] .dur-tres { display: grid; gap: 0.4rem; margin: 0.3rem 0; font-size: 0.9rem; } [data-subpestana=cadenas] .dur-tres > div { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: 0 0.6rem; }
-[data-subpestana=cadenas] .dur-tres dt { font-weight: 700; } [data-subpestana=cadenas] .dur-tres dd { margin: 0; }
+[data-subpestana=cadenas] .dur-tres dt { font-weight: 700; } [data-subpestana=cadenas] .dur-tres dd { grid-column: 2; margin: 0; } [data-subpestana=cadenas] .dur-tres dd + dd { margin-top: 0.15rem; }
 [data-subpestana=cadenas][data-ancha] .dur-dos { grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); }
 [data-subpestana=cadenas] :is(.dur-otros, .dur-sembrado, .dur-aceituna) h3 { margin: 0.3rem 0; font-size: 0.95rem; }
 [data-subpestana=cadenas] :is(.dur-otros, .dur-sembrado) h3 small { color: var(--fg-2); font-size: 0.78rem; font-weight: 400; }
@@ -974,7 +974,8 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .dur-cuando b { font-weight: 600; } [data-subpestana=cadenas] .dur-cuando small { display: block; color: var(--fg-2); font-size: 0.76rem; }
 [data-subpestana=cadenas] .dur-de-a { font-size: 0.82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 [data-subpestana=cadenas] .dur-vara { display: block; width: 100%; height: 2.2rem; overflow: visible; }
-[data-subpestana=cadenas] .dur-cero { stroke: var(--fg); stroke-width: 1.5; }
+[data-subpestana=cadenas] .dur-cero { stroke: var(--fg); stroke-width: 1.5; } [data-subpestana=cadenas] .dur-hueco { stroke: var(--cha-calor); stroke-width: 1.5; stroke-dasharray: 3 3; } [data-subpestana=cadenas] .dur-suele { stroke: var(--fg-2); stroke-width: 3; }
+[data-subpestana=cadenas] .dur-de-a small { display: block; color: var(--fg-2); font-size: 0.76rem; }
 [data-subpestana=cadenas] rect.dur-fue { fill: color-mix(in srgb, var(--cha-calor) 62%, var(--bg-elev)); } [data-subpestana=cadenas] circle.dur-fue { fill: var(--cha-calor); }
 [data-subpestana=cadenas] .dur-pudo { fill: var(--bg-elev); stroke: var(--cad-vidrio); stroke-width: 1.5; }
 [data-subpestana=cadenas] .dur-lados > span:nth-child(2) { display: flex; justify-content: space-between; color: var(--fg-2); font-size: 0.78rem; }
