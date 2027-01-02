@@ -5,6 +5,7 @@
     python -m tools.cadenas_macro vecino CARPETA             # macro-vecino.csv: lo que creció Chile cada año
     python -m tools.cadenas_macro efecto CARPETA             # macro-efecto.csv: lo que sale de verdad, con todas las versiones
     python -m tools.cadenas_macro elige CARPETA              # macro-elige.csv: cada modelo de pronóstico en los orígenes de 2005 a 2016
+    python -m tools.cadenas_macro insumo CARPETA TABLA.xlsx  # macro-insumo.csv: lo que se va con el campo y la pesca, por la tabla del INEI
 
 El diseño y la regla, escrita antes de mirar, están en ``docs/tablero/cadenas/macro.md``.
 """
@@ -24,11 +25,17 @@ import numpy as np
 
 from enso.cadenas import macro_datos as d
 from enso.cadenas import macro_efecto as e
+from enso.cadenas import macro_insumo as mi
 from enso.cadenas import macro_pronostico as pr
 from enso.cadenas import macro_versiones as ve
 
 MENSUAL, POTENCIA, VECINO, EFECTO = "macro-mensual.csv", "macro-potencia.csv", "macro-vecino.csv", "macro-efecto.csv"
-ELIGE = "macro-elige.csv"
+ELIGE, INSUMO = "macro-elige.csv", "macro-insumo.csv"
+#: Actividad de la tabla del INEI: (código del BCRP, cómo llama a su volumen).
+ACTIVIDADES = {"001001": ("PN01756AM", "Agropecuario - Agrícola"), "001002": ("PN01757AM", "Agropecuario - Pecuario"), "002001": ("PN01758AM", "Pesca"),
+               "007001": ("PN02024AM", "Procesadores de Recursos Primarios - Harina y Aceite de Pescado")}
+#: Los doce meses que empiezan en cada uno, contra los doce de antes.
+CASOS = {"1998": d.mes(1998, 1), "2023": d.mes(2023, 1), "noviembre de 2025 a octubre de 2026": d.mes(2025, 11)}
 #: Chile: cobre, como el Perú, y las mismas crisis de afuera en 1998. Escogido antes de bajarlo.
 BANCO_MUNDIAL = "https://api.worldbank.org/v2/country/CHL/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=200&date=1990:{}"
 #: De qué mes a qué mes se borra cada El Niño: desde que empieza hasta que se va.
@@ -214,9 +221,51 @@ def elige(carpeta: Path) -> None:
         w.writerows(_resume(notas, s, modelo) for s in PREGUNTAS for modelo in (*pr.REGLAS, "var", "var-nino"))
 
 
+# --- Insumo y producto ---------------------------------------------------------------------------------------------------------
+
+def _volumen(codigo: str, nombre: str) -> d.Serie:
+    """Una serie suelta, comprobada por el final de su nombre."""
+    doc = _pide(f"{d.SITIO}/{codigo}/json/1994-1/{date.today().year}-12/esp")
+    if not doc["config"]["series"][0]["name"].endswith(f" - {nombre}"):
+        raise ValueError(f"{codigo} ya no es «{nombre}»: {doc['config']['series'][0]['name']}")
+    return d.seguida({d._cuando(p["name"]): float(p["values"][0]) for p in doc["periods"] if p["values"][0] != d.SIN_DATO}, nombre)
+
+
+def _usual(s: d.Serie) -> float:
+    """Cuánto creció por año de 2009 a 2019."""
+    return float((s.tramo(d.mes(2019, 1), d.mes(2019, 12)).mean() / s.tramo(d.mes(2009, 1), d.mes(2009, 12)).mean()) ** 0.1 - 1)
+
+
+def _cambio(t: mi.Tabla, volumen: dict[str, d.Serie], mes: int, contra_usual: bool) -> dict[str, float]:
+    """Cuánto cambió cada una, en millones de soles de 2007: su índice vale 100 en ese año, como la tabla. Contra el año de antes, o contra lo que habría sido creciendo como solía."""
+    def uno(c: str, s: d.Serie) -> float:
+        espera = s.tramo(mes - 12, mes - 1).mean() * (1 + _usual(s) * contra_usual)
+        return t.produccion[t.codigos.index(c)] * float(s.tramo(mes, mes + 11).mean() - espera) / 100
+
+    return {c: uno(c, s) for c, s in volumen.items()}
+
+
+def _en_puntos(t: mi.Tabla, cambio: dict[str, float], pbi_antes: float) -> list[tuple[str, float]]:
+    p = mi.reparte(t, cambio)
+    solas = [(ACTIVIDADES[c][1], t.valor_agregado[i] / t.produccion[i] * x) for c, x in cambio.items() for i in [t.codigos.index(c)]]
+    todo = [*solas, ("lo suyo", p.suya), ("lo que dejan de comprar", p.por_compras), ("lo que dejan de entregar", p.por_entregas)]
+    return [(que, round(100 * x / (t.pbi * pbi_antes / 100), 3)) for que, x in todo]
+
+
+def insumo(carpeta: Path, tabla: Path) -> None:
+    from openpyxl import load_workbook
+
+    t = mi.lee(list(load_workbook(tabla, data_only=True, read_only=True).worksheets[0].iter_rows(values_only=True)))
+    volumen, pbi = {c: _volumen(*x) for c, x in ACTIVIDADES.items()}, lee(carpeta)["pbi"]
+    filas = [(caso, contra, *f) for caso, mes in CASOS.items() for contra in ("el año de antes", "lo que solía crecer")
+             for f in _en_puntos(t, _cambio(t, volumen, mes, contra != "el año de antes"), pbi.tramo(mes - 12, mes - 1).mean())]
+    with (carpeta / INSUMO).open("w", newline="") as f:
+        csv.writer(f).writerows([("caso", "contra", "que", "puntos_de_pbi"), *filas])
+
+
 def main(args: list[str]) -> int:
     hace = {("baja", 2): baja, ("potencia", 1): potencia, ("vecino", 1): vecino, ("efecto", 1): efecto,
-            ("elige", 1): elige}.get((args[0] if args else "", len(args) - 1))
+            ("elige", 1): elige, ("insumo", 2): insumo}.get((args[0] if args else "", len(args) - 1))
     if hace is None:
         print(__doc__, file=sys.stderr)
         return 2

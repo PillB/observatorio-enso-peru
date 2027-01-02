@@ -95,6 +95,25 @@ Orígenes de 2005 a 2016, 144 meses. Cuánto menos falla el VAR con el índice d
 **Conocer el mar no mejoró ningún pronóstico en esos años.** El VAR promete algo en el precio de la comida, con índice o sin él, y el intervalo toca el cero. El examen, de 2017 en adelante, está cerrado y lo abre la validación. Fallarlo no querrá decir
 que el mar no importa: hasta un modelo perfecto, con un daño del tamaño oficial, lo pasaría 15 veces de 100.
 
+## Por dónde se va: la tabla de insumo y producto
+
+Otra cuenta, que no necesita muchos El Niño. Se toma lo que de verdad dejaron de producir los cultivos, lo pecuario, la pesca y la harina de pescado, y se busca en la [tabla del INEI de 2007](https://www.inei.gob.pe/estadisticas/indice-tematico/matriz-insumo-producto-13673/), de 101 actividades, cuánto
+dejan de comprarles a los demás. Puntos de PBI:
+
+| | Lo suyo | Más lo que dejan de comprar | Techo: más lo que dejan de entregar |
+|---|---|---|---|
+| 1998 contra 1997 | −0,32 | **−0,45** | −0,43 |
+| 2023 contra 2022 | −0,36 | **−0,45** | −0,50 |
+| Noviembre de 2025 a octubre de 2026, contra los doce meses de antes | −0,29 | **−0,38** | −0,40 |
+
+Contra lo que esas actividades solían crecer de 2009 a 2019, la cifra del medio es −0,70 en 1998, −0,70 en 2023 y −0,64 en los últimos doce meses. Esta segunda comparación se agregó después de ver la primera.
+
+* **Por el campo y la pesca se va cerca de medio punto del PBI, no cinco.** Si un El Niño quita 5 %, casi todo tiene que venir de otra parte: caminos y casas perdidos, menos gasto de las familias, inversión que se detiene, o crisis que coincidieron.
+* **Más de la mitad en 1998 y en 2026 es harina de pescado,** aunque pesa 0,4 % del PBI de 2007.
+* **Es aritmética, no un efecto.** Cuenta toda la caída de esas actividades, la haya causado El Niño o no.
+* **En 1998 el techo sale menor que la cifra del medio** porque ese año los cultivos crecieron y entregaron más.
+* La tabla tiene 19 años, supone que se compra siempre en las mismas proporciones, y no cuenta los sueldos que se dejan de gastar.
+
 ## Lo que se cede
 
 * Son cuatro casos. Lo más que se podrá decir es «suele ir con», nunca «efecto».
@@ -112,4 +131,5 @@ python -m tools.cadenas_macro potencia CARPETA
 python -m tools.cadenas_macro vecino CARPETA
 python -m tools.cadenas_macro efecto CARPETA
 python -m tools.cadenas_macro elige CARPETA
+python -m tools.cadenas_macro insumo CARPETA mip_basico_2007_corrientes_101_nac_prod_x_101_activ.xlsx
 ```

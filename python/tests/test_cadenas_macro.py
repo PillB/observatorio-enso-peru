@@ -10,6 +10,7 @@ import pytest
 
 from enso.cadenas import macro_datos as d
 from enso.cadenas import macro_efecto as e
+from enso.cadenas import macro_insumo as mi
 from enso.cadenas import macro_pronostico as pr
 from enso.cadenas import macro_var as v
 from enso.cadenas import macro_versiones as ve
@@ -318,3 +319,43 @@ def test_veredicto_en_el_borde(p, viene, palabra):
 
 def test_calor_no_cuenta_el_frio():
     assert ve.calor(np.array([-2.0, 0.5, 1.5])).tolist() == [0, 0, 1]
+
+
+# --- Insumo y producto ---------------------------------------------------------------------------------------------------------
+
+def _hoja(compras, produccion, valor, hace=None):
+    """La forma de la hoja del INEI, con tres actividades."""
+    n, codigos = len(compras), ["001001", "002001", "003001"]
+    vacia = [None] * (13 + n)
+    cabeza = [None, "Codigo", "Descripción", "Producción", *[None] * 6, "Total Oferta", "Codigo", "Descripción", *codigos]
+    cuerpo = [[i + 1, c, "", h, *[None] * 7, c, "", *compras[i]] for i, (c, h) in enumerate(zip(codigos, hace or produccion))]
+    for f in cuerpo:
+        f[11:13] = [f[1], ""]
+        del f[13 + n:]
+    impuestos = [[*[None] * 10, x, None, que, *[0] * n] for que, x in (("Derechos de Importacion", 1), ("Otros Impuestos Netos", 2), ("Iva No Deducible", 3))]
+    pie = [[*[None] * 11, "B01", "", *valor], [*[None] * 11, "0P1", "", *produccion]]
+    return [vacia] * 6 + [cabeza, vacia] + cuerpo + [vacia] + impuestos + pie
+
+
+def test_lee_la_tabla():
+    t = mi.lee(_hoja([[0, 50, None], [0, 0, 20], [10, 0, 0]], [100, 200, 40], [90, 150, 20]))
+    assert t.compras.tolist() == [[0, 50, 0], [0, 0, 20], [10, 0, 0]]
+    assert t.pbi == 90 + 150 + 20 + 6
+
+
+def test_una_tabla_con_producciones_mezcladas_no_pasa():
+    with pytest.raises(FuenteCambio, match="más de un producto"):
+        mi.lee(_hoja([[0] * 3] * 3, [100, 200, 40], [1, 1, 1], hace=[100, 190, 50]))
+
+
+def test_reparte_a_mano():
+    """La primera pierde la mitad, 50. Le compraba 10 a la tercera por cada 100: esta vende 5 menos. La tercera le compraba 20 de cada 40 a la segunda: 2,5 menos.
+
+    Hacia adelante: la mitad de lo suyo iba a la segunda, que pierde 25, y la segunda le daba 0,1 de lo suyo a la tercera: 2,5.
+    """
+    t = mi.Tabla(("a", "b", "c"), np.array([[0, 50, 0], [0, 0, 20], [10, 0, 0.0]]), np.array([100, 200, 40.0]), np.array([90, 150, 20.0]), 266.0)
+    p = mi.reparte(t, {"a": -50})
+    assert p.suya == pytest.approx(-45)
+    assert p.por_compras == pytest.approx(-5 * 20 / 40 - 2.5 * 150 / 200)
+    assert p.por_entregas == pytest.approx(-25 * 150 / 200 - 2.5 * 20 / 40)
+    assert p.quienes["b"] == pytest.approx(-(2.5 + 25) * 0.75) and "a" not in p.quienes
