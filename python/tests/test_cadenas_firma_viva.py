@@ -447,6 +447,17 @@ def test_lo_que_el_freno_no_dejo_publicar_queda_con_cero_casos(movido, regla, cu
     assert {c.regla: c.casos for c in salen} == cuentan
 
 
+@pytest.mark.parametrize("salto, regla, cuentan", [
+    ({"salto": 2.0}, MODELO, {MODELO: 1}), ({"salto": 2.01}, MODELO, {MODELO: 0}), ({}, MODELO, {MODELO: 1}), ({"salto": 2.01}, "simple", {"simple": 0}),
+    ({"salto": 2.0}, "ancha", {"ancha": 1, "ancha" + MOVIDOS: 1}), ({"salto": 2.01}, "ancha", {"ancha": 1, "ancha" + MOVIDOS: 0})])
+def test_lo_que_calla_por_un_salto_tampoco_cuenta_ni_para_la_firmada_ni_para_la_simple(salto, regla, cuentan):
+    """Sin saberse cuánto saltó, la pantalla lo publica: cuenta. Con la de rango más ancho, lo que de verdad usa es lo que el freno manda y no saltó."""
+    como = viva.tramos({"precio-mayor": base(movidas=ANCHA, simple={"modelo": "simple"})})
+    paso = {**dias(PRIMERO - SEMANA, 2.0), **dias(PRIMERO, 2.15)}
+    salen = cuentas.de_sellos({PRIMERO: sello(movido=1.7 if regla == "ancha" else 0.4, regla=regla, **salto)}, {"precio-mayor": verdad(paso)}, como)
+    assert {c.regla: c.casos for c in salen} == cuentan
+
+
 # --- Con lo de verdad ------------------------------------------------------------------------------------------------------
 
 def firmadas() -> list[tuple[str, str]]:

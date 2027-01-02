@@ -42,14 +42,16 @@ MOVIDOS = "@movidos"
 
 
 class Tramo(NamedTuple):
-    """Un nombre con que se cuenta una regla, y de qué movimiento a cuál: más de ``desde`` y hasta ``hasta``, en veces la mitad del rango."""
+    """Un nombre con que se cuenta una regla, y de qué movimiento a cuál: más de ``desde`` y hasta ``hasta``, en veces la mitad del rango. Y hasta qué ``salto`` en los
+    últimos días, en veces lo que se mueve de una semana a la otra."""
 
     nombre: str
     desde: float = -math.inf
     hasta: float = math.inf
+    salto: float = math.inf
 
-    def lleva(self, movido: float) -> bool:
-        return self.desde < movido <= self.hasta
+    def lleva(self, movido: float, salto: float = 0) -> bool:
+        return self.desde < movido <= self.hasta and salto <= self.salto
 
 
 #: (pregunta, regla) → cómo se cuenta. Una que no está cuenta entera.
@@ -170,7 +172,7 @@ def de_sellos(buenos: dict[date, dict], verdades: dict[str, Vista], tramos: Tram
             conocidos = _conocidos(r, lunes, verdades[pregunta]) if pregunta in verdades else []
             for t in tramos.get((pregunta, regla), (Tramo(regla),)):
                 for semana, caso in conocidos:
-                    suma[pregunta, t.nombre, alimento, semana] += [caso] if t.lleva(r.get("movido", 0)) else []
+                    suma[pregunta, t.nombre, alimento, semana] += [caso] if t.lleva(r.get("movido", 0), r.get("salto", 0)) else []
     return [junta(clave, SELLO, casos) for clave, casos in sorted(suma.items())]
 
 
