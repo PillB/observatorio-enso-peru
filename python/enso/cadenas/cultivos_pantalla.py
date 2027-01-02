@@ -1,7 +1,7 @@
 """La lista ``limites`` del documento: cuánto aguanta cada cultivo, dónde se está pasando, y cuándo se vería en la cosecha.
 
 Se arma en cada ronda con la temperatura recién leída. Solo cuenta semanas con sus siete días: ``hasta`` es el domingo de la última, y no hay cifras a medias.
-Una regla sin una pérdida que se sostenga en el Perú sale sin ella (``pierde`` en ``null``): la pantalla no puede mostrar lo que no recibe.
+**No dice cuánto se pierde.** Con 2023 escondido, la cuenta no acertó qué meses caen más ni cuántos kilos faltan en Lima (``docs/tablero/cadenas/cultivos-2023.md``). La pantalla no puede mostrar lo que no recibe.
 """
 
 from __future__ import annotations
@@ -14,14 +14,11 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Iterable, Iterator, Mapping, NamedTuple, Sequence
 
-from enso.cadenas import crecimiento
-from enso.cadenas import cultivos_abasto as abasto
 from enso.cadenas import cultivos_casos as casos
 from enso.cadenas import cultivos_diario as diario
 from enso.cadenas import cultivos_frescas as fres
 from enso.cadenas import cultivos_limites as lim
 from enso.cadenas import cultivos_rinde as rinde
-from enso.cadenas import documento
 from enso.cadenas.calor import FUENTE
 from enso.cadenas.cultivos_siembras import siguiente
 from enso.cadenas.datos_base import UBIGEO
@@ -90,13 +87,11 @@ def _ahora(a: lim.Ahora, nombre: str, historia: tuple[list, list], etapas: list)
 
 def _cosecha(c: lim.Cosecha, nombre: str) -> dict:
     return {"lugar": c.lugar, "nombre": nombre, "siembra": c.siembra, "cosecha": c.cosecha, "desde": c.vista_desde, "hasta": c.vista_hasta, "parte": c.parte_pct, "valor": c.valor, "usual": c.usual, "sobre": c.sobre,
-            "completa": c.completa, "pct": c.pierde_pct, "menos": c.pierde_menos, "mas": c.pierde_mas, "alMenos": c.al_menos}
+            "completa": c.completa}
 
 
 def _regla(x: Mapping[str, str], r: lim.Regla) -> dict:
-    con_cifra = x["mostrar_cifra"] == "si"
-    return {"regla": r.regla, "alimento": r.alimento, "etapa": x["etapa"], "variable": r.variable, "limite": r.limite, "unidad": x["unidad"], "probadoHasta": r.probado,
-            "pierde": dict(zip(("pct", "menos", "mas"), r.pierde), por=x["por"]) if con_cifra and r.pierde else None,
+    return {"regla": r.regla, "alimento": r.alimento, "etapa": x["etapa"], "variable": r.variable, "limite": r.limite, "unidad": x["unidad"],
             "quePasa": x["que_pasa"], "enElPeru": x["en_el_peru"], "cuidado": x["cuidado"], "confianza": x["confianza"],
             "estudio": {"cita": x["estudio"], "lugar": x["lugar_del_estudio"], "url": x["enlace"]}}
 
@@ -105,21 +100,11 @@ def _regla(x: Mapping[str, str], r: lim.Regla) -> dict:
 RINDE = "{rinde}"
 
 
-def _esperaba(x: Leido, r: lim.Regla) -> dict[int, float]:
-    """Año → % que la regla esperaba perder en la región Lima en la temporada que se cosecha de setiembre a diciembre, con las noches que hubo."""
-    def de(anio: int) -> list[lim.Cosecha]:
-        meses = {f"{anio}-{m:02}" for m in rinde.TEMPORADA}
-        return [c for c in lim.cosechas(x.semanal, x.normales, x.siembra, [r], f"{anio}-01") if c.lugar.startswith(rinde.LIMA) and c.cosecha in meses]
-    ultimo = max(max(s, default=date.min) for s in x.semanal.values()).year
-    return {a: sum(c.parte_pct * c.pierde_pct for c in suyas) / sum(c.parte_pct for c in suyas) for a in range(rinde.USUALES[0], ultimo + 1) if (suyas := de(a))}
-
-
-def _con_rinde(carpeta: Path, x: Leido, r: lim.Regla, regla: dict) -> dict:
-    """La última cosecha al lado de la cifra de los estudios. Si un año caliente la desmintió, la cifra se va."""
+def _con_rinde(carpeta: Path, regla: dict) -> dict:
+    """Lo que se cosechó en 2023 y la última vez, al lado de lo de 2017."""
     if RINDE not in regla["enElPeru"]:
         return regla
-    vio = rinde.mira(rinde.filas(carpeta), _esperaba(x, r) if regla["pierde"] else {})
-    return {**regla, "enElPeru": regla["enElPeru"].replace(RINDE, vio.frase).strip(), "pierde": regla["pierde"] if vio.sostiene else None}
+    return {**regla, "enElPeru": regla["enElPeru"].replace(RINDE, rinde.dice(carpeta)).replace("  ", " ").strip()}
 
 
 def _medida(x: Leido, r: lim.Regla, ultimo: date, nombres: Mapping[str, str]) -> dict:
@@ -132,32 +117,6 @@ def _medida(x: Leido, r: lim.Regla, ultimo: date, nombres: Mapping[str, str]) ->
 
 def _cosechas(x: Leido, r: lim.Regla, hasta: date, nombres: Mapping[str, str]) -> list[dict]:
     return [_cosecha(c, nombres[c.lugar]) for c in lim.cosechas(x.semanal, x.normales, x.siembra, [r], siguiente(f"{hasta:%Y-%m}", -MESES_ATRAS))]
-
-
-def _llega(carpeta: Path, alimento: str, corte: date) -> abasto.Llega:
-    """Lo mismo que lee «De dónde llega», para que un mes no tenga dos cifras."""
-    m = documento.MEDIDAS["abasto"]
-    serie = f"{m.serie}.{alimento}"
-    return abasto.Llega(documento.enteras(documento.dias(carpeta / m.archivo, [serie], m.lugar)[serie], m, corte), crecimiento.carga(carpeta))
-
-
-def _quito(x: Leido, r: lim.Regla, temporada: Sequence[str]) -> dict[tuple[str, str], tuple[float, float]]:
-    """(lugar, mes de cosecha) → lo menos y lo más que la regla quita, en %, con las noches que hubo."""
-    cosechas = lim.cosechas(x.semanal, x.normales, x.siembra, [r], siguiente(temporada[0], -r.cosecha))
-    return {(c.lugar, c.cosecha): (c.pierde_menos, c.pierde_mas) for c in cosechas}
-
-
-def _con_abasto(carpeta: Path, tres: dict, x: Leido, r: lim.Regla, corte: date) -> dict:
-    """Con ``abasto``, qué parte de lo que llega a Lima sale de esos lugares en los meses de esas cosechas, y lo que de verdad mandaron la última vez."""
-    if not (tres.get("cosechas") and (carpeta / abasto.ORIGEN).exists()):
-        return tres
-    dias = abasto.por_dia(carpeta, r.alimento)
-    dice = abasto.arma(abasto.por_mes(dias), tres["cosechas"], corte)
-    if not dice:
-        return tres
-    temporada = dice["temporadas"][-1]
-    paso = abasto.paso(dias, r.alimento, [y["lugar"] for y in dice["lugares"]], temporada, _llega(carpeta, r.alimento, corte), _quito(x, r, temporada))
-    return {**tres, "lima": {**dice.pop("lima"), **({"paso": paso} if paso else {})}, "abasto": dice}
 
 
 def _frescas(x: Leido, r: lim.Regla, ultimo: date, candidatas: Mapping[str, list[fres.Candidata]], nombres: Mapping[str, str]) -> dict:
@@ -202,8 +161,6 @@ def arma_con_los_que_hay(carpeta: Path, corte: date, ruta: Path = lim.REGLAS) ->
     with open(ruta, encoding="utf-8", newline="") as f:
         textos = list(csv.DictReader(f))
     for texto, r in zip(textos, reglas, strict=True):
-        regla = _con_rinde(carpeta, x, r, _regla(texto, r))
-        cosechas = _cosechas(x, r, ultimo + timedelta(days=6), nombres) if regla["pierde"] else []
-        tres = casos.arma(r, bool(regla["pierde"]), x, antes, (corte, ultimo), nombres)
-        salen.append({**regla, **_medida(x, r, ultimo, nombres), "cosechas": cosechas, **_frescas(x, r, ultimo, candidatas, nombres), **({"casos": _con_abasto(carpeta, tres, x, r, corte)} if tres else {})})
+        regla, tres = _con_rinde(carpeta, _regla(texto, r)), casos.arma(r, x, antes, (corte, ultimo), nombres)
+        salen.append({**regla, **_medida(x, r, ultimo, nombres), "cosechas": _cosechas(x, r, ultimo + timedelta(days=6), nombres), **_frescas(x, r, ultimo, candidatas, nombres), **({"casos": tres} if tres else {})})
     return salen, [nombres[lugar] for lugar in callan]

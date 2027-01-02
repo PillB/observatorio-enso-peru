@@ -2,7 +2,7 @@
 import { html } from '../../lib/dom.js';
 import { enlace } from '../piezas.js';
 import { fechaCorta } from '../tiempo.js';
-import { comoCuando, cuando, donde, entonces, laTablaDeViva, loSuyo, piso, pregunta, siDurara, suComienzo, titular } from './dura-dice.js';
+import { comoCuando, cuando, donde, entonces, laTablaDeViva, loSuyo, piso, pregunta, siDurara, titular } from './dura-dice.js';
 import { deMas, elegido, suAlimento, suCosecha, suParte } from './dura-modelo.js';
 import { laAceituna, lasVaras, otrosAnos, suRenglon, sinSusMeses } from './dura-otros.js';
 import { calor, caminos, cinta, cosechas, cuantoDuraria, meses, tubos } from './dura-vistas.js';
@@ -54,7 +54,7 @@ function loPrimero(m, f, c) {
 }
 /** Sin el dibujo de un alimento, lo que duraría El Niño lleva su título: debajo de la aceituna, «no entiendo qué tiene que ver». */
 const maquina = (m, f, c, va, mide) => html`<div class="dur-maquina">${f ? '' : html`<h3 class="dur-titulo">Cuánto duraría El Niño</h3>`}<div class="dur-tramo"><p class="dur-quien dur-de-100" data-desde="1"><span><i class="dur-c-calida"></i>Que siga, de 100 posibilidades</span><span><i class="dur-c-fuerte"></i>Que siga fuerte</span></p><div>${cinta(m, c, va, mide)}</div></div>
-      <div class="dur-tramo"><span class="dur-quien">${f ? suComienzo(f) : ''}</span>${meses(m, va, mide)}</div>${f ? losAlimentos(m, f, c, va, mide) : ''}</div>`;
+      <div class="dur-tramo"><span class="dur-quien">${f ? 'Se siembra' : ''}</span>${meses(m, va, mide)}</div>${f ? losAlimentos(m, f, c, va, mide) : ''}</div>`;
 const cabeza = (m) => html`<div class="cad-dice"><p class="cad-semana" data-desde="1">ENFEN, ${fechaCorta(m.comunicado?.fecha ?? m.fecha)} <span class="dur-proximo">Próximo comunicado: ${fechaCorta(m.proximo)}</span></p><h2 class="cad-pregunta">${pregunta()}</h2><p class="cad-respuesta" data-desde="1" role="status">${titular(m)}</p></div>`;
 const escoge = (m, c, { corre }, quieto) => html`<div class="dur-escoge">${caminos(m, c)}${quieto ? '' : html`<button type="button" class="tb-btn tb-btn-1" data-dura="ano">${corre ? 'Ver el año entero' : '▶ Ver el año mes a mes'}</button>`}</div>`;
 const porDonde = (x) => [`${x.institucion} ${x.url}`, x];

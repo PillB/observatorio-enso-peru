@@ -1,17 +1,18 @@
 """De lo que se siembra y se cosecha este año, qué pasaría el calor que aguanta si el resto siguiera como 1998, como 1983, o si El Niño durara todo 2027. La clave ``calendario`` del documento.
 
-1998 es lo que espera el ENFEN: terminó en agosto. 1983 duró hasta noviembre. El largo es el peor caso y no pasó nunca entero: 1983 hasta agosto y 2015 desde setiembre, tan caluroso en el mar como la más
-calurosa de las corridas a un año del ECMWF. Más duro todavía es repetir 2026 desde julio: ningún pronóstico lo da, y no es un camino sino un tope, que solo se dice de la papa que entra a Lima.
+1998 es lo que espera el ENFEN: terminó en agosto. 1983 duró hasta noviembre. El largo dura todo el año y no pasó nunca entero: 1983 hasta agosto y 2015 desde setiembre, tan caluroso en el mar como la más
+calurosa de las corridas a un año del ECMWF.
 Ninguno es un pronóstico; quien le pone números a cuánto dura es el ENFEN. La cuenta es la de ``cultivos_casos``: a cada semana que falta se le pone el calor de esos mismos días de ese año.
 
-Cada entrada va de la siembra (en el limón, de la flor) a la cosecha. Solo la papa dice cuánto se pierde; los demás, si pasan su límite.
+Cada entrada va de la siembra a la cosecha y dice si pasa su límite, nunca cuánto se pierde. El camino largo no es un techo. El 2 de enero de 2027 se probó con 2023 escondido: las noches de lo que se sembró en
+junio y julio pasaron lo que ese camino decía, y la pérdida no acertó ni los meses ni los kilos. El limón trae solo lo que se cosechó en aquellos años: con calor o con lluvia, no se habría visto venir 2023
+(``docs/tablero/cadenas/cultivos-2023.md``).
 Calla el verano que no ha pasado: diciembre de 2026 ya iba más caluroso que el de 1982 y el de 1997, y «como en 1998» habría sido una buena noticia falsa. Hasta marzo lo dice ``piso``.
-El limón trae además la lluvia: en qué meses de esos años cayeron en una semana ``mm`` milímetros o más, los de los deslizamientos. No dice que esa lluvia dañe el limón.
 
 ``entonces`` es lo que pasó con la cosecha del país en esos dos años: un año contra el anterior, dos casos y no un efecto. Va al lado porque no pasar el límite no es salvarse: en 1998 el tomate no lo
 habría pasado en casi ningún campo, y se cosechó 21 % menos. ``ha``, las hectáreas que se cosecharon: la papa de 1983 bajó 23 % porque hubo 22 % menos campo, y cada hectárea rindió casi igual.
 
-    python -m enso.cadenas.cultivos_calendario CARPETA SALIDA.json    # cuenta esas semanas de lluvia y esas cosechas: clima-lluvia-pisco-alimento.csv.gz, campo-1970-1998.csv
+    python -m enso.cadenas.cultivos_calendario CARPETA SALIDA.json    # cuenta esas cosechas: campo-1970-1998.csv
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
 from statistics import fmean
-from typing import Callable, Iterable, Mapping, NamedTuple, Optional, Sequence
+from typing import Iterable, Mapping, NamedTuple, Optional, Sequence
 
 from . import cultivos_abasto as abasto
 from . import cultivos_casos as casos
@@ -37,13 +38,12 @@ ANO = 2027
 Camino = tuple[tuple[int, int], ...]
 """Desde qué mes manda qué año."""
 CAMINOS: dict[str, Camino] = {"1998": ((1, 1998),), "1983": ((1, 1983),), "largo": ((1, 1983), (9, 2015))}
-#: En el cambio de julio, 1983 y 2026 iban los dos unos 4 °C sobre lo usual en los valles de Lima: no hay salto.
-TOPE: Camino = ((1, 1983), (7, 2026))
 #: De cada alimento, su regla y cuántos meses después de sembrar se cosecha. De los sembrados, el que mejor junta los meses de siembra y de cosecha del MIDAGRI en las regiones que mandan a Lima, de 2016 a
-#: 2025. Del limón, de la flor al fruto: 138 a 140 días en Portoviejo, Ecuador (https://revistas.lamolina.edu.pe/index.php/jpagronomy/article/download/1228/pdf_18/5282).
-REGLAS = {"papa-noche": 5, "cebolla-bulbo": 4, "tomate-cuajado": 5, "zanahoria-calor": 4, "limon-flor": 4}
+#: 2025.
+REGLAS = {"papa-noche": 5, "cebolla-bulbo": 4, "tomate-cuajado": 5, "zanahoria-calor": 4}
+#: De estos, solo lo que se cosechó en 1998 y en 1983.
+SOLO_ENTONCES = ("limon",)
 RIESGO = {"minima": "noches de más de {} °C", "media": "días y noches de más de {} °C en promedio", "maxima": "días de más de {} °C"}
-DEL_TOPE = "Si se repitiera el calor de julio a diciembre de 2026, que ningún pronóstico da: de {} a {} de cada 100 kg de {}."
 #: Los tres años que se repiten fueron más frescos en el mar que lo que el ENFEN espera de enero a marzo de 2027: para esos meses ninguno es un peor caso.
 PISO = "Hasta marzo, el mar estaría más caliente que en 1983 y en 1998."
 ENTONCES = casos.DATOS / "cultivos-calendario-entonces.json"
@@ -101,51 +101,34 @@ def en_dias(de: casos.Lugar, dias: Iterable[date], camino: Camino) -> Optional[f
 
 
 def _riesgo(r: lim.Regla, mes: str) -> list[date]:
-    """Los días en que lo que se siembra ese mes está en la etapa que el calor daña. Del limón, los del mes de la flor."""
-    if r.meses:
-        return casos.dias_de(date.fromisoformat(f"{mes}-01"))
+    """Los días en que lo que se siembra ese mes está en la etapa que el calor daña."""
     return [lunes + k for lunes in lim.semanas_de(r, mes) for k in casos.DIAS]
 
 
-def _se_siembra(r: lim.Regla, c: Campo, mes: str) -> bool:
-    m = int(mes[5:])
-    return m in r.meses if r.meses else c.de.siembra.get(m, 0) > 0
+def _se_siembra(c: Campo, mes: str) -> bool:
+    return c.de.siembra.get(int(mes[5:]), 0) > 0
 
 
 def _promedio(pares: Sequence[tuple[float, float]]) -> float:
     return sum(v * kg for v, kg in pares) / sum(kg for _, kg in pares)
 
 
-def _pierde(r: lim.Regla, c: Campo, dias: Sequence[date], camino: Camino) -> Optional[tuple[float, ...]]:
-    """Cuánto rinde de menos contra un año usual: la cifra, lo menos y lo más. ``None`` si alguno de esos días no se sabe."""
-    v = en_dias(c.de, dias, camino)
-    return None if v is None else lim.contra_lo_usual(r, v, c.de.usual_de(dias))
-
-
 def _pasa(r: lim.Regla, grados: float) -> bool:
     return lim.estado(grados - r.limite) == "pasa"
 
 
-def _lo_que_pierden(r: lim.Regla, pasan: Sequence[tuple[Campo, float]], dias: Sequence[date], camino: Camino) -> dict:
-    """De lo menos a lo más, en promedio, los lugares que pasan su límite. Con los que no pierden nada en el promedio, «22 de cada 100 kg» perderían la mitad de lo que pierden."""
-    pierden = [(_pierde(r, c, dias, camino), kg) for c, kg in pasan]
-    return {k: round(_promedio([(p[i], kg) for p, kg in pierden]), 1) + 0.0 for i, k in ((1, "menos"), (2, "mas"))}
-
-
 def _caso(r: lim.Regla, suyos: Sequence[tuple[Campo, float]], dias: Sequence[date], camino: Camino, todo: float) -> Optional[dict]:
-    """``pasa``: de cada 100 kg que llegan a Lima el mes de esa cosecha, cuántos vendrían de esta siembra y de lugares que pasan su límite. En la papa, además, cuánto perderían esos lugares."""
+    """``pasa``: de cada 100 kg que llegan a Lima el mes de esa cosecha, cuántos vendrían de esta siembra y de lugares que pasan su límite."""
     grados = [en_dias(c.de, dias, camino) for c, _ in suyos]
     if None in grados:
         return None
-    pasan = [x for v, x in zip(grados, suyos) if _pasa(r, v)]
-    pasa = round(100 * sum(kg for _, kg in pasan) / todo)
-    return {"pasa": pasa, **(_lo_que_pierden(r, pasan, dias, camino) if r.cosecha and pasa else {})}
+    return {"pasa": round(100 * sum(kg for v, (_, kg) in zip(grados, suyos) if _pasa(r, v)) / todo)}
 
 
 def _siembra(x: Cultivo, mes: str) -> Optional[dict]:
     """``None`` si nadie siembra ese mes, o si su etapa ya pasó y de algún lugar no se leyó ninguna semana: eso ya no se va a saber."""
     r, cosecha = x.regla, siguiente(mes, REGLAS[x.regla.regla])
-    suyos = [(c, kg) for c in x.campos if _se_siembra(r, c, mes) and (kg := c.manda.get(int(cosecha[5:]), 0))]
+    suyos = [(c, kg) for c in x.campos if _se_siembra(c, mes) and (kg := c.manda.get(int(cosecha[5:]), 0))]
     if not suyos:
         return None
     dias, todo = _riesgo(r, mes), x.todo[int(cosecha[5:])]
@@ -176,7 +159,7 @@ def _sobre(campos: Sequence[Campo], camino: Camino) -> list[Optional[float]]:
 
 def _pasa_en(r: lim.Regla, c: Campo, siembras: Sequence[dict]) -> list[str]:
     """Los caminos en que pasa el límite al menos una siembra que falta decidir, si un año usual no lo pasa."""
-    suyas = [_riesgo(r, s["siembra"]) for s in siembras if not s["decidida"] and _se_siembra(r, c, s["siembra"])]
+    suyas = [_riesgo(r, s["siembra"]) for s in siembras if not s["decidida"] and _se_siembra(c, s["siembra"])]
     nuevas = [d for d in suyas if not _pasa(r, c.de.usual_de(d))]
     return [k for k, camino in CAMINOS.items() if any((v := en_dias(c.de, d, camino)) is not None and _pasa(r, v) for d in nuevas)]
 
@@ -195,36 +178,6 @@ def manda(t: abasto.PorDia, corte: date) -> dict[str, dict[int, float]]:
     suma = {lugar: _por_mes_del_ano(dias, {str(ultimo - k) for k in range(ANOS_DE_ABASTO)}) for lugar, dias in t.items()}
     todo = sum(sum(meses.values()) for lugar, meses in suma.items() if len(lugar) == 2)
     return {lugar: {m: 100 * v / todo for m, v in meses.items()} for lugar, meses in suma.items()}
-
-
-def _llueve(x: Cultivo, anos: Mapping[str, Mapping[str, Sequence[float]]], hasta: str) -> dict:
-    """Por camino y mes, de cada 100 kg que llegan, cuántos vienen de provincias que ese mes tuvieron al menos una semana de lluvia fuerte. Un mes que ya pasó
-    va en ``None``: lo que llovió entonces ya no es un camino. ``usual``: lo mismo, en promedio, de 1991 a 2020."""
-    def de(m: int, parte: Callable[[str], float]) -> int:
-        return round(100 * sum(c.manda.get(m, 0) * parte(c.de.lugar) for c in x.campos) / x.todo[m])
-
-    def en(camino: Camino, m: int) -> Optional[int]:
-        if f"{ANO}-{m:02}" < hasta[:7]:
-            return None
-        ano = str(next(a for mes, a in reversed(camino) if mes <= m))
-        return de(m, lambda lugar: anos[ano][lugar][m - 1] > 0)
-    return {"caminos": [[en(camino, m) for m in range(1, 13)] for camino in CAMINOS.values()], "usual": [de(m, lambda lugar: anos["usual"][lugar][m - 1]) for m in range(1, 13)]}
-
-
-def _lima(x: Cultivo, t: abasto.PorDia, corte: date) -> Optional[dict]:
-    """Como ``casos.lima``: de cada 100 kg que entran a Lima en los meses de esas cosechas, entre cuántos y cuántos dejarían de mandar esos lugares en cada camino, y aparte en el tope, si dice más que
-    el camino largo."""
-    r, todos = x.regla, (*CAMINOS.values(), TOPE)
-    siembras = [m for k in range(1, 13) if siguiente(m := f"{ANO}-{k:02}", r.cosecha)[:4] == str(ANO)]
-    cosechas = [{"lugar": c.de.lugar, "nombre": c.de.nombre, "cosecha": siguiente(m, r.cosecha), "da": [_entre(_pierde(r, c, _riesgo(r, m), k)) for k in todos]} for c in x.campos for m in siembras if _se_siembra(r, c, m)]
-    if not (dice := abasto.arma(abasto.por_mes(t), cosechas, corte)):
-        return None
-    *da, tope = dice["lima"]["da"]
-    return {**dice["lima"], "da": da, **({"tope": {"da": tope, "frase": DEL_TOPE.format(*tope, r.alimento)}} if tope and tope != da[-1] else {})}
-
-
-def _entre(pierde: Optional[tuple[float, ...]]) -> Optional[dict]:
-    return pierde and {"menos": pierde[1], "mas": pierde[2]}
 
 
 def _siembras(x: Cultivo) -> list[dict]:
@@ -248,7 +201,7 @@ def de_una(x: Cultivo, hasta: str) -> dict:
     r, siembras = x.regla, _siembras(x)
     lugares = _lugares(x, siembras)
     calientes = _los_que_pasan(x, lugares)
-    return {"alimento": r.alimento, "regla": r.regla, "riesgo": RIESGO[r.variable].format(f"{r.limite:g}"), "de": "flor" if r.meses else "siembra", "evidencia": "cuenta", "fuente": casos.FUENTE, "estimada": FUENTE,
+    return {"alimento": r.alimento, "regla": r.regla, "riesgo": RIESGO[r.variable].format(f"{r.limite:g}"), "evidencia": "cuenta", "fuente": casos.FUENTE, "estimada": FUENTE,
             "hasta": hasta, "ano": ANO, "caminos": [*CAMINOS], "anos": [*CAMINOS.values()], "piso": PISO, "sobre": [_sobre(calientes, k) for k in CAMINOS.values()], "lugares": lugares,
             "otros": round(100 - sum(c.pesa() for c in x.campos), 1), "siembras": siembras}
 
@@ -264,16 +217,12 @@ def _cultivo(r: lim.Regla, leido: casos.Leido, antes: casos.Antes, nombres: Mapp
     return Cultivo(r, campos, {m: sum(meses.get(m, 0) for lugar, meses in suyo.items() if len(lugar) == 2) for m in range(1, 13)})
 
 
-def _mas(x: Cultivo, t: abasto.PorDia, corte: date, hasta: str, aquel: Mapping) -> dict:
-    """La cosecha de aquellos años, y lo que solo trae uno: la papa, cuánto faltaría en Lima; el limón, la lluvia, si está firmada."""
-    lima = _lima(x, t, corte) if x.regla.cosecha else None
-    llovio, cosecha = aquel["lluvia"], aquel["cosecha"]
-    lluvia = {**_llueve(x, llovio["anos"], hasta), "mm": llovio["mm"], "fuente": llovio["fuente"]} if x.regla.alimento == llovio["alimento"] and "lluvia" in firmas() else None
-    return {"entonces": {"anos": cosecha["anos"][x.regla.alimento], "fuente": cosecha["fuente"]}, **({"lima": lima} if lima else {}), **({"lluvia": lluvia} if lluvia else {})}
+def _entonces(alimento: str, aquel: Mapping) -> dict:
+    return {"entonces": {"anos": aquel["anos"][alimento], "fuente": aquel["fuente"]}}
 
 
 def firmas() -> dict[str, dict]:
-    """Alimento → ``firma``, quién repitió su calendario, y ``mandan``, lo que mandaba cada lugar ese día de cada 100 kg. ``lluvia`` se firma aparte."""
+    """Alimento → ``firma``, quién repitió su calendario, y ``mandan``, lo que mandaba cada lugar ese día de cada 100 kg."""
     return json.loads(casos.FIRMA.read_text("utf-8")).get("calendario", {})
 
 
@@ -286,6 +235,11 @@ def le_falta(x: Cultivo, mandan: Mapping[str, float], nombres: Mapping[str, str]
     return f"{x.regla.alimento}: los lugares que se miran mandan {hoy:.0f} de cada 100 kg, y se firmó con {antes:.0f}{f' (sin {sin})' if sin else ''}"
 
 
+def _solo_entonces(quien: Mapping[str, Mapping], aquel: Mapping) -> list[dict]:
+    """Los que no dicen nada de este año: lo que se cosechó en aquellos, con su firma."""
+    return [{"alimento": a, "firma": quien[a]["firma"], "fuente": aquel["fuente"], **_entonces(a, aquel)} for a in SOLO_ENTONCES if a in quien]
+
+
 def arma(carpeta: Path, corte: date) -> tuple[list[dict], list[str]]:
     """(Una entrada por alimento firmado, por qué no sale cada uno de los que faltan.) Vacías si no hay ninguno, y cuando pasa el año."""
     if not (quien := firmas()):
@@ -294,7 +248,7 @@ def arma(carpeta: Path, corte: date) -> tuple[list[dict], list[str]]:
     ultimo, *_ = pantalla.al_dia(x, lim.reglas())
     if ultimo.year > ANO:
         return [], []
-    x, antes, nombres, aquel, salen, faltan = pantalla.hasta(x, ultimo), casos.lee(), pantalla.nombres_de_provincias(), json.loads(ENTONCES.read_text("utf-8")), [], []
+    x, antes, nombres, aquel, salen, faltan = pantalla.hasta(x, ultimo), casos.lee(), pantalla.nombres_de_provincias(), json.loads(ENTONCES.read_text("utf-8"))["cosecha"], [], []
     hasta = (ultimo + casos.DIAS[-1]).isoformat()
     for r in lim.reglas():
         if r.regla in REGLAS and r.alimento in quien:
@@ -303,31 +257,11 @@ def arma(carpeta: Path, corte: date) -> tuple[list[dict], list[str]]:
             if porque := le_falta(suyo, quien[r.alimento]["mandan"], nombres):
                 faltan.append(porque)
             else:
-                salen.append({**de_una(suyo, hasta), "firma": quien[r.alimento]["firma"], **_mas(suyo, t, corte, hasta, aquel)})
-    return salen, faltan
+                salen.append({**de_una(suyo, hasta), "firma": quien[r.alimento]["firma"], **_entonces(r.alimento, aquel)})
+    return [*salen, *_solo_entonces(quien, aquel)], faltan
 
 
-# --- La lluvia y la cosecha de esos años ---------------------------------------------------------------------------------------------------
-
-def cuenta_lluvia(carpeta: Path) -> dict:
-    """Semanas de lluvia fuerte por provincia y mes: desde los milímetros con que ``efectos_lluvia`` cuenta los deslizamientos, sea o no raro para la época. Pedir además que fuera rara, como allá, hacía ver lo usual
-    más seco de lo que es (Zarumilla la tiene en 27 de 30 febreros). Una semana es del mes de su jueves. ``usual``: en qué parte de los años de 1991 a 2020 hubo al menos una."""
-    from . import efectos_lluvia as campo
-    from .pronostico_panel import lunes_de
-
-    corte = campo.Corte()
-    provincias = campo.provincias(carpeta, "limon", corte.cuales)
-    llovio, primera = campo.milimetros(carpeta, corte.fuente, "limon", provincias)
-    (mm,) = {*campo.cuanto_dana(carpeta, "limon", corte, provincias).tolist()}
-    jueves = [lunes_de(primera + i) + timedelta(days=3) for i in range(len(llovio))]
-
-    def semanas(j: int, ano: int, mes: int) -> int:
-        return sum(bool(llovio[i, j] >= mm) for i, d in enumerate(jueves) if (d.year, d.month) == (ano, mes))
-    treinta = range(lim.USUAL[0], lim.USUAL[1] + 1)
-    anos = {str(a): {lugar: [semanas(j, a, m) for m in range(1, 13)] for j, lugar in enumerate(provincias)} for a in sorted({a for camino in CAMINOS.values() for _, a in camino})}
-    usual = {lugar: [round(fmean(semanas(j, a, m) > 0 for a in treinta), 2) for m in range(1, 13)] for j, lugar in enumerate(provincias)}
-    return {"alimento": "limon", "mm": round(mm), "fuente": {"institucion": "SENAMHI, PISCOp", "url": "https://doi.org/10.6084/m9.figshare.32411886.v2"}, "anos": {**anos, "usual": usual}}
-
+# --- La cosecha de esos años ---------------------------------------------------------------------------------------------------
 
 def _cambio(t: Mapping[tuple[str, str, str], float], serie: str, ano: int, sin: tuple[str, ...] = ()) -> Optional[int]:
     """Lo del país de ese año contra el anterior, en %. ``sin``: departamentos que se quitan de los dos."""
@@ -347,7 +281,7 @@ def cuenta_cosecha(carpeta: Path) -> dict:
     with open(carpeta / "campo-1970-1998.csv", encoding="utf-8", newline="") as f:
         t = {(x["serie"], x["lugar"], x["fecha"][:4]): float(x["valor"]) for x in csv.DictReader(f)}
     suyos = {r.regla: r.alimento for r in lim.reglas()}
-    anos = {a: [v for y in casos.ANOS if (v := _ese_ano(t, a, y))] for a in (suyos[r] for r in REGLAS)}
+    anos = {a: [v for y in casos.ANOS if (v := _ese_ano(t, a, y))] for a in (*(suyos[r] for r in REGLAS), *SOLO_ENTONCES)}
     return {"fuente": {"institucion": "INEI, con cifras del Ministerio de Agricultura", "url": "https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0172/cap02.htm"}, "anos": anos}
 
 
@@ -355,7 +289,7 @@ def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print(__doc__)
         return 2
-    Path(argv[1]).write_text(json.dumps({"lluvia": cuenta_lluvia(Path(argv[0])), "cosecha": cuenta_cosecha(Path(argv[0]))}, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    Path(argv[1]).write_text(json.dumps({"cosecha": cuenta_cosecha(Path(argv[0]))}, ensure_ascii=False, indent=1) + "\n", "utf-8")
     return 0
 
 

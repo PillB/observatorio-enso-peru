@@ -75,8 +75,6 @@ export function enUnaLinea(m, f, c) {
 }
 /** Cómo se dice que no pasa del límite: nunca un cero, que se lee como que no le pasa nada. */
 export const SIN = 'sin calor de más';
-const DE = { siembra: ['Sembrada en', 'Se siembra'], flor: ['Florece en', 'Florece'] };
-export const suComienzo = ({ de }) => DE[de][1];
 const conAno = ({ ano }, ym) => `${mesDe(ym)}${ym.startsWith(ano) ? '' : ` de ${ym.slice(0, 4)}`}`;
 export const cuando = (m, s) => [conAno(m, s.siembra), conAno(m, s.cosecha)];
 /** Lo que le pasa a una siembra, en la tabla: cuántos kilos pasan calor de más. Cuánto rendirían, no: probado con 2023, los meses salieron al revés. */

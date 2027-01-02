@@ -1,9 +1,9 @@
-// «En la chacra», dibujado: un termómetro por provincia con una raya en lo que le conviene al cultivo; lo que pasa de ahí va en naranja. De la papa, a la salida del
-// termómetro, la barra de lo que rinde de menos la hectárea según estudios. Todo es texto: no mide la página.
+// «En la chacra», dibujado: un termómetro por provincia con una raya en lo que le conviene al cultivo; lo que pasa de ahí va en naranja.
+// Todo es texto: no mide la página.
 import { html } from '../../lib/dom.js';
 import { fechaCorta, MES } from '../tiempo.js';
 import { sePasa } from './chacra-modelo.js';
-import { conMas, conZona, contraSuLimite, enLaHectarea, filaEnVoz, grados, mesDe, suLimite, titularDeMeses } from './chacra-dice.js';
+import { conMas, conZona, contraSuLimite, deDiferencia, filaEnVoz, grados, mesDe, suLimite, titularDeMeses } from './chacra-dice.js';
 import { meses as ejeDeMeses } from './origen-semanas.js';
 import { enlace } from '../piezas.js';
 
@@ -19,13 +19,6 @@ function termometro(x, { limite }, en) {
   const hay = en(x.valor), tope = en(limite), cada = Math.min(hay, Math.max(tope, en(x.usual)));
   return html`<span class="cha-termo" aria-hidden="true"><svg><circle class="${x.sobre > 0 ? 'cha-bulbo cha-sobre' : 'cha-bulbo'}" cx="0" cy="11" r="9"/><rect class="cha-vidrio" x="0" y="4" width="100%" height="14" rx="7"/>${tramo('cha-hay', 0, Math.min(hay, tope))}${tramo('cha-sobre cha-cada', tope, cada)}${tramo('cha-sobre', Math.max(tope, cada), hay)}<line class="cha-usual" x1="${pct(en(x.usual))}" x2="${pct(en(x.usual))}" y1="2" y2="20"/><line class="cha-limite" x1="${pct(tope)}" x2="${pct(tope)}" y1="-40" y2="62"/></svg></span>`;
 }
-/** Lo que la hectárea rinde de menos, de la cosecha entera: lleno, lo menos que dan los estudios; claro, hasta dónde. La barra y su texto dicen lo mismo, lo que se
- *  pierde. Con más calor del que probó ningún estudio no se sabe hasta dónde, y el claro llega al final. */
-export function pierde({ menos, mas, alMenos }) {
-  const poco = Math.min(100, Math.abs(menos)), mucho = alMenos ? 100 : Math.min(100, Math.abs(mas));
-  return html`<svg class="cha-tubo" aria-hidden="true"><rect class="cha-vidrio" x="0" y="2" width="100%" height="18" rx="3"/><rect class="cha-menos" x="0" y="4" width="${pct(poco)}" height="14"/><rect class="cha-hasta" x="${pct(poco)}" y="4" width="${pct(mucho - poco)}" height="14"/></svg>`;
-}
-
 // --- Las filas ------------------------------------------------------------------------------------------------------------------
 
 /** «126 semanas seguidas» hace preguntar desde cuándo: pasado el año, se dice así. */
@@ -35,11 +28,11 @@ const comoSuRegion = (x) => x.zona === x.nombre;
 const suZona = (x) => [comoSuRegion(x) ? '' : x.zona === 'Lima' ? 'región Lima' : x.zona, x.sierra ? 'valle y sierra' : ''].filter(Boolean).join(', ');
 /** «Arequipa» a secas se leía como la región entera. */
 const suNombre = (x) => (comoSuRegion(x) ? `Provincia de ${x.nombre}` : x.nombre);
-/** Las semanas que lo pasa se cuentan hasta hoy. En una cosecha, sus noches ya pasaron: sin cuánto rinde, no hay última columna, que quedaría con su cabeza y sin nada debajo. */
-const sinUltima = (f, m) => !f.regla.pierde && Boolean(m.mes);
+/** La papa se mira por el mes en que se cosecha: las semanas seguidas son de otros días. */
+const deCosechas = ({ momentos }) => momentos[0].mes !== null;
 /** ``x``: las cifras del mes que se lee. ``d``: el dibujo, que entre dos meses va por el medio. */
 function fila(f, x, d, puesto, en) {
-  const con = Boolean(f.regla.pierde), dos = con ? html`<span class="cha-rinde">${x.vivo && x.pasa ? pierde(d) : html`<span></span>`}<i>${x.vivo ? enLaHectarea(x, f.regla.limite) : ''}</i></span>` : html`<span class="cha-seguidas">${seguidas(x, f.regla.limite)}</span>`; // en una pantalla ancha lo dice la cabeza de la columna
+  const dos = html`<span class="cha-seguidas">${!deCosechas(f) ? seguidas(x, f.regla.limite) : x.vivo ? deDiferencia(x) : ''}</span>`; // en una pantalla ancha lo dice la cabeza de la columna
   return html`<li><button type="button" class="${estado(x, puesto)}" data-lugar="${x.lugar}" aria-pressed="${String(x.lugar === puesto)}">${oculto(filaEnVoz(x, f.regla))}<span class="cha-nombre" aria-hidden="true">${comoSuRegion(x) ? html`<small>Provincia de</small> ` : ''}<b>${x.nombre}</b> <small>${suZona(x)}</small></span><span class="cha-grados" aria-hidden="true">${grados(x.valor)}</span>${termometro(d, f.regla, en)}<span class="cha-dos" aria-hidden="true">${dos}</span></button></li>`;
 }
 /** Los grados redondos del termómetro, lejos de la raya del límite y de la columna de al lado para no pisar sus letreros. */
@@ -50,15 +43,15 @@ function marcas([lo, hi], limite) {
 }
 /** ``m``: el mes que se lee; ``dibujo``: los lugares como van en el dibujo; ``puesto``: el que se mira. */
 export function filas(f, m, dibujo, puesto) {
-  const [lo, hi] = f.termometro, en = (v) => (100 * (v - lo)) / (hi - lo), { limite, pierde: con, etapa } = f.regla;
-  return html`<div class="cha-filas${con ? ' cha-con-cosecha' : sinUltima(f, m) ? ' cha-sin-ultima' : ''}"><div class="cha-cabeza" aria-hidden="true"><svg class="cha-eje">${marcas(f.termometro, limite).map((v) => html`<text x="${pct(en(v))}" y="13">${v}°</text>`)}<text class="cha-eje-limite" x="${pct(en(limite))}" y="13">le conviene hasta ${grados(limite)}</text></svg><span>${con ? html`<b>La hectárea rinde menos</b>, según estudios` : sinUltima(f, m) ? '' : html`<b>Semanas seguidas</b> sobre ${grados(limite)}`}</span></div>
+  const [lo, hi] = f.termometro, en = (v) => (100 * (v - lo)) / (hi - lo), { limite, etapa } = f.regla;
+  return html`<div class="cha-filas${deCosechas(f) ? ' cha-con-cosecha' : ''}"><div class="cha-cabeza" aria-hidden="true"><svg class="cha-eje">${marcas(f.termometro, limite).map((v) => html`<text x="${pct(en(v))}" y="13">${v}°</text>`)}<text class="cha-eje-limite" x="${pct(en(limite))}" y="13">le conviene hasta ${grados(limite)}</text></svg><span>${deCosechas(f) ? html`<b>Diferencia</b> con lo que le conviene` : html`<b>Semanas seguidas</b> sobre ${grados(limite)}`}</span></div>
     <ul aria-label="Provincias, de la que más se pasa de lo que le conviene a la que menos. ${etapa}">${m.sitios.map((x, k) => fila(f, x, dibujo[k], puesto, en))}</ul></div>`;
 }
 /** Cada color se nombra si está: el claro, donde hay cultivo y lo usual pasa del límite lo bastante para verse. */
 const SE_VE = 0.5;
 export function clave(f, { sitios }) {
-  const { limite, pierde: con } = f.regla, vivos = sitios.filter((x) => x.vivo), hay = (texto, clase, si) => (si ? html`<span><i class="${clase}"></i>${texto}</span>` : '');
-  return html`<p class="cad-clave" data-desde="1"><span>${CALOR} <i class="cha-c-sobre"></i>más de lo que le conviene</span>${hay('lo pasa también en un año normal', 'cha-c-cada', vivos.some((x) => x.valor > limite && x.usual >= limite + SE_VE))}${hay('lo usual en esas semanas', 'cha-c-usual', true)}${hay('lo que rinde de menos, según estudios', 'cha-c-menos', con && vivos.some((x) => x.pasa))}${hay('puede llegar hasta aquí', 'cha-c-hasta', con && vivos.some((x) => x.pasa))}${vivos.length < sitios.length ? html`<span>En gris claro, casi no hay cultivo en esa etapa.</span>` : ''}</p>`;
+  const { limite } = f.regla, vivos = sitios.filter((x) => x.vivo), hay = (texto, clase, si) => (si ? html`<span><i class="${clase}"></i>${texto}</span>` : '');
+  return html`<p class="cad-clave" data-desde="1"><span>${CALOR} <i class="cha-c-sobre"></i>más de lo que le conviene</span>${hay('lo pasa también en un año normal', 'cha-c-cada', vivos.some((x) => x.valor > limite && x.usual >= limite + SE_VE))}${hay('lo usual en esas semanas', 'cha-c-usual', true)}${vivos.length < sitios.length ? html`<span>En gris claro, casi no hay cultivo en esa etapa.</span>` : ''}</p>`;
 }
 
 // --- Los meses de la cosecha ------------------------------------------------------------------------------------------------------
@@ -108,10 +101,9 @@ export function mapa(pais, { sitios }, puesto) {
 
 // --- La tabla -----------------------------------------------------------------------------------------------------------------------
 
-const suUltima = (f, m) => (f.regla.pierde ? ['La hectárea rinde, según estudios', (x) => (x.vivo ? enLaHectarea(x, f.regla.limite) : 'casi no se cosecha')] : sinUltima(f, m) ? null : ['Semanas seguidas que lo pasa', (x) => x.seguidas]);
 export function tabla(f, m) {
-  const u = suUltima(f, m);
-  return html`<div class="tb-tabla-marco"><table class="tb-tabla"><caption>${f.nombre}: temperatura de cada provincia${m.mes ? `, para lo que se cosecha en ${mesDe(m.mes)}` : ', últimas cuatro semanas'}</caption><thead><tr><th scope="col">Provincia</th><th scope="col">°C</th><th scope="col">Lo usual</th><th scope="col">Le conviene hasta</th><th scope="col">Diferencia</th>${u ? html`<th scope="col">${u[0]}</th>` : ''}</tr></thead><tbody>${m.sitios.map((x) => html`<tr><th scope="row">${conZona(x)}</th><td>${grados(x.valor)}</td><td>${grados(x.usual)}</td><td>${grados(f.regla.limite)}</td><td>${conMas(x.sobre)}</td>${u ? html`<td>${u[1](x)}</td>` : ''}</tr>`)}</tbody></table></div>`;
+  const con = deCosechas(f); // su diferencia ya está en la tabla
+  return html`<div class="tb-tabla-marco"><table class="tb-tabla"><caption>${f.nombre}: temperatura de cada provincia${m.mes ? `, para lo que se cosecha en ${mesDe(m.mes)}` : ', últimas cuatro semanas'}</caption><thead><tr><th scope="col">Provincia</th><th scope="col">°C</th><th scope="col">Lo usual</th><th scope="col">Le conviene hasta</th><th scope="col">Diferencia</th>${con ? '' : html`<th scope="col">Semanas seguidas que lo pasa</th>`}</tr></thead><tbody>${m.sitios.map((x) => html`<tr><th scope="row">${conZona(x)}${con && !x.vivo ? ' (casi no se cosecha)' : ''}</th><td>${grados(x.valor)}</td><td>${grados(x.usual)}</td><td>${grados(f.regla.limite)}</td><td>${conMas(x.sobre)}</td>${con ? '' : html`<td>${x.seguidas}</td>`}</tr>`)}</tbody></table></div>`;
 }
 /** Las otras etapas del mismo cultivo: hasta cuánto le conviene y qué pasa si se pasa. */
 export function etapas(f) {

@@ -84,5 +84,5 @@ const mezcla = (x, y, t) => (x === undefined || y === undefined ? x : x + (y - x
 export function entre({ momentos }, k) {
   const i = Math.floor(k), a = momentos[i], b = momentos[i + 1];
   if (k === i || !b) return a.sitios;
-  return a.sitios.map((x) => { const y = b.sitios.find((z) => z.lugar === x.lugar) ?? x; return { ...x, ...Object.fromEntries(['valor', 'usual', 'sobre', 'menos', 'mas'].map((c) => [c, mezcla(x[c], y[c], k - i)])) }; });
+  return a.sitios.map((x) => { const y = b.sitios.find((z) => z.lugar === x.lugar) ?? x; return { ...x, ...Object.fromEntries(['valor', 'usual', 'sobre'].map((c) => [c, mezcla(x[c], y[c], k - i)])) }; });
 }

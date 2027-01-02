@@ -21,8 +21,7 @@ from enso.cadenas import cultivos_calendario as c  # noqa: E402
 from enso.cadenas import cultivos_casos as casos  # noqa: E402
 from enso.cadenas import cultivos_limites as lim  # noqa: E402
 
-PAPA = lim.Regla("papa-noche", "papa", "minima", 15.0, (-7.0, -4.0, -13.0), 21.7, 4, 8, (4, 5, 6, 7, 8, 9), (), 5, {"1506": "costa", "1101": "costa"})
-LIMON = PAPA._replace(regla="limon-flor", alimento="limon", limite=20.0, pierde=None, probado=None, siembra=(), meses=(5, 6), cosecha=None)
+PAPA = lim.Regla("papa-noche", "papa", "minima", 15.0, 4, 8, (4, 5, 6, 7, 8, 9), (), 5, {"1506": "costa", "1101": "costa"})
 SEMANA, ULTIMO = timedelta(weeks=1), date(2026, 12, 21)
 UNO, OCHENTA_Y_TRES, LARGO = c.CAMINOS.values()
 
@@ -77,10 +76,9 @@ def test_una_semana_pasada_que_nadie_leyo_no_se_llena_con_la_de_otro_ano():
 
 
 def test_una_etapa_que_ya_paso_sin_leerse_no_se_dice():
-    """El limón florece en junio y de ese mes no se leyó nada: al 11 de julio ya no se va a saber. La de julio sigue abierta."""
-    campo = _campo({10: 4.0, 11: 4.0}, a1983=22, visto={date(2027, 5, 24): 21.0, date(2027, 7, 5): 21.0})
-    limon = _cultivo(campo, regla=LIMON._replace(meses=(6, 7)))
-    assert c._siembra(limon, "2027-06") is None and c._siembra(limon, "2027-07")["decidida"] is False
+    """Del 10 de mayo al 13 de junio, las semanas de la de abril, no se leyó nada: el 20 de junio ya no se va a saber. La de mayo sigue abierta."""
+    papa = _cultivo(_campo({9: 4.0, 10: 4.0}, a1983=22, siembra=((4, 1.0), (5, 1.0)), visto={date(2027, 5, 3): 21.0, date(2027, 6, 14): 21.0}))
+    assert c._siembra(papa, "2027-04") is None and c._siembra(papa, "2027-05")["decidida"] is False
 
 
 @pytest.mark.parametrize("ultima, sigue", [(date(2027, 5, 31), True), (date(2027, 5, 10), True), (date(2027, 5, 3), False)])
@@ -92,18 +90,12 @@ def test_un_lugar_con_semanas_sin_leer_sigue_tres_semanas_y_lo_que_falta_no_se_l
         assert c.en_dias(lugar, [ultima, date(2027, 6, 6)], OCHENTA_Y_TRES) == 11 and c.en_dias(lugar, [date(2027, 6, 7)], OCHENTA_Y_TRES) == 18
 
 
-def test_el_tope_repite_2026_desde_julio_y_su_ultima_semana_vale_la_anterior_si_no_se_leyo():
-    de = _lugar(a1983=18)
-    assert [c.en_dias(de, [d], c.TOPE) for d in (date(2027, 6, 30), date(2027, 7, 1), date(2027, 12, 31))] == [18, 20, 20]
-
-
 # --- Una siembra ----------------------------------------------------------------------------------------------------------------
 
 def test_cuanto_pasa_es_de_todo_lo_que_llega_ese_mes_y_no_de_esa_siembra():
-    """En setiembre llegan 8 kg de todas partes: 2 de un valle que pasaría a 18 °C y 2 de otro que sigue a 14. Pasan 25 de cada 100, no 50.
-    El primero pierde 3 grados por 4 y por 13 %: 12 y 39. El otro, nada, y no abarata la pérdida del primero. Donde nadie pasa no se dice cuánto se pierde."""
+    """En setiembre llegan 8 kg de todas partes: 2 de un valle que pasaría a 18 °C y 2 de otro que sigue a 14. Pasan 25 de cada 100, no 50. Cuánto se perdería no se dice."""
     sale = c._siembra(_cultivo(_campo({9: 2.0}, a1983=18, a2015=18), _campo({9: 2.0}, codigo="1101")), "2027-04")
-    assert sale["da"] == [{"pasa": 0}, {"pasa": 25, "menos": -12, "mas": -39}, {"pasa": 25, "menos": -12, "mas": -39}]
+    assert sale["da"] == [{"pasa": 0}, {"pasa": 25}, {"pasa": 25}]
     assert {k: sale[k] for k in ("siembra", "riesgo", "cosecha", "decidida", "parte", "mes", "siempre")} == {
         "siembra": "2027-04", "riesgo": ["2027-05", "2027-06"], "cosecha": "2027-09", "decidida": False, "parte": 4, "mes": 8, "siempre": 0}
 
@@ -114,29 +106,19 @@ def test_solo_cuentan_los_lugares_que_siembran_ese_mes_y_mandan_en_el_de_la_cose
 
 
 def test_lo_que_pasa_tambien_en_un_ano_usual_se_dice_aparte():
-    """Usual a 17: pasa siempre, 2 de los 10 kg de ese mes. La pérdida es contra ese año usual, y no hay."""
+    """Usual a 17: pasa siempre, 2 de los 10 kg de ese mes."""
     sale = c._siembra(_cultivo(_campo({9: 2.0}, usual=17), todo=10.0), "2027-04")
-    assert sale["siempre"] == 20 and sale["da"] == [{"pasa": 20, "menos": 0, "mas": 0}] * 3
+    assert sale["siempre"] == 20 and sale["da"] == [{"pasa": 20}] * 3
 
 
 def test_una_siembra_esta_decidida_cuando_se_leyo_la_ultima_de_sus_semanas_en_todos_los_lugares():
     """La de abril termina el 13 de junio. Un lugar con una semana de atraso la deja abierta."""
     def visto(hasta):
-        return {date(2027, 1, 4) + k * SEMANA: 16.5 for k in range(40) if date(2027, 1, 4) + k * SEMANA <= hasta}
+        return {date(2027, 1, 4) + k * SEMANA: 16.0 for k in range(40) if date(2027, 1, 4) + k * SEMANA <= hasta}
     al_dia, atrasado = _campo({9: 2.0}, a1983=18, visto=visto(date(2027, 6, 7))), _campo({9: 2.0}, a1983=18, codigo="1101", visto=visto(date(2027, 5, 31)))
     decidida, abierta = c._siembra(_cultivo(al_dia), "2027-04"), c._siembra(_cultivo(al_dia, atrasado), "2027-04")
-    assert decidida["decidida"] and decidida["da"] == [{"pasa": 25, "menos": -6, "mas": -19.5}] * 3
-    assert not abierta["decidida"] and abierta["da"][0] != abierta["da"][1]
-
-
-def test_si_lo_que_pasa_no_llega_a_medio_kilo_de_cada_cien_no_se_dice_cuanto_pierde():
-    assert c._siembra(_cultivo(_campo({9: 0.03}, a1983=18), _campo({9: 2.0}, codigo="1101")), "2027-04")["da"][1] == {"pasa": 0}
-
-
-def test_lo_que_no_trae_perdida_probada_solo_dice_si_pasa_y_va_de_la_flor():
-    flor = c._siembra(_cultivo(_campo({9: 4.0}, a1983=22, usual=18), regla=LIMON), "2027-05")
-    assert flor["da"] == [{"pasa": 0}, {"pasa": 50}, {"pasa": 50}] and (flor["riesgo"], flor["cosecha"]) == (["2027-05", "2027-05"], "2027-09")
-    assert c._siembra(_cultivo(_campo({12: 4.0}), regla=LIMON), "2027-08") is None, "en agosto no hay flor que dañar"
+    assert decidida["decidida"] and decidida["da"] == [{"pasa": 25}] * 3
+    assert not abierta["decidida"] and abierta["da"] == [{"pasa": 25}, {"pasa": 50}, {"pasa": 50}], "con una semana a 14 el atrasado queda a 15,6, que no alcanza"
 
 
 def test_van_las_que_se_cosechan_este_ano_y_las_que_se_siembran_este_ano():
@@ -199,55 +181,30 @@ def huaral(monkeypatch):
         todo = {lugar: {f"{a}-{m:02}-10": kg for a in range(2022, 2027) for m in range(1, 13)} for lugar, kg in (("15", 200.0), ("1506", 100.0))}
         for donde, que, da in ((lim, "reglas", lambda: [papa, PAPA._replace(regla="cebolla-bulbo", alimento="cebolla")]), (c.pantalla, "lee", lambda *_: x), (c.pantalla, "al_dia", lambda *_: (lunes, [], ["1506"])),
                                (c.pantalla, "hasta", lambda suyo, _: suyo), (casos, "lee", lambda: None), (casos, "lugar_de", lambda r, x, antes, lugar, nombre: _lugar(lugar, a1983=18, visto=leido)),
-                               (c.abasto, "por_dia", lambda *_: todo), (c, "firmas", lambda: {"papa": {"firma": "otro programa", "mandan": {"1506": mandaba}}})):
+                               (c.abasto, "por_dia", lambda *_: todo), (c, "firmas", lambda: {"papa": {"firma": "otro programa", "mandan": {"1506": mandaba}}, "limon": {"firma": "un tercero"}})):
             monkeypatch.setattr(donde, que, da)
         return c.arma(Path("no-se-lee"), lunes + 6 * timedelta(days=1))
     return con
 
 
-@pytest.mark.parametrize("lunes, mandaba, salen, faltan", [(ULTIMO, 50, ["papa"], 0), (ULTIMO, 80, [], 1), (date(2027, 12, 27), 50, ["papa"], 0), (date(2028, 1, 3), 50, [], 0)])
+@pytest.mark.parametrize("lunes, mandaba, salen, faltan", [(ULTIMO, 50, ["papa", "limon"], 0), (ULTIMO, 80, ["limon"], 1), (date(2027, 12, 27), 50, ["papa", "limon"], 0), (date(2028, 1, 3), 50, [], 0)])
 def test_sale_lo_firmado_con_su_firma_hasta_que_pasa_el_ano_y_lo_que_ya_no_cuadra_se_dice(huaral, lunes, mandaba, salen, faltan):
     """El lunes 27 de diciembre de 2027 todavía es de ese año."""
     dos = huaral(lunes, mandaba)
     assert ([x["alimento"] for x in dos[0]], len(dos[1])) == (salen, faltan)
-    assert [(x["firma"], x["hasta"]) for x in dos[0]] == [("otro programa", (lunes + timedelta(days=6)).isoformat())] * len(salen)
+    assert [(x["firma"], x["hasta"]) for x in dos[0] if x["alimento"] == "papa"] == [("otro programa", (lunes + timedelta(days=6)).isoformat())] * ("papa" in salen)
 
 
-# --- Lima y el tope -------------------------------------------------------------------------------------------------------------
-
-def _llega():
-    return {x: {f"{a}-{m:02}-10": 100.0 for a in range(2022, 2027) for m in range(1, 13)} for x in ("15", "1506")}
-
-
-def test_el_tope_se_dice_aparte_y_solo_si_es_mas_que_el_camino_largo():
-    """Todo viene de ese valle. Lo de junio pasa sus semanas en julio y agosto: a 18 °C pierde de 12 a 39, y a los 20 de 2026, de 20 a 65. Lo de abril, en mayo y junio: el tope no cambia nada."""
-    junio = c._lima(_cultivo(_campo({11: 8.0}, a1983=18, siembra=((6, 1.0),))), _llega(), ULTIMO)
-    assert (junio["meses"], junio["da"], junio["tope"]["da"]) == (["2027-11"], [None, [12, 39], [12, 39]], [20, 65])
-    assert junio["tope"]["frase"] == "Si se repitiera el calor de julio a diciembre de 2026, que ningún pronóstico da: de 20 a 65 de cada 100 kg de papa."
-    abril = c._lima(_cultivo(_campo({9: 8.0}, a1983=18)), _llega(), ULTIMO)
-    assert abril["da"] == [None, [12, 39], [12, 39]] and "tope" not in abril
+def test_el_limon_trae_lo_que_se_cosecho_en_aquellos_anos_y_nada_de_este(huaral):
+    """Con 2023 escondido, ni su calor ni su lluvia dijeron lo que pasó."""
+    limon = huaral(ULTIMO, 50)[0][-1]
+    assert {*limon} == {"alimento", "firma", "fuente", "entonces"} and limon["firma"] == "un tercero" and [(x["ano"], x["pct"]) for x in limon["entonces"]["anos"]] == [("1998", [-36]), ("1983", [-31])]
 
 
-def test_si_nadie_pierde_nada_no_se_dice_nada_de_lima():
-    assert c._lima(_cultivo(_campo({9: 8.0})), _llega(), ULTIMO) is None
-
-
-# --- La lluvia ------------------------------------------------------------------------------------------------------------------
-
-def test_la_lluvia_dice_que_parte_viene_de_donde_llovio_y_el_camino_largo_cambia_de_ano_en_setiembre():
-    """El 20 de febrero, enero ya pasó y va en blanco. Llegan 8 en mayo: 6 de un lugar y 2 de otro. En 1983 llovió en el primero; en 1998, en los dos; usual, uno de cada diez años en el segundo: 2,5, que es 2."""
-    nada, mayo, setiembre = [0] * 12, [0] * 4 + [3] + [0] * 7, [0] * 8 + [1] + [0] * 3
-    anos = {"1998": {"1506": mayo, "1101": mayo}, "1983": {"1506": mayo, "1101": nada}, "2015": {"1506": mayo, "1101": setiembre}, "usual": {"1506": nada, "1101": [0.1] * 12}}
-    sale = c._llueve(_cultivo(_campo({5: 6.0, 9: 4.0}), _campo({5: 2.0, 9: 4.0}, codigo="1101")), anos, "2027-02-20")
-    assert [x[:2] for x in sale["caminos"]] == [[None, 0]] * 3
-    assert [x[4] for x in sale["caminos"]] == [100, 75, 75] and [x[8] for x in sale["caminos"]] == [0, 0, 50] and (sale["usual"][4], sale["usual"][8]) == (2, 5)
-
-
-@pytest.mark.parametrize("firmados, regla, sale", [({"limon", "lluvia"}, LIMON, True), ({"limon"}, LIMON, False), ({"papa", "lluvia"}, PAPA._replace(cosecha=None), False)])
-def test_la_lluvia_es_solo_del_limon_y_espera_su_propia_firma(monkeypatch, firmados, regla, sale):
-    monkeypatch.setattr(c, "firmas", lambda: dict.fromkeys(firmados, {"firma": "otro programa"}))
-    dos = c._mas(_cultivo(_campo({9: 2.0}, codigo="2006"), regla=regla), _llega(), ULTIMO, "2026-12-27", json.loads(c.ENTONCES.read_text("utf-8")))
-    assert ("lluvia" in dos) == sale and dos["entonces"]["anos"][0]["pct"] == ([-36] if regla is LIMON else [1, 8])
+def test_ni_kilos_que_faltarian_ni_perdidas_por_mes_vuelven_al_calendario(huaral):
+    """La cuenta que las daba no acertó 2023 (docs/tablero/cadenas/cultivos-2023.md)."""
+    papa = huaral(ULTIMO, 50)[0][0]
+    assert papa["siembras"] and {k for s in papa["siembras"] for d in s["da"] if d for k in d} == {"pasa"} and not {"lima", "lluvia", "tope"} & {*papa}
 
 
 # --- Lo que va con el código ----------------------------------------------------------------------------------------------------
@@ -264,25 +221,6 @@ def test_trae_los_dias_de_2015_de_todos_los_lugares():
     assert {*de_2015} == {(x["serie"], x["lugar"]) for x in filas} and {*de_2015.values()} == {18}, "del lunes 31 de agosto al 28 de diciembre"
 
 
-def test_trae_la_lluvia_de_todos_los_lugares_del_limon_en_todos_los_anos_de_los_caminos():
-    limon, llovio = next(r for r in lim.reglas() if r.regla == "limon-flor"), json.loads(c.ENTONCES.read_text("utf-8"))["lluvia"]
-    anos = {str(a) for camino in c.CAMINOS.values() for _, a in camino}
-    assert {k: {*x} for k, x in llovio["anos"].items()} == dict.fromkeys([*anos, "usual"], {*limon.lugares}) and {len(v) for x in llovio["anos"].values() for v in x.values()} == {12}
-
-
-def test_una_semana_de_lluvia_fuerte_cuenta_por_sus_milimetros_aunque_sea_lo_de_siempre_y_es_del_mes_de_su_jueves(monkeypatch):
-    """Un lugar con 28 mm todas las semanas y otro con 27,9: el primero tiene las cuatro o cinco de cada mes, y lo usual es que las tenga. El jueves de la semana del lunes 28 de febrero de 1983 es 3 de marzo."""
-    np = pytest.importorskip("numpy")
-    from enso.cadenas import efectos_lluvia as campo
-    primera, semanas = (date(1981, 1, 5) - date(1970, 1, 5)).days // 7, 2400
-    monkeypatch.setattr(campo, "provincias", lambda *_: ("2006", "1401"))
-    monkeypatch.setattr(campo, "milimetros", lambda *_: (np.tile([28.0, 27.9], (semanas, 1)), primera))
-    monkeypatch.setattr(campo, "cuanto_dana", lambda *_: np.array([28.0, 28.0]))
-    sale = c.cuenta_lluvia(Path("no-se-lee"))
-    assert sale["mm"] == 28 and sale["anos"]["usual"] == {"2006": [1] * 12, "1401": [0] * 12}
-    assert sale["anos"]["1983"] == {"2006": [4, 4, 5, 4, 4, 5, 4, 4, 5, 4, 4, 5], "1401": [0] * 12}
-
-
 def test_la_cosecha_de_aquellos_anos_es_contra_el_anterior_y_lo_dudoso_va_con_y_sin(tmp_path):
     """Papa de 1998: 260 contra 200, +30 %. La Libertad pasa de 40 a 90: sin ella, 170 contra 160, +6 %. De la zanahoria de 1983 no hay cifra, y no se inventa. Hectáreas solo hay de la papa de 1983: 75 de 100."""
     filas = [("papa", "PE", 1982, 100), ("papa", "PE", 1983, 80), ("papa", "PE", 1997, 200), ("papa", "PE", 1998, 260), ("papa", "13", 1997, 40), ("papa", "13", 1998, 90), ("zanahoria", "PE", 1997, 50), ("zanahoria", "PE", 1998, 40)]
@@ -294,12 +232,12 @@ def test_la_cosecha_de_aquellos_anos_es_contra_el_anterior_y_lo_dudoso_va_con_y_
 
 def test_la_firma_del_calendario_es_por_alimento_y_dice_quien():
     suyos = {r.alimento for r in lim.reglas() if r.regla in c.REGLAS}
-    assert {*c.firmas()} <= suyos | {"lluvia"} and all(x["firma"].strip() for x in c.firmas().values())
+    assert {*c.firmas()} <= suyos | {*c.SOLO_ENTONCES} and all(x["firma"].strip() for x in c.firmas().values())
 
 
 def test_lo_que_mandaba_cada_lugar_al_firmar_es_de_los_lugares_de_su_regla():
     lugares = {r.alimento: {*r.lugares} for r in lim.reglas() if r.regla in c.REGLAS}
-    assert {a for a in c.firmas() if a != "lluvia"} == {a for a, x in c.firmas().items() if "mandan" in x and {*x["mandan"]} <= lugares[a] and sum(x["mandan"].values()) <= 100.5}
+    assert {*c.firmas()} - {*c.SOLO_ENTONCES} == {a for a, x in c.firmas().items() if "mandan" in x and {*x["mandan"]} <= lugares[a] and sum(x["mandan"].values()) <= 100.5}
 
 
 def test_cada_regla_del_calendario_existe_y_lo_probado_trae_sus_meses():

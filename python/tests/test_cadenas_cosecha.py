@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 import zipfile
 from datetime import date
 
@@ -141,7 +142,7 @@ def test_lo_que_no_se_entiende_no_entra(noviembre, dice):
         c.lee(trae, ANTES, HOY)
 
 
-# --- qué dice de la cifra de los estudios ------------------------------------------------------------------------------------------
+# --- cuánto rindió ------------------------------------------------------------------------------------------
 
 def _rinden(anio, lima, ica=36.0, arequipa=36.0, hasta=12, cierre=None):
     """Los años usuales rinden 30 en Lima y 36 en las otras dos. Cada mes, 100 ha."""
@@ -152,21 +153,6 @@ def _rinden(anio, lima, ica=36.0, arequipa=36.0, hasta=12, cierre=None):
                 for sufijo, rinde in (("", t), *((("-cierre", cierre if a == anio and lugar == "15" else t),) if cierre else ())):
                     f |= {Clave(f"cosecha{sufijo}.papa", lugar, f"{a}-{m:02}-01"): Dato(100.0, ""), Clave(f"produccion{sufijo}.papa", lugar, f"{a}-{m:02}-01"): Dato(100.0 * rinde, "")}
     return f
-
-
-@pytest.mark.parametrize("lima, ica, hasta, cierre, sostiene, porque", [
-    (22.0, 36.0, 12, None, True, "bajó 27 %"), (27.5, 36.0, 12, None, False, "bajó 8 %: menos de 10"), (27.0, 36.0, 12, None, True, "justo 10 %"),
-    (27.5, 36.0, 11, None, True, "falta diciembre: todavía no se juzga"), (22.0, 26.0, 12, None, False, "Ica, con noches frescas, bajó más que Lima"),
-    (22.0, 36.0, 12, 29.0, False, "la cifra de cierre corrige a la primera"), (29.0, 36.0, 12, 22.0, True, "y también al revés")])
-def test_un_ano_caliente_desmiente_la_cifra_o_no(lima, ica, hasta, cierre, sostiene, porque):
-    dice = r.mira(_rinden(2026, lima, ica, hasta=hasta, cierre=cierre), {2026: -25.0})
-    assert dice.sostiene == sostiene, porque
-    assert ("esperaban 25 % menos en la región Lima, y la cosecha no lo confirmó" in dice.frase) != sostiene
-
-
-def test_un_ano_de_noches_normales_no_juzga_nada():
-    """En 2024 no hizo calor: que no bajara, o que bajara, no dice nada de la regla."""
-    assert r.mira(_rinden(2026, 30.0), {2026: -14.9}).sostiene and not r.mira(_rinden(2026, 30.0), {2026: -15.0}).sostiene
 
 
 def test_la_frase_lleva_los_meses_que_hay_y_cada_region_con_su_signo():
@@ -188,18 +174,46 @@ def test_un_mes_que_falta_en_medio_corta_la_cuenta_ahi():
 
 # --- con las cifras del repositorio ------------------------------------------------------------------------------------------------
 
-def test_con_las_cifras_del_ministerio_2026_va_por_octubre_y_2023_no_desmintio_la_regla():
-    """Validación repitió la de 2026 aparte: 23,5 contra 28,6 t por hectárea. Que 2024 cayera 28 % sin calor, y subiera después 16, es lo que la frase de la tabla avisa."""
+def test_con_las_cifras_del_ministerio_2026_va_por_octubre():
+    """Validación repitió la de 2026 aparte: 23,5 contra 28,6 t por hectárea. La primera cifra de 2024 caía 28 % y la de cierre sube 16: por eso lo de 2023 se dice con la de cierre."""
     f = lee(diario.FIJOS / f"{c.ARCHIVO}.csv.gz")
     assert "de setiembre a octubre, la región Lima rindió por hectárea 18 % menos" in r.frase(f)
-    assert r.sostiene(f, 2023) and round(r.cambio(f, "15", 2024, r.TEMPORADA)) == -28 and round(r.cambio(f, "15", 2024, r.TEMPORADA, "-cierre")) == 16
+    assert round(r.cambio(f, "15", 2024, r.TEMPORADA)) == -28 and round(r.cambio(f, "15", 2024, r.TEMPORADA, "-cierre")) == 16
 
 
-def test_lo_que_la_frase_fija_dice_de_2023_y_de_2017_es_lo_que_dicen_las_cifras_de_cierre():
-    """La firmó quien valida. Si el ministerio corrige esos años, hay que volver a escribirla."""
-    with open(limites.REGLAS, encoding="utf-8", newline="") as x:
-        fija, = (x["en_el_peru"] for x in csv.DictReader(x) if x["regla"] == "papa-noche")
+def _llega_a_lima(en_2023):
+    """Cada mes llegan 100 t, 40 de Lima y 60 de Junín, y en 2023 las de Lima son ``en_2023``. Las provincias ya están dentro de su región."""
+    de = {"15": lambda a: en_2023 if a == r.AQUEL else 40.0, "12": lambda a: 60.0, "1506": lambda a: 999.0}
+    return {lugar: {f"{a}-{m:02}": t(a) for a in range(2019, 2025) for m in range(1, 13)} for lugar, t in de.items()}
+
+
+def test_lo_que_se_cosecho_en_2023_es_lo_que_dicen_las_cifras_de_cierre_del_ministerio():
+    """Las dos frases las firmó quien valida, con sus cifras: −33,99, −12,92 y −4,14 %."""
     f = r.filas(diario.FIJOS)
-    en_2023, en_2017 = (f"{-r.cambio(f, r.LIMA, a, r.TEMPORADA, '-cierre'):.0f} % menos" for a in (2023, 2017))
-    assert f"La región Lima rindió {en_2023} por hectárea de setiembre a diciembre de 2023, con noches calurosas" in fija
-    assert f"en 2017, con noches normales, también rindió {en_2017}." in fija
+    assert r.aquel_ano(f, _llega_a_lima(46.0)) == f"{r.RINDIO[0]} {r.ENTRO[0]}"
+    for lugar, dice in ((r.LIMA, "34 % menos en la región Lima"), (r.AREQUIPA, "13 % menos en Arequipa"), (r.ICA, "4 % menos en Ica")):
+        assert f"{-r.cambio(f, lugar, 2023, r.TEMPORADA, '-cierre'):.0f} % menos en" in dice and dice in r.RINDIO[0]
+
+
+@pytest.mark.parametrize("en_2023, sale", [(46.4, True), (46.6, False), (45.4, False), (34.0, False)])
+def test_que_a_lima_entro_mas_papa_se_dice_solo_mientras_sea_lo_firmado(en_2023, sale):
+    """Con 46,4 en vez de 40 entra 6,4 % más, que se dice 6; con 46,6, 7."""
+    assert r.aquel_ano(r.filas(diario.FIJOS), _llega_a_lima(en_2023)).endswith(r.ENTRO[0]) == sale
+
+
+def test_si_el_ministerio_corrige_2023_la_frase_se_va_entera():
+    """Y vuelve cuando quien valida firme la nueva: 6 % más papa sin decir antes lo que se cosechó no se entiende."""
+    f = r.filas(diario.FIJOS)
+    clave = Clave("produccion-cierre.papa", r.LIMA, "2023-09-01")
+    corrige = {**f, clave: f[clave]._replace(valor=f[clave].valor * 2)}
+    assert r.aquel_ano(f, {}) == r.RINDIO[0] and r.aquel_ano(corrige, _llega_a_lima(46.0)) == ""
+
+
+def test_nada_de_lo_que_se_lee_de_la_papa_dice_por_que_bajo_2023():
+    """La orden es «nunca fue el calor»: 2024 también bajó en la primera cifra, sin calor."""
+    with open(limites.REGLAS, encoding="utf-8", newline="") as x:
+        papa, = (x for x in csv.DictReader(x) if x["regla"] == "papa-noche")
+    en_2017 = f"{-r.cambio(r.filas(diario.FIJOS), r.LIMA, 2017, r.TEMPORADA, '-cierre'):.0f} % menos"
+    assert "2023" not in papa["en_el_peru"] + papa["que_pasa"] and "{rinde}" in papa["en_el_peru"] and f"Con noches normales, en 2017, la región Lima también rindió {en_2017}." in papa["en_el_peru"]
+    firmado = f"{r.RINDIO[0]} {r.ENTRO[0]}"
+    assert not re.search("calor|noche|por culpa", firmado)
