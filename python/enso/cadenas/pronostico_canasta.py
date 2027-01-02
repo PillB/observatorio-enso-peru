@@ -71,13 +71,19 @@ def del_mes(semanas: np.ndarray) -> np.ndarray:
     return np.divide(np.where(hay, ventanas, 0.0).sum(-1), hay.sum(-1), out=np.full(semanas.shape, np.nan), where=hay.sum(-1) >= CON_PRECIO)
 
 
-def cambio(antes: np.ndarray, despues: np.ndarray, pesan: np.ndarray, entran: float = ENTRAN) -> np.ndarray:
-    """(ciudad, alimento, semana) → cuánto cambió lo que cuestan juntos, en logaritmo. De cada alimento, la ciudad del medio entre las que tienen los dos precios: si una
-    entrara o saliera, su diferencia con las otras parecería un cambio. Con pocos alimentos, nada."""
+def cada_uno(antes: np.ndarray, despues: np.ndarray, pesan: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(ciudad, alimento, semana) → (alimento, semana): lo que se pagaba por cada uno, lo que se paga y si entra en la cuenta. De cada alimento, la ciudad del medio entre las que
+    tienen los dos precios: si una entrara o saliera, su diferencia con las otras parecería un cambio. El que no entra va en cero."""
     dos = np.isfinite(antes) & np.isfinite(despues)
     hay = dos.any(0)
-    a, b = ((np.where(hay, del_medio(np.where(dos, x, np.nan)), 0.0) * pesan[:, None]).sum(0) for x in (antes, despues))
-    sirve = (hay.mean(0) >= entran) & (a > 0)
+    a, b = (np.where(hay, del_medio(np.where(dos, x, np.nan)), 0.0) * pesan[:, None] for x in (antes, despues))
+    return a, b, hay
+
+
+def cambio(antes: np.ndarray, despues: np.ndarray, pesan: np.ndarray, entran: float = ENTRAN) -> np.ndarray:
+    """(ciudad, alimento, semana) → cuánto cambió lo que cuestan juntos, en logaritmo. Con pocos alimentos, nada."""
+    a, b, hay = cada_uno(antes, despues, pesan)
+    a, b, sirve = a.sum(0), b.sum(0), (hay.mean(0) >= entran) & (a.sum(0) > 0)
     return np.log(np.divide(b, a, out=np.full(a.shape, np.nan), where=sirve))
 
 

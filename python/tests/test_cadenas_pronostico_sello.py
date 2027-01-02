@@ -72,6 +72,7 @@ def sin_los_lentos():
     with pytest.MonkeyPatch.context() as m:
         m.setattr(s.alza, "FIRMA", s.AQUI / "no-esta.json")
         m.setattr(banco, "PREVIO", date(2026, 6, 1))
+        m.setattr(cuestiones, "DESDE", date(2026, 6, 1))
         m.setitem(s.REGLAS, "precio-consumidor", DEL_PUESTO)
         del_puesto = cuestiones.CUESTIONES["precio-consumidor"]
         m.setitem(cuestiones.CUESTIONES, "precio-consumidor", del_puesto._replace(medias={"junta": ("brecha", "lineal")}))
@@ -91,7 +92,8 @@ def test_guarda_lo_que_respondio_cada_regla_en_cada_alimento_publicada_o_no(sell
     for r in sello["respuestas"]:
         van[r["grupo"], r["regla"]].append(r["serie"].split(".")[1])
     del_mercado, del_puesto = list(documento.ALIMENTOS), list(consumo.PAREJAS)
-    assert van == {("precio-mayor", "ultimo-dia+corrige"): del_mercado, ("precio-mayor", "reciente+corrige"): del_mercado, ("ingreso", "ultimo"): del_mercado, ("ingreso", "arima"): del_mercado,
+    assert van == {**{("precio-mayor", regla): del_mercado for regla in ("ultimo-dia+corrige", "reciente+corrige", "ultimo-dia+salto")},
+                   ("ingreso", "ultimo"): del_mercado, ("ingreso", "arima"): del_mercado,
                    **{("precio-consumidor", regla): del_puesto for regla in DEL_PUESTO}}
     assert sello["calla"] == {} and sello["tarde"] == 0
 

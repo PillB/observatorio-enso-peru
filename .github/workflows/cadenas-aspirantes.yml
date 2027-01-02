@@ -1,0 +1,53 @@
+# Los modelos de «Ruta de los alimentos» que todavía no salen en la página: cada lunes dicen lo suyo y queda sellado en data-cadenas, para
+# saber después si le ganan a la regla simple. Aparte de cadenas-datos.yml porque pide una biblioteca grande y 476 MB de pesos: si eso
+# falla, lo que sí se publica no se entera. Qué sella y por qué: docs/tablero/cadenas/pronostico.md, «Los que todavía no salen».
+name: cadenas-aspirantes
+
+on:
+  schedule:
+    # En Lima, el lunes a las 05:40, cuando la ronda de las 04:20 ya guardó los datos. Si no pudo: 08:40, 14:40 y el martes 08:40.
+    - cron: '40 10 * * 1'
+    - cron: '40 13 * * 1'
+    - cron: '40 19 * * 1'
+    - cron: '40 13 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# El mismo turno que la ronda: las dos guardan en la misma rama.
+concurrency:
+  group: cadenas-datos
+  cancel-in-progress: false
+
+jobs:
+  sella:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write  # solo la rama data-cadenas, desde el último paso
+    env:
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # Sin `cache`: este trabajo puede escribir. Los pesos se bajan cada vez, y con otra huella no se usan.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install the model library, without graphics card support
+        run: pip install -q --no-cache-dir --extra-index-url=https://download.pytorch.org/whl/cpu -r python/requirements-aspirantes.txt
+      - name: Fetch the data branch
+        run: scripts/ci/trae-rama.sh data-cadenas "$RUNNER_TEMP/cadenas"
+      - name: Seal what each candidate says
+        id: sella
+        working-directory: python
+        timeout-minutes: 20
+        run: python -m tools.cadenas_aspirantes --rama "$RUNNER_TEMP/cadenas"
+      - name: Save the seal
+        if: ${{ github.ref == 'refs/heads/main' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          scripts/ci/sube-rama.sh data-cadenas "$RUNNER_TEMP/cadenas" "data(cadenas): sello de los aspirantes"

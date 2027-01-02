@@ -80,15 +80,20 @@ def firma_de(prueba: dict, alimento: str, cambio: float, veces: float) -> dict:
 def _sin_salto(va: dict, cuanto: float) -> dict:
     """Lo que se podía publicar, si su precio no saltó en los últimos días. Lo que ya callaba sigue con su motivo."""
     va = {**va, **salto.redondo(cuanto)}
-    if not (va["publicable"] and (motivo := salto.motivo(cuanto))):
+    if not (va["publicable"] and (motivo := salto.motivo(cuanto, va["modelo"]))):
         return va
     return {**{k: v for k, v in va.items() if k not in ("firma", "rangos", "rangoAncho")}, "publicable": False, "motivo": motivo}
+
+
+def que_frena(modelo: str) -> str:
+    """Con el rango de qué regla se mide si un alimento se mueve demasiado. Uno que ya se ensanchó por el salto haría parecer tranquilo al que saltó: se mide con el de siempre."""
+    return modelo.removesuffix(banco.SALTO) + banco.CORRIGE if modelo.endswith(banco.SALTO) else modelo
 
 
 def _uno(grupo: str, k: int, c: banco.Corrida, vista: Vista, prueba: dict) -> dict:
     origen, objetivo = c.origenes[-1], c.pregunta.objetivos[k]
     alimento, base = objetivo[0].split(".")[1], partida(vista, *objetivo)[1]
-    cambio, veces = lo_que_se_mueve(c, c.modelos.index(prueba["modelo"]), c.modelos.index(CUESTIONES[grupo].rival))
+    cambio, veces = lo_que_se_mueve(c, c.modelos.index(que_frena(prueba["modelo"])), c.modelos.index(CUESTIONES[grupo].rival))
     va, (nodo, decimales) = firma_de(prueba, alimento, cambio[k], veces[k]), NODO[grupo]
     q = c.cuantiles[c.modelos.index(va["modelo"]), -1, k]
     semanas = [_semana(origen, h, q[n], base, decimales) for n, h in enumerate(c.pregunta.horizontes)]

@@ -33,6 +33,8 @@ RIVAL = {"precio-mayor": "ultimo-dia", "ingreso": "arima"}
 CORRIGE = "+corrige"
 #: Lo mismo, con un ancho para cada alimento.
 PROPIO = "+propio"
+#: El que mira también cuánto saltó ya el precio (``pronostico_rango_salto.py``).
+SALTO = "+salto"
 #: Un modelo que falla en más lunes que esta parte no se aprueba.
 FALLAS = 0.05
 #: El ingreso se compara con el de un año entero: su última semana puede ser de feriado o de bloqueo.
