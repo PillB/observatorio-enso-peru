@@ -1688,5 +1688,391 @@
     }
    }
   }
+ },
+ "senamhiMezcla": {
+  "estaciones": 546,
+  "desde": "2026-12-13",
+  "hasta": "2026-12-26",
+  "dias": 14,
+  "vioElSatelite": {
+   "peru": {
+    "fuertes": 284,
+    "diasConFuerte": 14,
+    "vistasPct": 79,
+    "rango": [
+     72,
+     82
+    ],
+    "secos": 4073,
+    "vioEnSecoPct": 6,
+    "marcas": 1047,
+    "cumplePct": 21
+   },
+   "costa": {
+    "fuertes": 104,
+    "diasConFuerte": 11,
+    "vistasPct": 93,
+    "rango": [
+     93,
+     94
+    ],
+    "secos": 532,
+    "vioEnSecoPct": 6,
+    "marcas": 229,
+    "cumplePct": 42
+   },
+   "sierra": {
+    "fuertes": 126,
+    "diasConFuerte": 14,
+    "vistasPct": 69,
+    "rango": [
+     50,
+     75
+    ],
+    "secos": 3217,
+    "vioEnSecoPct": 6,
+    "marcas": 648,
+    "cumplePct": 13
+   },
+   "selva": {
+    "fuertes": 54,
+    "diasConFuerte": 13,
+    "vistasPct": 74,
+    "rango": [
+     68,
+     80
+    ],
+    "secos": 324,
+    "vioEnSecoPct": 13,
+    "marcas": 170,
+    "cumplePct": 24
+   }
+  },
+  "anunciado": {
+   "10": {
+    "peru": {
+     "fuertes": 284,
+     "diasConFuerte": 14,
+     "vistasPct": 99,
+     "rango": [
+      97,
+      100
+     ],
+     "secos": 4073,
+     "vioEnSecoPct": 52,
+     "marcas": 3867,
+     "cumplePct": 7
+    },
+    "costa": {
+     "fuertes": 104,
+     "diasConFuerte": 11,
+     "vistasPct": 99,
+     "rango": [
+      99,
+      100
+     ],
+     "secos": 532,
+     "vioEnSecoPct": 37,
+     "marcas": 490,
+     "cumplePct": 21
+    },
+    "sierra": {
+     "fuertes": 126,
+     "diasConFuerte": 14,
+     "vistasPct": 98,
+     "rango": [
+      93,
+      100
+     ],
+     "secos": 3217,
+     "vioEnSecoPct": 52,
+     "marcas": 2898,
+     "cumplePct": 4
+    },
+    "selva": {
+     "fuertes": 54,
+     "diasConFuerte": 13,
+     "vistasPct": 100,
+     "rango": [
+      100,
+      100
+     ],
+     "secos": 324,
+     "vioEnSecoPct": 74,
+     "marcas": 479,
+     "cumplePct": 11
+    }
+   },
+   "15": {
+    "peru": {
+     "fuertes": 284,
+     "diasConFuerte": 14,
+     "vistasPct": 95,
+     "rango": [
+      92,
+      97
+     ],
+     "secos": 4073,
+     "vioEnSecoPct": 34,
+     "marcas": 2903,
+     "cumplePct": 9
+    },
+    "costa": {
+     "fuertes": 104,
+     "diasConFuerte": 11,
+     "vistasPct": 98,
+     "rango": [
+      97,
+      99
+     ],
+     "secos": 532,
+     "vioEnSecoPct": 27,
+     "marcas": 422,
+     "cumplePct": 24
+    },
+    "sierra": {
+     "fuertes": 126,
+     "diasConFuerte": 14,
+     "vistasPct": 92,
+     "rango": [
+      82,
+      96
+     ],
+     "secos": 3217,
+     "vioEnSecoPct": 32,
+     "marcas": 2071,
+     "cumplePct": 6
+    },
+    "selva": {
+     "fuertes": 54,
+     "diasConFuerte": 13,
+     "vistasPct": 98,
+     "rango": [
+      97,
+      100
+     ],
+     "secos": 324,
+     "vioEnSecoPct": 58,
+     "marcas": 410,
+     "cumplePct": 13
+    }
+   },
+   "20": {
+    "peru": {
+     "fuertes": 284,
+     "diasConFuerte": 14,
+     "vistasPct": 93,
+     "rango": [
+      86,
+      96
+     ],
+     "secos": 4073,
+     "vioEnSecoPct": 22,
+     "marcas": 2222,
+     "cumplePct": 12
+    },
+    "costa": {
+     "fuertes": 104,
+     "diasConFuerte": 11,
+     "vistasPct": 98,
+     "rango": [
+      97,
+      99
+     ],
+     "secos": 532,
+     "vioEnSecoPct": 23,
+     "marcas": 387,
+     "cumplePct": 26
+    },
+    "sierra": {
+     "fuertes": 126,
+     "diasConFuerte": 14,
+     "vistasPct": 87,
+     "rango": [
+      66,
+      94
+     ],
+     "secos": 3217,
+     "vioEnSecoPct": 20,
+     "marcas": 1487,
+     "cumplePct": 7
+    },
+    "selva": {
+     "fuertes": 54,
+     "diasConFuerte": 13,
+     "vistasPct": 94,
+     "rango": [
+      92,
+      98
+     ],
+     "secos": 324,
+     "vioEnSecoPct": 47,
+     "marcas": 348,
+     "cumplePct": 15
+    }
+   },
+   "30": {
+    "peru": {
+     "fuertes": 284,
+     "diasConFuerte": 14,
+     "vistasPct": 80,
+     "rango": [
+      64,
+      88
+     ],
+     "secos": 4073,
+     "vioEnSecoPct": 11,
+     "marcas": 1388,
+     "cumplePct": 16
+    },
+    "costa": {
+     "fuertes": 104,
+     "diasConFuerte": 11,
+     "vistasPct": 95,
+     "rango": [
+      90,
+      96
+     ],
+     "secos": 532,
+     "vioEnSecoPct": 14,
+     "marcas": 309,
+     "cumplePct": 32
+    },
+    "sierra": {
+     "fuertes": 126,
+     "diasConFuerte": 14,
+     "vistasPct": 71,
+     "rango": [
+      37,
+      83
+     ],
+     "secos": 3217,
+     "vioEnSecoPct": 9,
+     "marcas": 861,
+     "cumplePct": 10
+    },
+    "selva": {
+     "fuertes": 54,
+     "diasConFuerte": 13,
+     "vistasPct": 72,
+     "rango": [
+      54,
+      89
+     ],
+     "secos": 324,
+     "vioEnSecoPct": 23,
+     "marcas": 218,
+     "cumplePct": 18
+    }
+   },
+   "40": {
+    "peru": {
+     "fuertes": 284,
+     "diasConFuerte": 14,
+     "vistasPct": 64,
+     "rango": [
+      48,
+      72
+     ],
+     "secos": 4073,
+     "vioEnSecoPct": 5,
+     "marcas": 771,
+     "cumplePct": 23
+    },
+    "costa": {
+     "fuertes": 104,
+     "diasConFuerte": 11,
+     "vistasPct": 89,
+     "rango": [
+      74,
+      94
+     ],
+     "secos": 532,
+     "vioEnSecoPct": 9,
+     "marcas": 237,
+     "cumplePct": 39
+    },
+    "sierra": {
+     "fuertes": 126,
+     "diasConFuerte": 14,
+     "vistasPct": 52,
+     "rango": [
+      27,
+      59
+     ],
+     "secos": 3217,
+     "vioEnSecoPct": 4,
+     "marcas": 439,
+     "cumplePct": 15
+    },
+    "selva": {
+     "fuertes": 54,
+     "diasConFuerte": 13,
+     "vistasPct": 43,
+     "rango": [
+      30,
+      59
+     ],
+     "secos": 324,
+     "vioEnSecoPct": 10,
+     "marcas": 95,
+     "cumplePct": 24
+    }
+   },
+   "50": {
+    "peru": {
+     "fuertes": 284,
+     "diasConFuerte": 14,
+     "vistasPct": 39,
+     "rango": [
+      28,
+      46
+     ],
+     "secos": 4073,
+     "vioEnSecoPct": 2,
+     "marcas": 348,
+     "cumplePct": 32
+    },
+    "costa": {
+     "fuertes": 104,
+     "diasConFuerte": 11,
+     "vistasPct": 76,
+     "rango": [
+      45,
+      87
+     ],
+     "secos": 532,
+     "vioEnSecoPct": 5,
+     "marcas": 184,
+     "cumplePct": 43
+    },
+    "sierra": {
+     "fuertes": 126,
+     "diasConFuerte": 14,
+     "vistasPct": 17,
+     "rango": [
+      8,
+      21
+     ],
+     "secos": 3217,
+     "vioEnSecoPct": 1,
+     "marcas": 131,
+     "cumplePct": 17
+    },
+    "selva": {
+     "fuertes": 54,
+     "diasConFuerte": 13,
+     "vistasPct": 19,
+     "rango": [
+      11,
+      30
+     ],
+     "secos": 324,
+     "vioEnSecoPct": 3,
+     "marcas": 33,
+     "cumplePct": 30
+    }
+   }
+  }
  }
 }

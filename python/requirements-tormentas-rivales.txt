@@ -1,4 +1,5 @@
-# Solo para comparar el modelo de tormentas con otros métodos (tools/tormentas_rivales.py). Nada de lo publicado lo usa.
+# Para comparar el modelo de tormentas con otros métodos (tools/tormentas_rivales.py) y volver a ajustar su red (tools/tormentas_red.py).
+# El cálculo de cada 15 minutos no lo usa.
 -r requirements-tormentas-ajuste.txt
 pysteps==1.21.6  # la 2 cambió de forma: recibe xarray y no numpy
 torch==2.16.0  # en procesador alcanza: pip install --index-url https://download.pytorch.org/whl/cpu torch==2.16.0

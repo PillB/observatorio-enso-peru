@@ -26,7 +26,8 @@ dice «Todavía no llega ningún cálculo».
    manda la tormenta que se ve, sino si la noche da para otra. Cada modelo se lee de dos copias oficiales, siempre de la
    misma corrida: si la primera falta, llega tarde o trae otra cosa, se usa la segunda, y el documento dice cuál fue (D14).
 5. **Probabilidad.** Árboles de decisión sumados, unos por ventana, con el sentido de cada rasgo impuesto: más lluvia cerca
-   nunca baja la probabilidad. Hay un juego por cada combinación de modelos que haya llegado, también para ninguno.
+   nunca baja la probabilidad. Hay un juego por cada combinación de modelos que haya llegado, también para ninguno. Con los dos
+   modelos, a los árboles se les promedian tres redes neuronales chicas, que miran la forma de la lluvia alrededor (D13; en prueba, todavía no en la página).
 6. **Tormentas.** Cada mancha de 5 mm/h o más se sigue hacia atrás por superposición. La posición futura se dibuja solo
    para la primera hora, con el círculo que contuvo a 9 de cada 10 de las que seguían vivas: 6 de cada 10 a la media hora y 4
    de cada 10 a la hora. Las demás se apagaron o se juntaron con otra.
@@ -46,29 +47,29 @@ Los primeros 30 minutos no se cuentan como acierto: es lo que tardan el barrido,
 ## Cuánto acierta
 
 <!-- aciertos: lo escribe `python -m tools.tormentas_ajuste informe` -->
-### Por bloques de días: 108 días entre el 2025-06-17 y el 2026-12-23, 4806253 casos
+### Por bloques de días: 108 días entre el 2025-06-17 y el 2026-12-23, 4225064 casos
 
 De las lluvias fuertes que **empiezan**, las anunciadas con 3 horas o más. Entre corchetes, el intervalo del 90 % sorteando bloques de 5 días:
 
 | Marcar desde | Anunciadas, costa | Marcas sin lluvia ahí, costa | Anunciadas, todo el Perú | Marcas sin lluvia ahí, todo el Perú | Tiempo marcado, todo el Perú |
 | --- | --- | --- | --- | --- | --- |
-| 10 % | 89 % [81, 95] | 74 % | 85 % [83, 88] | 73 % | 25 % |
-| 15 % | 80 % [70, 89] | 68 % | 73 % [69, 76] | 69 % | 17 % |
-| 20 % | 70 % [55, 82] | 62 % | 59 % [55, 64] | 66 % | 12 % |
-| 30 % | 50 % [34, 61] | 52 % | 36 % [31, 41] | 59 % | 6 % |
-| 40 % | 31 % [20, 40] | 40 % | 20 % [16, 23] | 53 % | 3 % |
-| 50 % | 17 % [11, 23] | 31 % | 8 % [6, 11] | 48 % | 1 % |
+| 10 % | 86 % [77, 93] | 72 % | 83 % [80, 86] | 70 % | 22 % |
+| 15 % | 81 % [70, 89] | 66 % | 70 % [66, 73] | 66 % | 15 % |
+| 20 % | 72 % [59, 82] | 61 % | 58 % [53, 61] | 61 % | 10 % |
+| 30 % | 54 % [39, 65] | 52 % | 33 % [29, 37] | 54 % | 5 % |
+| 40 % | 38 % [24, 47] | 39 % | 16 % [13, 20] | 47 % | 2 % |
+| 50 % | 20 % [13, 26] | 26 % | 7 % [5, 9] | 40 % | 1 % |
 
 Cuánto mejora sobre decir «lo habitual a esa hora en esa región» (0 % es no saber más que eso; 100 %, no fallar nunca):
 
 | Zona | Ventana 1 | Ventana 2 | Ventana 3 | Ventana 4 |
 | --- | --- | --- | --- | --- |
-| Todo el Perú | 50 % [47, 53] | 31 % [27, 34] | 20 % [17, 23] | 16 % [13, 18] |
-| Costa | 63 % [56, 67] | 46 % [36, 52] | 36 % [27, 42] | 34 % [24, 40] |
-| Sierra | 46 % [42, 49] | 27 % [24, 30] | 18 % [15, 20] | 16 % [14, 17] |
-| Selva | 52 % [49, 55] | 32 % [28, 36] | 20 % [17, 24] | 15 % [11, 19] |
-| Todo el Perú, solo donde no llovía | 33 % [32, 35] | 23 % [21, 25] | 16 % [14, 18] | 14 % [12, 16] |
-| Costa, solo donde no llovía | 36 % [32, 40] | 29 % [24, 32] | 25 % [19, 29] | 28 % [21, 34] |
+| Todo el Perú | 51 % [48, 53] | 32 % [29, 35] | 22 % [19, 25] | 18 % [15, 21] |
+| Costa | 64 % [56, 68] | 48 % [38, 53] | 38 % [28, 44] | 35 % [26, 42] |
+| Sierra | 46 % [43, 49] | 29 % [26, 31] | 20 % [17, 22] | 18 % [16, 19] |
+| Selva | 53 % [50, 55] | 33 % [30, 37] | 22 % [19, 26] | 18 % [14, 21] |
+| Todo el Perú, solo donde no llovía | 34 % [33, 36] | 24 % [23, 26] | 18 % [16, 20] | 17 % [15, 19] |
+| Costa, solo donde no llovía | 38 % [32, 42] | 31 % [26, 35] | 27 % [21, 32] | 30 % [23, 36] |
 
 ### Hacia adelante: ajuste con lo anterior al 2026-11-01, prueba en 46 días entre el 2026-11-08 y el 2026-12-23
 
@@ -76,50 +77,57 @@ La ventana de 3 a 6 horas de cada ruta, marcando desde 20 %:
 
 | Ruta | Anunciadas, todo el Perú | Marcas sin lluvia ahí, todo el Perú | Mejora, todo el Perú | Anunciadas, costa | Marcas sin lluvia ahí, costa | Mejora, costa |
 | --- | --- | --- | --- | --- | --- | --- |
-| Lo habitual | 14 % [7, 21] | 75 % | 0 % [0, 0] | 0 % [0, 0] | — | 0 % [0, 0] |
-| Sigue donde está | 4 % [3, 6] | 75 % | -0 % [-2, 2] | 5 % [3, 8] | 54 % | 4 % [-5, 9] |
-| Logística | 55 % [45, 63] | 70 % | 13 % [6, 20] | 86 % [81, 92] | 58 % | 39 % [28, 44] |
-| Solo modelos del tiempo | 64 % [55, 70] | 66 % | 11 % [3, 17] | 80 % [73, 89] | 51 % | 32 % [24, 36] |
-| Árboles, gfs | 56 % [48, 62] | 71 % | 15 % [10, 20] | 61 % [55, 67] | 59 % | 28 % [23, 31] |
-| **árboles (la elegida)** | 66 % [56, 72] | 69 % | 17 % [10, 23] | 82 % [76, 88] | 60 % | 37 % [29, 41] |
-| Árboles y logística | 61 % [51, 69] | 68 % | 17 % [10, 23] | 86 % [80, 92] | 58 % | 40 % [31, 44] |
+| Lo habitual | 13 % [7, 20] | 75 % | 0 % [0, 0] | 0 % [0, 0] | — | 0 % [0, 0] |
+| Sigue donde está | 4 % [3, 6] | 76 % | -0 % [-2, 1] | 6 % [2, 8] | 48 % | 4 % [-6, 9] |
+| Logística | 56 % [47, 62] | 70 % | 13 % [6, 19] | 88 % [81, 96] | 59 % | 42 % [29, 48] |
+| Solo modelos del tiempo | 64 % [55, 71] | 66 % | 11 % [3, 16] | 85 % [79, 92] | 55 % | 32 % [23, 37] |
+| Árboles, gfs | 54 % [47, 60] | 71 % | 14 % [9, 18] | 52 % [48, 57] | 57 % | 26 % [19, 29] |
+| Árboles | 66 % [56, 73] | 69 % | 17 % [10, 22] | 86 % [80, 92] | 61 % | 38 % [28, 43] |
+| Árboles y logística | 61 % [52, 69] | 68 % | 16 % [10, 22] | 87 % [80, 96] | 58 % | 42 % [32, 47] |
+| **árboles y red (la elegida)** | 59 % [50, 67] | 65 % | 19 % [13, 24] | 85 % [79, 93] | 63 % | 40 % [29, 45] |
 
-### El examen: 26 días entre el 2025-12-04 y el 2026-09-07 que no se usaron para nada
+### El examen: 26 días entre el 2025-12-04 y el 2026-09-07 que no sirvieron para ajustar
+
+Las anunciadas salen de toda la costa y, en todo el Perú, de una muestra de 12 de cada 100 lugares; la mejora, de 3 de cada 10 de esa muestra.
 
 | Marcar desde | Anunciadas, costa | Marcas sin lluvia ahí, costa | Anunciadas, todo el Perú | Marcas sin lluvia ahí, todo el Perú | Tiempo marcado, todo el Perú |
 | --- | --- | --- | --- | --- | --- |
-| 10 % | 62 % [0, 83] | 82 % | 80 % [76, 83] | 73 % | 19 % |
-| 15 % | 62 % [0, 83] | 74 % | 66 % [60, 71] | 68 % | 12 % |
-| 20 % | 38 % [0, 60] | 77 % | 54 % [47, 60] | 64 % | 8 % |
-| 30 % | 0 % [0, 0] | 100 % | 33 % [27, 40] | 57 % | 4 % |
-| 40 % | 0 % [0, 0] | 100 % | 18 % [13, 23] | 50 % | 2 % |
-| 50 % | 0 % [0, 0] | 100 % | 7 % [4, 10] | 44 % | 1 % |
+| 10 % | 48 % [0, 84] | 86 % | 79 % [74, 83] | 70 % | 18 % |
+| 15 % | 41 % [0, 76] | 82 % | 66 % [59, 72] | 65 % | 12 % |
+| 20 % | 16 % [0, 30] | 86 % | 54 % [46, 61] | 60 % | 8 % |
+| 30 % | 0 % [0, 0] | 100 % | 32 % [25, 39] | 51 % | 4 % |
+| 40 % | 0 % [0, 0] | 100 % | 16 % [11, 21] | 43 % | 2 % |
+| 50 % | 0 % [0, 0] | 100 % | 5 % [3, 7] | 35 % | 1 % |
 
 | Zona | Ventana 1 | Ventana 2 | Ventana 3 | Ventana 4 |
 | --- | --- | --- | --- | --- |
-| Todo el Perú | 49 % [45, 52] | 29 % [25, 32] | 18 % [14, 21] | 14 % [11, 17] |
-| Costa | 61 % [46, 82] | 51 % [34, 76] | 52 % [34, 75] | 55 % [38, 77] |
-| Sierra | 47 % [40, 52] | 28 % [21, 33] | 18 % [12, 22] | 16 % [12, 20] |
-| Selva | 50 % [46, 53] | 29 % [26, 33] | 18 % [14, 21] | 13 % [10, 16] |
-| Todo el Perú, solo donde no llovía | 33 % [31, 35] | 22 % [19, 24] | 15 % [12, 17] | 13 % [11, 16] |
-| Costa, solo donde no llovía | 65 % [46, 86] | 54 % [36, 77] | 54 % [37, 75] | 56 % [40, 77] |
+| Todo el Perú | 50 % [46, 53] | 31 % [27, 34] | 21 % [17, 24] | 17 % [14, 20] |
+| Costa | 62 % [47, 83] | 55 % [37, 81] | 57 % [39, 82] | 56 % [40, 81] |
+| Sierra | 49 % [42, 54] | 30 % [23, 36] | 20 % [14, 26] | 18 % [14, 22] |
+| Selva | 51 % [46, 54] | 31 % [27, 35] | 21 % [17, 25] | 17 % [13, 20] |
+| Todo el Perú, solo donde no llovía | 35 % [32, 37] | 24 % [21, 26] | 18 % [15, 20] | 16 % [13, 19] |
+| Costa, solo donde no llovía | 66 % [48, 86] | 58 % [41, 83] | 58 % [42, 82] | 57 % [41, 81] |
 
 ### Cómo leerlo
 
-- **En todo el Perú**, marcando desde 20 %, las lluvias fuertes anunciadas con 3 horas o más fueron 59 % por bloques, 66 % hacia adelante y 54 % en el examen. De las marcas del examen, 64 % no vio lluvia fuerte en ese punto. Marcando desde 10 % se anuncian 80 %, con 73 % de marcas sin lluvia.
-- **En la costa no hay una cifra firme**: 70 % por bloques, 82 % hacia adelante y 38 % en el examen. El examen tuvo ahí 8 lluvias que empezaron, en 4 días: alcanza para desconfiar de la cifra alta y no para dar otra.
-- **A 3 horas o más pesan sobre todo los modelos del tiempo.** Solos, hacia adelante, mejoran 11 % sobre lo habitual en todo el Perú y 32 % en la costa; con el satélite, 17 % y 37 %. En la primera hora manda el satélite.
+- **En todo el Perú**, marcando desde 20 %, las lluvias fuertes anunciadas con 3 horas o más fueron 58 % por bloques, 59 % hacia adelante y 54 % en el examen. De las marcas del examen, 60 % no vio lluvia fuerte en ese punto. Marcando desde 10 % se anuncian 79 %, con 70 % de marcas sin lluvia.
+- **En la costa no hay una cifra firme**: 72 % por bloques, 85 % hacia adelante y 16 % en el examen. El examen tuvo ahí 140 lluvias que empezaron, en 4 días: alcanza para desconfiar de la cifra alta y no para dar otra.
+- **A 3 horas o más pesan sobre todo los modelos del tiempo.** Solos, hacia adelante, mejoran 11 % sobre lo habitual en todo el Perú y 32 % en la costa; con el satélite, 19 % y 40 %. En la primera hora manda el satélite.
 - **Lo que «ocurrió» también lo dijo el satélite.** Lo que miden los pluviómetros está en [Contra los rivales y contra pluviómetros](#contra-los-rivales-y-contra-pluviómetros-la-regla-antes-de-mirar).
 <!-- /aciertos -->
 
 **Cómo se midió.** Tres pruebas, de la más amplia a la más dura. *Por bloques:* cada día se predice con un ajuste que no vio
 ese día ni los vecinos. *Hacia adelante:* se ajusta solo con el pasado y se prueba en la temporada de lluvias siguiente. *El
-examen:* 26 días elegidos al azar antes de mirar nada, que no sirvieron ni para ajustar ni para elegir, y que se usan una sola
-vez por versión.
+examen:* 26 días elegidos al azar antes de mirar nada, que no sirvieron para ajustar. Con la mezcla ya no es una prueba virgen: esos días
+se habían mirado al comparar los rivales (T1461), y las lluvias se volvieron a contar después de ver el resultado (T1460).
 
 **Qué muestra la página.** Los números por bloques, que cubren más días, salvo donde el examen salió por debajo de su intervalo:
-ahí muestra los del examen y dice los otros al lado. La regla se escribió antes de correr el examen. Con el modelo de hoy pasó en
-las dos zonas.
+ahí muestra los del examen y dice los otros al lado. La regla se escribió antes de correr el examen. Con los árboles solos pasó en
+las dos zonas; con la mezcla, solo en la costa. Por eso la cifra de todo el Perú sube en la página de 54 a 58 %: cambió la prueba que se
+publica, no lo que se anuncia, que con el mismo porcentaje es algo menos (T1460).
+
+**La mezcla se queda corta entre 20 y 60 %.** De 3 a 6 horas, en el examen dijo 34, 44 y 54 % y ocurrió 42, 54 y 62; por bloques dijo 34, 44 y 54 y ocurrió 39, 48 y
+57. Los árboles solos, en el examen, dijeron 34, 44 y 54 y ocurrió 36, 48 y 56. Hacia adelante no se vio. Es el lado peligroso del error (T1465).
 
 ### Radar: cómo se va a decidir
 
@@ -261,10 +269,36 @@ corchetes, el intervalo del 90 % de la diferencia con los árboles, en puntos:
 - **pySTEPS pierde desde la primera hora,** también si alguien corrigiera sus porcentajes conociendo el resultado. Parte de la lluvia que ya
   se ve y no usa modelos del tiempo, que es lo que más pesa a 3 horas o más.
 - **La red sola** gana en todo el Perú menos de lo que pide la regla y en la costa sale 2,6 puntos peor, dentro del azar. No se usa sola.
-- **La mezcla** (el promedio de las dos, en escala logarítmica) gana en las cuatro ventanas. Se buscó por dónde caía: con árboles ajustados con 2,5 veces más
-  casos la ventaja baja de 2,9 a 2,7 puntos y se mantiene en el examen (3,3). Falta repetirla con otra red entrenada desde cero.
-- **Todavía no está en la página.** Hay que volver a entrenarla con todos los días, llevarla a la máquina que calcula cada 15 minutos y ver qué dice
-  con huecos en la imagen. Va en una PR aparte.
+- **La mezcla** (el promedio de las dos, en escala logarítmica) gana en las cuatro ventanas. Se buscó por dónde caía:
+
+| Qué se cambió | Todo el Perú, hacia adelante | Costa, hacia adelante | Todo el Perú, examen |
+|---|---|---|---|
+| Nada | 2,9 [2,3 a 3,4] | 1,4 [0,5 a 2,4] | 3,3 [2,6 a 4,1] |
+| Árboles ajustados con 2,5 veces más casos | 2,7 [2,1 a 3,3] | 1,4 [0,5 a 2,3] | 3,3 [2,6 a 4,0] |
+| Otra red, ajustada desde cero | 2,8 [2,1 a 3,5] | 0,3 [−1,5 a 1,8] | 3,3 [2,7 a 4,0] |
+
+  En todo el Perú la ventaja se mantiene. **En la costa no se puede asegurar:** con la segunda red queda dentro del azar.
+- **Con huecos en la imagen se porta igual que los árboles.** Se borró un pedazo sobre la mayor tormenta de cada uno de los 26 días del examen. De las celdas con
+  20 % o más, quedaban en la mitad o menos sin decirlo: con un hueco de 330 km, 102 de 188 141 (los árboles, 134 de 191 151); con uno de 160 km, 255 (330); con una
+  franja de 18 km, ninguna (18). Las que se callan son las mismas: 53, 37 y 30 %.
+- **Con el mismo porcentaje, en todo el Perú la mezcla marca menos y anuncia algo menos.** Desde 20 % anuncia 58 % por bloques (los árboles, 59), 59 % hacia
+  adelante (66) y 54 % en el examen (56), y le sobran entre 3 y 5 puntos menos de marcas. Si se marca el mismo tiempo que antes, anuncia lo mismo y sobran 2 a 3
+  puntos menos. Para marcar tanto como antes hay que bajar de 20 a 18 %.
+- **En la costa no se nota diferencia.** Las mismas lluvias, marcando desde 20 %; entre corchetes, el intervalo del 90 % de la diferencia:
+
+| Prueba en la costa | Lluvias que empezaron | Anunciadas, árboles | Anunciadas, mezcla | Diferencia, en puntos | Marcas sin lluvia ahí, árboles y mezcla |
+|---|---|---|---|---|---|
+| Por bloques | 271 en 48 días | 70 % | 72 % | 1,8 [−3,5 a 7,1] | 62 y 61 % |
+| Hacia adelante | 200 en 34 días | 86 % | 85 % | −0,5 [−7,0 a 3,8] | 61 y 63 % |
+| Examen, toda la costa | 140 en 4 días | 16 % (22) | 16 % (23) | — | — |
+| Lo mismo, marcando desde 15 % | 140 en 4 días | 43 % (60) | 41 % (58) | — | — |
+
+  Cada lluvia es un lugar de 9 km de lado donde empieza a llover fuerte: una tormenta suma muchas. El examen se había contado en una muestra de los lugares, y ahí salía 3 de 8
+  con los árboles y ninguna con la mezcla. Las tres eran de una sola tormenta, la del 2 de marzo en el norte: los árboles decían 20, 22 y 25 %, y la mezcla 19, 14 y
+  20 %, justo debajo de la marca. En toda la costa anuncian lo mismo, y todas son de ese mismo día. De los otros tres días ninguno anunció nada: el examen dice que en
+  la costa se escapan muchas, no cuál de los dos es mejor. Las dos primeras filas siguen siendo de una muestra, la misma para los dos.
+- **Corregir los porcentajes con lo de antes de noviembre no ayudó:** desde noviembre la mezcla sola dijo 24 y ocurrió 25; corregida, dijo 24 y ocurrió 20.
+- **Todavía no está en uso.** La página sigue con los árboles solos hasta que se cumpla la regla de [los dos modelos en la temporada](#los-dos-modelos-en-la-temporada-la-regla-antes-de-mirar) (D13).
 
 **Contra los pluviómetros del SENAMHI** (546 en todo el Perú, del 13 al 26 de diciembre de 2026, con árboles ajustados solo hasta octubre). De los 284
 casos con 20 mm o más en el día, el satélite vio lluvia fuerte cerca en 79 % (72 a 82):
@@ -278,7 +312,18 @@ casos con 20 mm o más en el día, el satélite vio lluvia fuerte cerca en 79 % 
 | 40 % | 70 % (59 a 76) | 5 % | 23 % |
 | 50 % | 49 % (42 a 53) | 2 % | 34 % |
 
-Con 20 %: costa 97 %, sierra 88 % y selva 94 %. Es una cuenta generosa: vale una marca a cualquier hora del día, y son dos semanas de una temporada.
+La mezcla con la red, también ajustada solo con lo anterior a noviembre, es lo que mostraría la página si se adopta. Con 20 % anuncia lo mismo y marca algo menos en seco:
+
+| Marcando desde | De los días con 20 mm o más, tenían marca | De los días secos, tenían marca | De las marcas, midieron 20 mm o más |
+|---|---|---|---|
+| 10 % | 99 % (97 a 100) | 52 % | 7 % |
+| 15 % | 95 % (92 a 97) | 34 % | 9 % |
+| 20 % | 93 % (86 a 96) | 22 % | 12 % |
+| 30 % | 80 % (64 a 88) | 11 % | 16 % |
+| 40 % | 64 % (48 a 72) | 5 % | 23 % |
+| 50 % | 39 % (28 a 46) | 2 % | 32 % |
+
+Con 20 %, la mezcla: costa 98 %, sierra 87 % y selva 94 %. Es una cuenta generosa: vale una marca a cualquier hora del día, y son dos semanas de una temporada.
 
 **Contra los pluviómetros del IDEAM** (51 en el sur de Colombia, 28 días, cada 10 minutos). Aquí la hora sí cuenta, y sale mucho peor:
 
@@ -287,6 +332,39 @@ Con 20 %: costa 97 %, sierra 88 % y selva 94 %. Es una cuenta generosa: vale una
 - El propio satélite, a la misma hora, vio 23 % (17 a 31). Lo que más limita ahí es lo que el satélite alcanza a ver, no el método que lo proyecta.
 
 Todos los números, por ventana y zona, en [prueba-tormentas.json](tablero/prueba-tormentas.json).
+
+### Los dos modelos en la temporada: la regla, antes de mirar
+
+Escrita el 29 de diciembre de 2026, antes de contar ningún día. Los árboles solos siguen en la página. La mezcla se compara después, con los
+archivos de satélite y de los modelos del tiempo que quedan guardados en sus fuentes: no cuesta nada y no toca lo que está en marcha.
+
+- **Qué se compara.** Los árboles de hoy y su mezcla con las tres redes, con los pesos congelados. `tormentas_temporada.py` se niega si son otros. A la mezcla se
+  le suma 0,1 en escala logarítmica: su 18,5 % pasa a ser 20 %, y así marca tanto como los árboles (T1467). Ese 0,1
+  es solo para la ventana de 3 a 6 horas, la única que se prueba. Las otras tres necesitan su propia comprobación antes de ponerla en la página.
+- **En qué días.** Todos desde el 30 de diciembre de 2026, sin saltar ninguno. En cada hora se usa solo la corrida que ya se habría publicado.
+- **Si faltan archivos.** El día que no aparece tras 15 días de intentos, en tres fechas o más, queda fuera para los dos, y el resultado lo nombra. Si quedan fuera más de
+  1 de cada 10, no se adopta.
+- **Hasta cuándo.** Hasta el día en que se llega a 55 con lluvia fuerte que empieza en la costa, o el 30 de abril de 2027. Lo que se cuente después no cambia el
+  resultado, y antes el programa no dice cómo va cada uno.
+- **Se adopta la mezcla solo si,** en la ventana de 3 a 6 horas, cumple las cuatro:
+  1. Su error (Brier) en todo el Perú es al menos 2 % menor que el de los árboles, con todo el intervalo del 90 % sobre cero.
+  2. En la costa su error no es más de 0,5 % mayor.
+  3. Marcando desde 20 %, el intervalo del 90 % descarta que anuncie 5 puntos menos de lluvias, en la costa y también en todo el Perú.
+  4. Cuando dice de 40 a 60 %, no ocurre más de 5 puntos por encima de lo que dijo.
+- **Si no,** siguen los árboles solos. Un «no» quiere decir que no quedó demostrado, no que la mezcla sea peor.
+
+**Qué se sabe de antes.** Con árboles ajustados hasta octubre, en 46 días desde noviembre y en toda la costa:
+
+| | Anunciadas, árboles | Mezcla tal cual | Mezcla con 0,1 | Error, mezcla con 0,1 |
+|---|---|---|---|---|
+| Costa, 9736 lluvias en 43 días | 81 % | −0,1 puntos [−2,3 a 1,7] | 2,3 [0,6 a 3,9] | 1,6 % menor [−0,1 a 2,9] |
+| Todo el Perú | 66 % | −5,9 [−7,3 a −4,7] | −1,9 [−3,0 a −0,8] | 2,9 % menor [2,0 a 3,6] |
+
+Tal cual, la mezcla no habría cumplido la condición 3. Sorteando esos mismos días, si los dos anunciaran lo mismo, 55 días bastan para cumplirla en 98 de cada 100
+intentos. Es una cuenta optimista: sale de 10 rachas de una sola temporada.
+
+**Lo que esta prueba no ve:** un modelo del tiempo que llega tarde, una descarga que falla y la corrección diaria con lo ocurrido en vivo, que aquí no lleva ninguno
+de los dos (T1466).
 
 ## Rutas que se probaron y se descartaron
 
@@ -303,7 +381,7 @@ Todos los números, por ventana y zona, en [prueba-tormentas.json](tablero/prueb
 | 9. SENAMHI | Su pronóstico satelital a 1 y 2 horas, 11 días en común | A igual cantidad de marcas, en todo el Perú a la primera hora ve 57 de cada 100 lluvias fuertes, con 76 % de marcas falsas; el nuestro, 85 y 65 %. En la costa, 61 y 60 % contra 86 y 43 %. Sumarlo al nuestro cambia entre −0,1 y +0,4 puntos, dentro del azar. La verdad es el mismo satélite que usamos, y eso nos favorece | Se enlaza. T40 |
 | 10. Huecos en la imagen | Decir «sin dato» solo a 25 km del hueco; también donde falte algo a 100 km; hacer la cuenta con el hueco seco y con el hueco lloviendo. Con un hueco de 330 km puesto sobre la mayor tormenta de 5 días reales | De 26 837 casos con 20 % o más, seguían con un número a la mitad o menos 853, 2 a 32 y 100. Se callaban sin necesidad 4 958, 12 510 a 17 938 y 7 921 | La doble cuenta. En 431 imágenes reales no hubo ningún hueco así cerca del Perú: es un seguro, no algo de todos los días |
 | 11. Huecos más chicos | Sumar a la doble cuenta «sin dato» donde falte más del 5 % a menos de 50 km en alguna de las imágenes usadas. Con huecos de 160 km y franjas de 18 km puestos sobre la mayor tormenta de 8 días | De 97 471 casos con 20 % o más, los que seguían a la mitad o menos bajaron de 292 a 74 con el hueco y de 61 a 10 con la franja. Se callan 18 % y 67 % más celdas que antes | Se suma. En 810 cálculos con imágenes reales no calló ninguna celda. Queda algún número bajo: el peor bajó 52 puntos |
-| 12. Los rivales | pySTEPS (12 miembros), una U-Net con los mismos campos y la mezcla de la U-Net con los árboles | pySTEPS pierde en las cuatro ventanas. La red sola no llega a la regla. La mezcla gana 2,9 puntos en todo el Perú y 1,4 en la costa de 3 a 6 horas, y 3,3 en el examen | La mezcla pasa la regla. Entra en una PR aparte |
+| 12. Los rivales | pySTEPS (12 miembros), una U-Net con los mismos campos y la mezcla de la U-Net con los árboles | pySTEPS pierde en las cuatro ventanas. La red sola no llega a la regla. La mezcla gana 2,9 puntos en todo el Perú y 1,4 en la costa de 3 a 6 horas, y 3,3 en el examen | La mezcla pasa esa regla. Falta la de la temporada para ponerla en la página (D13) |
 
 ## Qué se guarda y cómo se corrige
 
@@ -573,7 +651,6 @@ la lista del departamento (hecha con OpenStreetMap) y filtra ahí mismo: ni este
   SENAMHI antes de difundirla (T38).
 - **Pluviómetros.** Lo que «ocurrió» es también lo que ve el satélite: no ve bien la lluvia de nubes bajas y cálidas. Se
   comprobó por día con el SENAMHI y cada 10 minutos en el sur de Colombia ([lo que salió](#lo-que-salió)). Falta comprobarlo por hora en el Perú.
-- **La red mezclada con los árboles.** Pasó la regla y todavía no está en la página.
 - **Radar.** El SENAMHI publica [una imagen cada 5 minutos](https://observatorio.senamhi.gob.pe/investigadores/tiempo/radar), unos
   7 minutos después de medir: en Piura e Ica, la lluvia estimada en mm/h (dice «producto experimental»); en Lima, solo la fuerza
   del eco. También publica cada hora un informe en PDF con lo que espera en las dos horas siguientes. Sus términos permiten
@@ -608,7 +685,7 @@ Alternativas: dibujar el recorrido a 4 horas, como en los huracanes; o dar solo 
 
 Alternativas: una red convolucional como las de radar (MetNet, DGMR); o mover la lluvia sin cambiarla.
 
-1. Las redes ganan con años de radar y muchas tarjetas gráficas. Aquí hay 108 días y una computadora personal. Gap: con esos mismos días, una red mezclada con los árboles gana 2,9 puntos ([lo que salió](#lo-que-salió)); falta llevarla a la página.
+1. Las redes ganan con años de radar y muchas tarjetas gráficas. Aquí hay 108 días y una computadora personal. Fixed: con esos mismos días una red sola no basta, y mezclada con los árboles sí gana. Se usarán juntas si cumplen la regla de la temporada (D13).
 2. Los árboles podrían aprender un capricho de pocos días. Fixed: sentido impuesto, y prueba por bloques de días y hacia adelante.
 3. Una regresión logística da casi lo mismo con menos piezas. Fixed: se midió hacia adelante. En la costa empata; en todo el país anuncia menos con las mismas marcas falsas.
 4. El clima de 2026-2027 no se parece al de 2025. Fixed: la prueba hacia adelante ajusta antes de noviembre y prueba en la temporada de lluvias.
@@ -725,6 +802,20 @@ Alternativas: que n8n calcule en sus propios nodos; que le pida a Google otra vu
 4. La clave queda en un servidor ajeno. Fixed: es otra, abre solo las tormentas y se anula sin parar a Google ni a la Mac (`el respaldo tiene su propio token` y `en la dirección de un despliegue anterior`, en `tablero_tormentas.test.mjs`). Trade-off T380: quien la tenga puede publicar un pronóstico de tormentas falso hasta que se anule y termine la publicación siguiente.
 5. Con dos respaldos, los dos despiertan a la vez y uno recibe un «no» del tablero, que parecería una falla. Fixed: si el tablero contesta que ya tiene uno más nuevo, calla; y desde ahí envía uno solo (`test_dos_respaldos_a_la_vez_no_se_estorban_ni_pierden_la_cuenta`). Que le ganen a Google sí es una falla.
 6. Cuatro avisos por hora durante una noche hacen que nadie los lea. Fixed: avisa a la segunda vuelta con el mismo problema, a la tercera y después cada 6 horas, también si va y viene (`tormentas-respaldo.test.mjs`). Lo que falla una vuelta sí y una no nunca avisa: el respaldo sigue andando la mitad del tiempo, y si por eso lo publicado se atrasa, avisa eso.
+
+### D13. Promediar los árboles con tres redes neuronales chicas
+
+Alternativas: los árboles solos; la red sola; una red más grande; una biblioteca de redes en la máquina que calcula.
+
+1. La ventaja podía ser suerte de una red. Fixed: se repitió con otra desde cero y con más datos para los árboles ([lo que salió](#lo-que-salió)).
+2. Las redes que se usan no son las que se probaron. Fixed: son tres, cada una ajustada sin un tercio de los días. Cada día por bloques lo predijo la que no lo vio; el promedio de las tres, que es lo que se usa, solo lo mide el examen, y ahí se queda corto. Trade-off T1465.
+3. La red no sabe qué hacer si falta un modelo del tiempo. Fixed: en ese caso quedan los árboles solos, `test_si_falta_un_modelo_del_tiempo_quedan_los_arboles_solos`. También si le falta una sola celda, que antes habría puesto a todo el Perú en 95 %: `test_una_celda_sin_dato_en_un_modelo_del_tiempo_no_marca_todo_el_peru`.
+4. Una red puede decir absurdos. Trade-off T1462: en las dos primeras horas, más lluvia encima no baja la probabilidad. Más allá a veces sí.
+5. La cuenta de la máquina podía no ser la del ajuste. Fixed: se compara con torch, `test_da_lo_mismo_que_la_red_con_que_se_ajusta`.
+6. El examen ya se había mirado al comparar los rivales. Trade-off T1461: no es una prueba virgen. Lo que decide de aquí en adelante es la comprobación de cada día.
+7. En la costa la ventaja puede ser cero. Trade-off T1463: se adopta por lo que gana en todo el Perú; en la costa anuncia lo mismo, dentro del azar.
+8. Con 20 %, que es como abre la página, anuncia menos lluvias que antes. Trade-off T1464: quien quiera más avisos elige 15 %; la página dice lo que cuesta cada uno. En la costa, en el examen, con 15 % los dos anunciaron 4 de cada 10.
+9. El examen de la costa pasó de 3 de 8 a ninguna. Fixed: era una sola tormenta en una muestra de los lugares; ahora se cuentan todos los de la costa, y anuncian 22 y 23 de 140, `test_las_lluvias_del_examen_se_cuentan_en_todas_las_celdas`. Trade-off T1460: se cambió la cuenta después de ver el resultado.
 
 ### D14. Dos copias de cada modelo del tiempo
 

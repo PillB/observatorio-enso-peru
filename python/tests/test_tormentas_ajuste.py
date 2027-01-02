@@ -208,3 +208,11 @@ def test_lo_que_dice_la_documentacion_es_lo_que_dice_la_ficha():
     texto = ajuste.INFORME.read_text(encoding="utf-8")
     dentro = texto.split(ajuste.MARCAS[0])[1].split(ajuste.MARCAS[1])[0]
     assert dentro == ajuste.informe(modelo.cargar().ficha), "correr python -m tools.tormentas_ajuste informe"
+
+
+def test_el_informe_dice_que_orden_falta_en_vez_de_romperse(monkeypatch):
+    """Tras volver a ajustar los árboles, la ficha no trae la ruta que se publica hasta que corre la red."""
+    ficha = {"adelante": {"rutas": {"árboles": {}}}, "examen": {}}
+    monkeypatch.setattr(ajuste.modelo, "cargar", lambda: modelo.Modelo({}, ficha))
+    with pytest.raises(SystemExit, match="tormentas_red anotar"):
+        ajuste._orden_informe(None)

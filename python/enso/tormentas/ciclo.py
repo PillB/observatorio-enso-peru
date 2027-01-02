@@ -100,9 +100,11 @@ def calcular(imagenes: list[goes.Imagen], ambientes: Mapping[str, object], m: mo
 def _probabilidades(usa: list[goes.Imagen], ambientes: Mapping[str, object], m: modelo.Modelo, a_ciegas: float) -> tuple[np.ndarray, np.ndarray]:
     """El movimiento y ``cruda[ventana, fila, columna]``, suponiendo ``a_ciegas`` mm/h donde el satélite no vio nada."""
     v = movimiento.flujo([i.hora for i in usa], [rasgos.rellena(i.lluvia, a_ciegas) for i in usa])
-    crudas = []
-    for w in rasgos.ventanas(usa[-1].lluvia, usa[0].lluvia, v, usa[-1].hora, ambientes, a_ciegas, [i.lluvia for i in usa]):
-        p = m.probabilidad({k: documento.en_documento(c) for k, c in w.campos.items()}, w.numero)
+    ws = list(rasgos.ventanas(usa[-1].lluvia, usa[0].lluvia, v, usa[-1].hora, ambientes, a_ciegas, [i.lluvia for i in usa]))
+    redes, crudas = m.dice([w.campos for w in ws], usa[-1].hora), []
+    for k, w in enumerate(ws):
+        p = m.probabilidad({n: documento.en_documento(c) for n, c in w.campos.items()}, w.numero)
+        p = p if redes is None else modelo.mezcla(p, redes[k])
         crudas.append(documento.codifica(p, documento.en_documento(w.se_sabe)))
     return v, np.stack(crudas)
 
