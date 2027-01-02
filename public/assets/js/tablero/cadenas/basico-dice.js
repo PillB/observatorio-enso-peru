@@ -36,7 +36,7 @@ export function segunda({ con }) {
 const PORQUES = [
   [/último precio es del (\d{4}-\d{2}-\d{2})/, ([, f]) => [`último precio, ${fechaCorta(f)}`, `Su último precio es del ${fechaCorta(f)}.`]],
   [/^su rango mide/, () => ['cambia demasiado', 'Sus precios cambian demasiado para decir cuánto costaría.']],
-  [REPITE, () => ['precio sin renovar', 'Su precio oficial se repite de una semana a otra: que no cambie no dice que cueste lo mismo.']],
+  [REPITE, () => ['precio repetido', 'Su precio oficial se repite de una semana a otra: puede haber subido o bajado sin que se vea ahí.']],
   [/^menos de cuatro de cada cinco alimentos/, () => ['pocos precios', 'En el último mes, menos de cuatro de cada cinco de sus alimentos básicos tuvieron precio.']],
   [/^en el último mes no hay precio (.+), que es (\d+) de cada 100/, ([, de, n]) => ['pocos precios', `En el último mes no hay precio ${de}, que es ${n} de cada 100 soles de lo básico.`]],
 ];
