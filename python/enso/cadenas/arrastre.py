@@ -67,9 +67,16 @@ def _unidas(cajas: list[dict], flechas: list[dict]) -> tuple[list[dict], list[di
     return (unidas, quedan) if len(unidas) == len(cajas) else _unidas(unidas, quedan)
 
 
+def _con_su_frase(caja: dict) -> dict:
+    """La cosecha escribe sola la frase de lo último medido, y la borraría. ``ultimoFirmado`` trae la que firmó la validación con su mes: va en su lugar mientras lo último sea de ese mes."""
+    firmada, queda = caja.get("ultimoFirmado"), _sin(caja, "ultimoFirmado")
+    suya = firmada and queda.get("ultimo", {}).get("mes") == firmada["mes"]
+    return {**queda, "ultimo": {**queda["ultimo"], "dice": firmada["dice"]}} if suya else queda
+
+
 def _con_lo_ultimo(cajas: list[dict], ultimos: list[dict]) -> list[dict]:
     suyo = {u["caja"]: _sin(u, "caja") for u in ultimos}
-    return [{**c, "ultimo": suyo[c["id"]]} if c["id"] in suyo else c for c in cajas]
+    return [_con_su_frase({**c, "ultimo": suyo[c["id"]]} if c["id"] in suyo else c) for c in cajas]
 
 
 def _contraste(caja: dict) -> Optional[str]:
