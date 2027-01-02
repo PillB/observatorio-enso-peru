@@ -3,9 +3,9 @@ import sys
 from datetime import date
 from pathlib import Path
 
-import numpy as np
 import pytest
 
+np = pytest.importorskip("numpy")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from enso.cadenas import efectos_ciudad, precio_quieto as q  # noqa: E402
