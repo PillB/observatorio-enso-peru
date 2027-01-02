@@ -5,7 +5,7 @@
 // la semana y sus fallecidos del año, como lo pidió el dueño. En «Sistema sanitario» va lo que dice si alcanza la atención.
 import { fmtNumber } from '../lib/format.js';
 import { aHoyDe, deSalud, loQueVa, porQueNoSuma, semanaCorta } from './a-hoy.js';
-import { cifra, deCamas, frenteA, leFaltan, mismoDia, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
+import { camasOcupadas, cifra, deCamas, frenteA, leFaltan, mismoDia, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
 import { colorDe } from './color-tema.js';
 import { CON_VENTANA, deptosSinLluvia, rangoDe } from './modelo1.js';
 import { diaLima, fechaCorta, rangoDeDias } from './tiempo.js';
@@ -65,7 +65,7 @@ function cuentaAntes(lista) {
 }
 
 /** Lo mismo en pocas palabras, para el televisor. */
-const DE_LEJOS = { diarreas: 'diarrea', respiratorias: 'respiratorias, menores de 5', neumonias: 'neumonía', rios: 'estaciones de río', 'caudal-sullana': 'río Chira en Sullana', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'dengue', leptospirosis: 'leptospirosis', camas: 'camas libres', uviclin: 'libres para dengue', 'camas-dengue': 'camas con dengue', medicinas: 'sitios con falta de medicinas' };
+const DE_LEJOS = { diarreas: 'diarrea', respiratorias: 'respiratorias, menores de 5', neumonias: 'neumonía', rios: 'estaciones de río', 'caudal-sullana': 'río Chira en Sullana', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'dengue', leptospirosis: 'leptospirosis', camas: 'camas ocupadas', uviclin: 'libres para dengue', 'camas-dengue': 'camas con dengue', medicinas: 'sitios con falta de medicinas' };
 /** Un aviso se cuenta en provincias o en distritos y, si no llegan, en departamentos: la palabra es la de hoy. */
 export const deLejos = ({ id, que, lejos }) => lejos || (['lluvia', 'quebradas'].includes(id) ? `${que.split(' ')[0]} con aviso` : DE_LEJOS[id] || que);
 const masAlto = (l) => Math.max(-1, ...l.map((i) => i.rango ?? -1));
@@ -261,8 +261,13 @@ const enCamas = (id, familia, que, resto, subirEsPeor = false) => (_, filas) => 
 };
 /** Los departamentos sin una sola cama de UCI libre: el total del país puede ir en verde y esconderlos. Los que no tienen UCI (0 de 0) no cuentan. */
 const sinUci = (lista) => lista.filter((i) => i.familia === 'camas-uci-disponibles' && i.ambito.nivel === 'departamento' && vivo(i) && i.valor === 0 && i.denominador > 0).map((i) => i.ambito.nombre).sort((a, b) => a.localeCompare(b, 'es'));
-function enCamasLibres(f, filas) {
-  const x = enCamas('camas', 'camas-disponibles', 'camas libres', 'MINSA y regiones')(f, filas), son = sinUci(filas.find((y) => y.id === 'salud')?.lista || []);
+/** Qué parte de las camas del país está ocupada ahora: un solo dato nacional. Cada zona y cada departamento están en la página de camas. */
+function enCamasDelPais(_, filas) {
+  const lista = filas.find((y) => y.id === 'salud')?.lista || [], i = dePais(lista, 'camas-disponibles'), base = { id: 'camas', que: 'camas de hospital ocupadas en el país', corto: 'camas ocupadas en el país', certeza: 'ocurre' };
+  const pct = i && vivo(i) ? camasOcupadas(i.valor, i.denominador) : null;
+  if (pct === null) return falta(base, i);
+  const libres = `quedan ${fmtNumber(i.valor)} de ${fmtNumber(i.denominador)}`, antes = mismoDia(i, true, true), cambio = antes?.unidad ? antes : null; // sin el total de ese día no se sabe qué parte era
+  const x = dado(base, `${sinSubir(pct, 0)} %`, libres, i, { largo: juntos(libres, 'MINSA y regiones'), cambio }), son = sinUci(lista);
   const corto = `sin UCI libre: ${lugares(son)}`, largo = `sin UCI libre en esos hospitales: ${enLista(son)}`;
   return x.hay && son.length ? { ...x, largo: `${x.largo}; ${largo}`, aparte: { corto, largo: `ahora, ${largo}` } } : x;
 }
@@ -319,13 +324,13 @@ export const NUMEROS = {
   huaicos: [['impacto', enEmergencias('huaicos', 'huaicos y deslizamientos', 'huaicos y deslizamientos')], ['quebradas', huaicosOcurridos], ['quebradas', enQuebradas], ['impacto', enVictimas('huaicos')]],
   // Los alimentos tienen su propia ventana (#/publico/alimentos): aquí no van (CON_VENTANA).
   servicios: [['agua', enAgua], ['transporte', enVias], ['luz', enLuz]],
-  sanitario: [['salud', enCamasLibres], ['salud', enCamas('uviclin', 'camas-uviclin-libres', 'camas libres para dengue')],
-    ['salud', enCamasDengue], ['medicinas', enMedicinas]],
+  sanitario: [['salud', enCamasDelPais], ['medicinas', enMedicinas]],
 };
 
 /** Lo que se ve al abrir el tema. El CDC cuenta todas las infecciones respiratorias solo en menores de 5; de toda la población, solo publica la
  * neumonía, y esa va en la primera vista, como lo pidió el dueño. */
-const DESPUES = { enfermedades: [['enfermedades', semanal('respiratorias')]] };
+const DESPUES = { enfermedades: [['enfermedades', semanal('respiratorias')]],
+  sanitario: [['salud', enCamas('uviclin', 'camas-uviclin-libres', 'camas libres para dengue')], ['salud', enCamasDengue]] };
 /** Un aviso es lo que puede pasar. Si ya se sabe cuántas emergencias hubo, va esa cuenta en su lugar, y el aviso queda al abrir el tema: sigue dando su color. */
 const EN_SU_LUGAR = { lluvia: 'emergencias-lluvias', quebradas: 'emergencias-huaicos' };
 function reparteAvisos(numeros, deSiempre) {

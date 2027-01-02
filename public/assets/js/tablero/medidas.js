@@ -1,5 +1,6 @@
 // Qué se puede medir en cada tema: la lista de donde salen los indicadores listos y las fórmulas de cada persona. Aquí solo se
 // describe cada medida; los datos llegan en las filas de modelo1.js. Para agregar una, una línea: su tema sale de su fila.
+import { camasOcupadas } from './cifras.js';
 import { CON_VENTANA } from './modelo1.js';
 import { temaDeFila } from './temas.js';
 
@@ -47,9 +48,8 @@ const A_MANO = { sinLector: true };
 /** Las camas llegan en la fila de salud y son del tema sanitario. */
 const CAMAS = { tema: 'sanitario', por: 'departamento', nota: 'Son hospitales del MINSA y de los gobiernos regionales; EsSalud y las clínicas no informan aquí.' };
 const ALGUNOS = { algunos: 'Ahí ningún hospital informa estas camas' };
+export { camasOcupadas };
 /** De una fila, el valor de una medida que no es el suyo: la fuente da las camas libres y, de denominador, todas. */
-/** Más camas libres que camas, o una cantidad negativa, es un dato mal escrito: no da un porcentaje, ni mucho menos un verde. */
-export const camasOcupadas = (libres, todas) => (Number.isFinite(libres) && todas > 0 && libres >= 0 && libres <= todas ? (1 - libres / todas) * 100 : null);
 export const SACA = { ocupadas: (i) => camasOcupadas(i.valor, i.denominador) };
 const OCUPACION = { tipo: 'porcentaje', saca: 'ocupadas', pide: 85 };
 /** Un precio diario de Lima. Sus semanas se promedian. */
@@ -79,8 +79,8 @@ export const MEDIDAS = [
   medida('enfermedades', 'respiratorias-casos', 'infecciones respiratorias en menores de 5 en el año', { nota: EN_5, ...SEMANAL }),
   medida('enfermedades', 'respiratorias-razon', 'infecciones respiratorias por 10 000 menores de 5 en el año', { por: 'departamento', tipo: 'tasa', pide: 8000, capa: 'respiratorias', nota: EN_5, ...SEMANAL }),
 
-  medida('salud', 'camas-ocupacion', 'camas de hospital ocupadas', { ...CAMAS, ...OCUPACION, familia: 'camas-disponibles', capa: 'camas' }),
-  medida('salud', 'camas-disponibles', 'camas de hospital libres', { serie: 'promedio', anual: true, ...CAMAS, capa: 'camas', ya: 'camas' }),
+  medida('salud', 'camas-ocupacion', 'camas de hospital ocupadas', { ...CAMAS, ...OCUPACION, familia: 'camas-disponibles', capa: 'camas', ya: 'camas' }),
+  medida('salud', 'camas-disponibles', 'camas de hospital libres', { serie: 'promedio', anual: true, ...CAMAS, mejora: true, capa: 'camas' }),
   medida('salud', 'camas-uci-ocupacion', 'camas de cuidados intensivos ocupadas', { ...CAMAS, ...OCUPACION, ...ALGUNOS, familia: 'camas-uci-disponibles', capa: 'uci' }),
   medida('salud', 'camas-uci-disponibles', 'camas de cuidados intensivos libres', { serie: 'promedio', anual: true, ...CAMAS, ...ALGUNOS, mejora: true, capa: 'uci' }),
   medida('salud', 'camas-uviclin-ocupacion', 'camas solo para dengue ocupadas', { ...CAMAS, ...OCUPACION, ...ALGUNOS, familia: 'camas-uviclin-libres', capa: 'uviclin' }),

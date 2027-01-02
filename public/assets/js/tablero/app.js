@@ -56,6 +56,7 @@ import { pedido } from './pedido.js';
 import { regreso } from './regreso.js';
 import { paraSala, sala } from './sala.js';
 import { periodoDe } from './periodo.js';
+import { enTarjeta, enVentana, proximaSemana } from './proxima-semana.js';
 import { conColorEn, conPeriodo } from './periodo-temas.js';
 import { conSemaforo } from './semaforo.js';
 import { salida } from './salida.js';
@@ -166,7 +167,7 @@ function calcula(e) {
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   const temas = conPeriodo(conSemaforo(losTemas(docs, filas), filas), filas, propia.periodo()), delMapa = mapa.sigue(filas, propia.periodo(), (id) => numeroEntre(id, filas, temas));
   return {
-    viene: loQueViene(docs, filas, delMapa.capas, t), geo: bordes.datos,
+    viene: loQueViene(docs, filas, delMapa.capas, t, temas), geo: bordes.datos,
     t, docs, contraste, filas, periodo: propia.periodo(), temas, sueltas: contexto(filas), mapa: delMapa, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
     graves: hechosGraves(filas, t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), dichos: declaracionesDe(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), sinInterno: !e.acceso.interno, sinProyeccion: !lasQueVe(e.acceso).includes(2), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
@@ -174,9 +175,9 @@ function calcula(e) {
 }
 
 /** «Lo que viene»: sus temas, la capa y el día que se miran. */
-function loQueViene(docs, filas, capas, t) {
-  const leido = leeLoQueViene(docs, propios.doc('dengue'), t);
-  return { leido, temas: temasPrevistos(leido, { camas: capas?.uviclin, filas }), capa: capaPrevista(previsto.capa, previsto.dia, leido) };
+function loQueViene(docs, filas, capas, t, temas) {
+  const leido = leeLoQueViene(docs, propios.doc('dengue'), t), semana = proximaSemana(temas, filas, t);
+  return { leido, semana, temas: temasPrevistos(leido, { camas: capas?.uviclin, filas }).map((x) => ({ ...x, mas: [...enTarjeta(semana.get(x.id)), ...x.mas] })), capa: capaPrevista(previsto.capa, previsto.dia, leido) };
 }
 
 /** Los avisos de todos los peligros. Null mientras no llegan el lector y el documento. */
@@ -509,7 +510,7 @@ const ACCIONES = {
   depto: (codigo) => (pantallaActual() === 2 ? abreDepto(codigo) : mapa.acciones.depto(codigo)),
   previsto: (capa) => prevee({ capa }),
   dia: (dia) => prevee({ dia }),
-  previstos: (id) => { const t = vista.viene.temas.find((x) => x.id === id); abre(t.titulo, detallePrevisto(t, vista.viene.leido), partes('prospectiva')); },
+  previstos: (id) => { const t = vista.viene.temas.find((x) => x.id === id); abre(t.titulo, html`${enVentana(vista.viene.semana.get(id))}${detallePrevisto(t, vista.viene.leido)}`, partes('prospectiva')); },
   tema: abreUnTema,
   lista: abreLista,
   ruta: abreRuta,

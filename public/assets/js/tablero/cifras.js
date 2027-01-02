@@ -81,22 +81,24 @@ export const leFaltan = (i) => /^Al menos \((faltan? \d+ reportes?)\b/.exec(i.no
 const SEMANA = 7;
 /** Las camas, contra el mismo día de la semana anterior: domingos y feriados declaran menos hospitales, y contra ayer un domingo parecería que se
  * acaban. Ese día se busca por su fecha en la historia diaria, que puede llegar solo hasta ayer; si no está, no se compara. */
+/** Más camas libres que camas, o una cantidad negativa, es un dato mal escrito: no da un porcentaje, ni mucho menos un verde. */
+export const camasOcupadas = (libres, todas) => (Number.isFinite(libres) && todas > 0 && libres >= 0 && libres <= todas ? (1 - libres / todas) * 100 : null);
 export const deCamas = (i) => Boolean(i.familia?.startsWith('camas-'));
 /** Con el total de camas de los dos días, cambia la parte y no la cuenta: el 30 de diciembre de 2026 había 688 camas libres menos que una semana antes porque
- * informaron 51 hospitales menos; de cada cien, las libres pasaron de 28 a 27. */
-function enParte(i, antes, k) {
+ * informaron 51 hospitales menos; de cada cien, las libres pasaron de 28 a 27. ``ocupadas``: lo mismo, contando las que no están libres. */
+function enParte(i, antes, k, ocupadas) {
   const total = i.serie.totales?.[k];
   if (!total || !i.denominador) return { delta: i.valor - antes };
-  const [era, es] = [antes / total, i.valor / i.denominador].map((x) => Math.round(x * 1000) / 10);
+  const [era, es] = [antes / total, i.valor / i.denominador].map((x) => Math.round((ocupadas ? 1 - x : x) * 1000) / 10);
   return { delta: Math.round((es - era) * 10) / 10, unidad: ` puntos, de ${fmtNumber(era, 1)} % a ${fmtNumber(es, 1)} %,`, corta: ' puntos' };
 }
-export function mismoDia(i, subirEsPeor) {
+export function mismoDia(i, subirEsPeor, ocupadas = false) {
   const { desde, dias, valores } = i.serie || {};
   if (dias !== 1 || !i.datosHasta) return null;
   const dia = diaLima(ms(i.datosHasta)), entonces = sumaDias(dia, -SEMANA), k = Math.round((ms(`${entonces}T00:00:00Z`) - ms(`${desde}T00:00:00Z`)) / DIA), antes = valores[k] ?? null;
   if (antes === null || i.valor === null) return null;
   const feriado = [dia, entonces].some(esFeriado); // ese día declaran menos hospitales
-  return { ...enParte(i, antes, k), i, feriado, frente: `el mismo día de la semana anterior${feriado ? ' (hubo feriado)' : ''}`, subirEsPeor };
+  return { ...enParte(i, antes, k, ocupadas), i, feriado, frente: `el mismo día de la semana anterior${feriado ? ' (hubo feriado)' : ''}`, subirEsPeor };
 }
 /** El cambio de una cifra contra el corte anterior, con la palabra que corresponde a su fecha. */
 export function cambio(i, ahora) {

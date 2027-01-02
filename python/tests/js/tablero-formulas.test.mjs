@@ -684,8 +684,8 @@ test('cada número de siempre toma el color de su medida; una fórmula propia, u
 });
 
 test('uno elegido de la lista lleva el color de su medida, como los de siempre', () => {
-  const con = filas(PE('camas-disponibles', 'salud', { valor: 5, denominador: 100 })), { numeros: [x] } = conNumeros(cincoTemas(con), con, { numeros: { sanitario: ['camas-ocupacion'] }, formulas: [] }).find((t) => t.id === 'sanitario');
-  assert.deepEqual([x.id, x.semaforo], ['camas-ocupacion', semaforoDe(x, con)]);
+  const con = filas(PE('camas-uci-disponibles', 'salud', { valor: 5, denominador: 100 })), { numeros: [x] } = conNumeros(cincoTemas(con), con, { numeros: { sanitario: ['camas-uci-ocupacion'] }, formulas: [] }).find((t) => t.id === 'sanitario');
+  assert.deepEqual([x.id, x.semaforo], ['camas-uci-ocupacion', semaforoDe(x, con)]);
   assert.ok(x.semaforo, 'con 95 % ocupadas y un corte publicado, sin color no probaría nada');
 });
 
@@ -754,7 +754,7 @@ test('el mapa de una fórmula se llama como lo que muestran sus lugares, y no co
 });
 
 test('``ya`` nombra un número de siempre de su mismo tema, y con todos los cortes puestos nada se cae', () => {
-  const con = filas(ind('luz-cortes', 'PE', 'transporte', { valor: 8 })), temas = cincoTemas(con), mal = MEDIDAS.filter((m) => m.ya && !temas.find((t) => t.id === m.tema).numeros.some((x) => x.id === m.ya)).map((m) => [m.id, m.ya]);
+  const con = filas(ind('luz-cortes', 'PE', 'transporte', { valor: 8 })), temas = cincoTemas(con), mal = MEDIDAS.filter((m) => m.ya && !temas.filter((t) => t.id === m.tema).flatMap((t) => [...t.numeros, ...t.despues]).some((x) => x.id === m.ya)).map((m) => [m.id, m.ya]);
   assert.deepEqual(mal, []);
   assert.ok(conSemaforo(temas, con, CORTES).every((t) => t.numeros.every((x) => x.semaforo === null)), 'sin datos no hay color');
 });
@@ -782,7 +782,7 @@ test('el color de un tema no depende de qué números eligió cada quien, y un r
   for (const t of vistas) {
     const ids = [...t.numeros, ...t.despues].map((x) => x.id);
     assert.equal(new Set(ids).size, ids.length, 'ninguno sale dos veces');
-    for (const id of ['camas-ocupacion', 'camas-uci-ocupacion', 'camas-uviclin-ocupacion']) assert.ok(ids.includes(id), id);
+    for (const id of ['camas', 'camas-uci-ocupacion', 'camas-uviclin-ocupacion']) assert.ok(ids.includes(id), id);
   }
   assert.match(String(tarjeta(vistas[1], AHORA)), /UCI ocupada/);
 });
@@ -819,7 +819,7 @@ test('más camas libres que camas es un dato mal escrito: no da un porcentaje ni
   assert.deepEqual([x(2, 1), x(5, 0), x(-1, 10)], [['s/d', null], ['s/d', null], ['s/d', null]]);
   assert.deepEqual([x(0, 10)[0], x(10, 10)[0]], ['100 %', '0 %']);
   const libres = (valor, denominador) => { const con = filas(camasDe('camas-disponibles', 'PE', valor, denominador), camasDe('camas-disponibles', '13', valor, denominador)); return [cincoTemas(con).find((t) => t.id === 'sanitario').numeros.find((n) => n.id === 'camas').grande, calcula(F('total', 'camas-disponibles', { donde: ['13'] }), con).grande]; };
-  assert.deepEqual([libres(112, 98), libres(-2, 98), libres(90, 98), libres(90, null)], [['s/d', 's/d'], ['s/d', 's/d'], ['90', '90'], ['90', '90']], 'tampoco se ve como camas libres ni se suma');
+  assert.deepEqual([libres(112, 98), libres(-2, 98), libres(90, 98), libres(90, null)], [['s/d', 's/d'], ['s/d', 's/d'], ['8 %', '90'], ['s/d', '90']], 'tampoco se ve en la tarjeta ni se suma; sin el total no hay parte');
 });
 
 test('una fórmula cuenta con la misma cifra que se ve y que mira el semáforo', () => {
