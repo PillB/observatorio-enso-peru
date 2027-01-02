@@ -7,6 +7,7 @@ import { CORTES } from './cortes-gravedad.js';
 import { comoSeVe, indicadorDe, listo, serieEn } from './formulas.js';
 import { esPorDepartamento, gravedadDe, hayCorte, minimoDe } from './gravedad.js';
 import { medidaDe, MEDIDAS } from './medidas.js';
+import { CON_VENTANA } from './modelo1.js';
 import { cerrada, crecimiento, desdeInicio, hastaDe } from './serie.js';
 import { deLejos } from './temas.js';
 import { diaLima, fechaCorta } from './tiempo.js';
@@ -71,9 +72,9 @@ export function ritmoDe(x, filas, cortes = CORTES) {
 }
 /** Lo que tiene corte en este tema y no está en ninguno de sus números. Va a ``despues``: da color, se ve al abrir el tema y, en rojo, se nombra en la tarjeta. Sin esto
  * el color dependería de qué números eligió cada quien, y un rojo que nadie eligió no saldría en ningún lado. Uno que
- * ni siquiera vino en el documento también entra, y dice que falta: si no, un rojo cuya fila deja de llegar pasaría a verde sin avisar. */
+ * ni siquiera vino en el documento también entra, y dice que falta: si no, un rojo cuya fila deja de llegar pasaría a verde sin avisar. Lo que tiene su propia ventana (CON_VENTANA) no entra. */
 function conLosDemas(t, filas, cortes) {
-  const estan = new Set([...t.numeros, ...t.despues].map(medidaDelNumero)), faltan = cortes.map((c) => medidaDe(c.medida)).filter((m) => m?.tema === t.id && hayCorte(m.id, cortes) && !estan.has(m.id));
+  const estan = new Set([...t.numeros, ...t.despues].map(medidaDelNumero)), faltan = cortes.map((c) => medidaDe(c.medida)).filter((m) => m?.tema === t.id && !CON_VENTANA.has(m.fila) && hayCorte(m.id, cortes) && !estan.has(m.id));
   return [...t.despues, ...faltan.map((m) => listo(m, filas))];
 }
 /** Los temas con el semáforo puesto en cada número y, con todos juntos, el color del tema (color-tema.js). */
