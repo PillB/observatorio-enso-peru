@@ -29,6 +29,7 @@ from .efectos_enlaces import muestra
 from .efectos_feriados import CUARENTENA, p_valor, rango
 from .efectos_panel import calendario
 from .efectos_ruta import CALLAO, LIMA, rutas
+from .precio_quieto import VENTANA, quietas
 from .pronostico_panel import DatosNoSirven, lunes_de, semana_de
 
 ALIMENTOS = ("papa", "cebolla", "limon", "tomate", "zanahoria", "ajo", "arveja-verde", "camote", "choclo", "platano", "yuca", "zapallo")
@@ -76,6 +77,11 @@ class Vias(NamedTuple):
 
     def filas(self, cuales: np.ndarray) -> Vias:
         return Vias(*(x[cuales] for x in self))
+
+
+def sin_quietas(x: Ciudades) -> Ciudades:
+    """Sin las ciudades que repiten el precio de semanas atrás: en ellas, a dos semanas de un corte, «no subió» puede ser «nadie lo volvió a preguntar»."""
+    return x._replace(precio=np.where(quietas(x.precio)[:, None], np.nan, x.precio))
 
 
 # --- La cuenta -------------------------------------------------------------------------------------------------------------
@@ -258,7 +264,7 @@ OCTUBRE, ENERO = ((10, 3), (10, 31)), ((1, 9), (1, 23))
 #: Semanas con corte para contar como bloqueada; y alimentos con precio sin los cuales una ciudad no se compara.
 BLOQUEADA, CON_ALIMENTOS = 5, 7
 #: Las ocho que firmó Validación: Chachapoyas, Cajamarca, Chota, Jaén, Huancayo, Trujillo, Chiclayo y Cerro de Pasco. Solo la última no tuvo ningún corte; las otras, una semana.
-#: Piura y Tumbes también tuvieron una: con ellas Puerto Maldonado da 39 % en vez de 35 %, así que se queda la cuenta que dice menos.
+#: Chota y Jaén salen solas de la cuenta, porque repiten precios. Una sola regla para todas las ciudades, aunque sin ellas Puerto Maldonado pase de 35 a 37 %.
 DEL_NORTE_Y_EL_CENTRO = ("01", "06", "0604", "0608", "12", "13", "14", "19")
 
 
@@ -282,21 +288,38 @@ def _de_octubre_a_enero(x: Ciudades, primera: int, anio: int, contra: Sequence[i
     return cambia - _media(cambia[[*contra]])
 
 
-def caso_del_sur(x: Ciudades, corte: np.ndarray, primera: int, contra: Sequence[str] = DEL_NORTE_Y_EL_CENTRO, anios: Sequence[int] = (2020, 2021, 2022, 2024, 2025)) -> tuple[dict[str, EnElCaso], list[str]]:
-    """Cada ciudad bloqueada, también las que no subieron, y aparte las que casi no informaron. Es un caso y no un promedio: no tiene rango."""
+class Bloqueadas(NamedTuple):
+    informan: dict[str, EnElCaso]
+    #: Las que casi no dieron precio en enero.
+    callaron: list[str]
+    #: Las que lo dieron, pero en el año de antes lo repetían: con ellas no se sabe si subió.
+    quietas: list[str]
+
+
+def _sirve(cambia: np.ndarray) -> np.ndarray:
+    """Por ciudad: si tiene precio de bastantes alimentos en los dos tramos."""
+    return np.isfinite(cambia).sum(-1) >= CON_ALIMENTOS
+
+
+def _en_el_caso(por_anio: Mapping[int, np.ndarray], c: int) -> EnElCaso:
+    z = np.sort(por_anio[2023][c][np.isfinite(por_anio[2023][c])])
+    return EnElCaso(por_ciento(z), int((z > 0).sum()), len(z), por_ciento(z[:-1]), {a: por_ciento(x[c]) for a, x in por_anio.items() if a != 2023 and _sirve(x[c])})
+
+
+def caso_del_sur(x: Ciudades, corte: np.ndarray, primera: int, contra: Sequence[str] = DEL_NORTE_Y_EL_CENTRO, anios: Sequence[int] = (2020, 2021, 2022, 2024, 2025)) -> Bloqueadas:
+    """Cada ciudad bloqueada, también las que no subieron. Es un caso y no un promedio: no tiene rango."""
     desde, hasta = (semana_de(d) - primera for d in BLOQUEO)
-    semanas = corte[desde:hasta + 1].sum(0)
-    por_anio = {a: _de_octubre_a_enero(x, primera, a, [x.nombres.index(c) for c in contra]) for a in (2023, *anios)}
+    # Con el año de antes del bloqueo, para que lo que pasó en él no decida a quién se escucha.
+    repiten = quietas(x.precio[desde - VENTANA:desde])
+    norte = [c for c in map(x.nombres.index, contra) if not repiten[c]]
+    por_anio = {a: _de_octubre_a_enero(x, primera, a, norte) for a in (2023, *anios)}
+    bloqueadas = np.flatnonzero(corte[desde:hasta + 1].sum(0) >= BLOQUEADA)
+    informo = _sirve(por_anio[2023])
 
-    def sirve(a: int, c: int) -> bool:
-        return np.isfinite(por_anio[a][c]).sum() >= CON_ALIMENTOS
+    def nombres(cuales: np.ndarray) -> list[str]:
+        return [x.nombres[c] for c in bloqueadas if cuales[c]]
 
-    def de(c: int) -> EnElCaso:
-        z = np.sort(por_anio[2023][c][np.isfinite(por_anio[2023][c])])
-        return EnElCaso(por_ciento(z), int((z > 0).sum()), len(z), por_ciento(z[:-1]), {a: por_ciento(por_anio[a][c]) for a in anios if sirve(a, c)})
-
-    bloqueadas = np.flatnonzero(semanas >= BLOQUEADA)
-    return {x.nombres[c]: de(c) for c in bloqueadas if sirve(2023, c)}, [x.nombres[c] for c in bloqueadas if not sirve(2023, c)]
+    return Bloqueadas({x.nombres[c]: _en_el_caso(por_anio, c) for c in bloqueadas if (informo & ~repiten)[c]}, nombres(~informo), nombres(informo & repiten))
 
 
 # --- De los archivos a la cuenta -------------------------------------------------------------------------------------------
@@ -444,13 +467,15 @@ def sorteo(t: Todo, semilla: int, veces: int = SORTEOS) -> dict[str, np.ndarray]
 
 
 def main(argv: Sequence[str]) -> int:
-    t = junta(Path(argv[0]))
+    todas = junta(Path(argv[0]))
+    t = todas._replace(ciudades=sin_quietas(todas.ciudades))
     falsos = sorteo(t, 1)
     for k, v in falsos.items():
         print(f"{k}: al azar {v.mean():+.1f} %, entre {np.quantile(v, 0.025):+.1f} y {np.quantile(v, 0.975):+.1f}; se vería desde {2.8 * v.std():.1f} %")
     if len(argv) > 1:
         m = mide(t.ciudades, t.suyas()[0], t.ajena, t.suyas()[1], t.primera, falsos)
-        Path(argv[1]).write_text(json.dumps({**m.hallazgo._asdict(), "sin_otra_ruta": m.sin_otra_ruta, "sin_la_ultima": m.sin_la_ultima, "casos": m.casos, "bloqueo_del_sur": caso_del_sur(t.ciudades, t.suyas()[0].corte, t.primera)[0]}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        Path(argv[1]).write_text(json.dumps({**m.hallazgo._asdict(), "sin_otra_ruta": m.sin_otra_ruta, "sin_la_ultima": m.sin_la_ultima, "casos": m.casos,
+                                             "ciudades": int(np.isfinite(t.ciudades.precio).any((0, 2)).sum()), "bloqueo_del_sur": caso_del_sur(todas.ciudades, t.suyas()[0].corte, t.primera)._asdict()}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return 0
 
 

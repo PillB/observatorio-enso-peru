@@ -10,6 +10,7 @@ const NOMBRES = new Map([['papa', 'Papa'], ['cebolla', 'Cebolla'], ['tomate', 'T
 /** Lo sembrado en otros años, con cifras inventadas. */
 const SEMBRADO = {
   id: 'papa', titulo: 'Qué se sembró de ejemplo', campanas: '2000-01 a 2024-25', vence: '2027-12-31', fuentes: [{ institucion: 'Siembras de ejemplo', url: 'https://example.org/siembras' }],
+  seca: { frase: 'Y en la más seca, mucho menos.', campana: '2022-23', porcentajeDeLluvia: -50, esperado: -3, valor: -8 },
   lluvia: { frase: 'Con poca lluvia, menos.', porcentajeDeLluvia: -40, valor: -5, rango: [-10, -2] }, precio: { frase: 'Con precio, igual.', porcentajeDePrecio: 60, valor: 2, rango: [-1, 5] },
   calor: { frase: 'Con calor, no se ve.', grados: 0.5, papa: { valor: -1, rango: [-4, 1] }, verduras: { valor: 3, rango: [-0.2, 6] } },
 };
@@ -209,13 +210,17 @@ test('lo de otros años va en su propio cuadro, con sus meses y sin las rayas de
 });
 
 test('lo sembrado en otros años: cada vara dice cuánto cambió qué, las tres frases van juntas, y solo la que no toca el cero va llena', () => {
-  const conEso = (x = SEMBRADO) => ({ ...DOC, siembra: [x] }), h = ver(null, { doc: conEso() }), [arriba, tabla] = h.split('<details'), filas = [...h.matchAll(/<li><span class="dur-cuando">([\s\S]*?)<\/span><svg[^>]*><rect class="([\w-]+)" x="([\d.]+)%" y="25%" width="([\d.]+)%"[\s\S]*?cx="([\d.]+)%"[\s\S]*?class="dur-de-a">([^<]*)</g)].map(([, a, clase, x, w, c, t]) => [limpio(a), clase, [x, w, c].map(Number), limpio(t)]);
+  const conEso = (x = SEMBRADO) => ({ ...DOC, siembra: [x] }), h = ver(null, { doc: conEso() }), [arriba, tabla] = h.split('<details'), filas = [...h.matchAll(/<li><span class="dur-cuando">((?:(?!<svg)[\s\S])*)<\/span><svg[^>]*><rect class="([\w-]+)" x="([\d.]+)%" y="25%" width="([\d.]+)%"[\s\S]*?cx="([\d.]+)%"[\s\S]*?class="dur-de-a">([^<]*)</g)].map(([, a, clase, x, w, c, t]) => [limpio(a), clase, [x, w, c].map(Number), limpio(t)]);
   assert.deepEqual(filas, [
     ['40 % menos de lluvia papa', 'dur-fue', [0, 40, 25], 'de −10 a −2 %'], ['0,5 °C más de calor papa', 'dur-pudo', [30, 25, 45], 'de −4 a +1 %'],
     ['0,5 °C más de calor cebolla, tomate y zanahoria', 'dur-pudo', [49, 31, 65], 'de 0 a +6 %'], ['Papa 60 % más cara papa', 'dur-pudo', [45, 30, 60], 'de −1 a +5 %']]);
-  assert.match(limpio(arriba), /Qué se sembró de ejemplo Lluvia ?Con poca lluvia, menos\. ?Calor ?Con calor, no se ve\. ?Precio ?Con precio, igual\./); assert.match(tabla, /class="dur-varas"/); assert.doesNotMatch(arriba, /dur-vara/); // las varas, con la tabla
+  assert.match(limpio(arriba), /Qué se sembró de ejemplo Lluvia ?Con poca lluvia, menos\. ?Y en la más seca, mucho menos\. ?Calor ?Con calor, no se ve\. ?Precio ?Con precio, igual\./); assert.match(tabla, /class="dur-varas"/); assert.doesNotMatch(arriba, /dur-vara/); // las varas, con la tabla
   assert.equal(h.match(/<div data-desde="2"><h3>Qué se sembró de ejemplo<\/h3>\s*<dl [\s\S]*?<\/dl>/)[0].match(/<dt>/g).length, 3); // con lo esencial no queda ni el título, que solo no dice nada
    assert.match(h, /Campañas 2000-01 a 2024-25\. <a[^>]*>Siembras de ejemplo</);
+  // La campaña más seca va bajo la lluvia, en la misma escala: lo que fue, lleno; lo que suele ser con esa lluvia, una marca; y lo que va de una a otra, sin nombre.
+  const varas = tabla.match(/<ul class="dur-varas">[\s\S]*?<\/ul>/)[0].split('<li>').slice(1), marca = (c, x) => Number(varas[1].match(new RegExp(`class="${c}" ${x}="([\\d.]+)%"`))[1]);
+  assert.match(limpio(varas[1]), /^50\s% menos de lluvia papa, al sembrar, en 2022-23 ?−8\s% suele ser −3$/);
+  assert.deepEqual([marca('dur-fue', 'cx'), marca('dur-suele', 'x1'), marca('dur-hueco', 'x1'), varas.length], [10, 35, 10, 5]); assert.ok(ver(null, { doc: conEso({ ...SEMBRADO, seca: { ...SEMBRADO.seca, valor: -20 } }) }).includes('<circle class="dur-fue" cx="0%"')); // si pasa a las demás, la escala es la suya
   const sinNada = con({ caminos: DOC.duracion[0].caminos.map(({ caro, ...c }) => c) }), hay = (x, hoy) => String(pagina({ nino: hace(x, hoy), alimento: 'papa', dura: QUIETO }, MIDE)).includes('dur-sembrado');
   assert.deepEqual([hay(conEso()), hay(conEso({ ...SEMBRADO, vence: HOY })), hay(conEso({ ...SEMBRADO, vence: '2026-12-31' })), ver(null, { doc: sinNada }).includes('dur-otros'), hay({ ...sinNada, siembra: [SEMBRADO] })], [true, true, false, false, true]);
 });

@@ -155,6 +155,13 @@ test('de un cultivo de ahora, cada fila dice cuántas semanas seguidas lo pasa',
   assert.match(sinMarcas(fila(a, 'Chiclayo')), / más de un año/); assert.match(sinMarcas(fila(a, 'Ica')), / 52 semanas seguidas/);
 });
 
+test('la última columna nunca va vacía, ni en el dibujo ni en la tabla: una cosecha dice cuánto se pasa; lo que va por semanas, cuántas seguidas', () => {
+  const mira = (id) => String(pagina(estado(id), P)), cabezas = (x) => [...x.match(/<thead>[\s\S]*?<\/thead>/)[0].matchAll(/<th scope="col">([^<]*)/g)].map(([, t]) => t), ultimas = (x) => [...x.match(/<table[\s\S]*?<\/table>/)[0].matchAll(/<td>([^<]*)<\/td><\/tr>/g)].map(([, t]) => t);
+  const [papa, tomate] = ['papa', 'tomate'].map(mira);
+  assert.deepEqual([papa, tomate].map((x) => cabezas(x).at(-1)), ['Diferencia', 'Semanas seguidas que lo pasa']); assert.ok([papa, tomate].every((x) => ultimas(x).length && ultimas(x).every(Boolean)));
+  assert.match(sinMarcas(fila(papa, 'Barranca')), /4,5 °C más $/);
+});
+
 test('un color se nombra solo si está en una fila con cultivo', () => {
   const lee = (id, limites) => sinMarcas(String(pagina(estado(id, {}, limites), P)).match(/<p class="cad-clave".*?<\/p>/s)[0]);
   assert.match(lee('tomate'), /lo pasa también en un año normal/); assert.doesNotMatch(lee('tomate'), /rinde|gris claro/); assert.match(lee('papa'), /lo usual en esas semanas En gris claro/);

@@ -41,16 +41,22 @@ function suVara([cuando, que, { valor, rango: [de, a] }], tope) {
   const x = (v) => MEDIA + (v / tope) * MEDIA, n = (v) => `${Math.round(x(v) * 10) / 10}%`, ancho = `${Math.round((x(a) - x(de)) * 10) / 10}%`, toca = de <= 0 && a >= 0;
   return html`<li><span class="dur-cuando"><b>${cuando}</b> <small>${que}</small></span><svg class="dur-vara" aria-hidden="true"><rect class="${toca ? 'dur-pudo' : 'dur-fue'}" x="${n(de)}" y="25%" width="${ancho}" height="50%"/><line class="dur-cero" x1="50%" x2="50%" y1="0" y2="100%"/><circle class="${toca ? 'dur-pudo' : 'dur-fue'}" cx="${n(valor)}" cy="50%" r="5"/></svg><span class="dur-de-a">de ${conSigno(de)} a ${conSigno(a)}\u00a0%</span></li>`;
 }
-/** Las cuatro varas van con la tabla: al lado de las frases nadie sabía por qué una iba llena y tres huecas, y «papa más cara» se leía como un pronóstico. */
-export function lasVaras(x) {
-  const l = renglones(x), tope = Math.ceil(Math.max(...l.flatMap(([, , c]) => c.rango.map(Math.abs))));
-  return html`<div class="dur-sembrado"><h3>${x.titulo} <small>cifra oficial de lo sembrado, % de menos o de más</small></h3><ul class="dur-varas"><li class="dur-lados" aria-hidden="true"><span></span><span><i>menos</i><i>igual</i><i>más</i></span><span></span></li>${l.map((r) => suVara(r, tope))}</ul></div>`;
+/** La campaña más seca: lo que suele ser con esa lluvia y lo que fue. Lo que va de una a otra va punteado, sin nombre: la lluvia sola no lo explica, y qué fue no se sabe. */
+function laMasSeca({ campana, porcentajeDeLluvia, esperado, valor }, tope) {
+  const x = (v) => `${Math.round((MEDIA + (v / tope) * MEDIA) * 10) / 10}%`;
+  return html`<li><span class="dur-cuando"><b>${Math.abs(porcentajeDeLluvia)}\u00a0% menos de lluvia</b> <small data-desde="1">papa, al sembrar, en ${campana}</small></span><svg class="dur-vara" aria-hidden="true"><line class="dur-hueco" x1="${x(valor)}" x2="${x(esperado)}" y1="50%" y2="50%"/><line class="dur-cero" x1="50%" x2="50%" y1="0" y2="100%"/><line class="dur-suele" x1="${x(esperado)}" x2="${x(esperado)}" y1="22%" y2="78%"/><circle class="dur-fue" cx="${x(valor)}" cy="50%" r="5"/></svg><span class="dur-de-a">${conSigno(valor)}\u00a0% <small>suele ser ${conSigno(esperado)}</small></span></li>`;
 }
-const lasTres = ({ lluvia: l, calor: k, precio: p }) => [['Lluvia', l], ['Calor', k], ['Precio', p]];
+/** Las varas van con la tabla: al lado de las frases nadie sabía por qué una iba llena y tres huecas, y «papa más cara» se leía como un pronóstico. */
+export function lasVaras(x) {
+  const [lluvia, ...l] = renglones(x), tope = Math.ceil(Math.max(Math.abs(x.seca.valor), ...[lluvia, ...l].flatMap(([, , c]) => c.rango.map(Math.abs))));
+  return html`<div class="dur-sembrado"><h3>${x.titulo} <small>cifra oficial de lo sembrado, % de menos o de más</small></h3><ul class="dur-varas"><li class="dur-lados" aria-hidden="true"><span></span><span><i>menos</i><i>igual</i><i>más</i></span><span></span></li>${suVara(lluvia, tope)}${laMasSeca(x.seca, tope)}${l.map((r) => suVara(r, tope))}</ul></div>`;
+}
+/** La campaña más seca va pegada a la lluvia: sin ella, lo que «suele» pasar se lee como lo que cae en una sequía. */
+const lasTres = ({ lluvia: l, seca: s, calor: k, precio: p }) => [['Lluvia', l, s], ['Calor', k], ['Precio', p]];
 /** Las tres van juntas siempre, cada una con lo que cambió: seguidas en un solo párrafo, dos de cuatro lectores lo dejaban a la mitad. */
 function loSembrado(x) {
   return html`<div data-desde="2"><h3>${x.titulo}</h3>
-    <dl class="dur-tres">${lasTres(x).map(([de, { frase }]) => html`<div><dt>${de}</dt><dd>${entera(frase)}</dd></div>`)}</dl>
+    <dl class="dur-tres">${lasTres(x).map(([de, ...dicen]) => html`<div><dt>${de}</dt>${dicen.map(({ frase }) => html`<dd>${entera(frase)}</dd>`)}</div>`)}</dl>
     <p class="tb-nota" data-desde="1">Campañas ${x.campanas}. ${x.fuentes.map((q, i) => html`${i ? '; ' : ''}${enlace(q.url, q.institucion)}`)}.</p></div>`;
 }
 
