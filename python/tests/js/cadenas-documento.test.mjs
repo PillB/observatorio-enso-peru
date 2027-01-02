@@ -1055,7 +1055,7 @@ test('cuánto tarda en volver: lo que ya pasó, de lo que volvió primero a lo q
 /** La aceituna, con cifras inventadas: tres cosechas, y el último invierno tan cálido como el mayor. */
 const unaCosecha = (cuando, valor, mar) => ({ cuando, valor, mar });
 const delOlivo = () => ({ id: 'invierno', firma: 'revisión aparte', vence: '2026-12-21', fuentes: [DE_QUIEN], casos: [unaCosecha(1984, 49, 3), unaCosecha(1998, 20, 3.5), unaCosecha(2024, 0, 2.5)], ahora: { invierno: 2026, mar: 3.6 },
-  frase: 'Después de los tres inviernos con el mar más cálido desde 1950, la cosecha de aceituna del año siguiente fue menos de la mitad de lo usual: 1984, 1998 y 2024. El invierno de 2026 fue tan cálido como el mayor de esos.' });
+  frase: 'Al año siguiente de los tres inviernos con el mar más cálido de 1950 a 2025, la cosecha de aceituna del país fue menos de la mitad de lo usual: 1984, 1998 y 2024. El invierno de 2026 fue tan cálido como el mayor de esos.' });
 const conOlivo = (cambia = () => {}) => (d) => { const x = delOlivo(); cambia(x); d.aceituna = [x]; }, suCosecha = (i, mas) => conOlivo((x) => Object.assign(x.casos[i], mas));
 const sinOlivo = (palabra, ...malos) => malos.forEach((m) => falla('K29', m, palabra));
 
@@ -1064,7 +1064,8 @@ test('la aceituna después de un invierno cálido: solo lo que pasó, con cada c
   sinOlivo('quién lo revisó', conOlivo((x) => { x.firma = null; }), conOlivo((x) => { x.fuentes = undefined; }), conOlivo((x) => { x.fuentes = []; }), conOlivo((x) => { x.fuentes = [DE_QUIEN, { ...DE_QUIEN, quien: '' }]; }), (d) => { d.aceituna = [delOlivo(), { ...delOlivo(), id: 'otra' }]; });
   sinOlivo('ya venció', conOlivo((x) => { x.vence = '2026-12-20'; }), conOlivo((x) => { x.vence = undefined; }), conOlivo((x) => { x.vence = 'zafra'; }));
   sinOlivo('pasó de la mitad', ...[{ valor: 50 }, { valor: null }, { valor: -1 }, { mar: undefined }, { cuando: '1984' }, { cuando: 1998 }, { cuando: 1999 }].map((m) => suCosecha(0, m)), suCosecha(2, { cuando: 2027 }), conOlivo((x) => { x.casos.pop(); }), conOlivo((x) => { x.casos = undefined; }));
-  sinOlivo('no iguala al mayor', ...[{ invierno: 2026, mar: 3.3 }, { invierno: 2026, mar: 3.7 }, { invierno: 2026 }, { invierno: 2027, mar: 3.5 }, { invierno: '2026', mar: 3.5 }, undefined].map((ahora) => conOlivo((x) => { x.ahora = ahora; })));
+  sinOlivo('no iguala al mayor', ...[{ invierno: 2026, mar: 3.3 }, { invierno: 2026, mar: 3.7 }, { invierno: 2026 }, { invierno: 2027, mar: 3.5 }, { invierno: '2026', mar: 3.5 }, undefined].map((ahora) => conOlivo((x) => { x.ahora = ahora; })),
+    conOlivo((x) => { x.casos.push(unaCosecha(2026, 10, 3)); x.ahora.invierno = 2025; })); // la cosecha de 2026 sale del invierno de 2025, que ya no es de los de antes
   sinOlivo('no cuenta los casos', suCosecha(0, { cuando: 1983 }), conOlivo((x) => { x.ahora.invierno = 2025; }), conOlivo((x) => { x.frase += ' En 2027 será igual.'; }), conOlivo((x) => { x.frase = undefined; }), conOlivo((x) => { x.casos.push(unaCosecha(2026, 10, 3)); }));
 });
 
