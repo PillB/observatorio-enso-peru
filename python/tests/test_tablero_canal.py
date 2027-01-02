@@ -37,6 +37,12 @@ def _graba(page) -> list[bytes]:
     return lleva
 
 
+def _lo_visto(page, red: list[bytes]) -> str:
+    """Deja de grabar y espera lo que está en camino: si no, un pedido a medias falla al cerrar el navegador, ya en la prueba siguiente."""
+    page.context.unroute_all(behavior="wait")
+    return _visible(b"\n".join(red))
+
+
 def _un_dia(page) -> str:
     """Ingresa en la consola, guarda, baja el CSV, mira el tablero en otra pestaña, sale y vuelve a ingresar en él. Da lo que vio la red."""
     page.get_by_role("button", name="Salir").click()
@@ -48,7 +54,7 @@ def _un_dia(page) -> str:
     fila = page.locator("[data-id='indicador:locales-cerrados']")
     fila.get_by_role("button", name="Valores").click()
     expect(page.locator("#t-dialogo tbody tr")).to_have_count(1)
-    return _visible(b"\n".join(red))
+    return _lo_visto(page, red)
 
 
 def test_la_red_no_ve_ni_cifras_ni_contrasenas(con_llave, abre):  # noqa: F811
@@ -74,7 +80,7 @@ def test_el_tablero_ingresa_y_lee_sin_que_la_red_lo_vea(con_llave, abre):  # noq
     t.fill("#clave", CLAVE)
     t.click("#ingreso-form button")
     expect(t.locator("[data-bloque=infraestructura]")).to_contain_text("Comentario reservado")
-    visto = _visible(b"\n".join(red))
+    visto = _lo_visto(t, red)
     assert "/api/tablero/estado" in visto
     assert [s for s in SECRETOS if s in visto] == []
 
