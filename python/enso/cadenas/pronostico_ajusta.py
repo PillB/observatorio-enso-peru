@@ -17,7 +17,7 @@ from .pronostico_panel import Vista, lunes_de
 from .pronostico_rasgos import _alimentos, feriados_de
 from .pronostico_var import series
 
-CUAL, CADA, PASOS, LOTE, CONTEXTO = "chronos-2-synth", 26, 300, 48, 512
+CUAL, CADA, PASOS, LOTE, CONTEXTO = "chronos-2-synth", 26, 200, 16, 512
 _hechos: dict[int, object] = {}
 
 
