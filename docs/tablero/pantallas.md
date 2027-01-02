@@ -55,7 +55,10 @@ Pedido del propietario del 28 de diciembre de 2026: «Frente externo» se lee de
   sale solo donde sí se leyó.
 * **Una capa por tema o por parte de un tema.** Las que llevan aviso oficial usan su color; las demás, una parte o una tasa en
   tramos fijos, porque con totales Lima siempre saldría peor solo por tener más gente, y con tramos fijos hoy se compara con ayer.
-* **Zoom**: al tocar un departamento se ven sus provincias, o sus distritos si la capa llega hasta ahí.
+* **Zoom en cuatro pasos**: país, departamento, distrito y ciudad. Se toca el mapa o se elige en las listas; «Alejar» vuelve un paso. De cerca salen los ríos, la capital, las manzanas
+  en riesgo del CENEPRED y, en la ciudad, hospitales, comisarías, bomberos, mercados y terminales de OpenStreetMap. No hay calles. Un dato que su fuente da por departamento no cambia al acercarse, y se dice.
+* **Cada ventana lleva su mapa**, y su lista deja solo las filas del lugar que se mira, con cuántas son. Lo que solo se sabe del país va sin colores y dice por qué. Es el mismo mapa en «Detalle», «Lo que viene»,
+  «Datos públicos», Dengue y Tormentas: una pantalla nueva lo pide con `conMapa` (`zoom-ventana.js`) o `zoom` (`zoom.js`). Inventario y hasta dónde llega cada dato: [ronda del 2 de enero de 2027](../rondas/2027-01-02-mapas-hasta-la-ciudad.md).
 * **Si algo falla**: sin los límites del mapa quedan la lista y la tabla, con el motivo; sin los distritos, se pinta por departamento y
   se dice; al volver la conexión se dibuja sin recargar.
 

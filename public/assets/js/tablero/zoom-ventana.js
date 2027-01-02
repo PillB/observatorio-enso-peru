@@ -31,10 +31,12 @@ export function conMapa(id, capas, cuerpo) {
   const hay = capas.filter((x) => x && !x.capa.falta), van = hay.length ? hay : [{ capa: sinLugar(capas.find((x) => x)?.capa) }];
   return html`<div data-zoom-lista="${id}"><div class="tb-con-mapa">${zoom(id, { capas: van, leyenda: true, propio: true })}</div><div><p class="tb-nota" role="status" data-zoom-cuenta></p>${cuerpo}</div></div>`;
 }
+/** Sin la cifra de la semana, la de lo que va del año de cada departamento, si la fuente la da. */
+const delAno = ({ id, que }, filas) => deFamilias(que, filas.flatMap((f) => f.lista).filter((i) => i.familia === `${id}-casos` && i.estado === 'vigente' && DEP_NAMES[i.ambito.codigo]))[0];
 /** El de un número: su capa y los lugares que cuenta. */
 export function deNumero(numero, filas, capas) {
   const { lugares, porValor } = dondeDe(numero, filas), suya = capas[capaDe(numero)], van = lugares.map(conNombre);
-  if (!suya || suya.falta) return lugares.length ? { capa: deLista(numero.que, van), lugares: van, porValor } : suya && { capa: suya };
+  if (!suya || suya.falta) return lugares.length ? { capa: deLista(numero.que, van), lugares: van, porValor } : delAno(numero, filas) || (suya && { capa: suya });
   return { capa: suya, lugares: van, porValor };
 }
 /** Los de un tema: cada una de sus capas, con los lugares del número que la usa. */

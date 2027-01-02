@@ -59,7 +59,7 @@ function resumen(v, ahora) {
 const TRAMA = html`class="tb-zsd" fill="url(#tb-trama-m) #c3ccd6"`;
 const mapa = (m) => html`<figure class="${m.titulo ? 'tb-recuadro' : 'tb-pais'}">${m.titulo ? html`<figcaption>${m.titulo}</figcaption>` : ''}
   <svg viewBox="${m.marco.x} ${m.marco.y} ${m.marco.ancho} ${m.marco.alto}" role="img" aria-label="${m.titulo || 'Departamentos'}: ${m.nombres.map((x) => x.texto).join(', ')}">
-  ${m.zonas.map((z) => html`<path data-${z.toca[0]}="${z.toca[1]}" d="${z.d}" ${z.calla ? TRAMA : html`class="${z.rango === undefined ? 'tb-z' : relleno(z.rango)}"`}/>`)}
+  ${m.zonas.map((z) => html`<path d="${z.d}" ${z.calla ? TRAMA : html`class="${z.rango === undefined ? 'tb-z' : relleno(z.rango)}"`} data-${z.toca[0]}="${z.toca[1]}"/>`)}
   ${m.nombres.map((x) => html`<text x="${x.x}" y="${x.y}" font-size="${m.letra}" stroke-width="${m.letra / 5}">${x.texto}</text>`)}</svg></figure>`;
 
 const LEYENDA = [[3, 'más de 8 horas, o imprevisto sin horas conocidas'], [2, '6 a 8 horas, distrito denso'], [1, '6 a 8 horas, o 4 a 6 en uno denso'], [0, 'menos que eso'], [SIN_COLOR, 'hay corte, pero falta un dato para el color']];

@@ -114,4 +114,4 @@ function escucha() {
   tienda.pide(PAIS);
   setInterval(() => { for (const caja of todos()) tienda.pide(estadoDe(caja.dataset.zoomMapa)); }, VUELVE).unref?.(); // en las pruebas, Node no se queda esperándolo
 }
-if (globalThis.document?.addEventListener) escucha();
+if (globalThis.document?.addEventListener && document.querySelectorAll) escucha();

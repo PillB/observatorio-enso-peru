@@ -45,6 +45,9 @@ test('lo que solo dice su zona va a su centro y se sabe que es aproximado; una c
   const zona = ubica({ codigo: CASTILLA, depto: '20' }, GEO), depto = ubica({ codigo: '20', depto: '20' }, GEO), ciudad = ubica({ codigo: '20', depto: '20', ciudad: true }, GEO);
   assert.deepEqual([zona.exacto, zona.distrito, depto.exacto, depto.distrito], [false, CASTILLA, false, '']);
   assert.deepEqual([ciudad.distrito, ciudad.xy], ['200101', capitales['200101'].slice(2, 4)]);
+  const dudosa = Object.keys(capitales).find((c) => capitales[c][4]);
+  assert.deepEqual([ciudad.exacto, ubica({ codigo: dudosa, depto: dudosa.slice(0, 2), ciudad: true }, GEO).exacto], [true, false]);
+  assert.equal(ubica({ codigo: '20', depto: '20', punto: [-5.2, -80.6], aprox: true }, GEO).exacto, false);
   assert.equal(ubica({ codigo: 'PE', depto: 'PE' }, GEO), null);
   const ven = enVista([zona, depto, { codigo: PAITA, depto: '20', distrito: PAITA }], lee(CASTILLA));
   assert.deepEqual(ven.map((x) => [x.codigo, Boolean(x.amplio)]), [[CASTILLA, false], ['20', true]]);
@@ -116,6 +119,13 @@ test('un número sin lugares conserva su capa, y uno sin capa no inventa ninguna
   assert.ok(!deNumero({ ...x, id: 'nada' }, filas, {}));
 });
 
+test('sin la cifra de la semana, el mapa pinta la del año de los departamentos que la tienen', () => {
+  const i = (codigo, valor) => ({ id: `diarreas-casos:${codigo}`, familia: 'diarreas-casos', estado: 'vigente', valor, rango: null, unidad: 'episodios', ambito: { nivel: 'departamento', codigo, nombre: codigo } });
+  const { capa: c } = deNumero({ id: 'diarreas', que: 'episodios', hay: true }, [{ id: 'enfermedades', lista: [i('20', 7000), i('PE', 90000)], antiguos: [] }], { diarreas: capa({ falta: true }) });
+  assert.deepEqual([...c.deptos.keys()], ['20']);
+  assert.equal(c.deptos.get('20').valor.replace(/\D/g, ''), '7000');
+});
+
 test('un reporte vencido va en el punto de su sede; lo de una zona, en su departamento', () => {
   const [{ lugares }] = deVencidos([{ id: 'continuidad', titulo: 'Agencias', quienes: [{ ambito: 's1' }, { ambito: '20:x:dia' }] }], [{ id: 's1', ubigeo: CASTILLA, lat: -5.2, lon: -80.6 }], (_, a) => a);
   assert.deepEqual(lugares.map((x) => [x.codigo, x.punto]), [[CASTILLA, [-5.2, -80.6]], ['20', undefined]]);
@@ -126,7 +136,8 @@ test('cada archivo se pide una vez y recién en su paso; el que no llegó se vue
   const t = almacen({ avisa() {}, pide: async (ruta) => { pedidos.push(ruta); if (falla.has(ruta)) throw new Error('404'); return publico(ruta.replace('assets/', '')); } });
   const van = async (donde) => { pedidos.length = 0; t.pide(lee(donde)); await new Promise((ok) => { setTimeout(ok, 30); }); return [...pedidos]; };
   assert.ok(!(await van('pais')).some((r) => /capitales|lugares|cerca/.test(r)));
-  assert.ok((await van('20')).includes('assets/capitales.json'));
+  const conDepto = await van('20');
+  assert.ok(conDepto.includes('assets/capitales.json') && !conDepto.some((r) => /tablero\/lugares/.test(r)));
   assert.ok((await van(CASTILLA)).includes('assets/distritos-cerca/20.json'));
   assert.deepEqual(await van(`${CASTILLA}+`), ['assets/tablero/lugares/20.json']);
   assert.ok(t.datos.faltan.has('sitios-20'));

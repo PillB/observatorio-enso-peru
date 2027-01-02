@@ -1,5 +1,5 @@
 // Un distrito y su ciudad, de cerca: sus límites y los de sus vecinos, los ríos y quebradas, la capital, las manzanas en riesgo del
-// CENEPRED, los hospitales y otros sitios de OpenStreetMap y lo que trae cada lista. Solo dibuja. No lleva calles: el Tablero no las tiene.
+// CENEPRED, los hospitales y otros sitios de OpenStreetMap y lo que trae cada lista. Solo dibuja. No lleva calles: el Tablero solo tiene las de cada desvío, en su plano.
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { dibujaCauces } from './cauces.js';

@@ -153,19 +153,23 @@ def abre_ventana(page, selector: str) -> None:
     page.locator(f"{VENTANA} [data-zoom-mapa] svg").wait_for()
 
 
+def a_la_vista(page) -> list[str]:
+    """De dónde es cada fila que se ve en la lista de la ventana."""
+    return page.locator(f"{VENTANA} [data-cae]").evaluate_all("x => x.filter((f) => !f.hidden).map((f) => f.dataset.cae)")
+
+
 @pytest.mark.browser
 def test_al_acercarse_la_lista_deja_solo_lo_de_ese_lugar_y_dice_cuantas(abre, dia_con_modelos):  # noqa: F811
     page, _ = abre(dia_con_modelos)
     abre_ventana(page, "[data-tema='servicios']")
-    filas = page.locator(f"{VENTANA} [data-cae]")
-    todas = filas.evaluate_all("x => x.map((f) => [f.dataset.cae, f.hidden])")
-    assert len(todas) > 5 and not any(oculta for _, oculta in todas)
+    todas = a_la_vista(page)
+    de_lima = [cae for cae in todas if re.search(r"\b15", cae)]
+    assert 0 < len(de_lima) < len(todas)
     page.locator(f"{VENTANA} [name='zoom-depto']").select_option("15")
-    quedan = [cae for cae, oculta in filas.evaluate_all("x => x.map((f) => [f.dataset.cae, f.hidden])") if not oculta]
-    assert quedan == [cae for cae, _ in todas if any(c.startswith("15") for c in cae.split())] and 0 < len(quedan) < len(todas)
-    assert f"{len(quedan)} de {len(todas)} filas" in page.locator("[data-zoom-cuenta]").inner_text()
+    assert a_la_vista(page) == de_lima
+    assert f"{len(de_lima)} de {len(todas)} filas" in page.locator("[data-zoom-cuenta]").inner_text()
     page.locator(f"{VENTANA} [data-zoom-ir='atras']").click()
-    assert not any(filas.evaluate_all("x => x.map((f) => f.hidden)"))
+    assert a_la_vista(page) == todas
 
 
 @pytest.mark.browser

@@ -85,7 +85,7 @@ export function deLaCiudad(e, geo) {
   const m = marcoDe(e, geo), sitios = geo.sitios?.[e.depto];
   if (!sitios) return html`<p class="tb-nota">${geo.faltan?.has(`sitios-${e.depto}`) ? 'No llegaron los hospitales y otros sitios.' : 'Cargando hospitales y otros sitios…'}</p>`;
   const { van, callan } = sitiosEn(sitios, m, geo.pais);
-  return html`<p class="tb-nota">${van.length ? `Con letra, ${n(van.length, 'sitio', 'sitios')}: ${LEYENDA_LETRAS}.${callan ? ` ${n(callan, 'más no cabe', 'más no caben')}.` : ''}` : 'OpenStreetMap no tiene aquí hospitales, comisarías ni mercados: puede haber y no estar anotados.'} Sin calles: el Tablero no las tiene. ${enlace('https://www.openstreetmap.org/copyright', '© colaboradores de OpenStreetMap')} (ODbL), ${geo.fechaSitios || ''}.</p>`;
+  return html`<p class="tb-nota">${van.length ? `Con letra, ${n(van.length, 'sitio', 'sitios')}: ${LEYENDA_LETRAS}.${callan ? ` ${n(callan, 'más no cabe', 'más no caben')}.` : ''}` : 'OpenStreetMap no tiene aquí hospitales, comisarías ni mercados: puede haber y no estar anotados.'} Sin calles: el Tablero solo tiene las de cada desvío. ${enlace('https://www.openstreetmap.org/copyright', '© colaboradores de OpenStreetMap')} (ODbL), ${geo.fechaSitios || ''}.</p>`;
 }
 function deCerca(e, geo) {
   const d = distritoDe(geo.capitales, e.distrito), manzanas = manzanasEn(geo.manzanas, marcoDe(e, geo), geo.pais).length;
