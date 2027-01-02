@@ -20,6 +20,7 @@
 | La respuesta se pierde y el archivo sí entró | Lo encuentra y no lo repite | `test_si_la_respuesta_se_pierde_no_queda_repetido` |
 | Llega distinto, o alguien lo cambia, lo borra o lo manda a la papelera antes de confirmarse | Se sube otra vez desde la Mac y queda dicho | `test_lo_de_aqui_se_borra_recien_cuando_otra_vuelta_le_pregunta_a_drive` |
 | Una búsqueda de Drive da una primera página vacía | Sigue hasta la última. Encontrado al releer el programa antes de subirlo | `test_una_primera_pagina_vacia_no_quiere_decir_que_no_haya_nada` |
+| La copia que usa el pronóstico de radar no lleva el programa de Drive | No arrancaría al instalarla otra vez. Lo encontró GitHub: la prueba que lo mira necesita OpenCV y donde se escribió esto se saltaba. Ahora hay otra que no lo necesita | `test_la_copia_de_las_tormentas_lleva_tambien_lo_de_drive` |
 | La cuenta se llena | Para con 2 GB libres: Gmail sigue recibiendo | `test_deja_lugar_para_gmail` |
 | La carpeta va a la papelera | Se para y lo dice; al restaurarla, sigue. Moverla o renombrarla no molesta | `test_con_la_carpeta_en_la_papelera_se_para_y_al_restaurarla_sigue`, `test_la_persona_puede_mover_y_renombrar_la_carpeta` |
 | La puerta se borra, pierde el permiso, pide cuenta o es de otra versión | Avisa en la primera vuelta, con el paso que lo arregla | `test_cada_falla_se_dice_con_lo_que_hay_que_hacer_no_pierde_nada_y_despues_sigue` |

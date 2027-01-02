@@ -313,6 +313,15 @@ def test_una_primera_pagina_vacia_no_quiere_decir_que_no_haya_nada(mudanza):
     assert (cuantos(raiz), len(paquetes_en(g)), g.elegido()) == ((0, 4), 4, elegido)
 
 
+def test_la_copia_de_las_tormentas_lleva_tambien_lo_de_drive(tmp_path):
+    """El pronóstico de radar corre desde esa copia. Sin OpenCV, así también se nota donde la prueba entera se salta (tests/test_radar_vivo.py)."""
+    te = pytest.importorskip("tools.tormentas_equipo")
+    te.copia_programa(te.PYTHON.parent, tmp_path / "programa")
+    orden = "import sys; sys.path.insert(0, 'programa/python'); from tools import radar_archivo; print(radar_archivo.drive.__file__)"
+    r = subprocess.run([sys.executable, "-I", "-c", orden], cwd=tmp_path, capture_output=True, text=True, timeout=60)
+    assert r.stdout.strip().endswith("programa/python/tools/drive.py"), r.stderr
+
+
 def test_otra_computadora_trae_unos_dias_solo_con_la_clave_que_lee(mudanza, tmp_path, monkeypatch, capsys):
     """Así pasa de Drive a GitHub: queda un archivo como el de la computadora, y lo entero no se baja dos veces."""
     raiz, s, g = mudanza
