@@ -15,8 +15,17 @@ export const conArticulo = (c) => CON_ARTICULO[c.id] ?? c.nombre;
 export const enCorto = (c, telefono = false) => { const [largo, corto = largo] = CORTO[c.id] ?? [c.nombre]; return telefono ? corto : c.nombre.length > CABEN || c.columna === 0 ? largo : c.nombre; };
 export const pregunta = () => '¿Qué golpea El Niño después del mar, y cuánto?';
 
+/** Los puntos de la economía se cuentan contra un año sin El Niño. Con «puntos del PBI» encima, «−0,1» se tomaba por lo que bajó la pesca: se dice qué es, mientras todo lo que lleva la caja quite. El total es de la propia economía, y se queda con sus puntos. */
+const PUNTOS = 'puntos del PBI', quitan = (c) => [c.esperado, c.antes].every((x) => !x || x.valor < 0);
+const loQueQuita = (c) => (c.unidad === PUNTOS && c.id !== 'pbi' && quitan(c) ? `lo que le ${/^l[ao]s /.test(conArticulo(c)) ? 'quitan' : 'quita'} a la economía del país, en puntos` : null);
+/** Cuánto se produce contra el año antes de cada El Niño: es una cuenta, y no lo que El Niño hizo. En la caja solo cabe «% contra antes». */
+const DE_ANTES = / el año antes de El Niño$/, loQueEs = (c) => (DE_ANTES.test(c.unidad) ? `cuánto produce, ${c.unidad}` : loQueQuita(c));
+export const enQue = (c) => loQueEs(c) ?? (c.id === 'pbi' && c.unidad === PUNTOS ? `${PUNTOS}, por El Niño` : c.unidad);
+/** El nombre de una caja y qué cuenta, en una línea. */
+export const conSuUnidad = (c) => `${c.nombre}${c.unidad ? `${loQueEs(c) ? ':' : ','} ${enQue(c)}` : ''}`;
+export const dosPuntos = (c) => (loQueEs(c) ? ':' : '');
 /** La unidad en un renglón de la caja: si no cabe, sin aquello con lo que se compara, que se lee al tocarla. */
-const unidadCorta = ({ unidad }) => (unidad.length > CABEN * 1.4 ? unidad.split(/ contra | sin /)[0] : unidad);
+const suCorta = (unidad) => (unidad.length > CABEN * 1.4 ? unidad.split(/ contra | sin /)[0] : unidad), unidadCorta = ({ unidad }) => suCorta(unidad.replace(DE_ANTES, ' antes'));
 /** Los miles van separados con un espacio, y solo desde cinco cifras, como en las frases del documento: en una misma caja no pueden salir «271.279» y «271 279». */
 export const num = (v) => fmtNumber(v, 1).replace(/^-/, '−').replace(/^(−?\d)\.(\d{3})(?![\d.])/, '$1$2').replace(/\./g, '\u00a0');
 /** Lo que dice cuánto sube o baja algo lleva su signo siempre: «13,2 y después más de 10» se leía como que la comida iba a costar menos. */
@@ -30,6 +39,11 @@ export function seEspera(c) {
   const [a, b] = suRango(c);
   return a === b ? conMas({ ...c.esperado, unidad: c.unidad }) : c.esperado.masDe ? `de ${conSigno(a, c.unidad)} a más de ${conSigno(b, c.unidad)}` : entre([a, b], c.unidad);
 }
+/** «Si la primera temporada de pesca empieza tarde, serían…»: tres lectores repitieron la cifra como un hecho. Va con su condición, corta en la caja y con qué es lo que empieza donde cabe. ``null`` si su frase trae una que aquí no está, y entonces la cifra se queda en la frase. */
+const CONDICIONES = [[/^Si [^,]*pesca[^,]* empieza tarde,/u, [' si empieza tarde', ' si la pesca empieza tarde']]];
+export const suCondicion = ({ dice }) => (/^Si /u.test(dice ?? '') ? CONDICIONES.find(([asi]) => asi.test(dice))?.[1] ?? null : ['', '']);
+/** Lo que se espera, en la tabla: la cifra con su año y su condición, o la frase entera si la condición no se sabe decir en corto. */
+export const enLaTabla = (c) => (suCondicion(c) ? `${suAno(c.esperado)}: ${seEspera(c)}${suCondicion(c)[1]}.` : c.dice);
 export const fue = (x) => conMas(x);
 const DE_TODO_EL_ANO = /en el año/;
 /** «en Morropón (Piura), del 27 al 28 de diciembre»: lo que se contó en un lugar y unos días va con los dos. Con el mes solo, una lluvia de un día se leía como la de todo el mes. */
@@ -88,10 +102,37 @@ export function loUltimo(m) {
   return x ? html`Lo último en recuperarse sería ${conArticulo(x.c)}, <strong>${x.v.dice}</strong>${segun(x.v)}.` : '';
 }
 /** Cómo se sabe lo que dice una flecha. */
-export const CLASES = { medido: 'con datos', cuenta: 'cuenta publicada', estudio: 'un estudio', 'van juntos': 'van juntos, sin decir que uno traiga al otro', 'lo dice': 'alguien lo dice, sin contarlo' };
+export const CLASES = { medido: 'con datos', cuenta: 'cuenta publicada', estudio: 'un estudio', 'van juntos': 'van juntos, sin decir que uno traiga al otro', 'lo dice': 'lo dice quien se nombra aquí' };
+/** En la clave todavía no se nombra a nadie. */
+export const EN_LA_CLAVE = { ...CLASES, 'lo dice': 'alguien lo dice, con su nombre' };
 /** Debajo del nombre va la unidad; si el nombre ya la dice, quién lo calcula: «Empleos de la pesca, −20 000» se repitió al aire como un hecho. */
 const diceQuien = ({ nombre, unidad, esperado }) => Boolean(esperado) && nombre.toLowerCase().startsWith(unidad.split(/[ ,]/)[0]);
 export const bajoElNombre = (c) => (diceQuien(c) ? html`<small class="arr-segun">según ${quienEs(c.esperado.quien.split(' (')[0])}</small>` : html`<small>${unidadCorta(c)}</small>`); // el primero, como en su frase: los dos no caben
 /** Lo que no se lee en una caja porque no cabe: sin dibujo, con sus cifras; con él, su nombre o su unidad si van cortados. */
-export const loQueNoSeLee = (c, ancha) => (!ancha ? `. ${deViva(c)}` : enCorto(c) === c.nombre && !diceQuien(c) && unidadCorta(c) === c.unidad ? '' : `. ${c.nombre}${c.unidad ? `, ${c.unidad}` : ''}`);
-const deViva = (c) => (c.soloFrase ? `${c.dice}${c.ultimo ? ` ${suAno(c.ultimo)}, ${fue(c.ultimo)}.` : ''}` : [[c.nombre, c.unidad].filter(Boolean).join(', '), ...susCifras(c).map((x) => `${suAno(x)}, ${x === c.esperado ? seEspera(c) : fue(x)}`)].join('; '));
+export const loQueNoSeLee = (c, ancha) => (!ancha ? `. ${deViva(c)}` : enCorto(c) === c.nombre && !diceQuien(c) && unidadCorta(c) === enQue(c) ? '' : `. ${conSuUnidad(c)}`);
+const deViva = (c) => (c.soloFrase ? `${c.dice}${c.ultimo ? ` ${suAno(c.ultimo)}, ${fue(c.ultimo)}.` : ''}` : [conSuUnidad(c), ...susCifras(c).map((x) => `${suAno(x)}, ${x === c.esperado ? `${seEspera(c)}${suCondicion(c)[1]}` : fue(x)}`)].join('; '));
+
+// --- Los años de las otras veces ------------------------------------------------------------------------------------------------------
+
+const susDos = ({ cuando }) => cuando.match(/\d{4}/g), SON = { 2: 'dos', 3: 'tres', 4: 'cuatro' };
+/** «2023-24», que no se parte en dos renglones. */
+const suAnoCorto = (c) => susDos(c).map((x, i) => (i ? x.slice(2) : x)).join('-\u2060');
+/** Dos medios años que comparten uno son de un mismo El Niño: «1997-98, 1998» se leía como contado dos veces. */
+function juntas(casos) {
+  const l = [];
+  for (const c of casos) {
+    const comparten = susDos(c)[0] === susDos(l.at(-1)?.at(-1) ?? { cuando: '0000' }).at(-1);
+    if (comparten) l.at(-1).push(c); else l.push([c]);
+  }
+  return l;
+}
+/** «en 1992, dos veces entre 1997 y 1998, y en 2015-16 y 2023-24». */
+export function enQueAnos(casos) {
+  const l = [];
+  for (const g of juntas(casos)) {
+    if (g.length > 1) l.push(`${SON[g.length]} veces entre ${susDos(g[0])[0]} y ${susDos(g.at(-1)).at(-1)}`, []);
+    else l.push([...(l.pop() ?? []), suAnoCorto(g[0])]);
+  }
+  const dichos = l.filter((x) => x.length).map((x) => (Array.isArray(x) ? `en ${lista(x)}` : x));
+  return dichos.length > 1 ? `${dichos.slice(0, -1).join(', ')}, y ${dichos.at(-1)}` : dichos[0];
+}

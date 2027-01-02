@@ -543,7 +543,7 @@ def test_comer_lo_basico_se_escoge_en_la_lista_y_en_el_mapa(abre):
     page, _, _ = abre("#/publico/cadenas", ids=None, rama=rama_con_basicos)
     page.get_by_role("button", name="Comer lo básico").click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/basico/15"
-    assert page.locator(".cad-respuesta strong").all_inner_texts() == ["14\u00a0% en Huancavelica", "6\u00a0% en Lima"]
+    assert page.locator(".cad-respuesta strong").all_inner_texts() == ["14\u00a0% en los mercados de Huancavelica", "6\u00a0% en los de Lima"]
     page.locator(".bas-fila", has_text="Huánuco").click()
     assert page.locator(".bas-suyo").inner_text().split("\n")[0] == "Huánuco" and "Su último precio es del 18 dic." in page.locator(".bas-suyo").inner_text()
     page.locator('.bas-pais [data-depto="07"]').dispatch_event("click")
@@ -613,6 +613,54 @@ def test_el_nino_en_2027_se_abre_con_lo_que_se_espera_y_el_peor_caso_no_lo_quita
     assert page.evaluate("location.hash") == "#/publico/cadenas/limon"
 
 
+def rama_con_aceituna(route):
+    """La parte de verdad, vigente el día del documento."""
+    (x,) = json.loads((ROOT / "python/enso/data/cadenas/partes/aceituna.json").read_text(encoding="utf-8"))["aceituna"]
+    d = con_nino()
+    route.fulfill(json={**d, "aceituna": [{**x, "vence": f"{_su_dia(d) + timedelta(days=30)}"}]})
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto, antes", [(1366, 768, 1), (390, 844, 0)])
+def test_el_renglon_de_la_aceituna_lleva_a_sus_cosechas(abre, ancho, alto, antes):
+    page, _, _ = abre("#/publico/cadenas/nino", ids=None, rama=rama_con_aceituna, ancho=ancho, alto=alto)
+    page.locator(".dur-alimentos").get_by_role("button", name="Ver esas cosechas").focus()
+    suya = page.locator(".dur-aceituna h3")
+    assert suya.count() == antes
+    page.keyboard.press("Enter")
+    assert page.evaluate("document.activeElement.textContent") == suya.inner_text() and suya.evaluate("(x) => { const { top, bottom } = x.getBoundingClientRect(); return top >= 0 && bottom <= innerHeight; }")
+
+
+@pytest.mark.browser
+def test_en_un_telefono_la_aceituna_sale_debajo_de_su_boton_y_al_irse_de_la_vista_vuelve_el_alimento(abre):
+    """Bajar hasta su cuadro lo dejaba a media pantalla, debajo de la papa: «pensé que me había mandado mal»."""
+    page, _, errores = abre("#/publico/cadenas/nino", ids=None, rama=rama_con_aceituna, ancho=390, alto=844)
+    boton = page.locator(".dur-cuales").get_by_role("button", name="Aceituna", exact=True)
+    boton.focus()
+    page.keyboard.press("Enter")
+    page.locator(".dur-cuales + .dur-aceituna").wait_for()
+    assert [boton.get_attribute("aria-pressed"), boton.evaluate("(x) => x === document.activeElement"), page.locator(".dur-alimentos").count()] == ["true", True, 0]
+    page.get_by_role("button", name=re.compile("^El peor caso")).click()
+    assert page.locator(".dur-cuales + .dur-aceituna").count() == 1
+    page.get_by_role("button", name="De dónde llega", exact=True).click()
+    page.get_by_role("button", name="El Niño en 2027", exact=True).click()
+    page.locator(".dur-alimentos").wait_for()
+    assert page.locator(".dur-cuales [aria-pressed=true]").inner_text() != "Aceituna" and errores == []
+
+
+@pytest.mark.browser
+def test_en_un_telefono_los_alimentos_van_antes_del_dibujo_y_cada_uno_lleva_al_suyo(abre):
+    """Quien leía «de papa» antes que los otros nombres cerraba la página."""
+    page, _, _ = abre("#/publico/cadenas/nino", ids=None, rama=rama_con_nino, ancho=390, alto=844)
+    limon = page.locator(".dur-cuales").get_by_role("button", name="Limón", exact=True)
+    limon.wait_for()
+    assert page.evaluate("document.querySelector('.dur-cuales').getBoundingClientRect().bottom <= document.querySelector('.dur-maquina').getBoundingClientRect().top")
+    limon.focus()
+    page.keyboard.press("Enter")
+    assert page.evaluate("() => { const { bottom } = document.querySelector('.dur-cuales').getBoundingClientRect(), x = document.querySelector('.dur-cuales + .cad-segunda'); return x.innerText.startsWith('Limón.') && x.getBoundingClientRect().top - bottom < 16; }")
+    assert [page.locator(".dur-suyo h3").inner_text(), limon.get_attribute("aria-pressed"), limon.evaluate("(x) => x === document.activeElement")] == ["Limón", "true", True]
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("ancho, alto, letra", [(1366, 768, "100%"), (1366, 768, "200%"), (390, 844, "100%"), (390, 844, "200%")])
 def test_el_nino_en_2027_no_encima_sus_letreros(abre, ancho, alto, letra):
@@ -627,10 +675,13 @@ def test_el_nino_en_2027_no_encima_sus_letreros(abre, ancho, alto, letra):
 
 
 def la_cadena() -> dict:
-    """Una cadena del mar a la gente de cifras inventadas. Lo que se espera vence un mes después del documento."""
+    """Una cadena del mar a la gente de cifras inventadas. Lo que se espera vence un mes después del documento. La última cifra es de las que llevan su condición al lado: es lo más largo que va en un renglón."""
     a = json.loads((ROOT / "python/tests/fixtures/cadenas/arrastre.json").read_text(encoding="utf-8"))["arrastre"][0]
     vence = {"fecha": f"{_su_dia(la_copia()) + timedelta(days=30)}", "que": "ejemplo", "exacta": False}
-    return {**a, "cajas": [{**c, "esperado": {**c["esperado"], "vence": vence}} if "esperado" in c else c for c in a["cajas"]]}
+    cajas = [{**c, "esperado": {**c["esperado"], "vence": vence}} if "esperado" in c else c for c in a["cajas"]]
+    (pobreza,) = (c for c in cajas if c["id"] == "pobreza")
+    pobreza |= {"dice": "Si la pesca empieza tarde, serían 20 000 menos.", "esperado": {**pobreza["esperado"], "valor": -20000}}
+    return {**a, "cajas": cajas}
 
 
 def lo_que_hacen():
@@ -665,9 +716,20 @@ CAJAS = """() => {
   const choca = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   const pisan = l.flatMap((a, i) => l.slice(i + 1).filter((b) => choca(de(a), de(b))).map((b) => `${a.dataset.caja} y ${b.dataset.caja}`));
   const sale = (x, c) => x.width && (x.right > c.right + 1 || x.left < c.left - 1 || x.bottom > c.bottom + 1 || x.top < c.top - 1);
-  const salen = l.filter((c) => [...c.querySelectorAll('strong, .arr-cifras b')].some((x) => sale(de(x), de(c)) || x.scrollWidth > x.clientWidth + 1 && x.clientWidth)).map((c) => c.dataset.caja);
+  const salen = l.filter((c) => [...c.querySelectorAll('strong, .arr-cifras b, .arr-si')].some((x) => sale(de(x), de(c)) || x.scrollWidth > x.clientWidth + 1 && x.clientWidth)).map((c) => c.dataset.caja);
   return [pisan, salen, Math.max(0, document.documentElement.scrollWidth - innerWidth)];
 }"""
+
+
+# Qué cajas, al abrirlas, llevan letras que se salen por el lado: con la letra al doble, una barra que no dejaba partir su renglón cortaba también las frases.
+# Se mide el texto y no su elemento, que puede caber entero mientras lo escrito sigue de largo: así se perdía «si la pesca empieza tarde» a 320.
+CORTADAS = """() => [...document.querySelectorAll('.arr-caja')].map((c) => c.dataset.caja).filter((id) => {
+  document.querySelector(`[data-caja=${id}]`).click();
+  const caja = document.querySelector('.arr-cerca'), borde = caja.getBoundingClientRect().right + 1;
+  const letras = document.createTreeWalker(caja, NodeFilter.SHOW_TEXT), r = document.createRange();
+  while (letras.nextNode()) { r.selectNodeContents(letras.currentNode); if ([...r.getClientRects()].some((x) => x.right > borde)) return true; }
+  return false;
+})"""
 
 
 @pytest.mark.browser
@@ -682,7 +744,7 @@ def test_del_mar_a_la_gente_cumple_la_vara_y_al_tocar_una_caja_se_prende_su_cami
     pesca.focus()
     page.keyboard.press("Enter")
     page.locator(".arr-caja.arr-lejos").first.wait_for()
-    assert [pesca.get_attribute("aria-pressed"), page.evaluate("document.activeElement.dataset.caja"), page.locator(".arr-otras h3").inner_text().split()[0]] == ["true", "pesca", "Pesca"]
+    assert [pesca.get_attribute("aria-pressed"), page.evaluate("document.activeElement.dataset.caja"), page.locator(".arr-otras h3").inner_text().split()[0]] == ["true", "pesca", "Pesca:"]
     assert [page.locator(f"[data-caja={x}].arr-lejos").count() for x in ("caminos", "mar")] == [1, 0]
     page.get_by_role("button", name="Siembras y cosechas", exact=True).click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/nino" and page.locator(".dur-panel").count() == 1
@@ -706,6 +768,7 @@ def test_del_mar_a_la_gente_no_encima_sus_cajas(abre, ancho, alto, letra, queda)
     page.locator(f"[data-subpestana=cadenas]{'[data-angosta]' if lista else ':not([data-angosta])'} .arr-panel{queda}").wait_for()
     assert page.evaluate(CAJAS) == [[], [], 0]
     assert page.locator(".arr-tubos").is_visible() != lista
+    assert page.evaluate(CORTADAS) == []
 
 
 def lo_que_volvio():

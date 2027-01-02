@@ -24,6 +24,7 @@ import { repeticion } from './reglas-repeticiones.js';
 import { riego } from './reglas-riego.js';
 import { siembra } from './reglas-siembra.js';
 import { sustituto } from './reglas-sustitutos.js';
+import { aceituna } from './reglas-aceituna.js';
 import { vuelta } from './reglas-vuelta.js';
 
 /** Lo que la pantalla muestra habla de lo que pasa, no del trabajo: qué falta medir, qué se está probando o qué creemos va en ``motivo`` o en la
@@ -32,7 +33,7 @@ const TRABAJO = /todav[ií]a(?! ahí)|aún(?!\p{L})|aprob|en prueba|sin (medir|v
 const deNodo = (n) => [n.nombre, n.unidad, n.normal?.como, n.reciente?.variedad, n.reciente?.normal?.como, n.visitas?.variedad, n.fuente?.institucion];
 const deCamino = (o) => [o.nombre, ...[...(o.cortes ?? []), ...(o.restringida ?? [])].flatMap((c) => [c.que, c.entre])];
 const deLimite = (l) => [l.etapa, l.quePasa, l.enElPeru, l.cuidado, l.pierde?.por, l.casos?.lima?.paso?.frase, l.casos?.lima?.paso?.calor?.frase];
-const deCaja = (c) => [c.nombre, c.unidad, c.dice, c.esperado?.enSoles?.dice, c.porDuracion?.dice, c.porDuracion?.unidad, c.ultimo?.que, c.ultimo?.sinElNino, ...(c.vuelve ?? []).map((v) => v.dice)];
+const deCaja = (c) => [c.nombre, c.unidad, c.dice, c.otrasVeces?.dice, c.esperado?.enSoles?.dice, c.porDuracion?.dice, c.porDuracion?.unidad, c.ultimo?.que, c.ultimo?.dice, c.ultimo?.sinElNino, ...(c.vuelve ?? []).map((v) => v.dice)];
 /** De cada lista, o cosa suelta, qué textos se leen en la pantalla. */
 const SE_LEE = {
   nodos: deNodo,
@@ -68,7 +69,7 @@ export function revisa(doc) {
   doc.caminos.forEach((c) => camino(c, doc));
   exige(unicos((doc.limites ?? []).map((l) => l.regla)), 'K13', 'un límite viene dos veces');
   (doc.limites ?? []).forEach((l) => limite(l, doc));
-  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15'], ['sustitutos', sustituto, 'K16'], ['basicos', basico, 'K17'], ['bloqueos', bloqueos, 'K19'], ['riego', riego, 'K20'], ['caras', cara, 'K21'], ['duracion', duracion, 'K22'], ['calendario', calendario, 'K24'], ['arrastre', arrastre, 'K25'], ['siembra', siembra, 'K26'], ['adaptacion', adaptacion, 'K27'], ['vuelta', vuelta, 'K28']].forEach(([lista, mira, regla]) => {
+  [['avisos', aviso, 'K14'], ['repeticiones', repeticion, 'K15'], ['sustitutos', sustituto, 'K16'], ['basicos', basico, 'K17'], ['bloqueos', bloqueos, 'K19'], ['riego', riego, 'K20'], ['caras', cara, 'K21'], ['duracion', duracion, 'K22'], ['calendario', calendario, 'K24'], ['arrastre', arrastre, 'K25'], ['siembra', siembra, 'K26'], ['adaptacion', adaptacion, 'K27'], ['vuelta', vuelta, 'K28'], ['aceituna', aceituna, 'K29']].forEach(([lista, mira, regla]) => {
     const l = doc[lista] ?? [];
     exige(unicos(l.map((x) => x.id ?? x.departamento ?? x.alimento)), regla, `«${lista}» trae dos veces lo mismo`);
     l.forEach((x) => mira(x, doc));

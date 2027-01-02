@@ -889,8 +889,9 @@ test('los meses cálidos seguidos suman desde su primer mes, y «si acaba» es e
   const calido = { desde: '2026-03', hasta: '2026-10', meses: 8, umbral: 0.5, siAcaba: [julio, agosto], siSigue: diciembre, masLargos: { meses: 17, desde: ['1997-04'] }, dice: 'Van 8. Si acaba, 17 o 18; los más largos, 17. Si sigue, 22, y ninguno duró tanto.',
     fuente: { institucion: 'IGP', url: 'https://ejemplo.pe/icen' }, firma: 'revisión aparte' };
   const lleva = (x, mas = {}) => ({ calido: { ...calido, ...x }, ...mas }), sinMes = { termina: null, comunicado: { ...dura().comunicado, cita: null } };
-  const enDiciembre = { termina: ['2027-12', '2027-12'], comunicado: { ...dura().comunicado, cita: 'Acabaría en diciembre de 2027.' } }, corto = 'Van 8. Si acaba, 17 o 18; los más largos, 17.';
-  for (const bien of [lleva({}), lleva({ siAcaba: [] }), lleva({ siAcaba: [] }, sinMes), lleva({ siSigue: null, dice: corto }), lleva({ siAcaba: [diciembre], siSigue: null }, enDiciembre)]) assert.doesNotThrow(con(conDura(dura(bien))));
+  const enDiciembre = { termina: ['2027-12', '2027-12'], comunicado: { ...dura().comunicado, cita: 'Acabaría en diciembre de 2027.' } }, corto = 'Van 8. Si acaba, 17 o 18; los más largos, 17.', SIN_FIN = 'Van 8. Los más largos, 17. Si llegara a diciembre de 2027 serían 22, y ninguno duró tanto.';
+  for (const bien of [lleva({}), lleva({ siAcaba: [], dice: SIN_FIN }), lleva({ siAcaba: [], dice: SIN_FIN }, sinMes), lleva({ siSigue: null, dice: corto }), lleva({ siAcaba: [diciembre], siSigue: null, dice: 'Van 8. Si acaba, 22; los más largos desde 1950, 17.' }, enDiciembre)]) assert.doesNotThrow(con(conDura(dura(bien))));
+  noPasaDura('los meses cálidos', ...['Van 8. Si acaba, 17 o 18; los más largos, 19 y no 17. Si sigue, 22.', 'Van 8. Si acaba, 17 o 18; los más largos, 17. Llegará a 22.', 'Van 8. Si acaba, 17 o 18; los más largos, 17. Si sigue, serán 22.', `${calido.dice} Como en 2028.`].map((dice) => lleva({ dice }))); // una cifra de más, o algo que se da por hecho
   noPasaDura('los meses cálidos', lleva({}, sinMes), lleva({ siAcaba: [diciembre] }, enDiciembre), ...[{ hasta: '2026-010' }, { firma: null }, { meses: 9 }, { meses: 9, dice: `${calido.dice} 9` }, { umbral: 0.4 }, { desde: '2026-02' }, { desde: undefined }, { fuente: undefined },
     { dice: 'Van 8. Si acaba, 17 o 18. Si sigue, más.' }, { dice: 'Van 8. Si acaba, 17 o 118; los más largos, 17. Si sigue, 22.' }, { masLargos: undefined }, { masLargos: { meses: 16 } }, { siAcaba: [agosto] }, { siAcaba: [julio] }, { siAcaba: [agosto, julio] }, { siAcaba: undefined },
     { siAcaba: [julio, { ...agosto, meses: 17 }] }, { siSigue: undefined }, { siSigue: { mes: '2027-11', meses: 21 }, dice: `${calido.dice} 21` }, { siSigue: null, dice: `${corto.slice(0, -1)}, y ninguno duró tanto.` }, { hasta: '2026-12', meses: 10, dice: `${calido.dice} 10` }].map((x) => lleva(x)));
@@ -930,6 +931,18 @@ test('la cadena de El Niño: cada caja con su cifra, su unidad y quién la dijo'
   falla('K12', suFlecha(0, { texto: 'No se ha aprobado' }));
 });
 
+test('la cadena de El Niño: lo que pasó las otras veces sale de sus casos, y se va antes de que haya una más', () => {
+  const CASOS = [['1992', 24], ['de 1997 a 1998', 15], ['2015', 61]].map(([cuando, valor]) => ({ cuando, valor })), VEZ = { dice: 'Desde 1990, las tres veces que se juntaron, se pescó de 15 a 61 de cada 100 toneladas.', unidad: 'de cada 100 toneladas', casos: CASOS, fuentes: [DE_QUIEN], ...VENCE };
+  const veces = (m) => suCaja('comida', { otrasVeces: { ...VEZ, ...m } }), dicen = (dice) => veces({ dice }), elUltimo = (m) => veces({ casos: CASOS.map((x, i) => (i === 2 ? { ...x, ...m } : x)) });
+  for (const bien of [{}, { casos: CASOS.slice(1), dice: 'Desde 1990, las dos veces, de 15 a 61 de cada 100 toneladas.' }, { vence: { ...VENCE.vence, fecha: '2026-12-21' } }, { vence: { ...VENCE.vence, fecha: '2027-06-23' } }]) assert.doesNotThrow(con(veces(bien)));
+  noEncadena('lo que dan sus casos', veces({ casos: undefined }), veces({ casos: [] }), veces({ casos: CASOS.slice(2), dice: 'Desde 1990, las una veces, de 61 a 61 de cada 100 toneladas.' }), veces({ casos: CASOS.slice(1) }), veces({ casos: [...CASOS, { cuando: '2023', valor: 53 }] }),
+    ...[{ valor: '61' }, { valor: 62 }, { cuando: '' }, { cuando: '1992' }, { cuando: '2027' }].map(elUltimo), veces({ unidad: '' }), veces({ dice: '' }),
+    ...['Hubo cinco: las cinco veces, de 15 a 61 de cada 100 toneladas.', 'Desde 1990, las tres veces, de 24 a 61 de cada 100 toneladas.', 'Otras tres veces, de 15 a 61 de cada 100 toneladas.', 'Desde 1990, las tres veces, de 61 a 15 de cada 100 toneladas.', 'Desde 1990, las tres veces, de 15 a 61 de cada 100 soles.', 'En 2027, como las tres veces, de 15 a 61 de cada 100 toneladas.', 'Volvería como las tres veces, de 15 a 61 de cada 100 toneladas.', `${VEZ.dice} Lo usual son 2581.`].map(dicen));
+  noEncadena('las otras veces no dice de dónde', veces({ fuentes: undefined }), veces({ fuentes: [] }), veces({ fuentes: [DE_QUIEN, { ...DE_QUIEN, cita: '' }] }));
+  noEncadena('las otras veces ya venció', ...[undefined, { fecha: '2027-01-31' }, { ...VENCE.vence, fecha: '2026-12-20' }, { ...VENCE.vence, fecha: '2027-06-24' }].map((vence) => veces({ vence })));
+  falla('K12', dicen(`${VEZ.dice} Cifra provisional.`)); falla('K12', suCaja('salud', { ultimo: { ...CONTADO, dice: 'Cifra provisional' } }));
+});
+
 test('la cadena de El Niño: lo que se espera dice cuánto, quién y qué día, y vence', () => {
   const espera = (m) => suCaja('calor', { esperado: dijo(-1, { ...VENCE, ...m }) });
   noEncadena('quién lo dijo o qué día', ...[{ valor: '1' }, { cuando: '' }, { quien: '' }, { cita: undefined }, { url: '' }, { fecha: '2026' }, { fecha: '2026-12-22' }].map(espera), suCaja('comida', { otrosEsperado: [dijo(1, { fecha: '2026-12' })] }));
@@ -950,6 +963,8 @@ test('la cadena de El Niño: lo que se espera dice cuánto, quién y qué día, 
   falla('K12', cuesta({ dice: 'Son casi 30 000 millones de soles, según Uno, cifra provisional.' }));
   const empleos = (m, mas = {}) => suCaja('calor', { dice: 'Uno calcula 20 000 menos en 2027, además de los 81 000 de 2026.', esperado: dijo(-20000, { ...VENCE, cuando: '2027', cita: '81,000 jobs in 2026 and 20,000 in 2027', otroAno: { valor: -81000, cuando: '2026', ...m } }), ...mas });
   assert.doesNotThrow(con(empleos())); assert.doesNotThrow(con(empleos({}, { dice: 'Además de los 81\u00a0000 de 2026, Uno calcula 20 000 menos.' })));
+  const baja = (valor, cita = 'Pesca: -35,7 % en 2026 y 14,9 % en 2027') => empleos({ valor }, { dice: 'En 2026 habría caído 35,7 %, y en 2027 quedaría 26 % por debajo.', esperado: dijo(-26, { ...VENCE, cuando: '2027', cita, otroAno: { valor, cuando: '2026' } }) });
+  for (const v of [-35.7, -36]) assert.doesNotThrow(con(baja(v))); noEncadena('la cifra del otro año', baja(-35), baja(-37), baja(-35.6), baja(-36, 'Pesca: 14,9 % en 2027, y en 2026 menos'));
   noEncadena('la cifra del otro año', ...[{ valor: 81000 }, { valor: '-81000' }, { valor: -1000 }, { valor: -810 }, { cuando: '2027' }, { cuando: '2025' }, { cuando: '202' }, { cuando: 'verano de 2026' }].map((m) => empleos(m)), empleos({}, { esperado: dijo(-20000, { ...VENCE, cuando: '2027', cita: '20,000 in 2027', otroAno: { valor: -81000, cuando: '2026' } }) }), empleos({}, { dice: 'Uno calcula 20 000 menos en 2027.' }), empleos({}, { dice: 'Uno calcula 81 000 menos.' }));
   const sinCifra = (mas) => suCaja('salud', mas);
   noEncadena('le quedó algo de 2027', sinCifra({ otrosEsperado: [dijo(1)] }), sinCifra({ vuelve: [{ desde: '2027-07', dice: 'en julio', ...DE_QUIEN }] }), sinCifra({ porDuracion: dura }), sinCifra({ partes: [elAno(2027, 1, { esperado: true })] }));
@@ -1038,6 +1053,23 @@ test('cuánto tarda en volver: lo que ya pasó, de lo que volvió primero a lo q
   noVuelve('no va de lo que vuelve primero', conVuelta((x) => { x.renglones.reverse(); }), suRenglon(0, { meses: 25 }), conVuelta((x) => { x.renglones = [x.renglones[2], x.renglones[0]]; }), conVuelta((x) => { x.renglones = [x.renglones[3], x.renglones[2]]; }));
   falla('K12', suRenglon(3, { dice: 'El barro todavía está.' }), 'habla del trabajo');
   falla('K12', suRenglon(0, { lugar: 'Perú, provisional' }), 'habla del trabajo');
+});
+
+/** La aceituna, con cifras inventadas: tres cosechas, y el último invierno tan cálido como el mayor. */
+const unaCosecha = (cuando, valor, mar) => ({ cuando, valor, mar });
+const delOlivo = () => ({ id: 'invierno', firma: 'revisión aparte', vence: '2026-12-21', fuentes: [DE_QUIEN], casos: [unaCosecha(1984, 49, 3), unaCosecha(1998, 20, 3.5), unaCosecha(2024, 0, 2.5)], ahora: { invierno: 2026, mar: 3.6 },
+  frase: 'Al año siguiente de los tres inviernos con el mar más cálido de 1950 a 2025, la cosecha de aceituna del país fue menos de la mitad de lo usual: 1984, 1998 y 2024. El invierno de 2026 fue tan cálido como el mayor de esos.' });
+const conOlivo = (cambia = () => {}) => (d) => { const x = delOlivo(); cambia(x); d.aceituna = [x]; }, suCosecha = (i, mas) => conOlivo((x) => Object.assign(x.casos[i], mas));
+const sinOlivo = (palabra, ...malos) => malos.forEach((m) => falla('K29', m, palabra));
+
+test('la aceituna después de un invierno cálido: solo lo que pasó, con cada cosecha y cada invierno al lado', () => {
+  for (const bien of [conOlivo(), (d) => { d.aceituna = []; }, conOlivo((x) => { x.ahora.mar = 3.4; }), conOlivo((x) => { x.vence = '2027-11-30'; }), conOlivo((x) => { x.casos.push(unaCosecha(2026, 10, 3)); x.frase = x.frase.replace('los tres', 'los cuatro').replace('1998 y 2024', '1998, 2024 y 2026'); })]) assert.doesNotThrow(con(bien));
+  sinOlivo('quién lo revisó', conOlivo((x) => { x.firma = null; }), conOlivo((x) => { x.fuentes = undefined; }), conOlivo((x) => { x.fuentes = []; }), conOlivo((x) => { x.fuentes = [DE_QUIEN, { ...DE_QUIEN, quien: '' }]; }), (d) => { d.aceituna = [delOlivo(), { ...delOlivo(), id: 'otra' }]; });
+  sinOlivo('ya venció', conOlivo((x) => { x.vence = '2026-12-20'; }), conOlivo((x) => { x.vence = undefined; }), conOlivo((x) => { x.vence = 'zafra'; }));
+  sinOlivo('pasó de la mitad', ...[{ valor: 50 }, { valor: null }, { valor: -1 }, { mar: undefined }, { cuando: '1984' }, { cuando: 1998 }, { cuando: 1999 }].map((m) => suCosecha(0, m)), suCosecha(2, { cuando: 2027 }), conOlivo((x) => { x.casos.pop(); }), conOlivo((x) => { x.casos = undefined; }));
+  sinOlivo('no iguala al mayor', ...[{ invierno: 2026, mar: 3.3 }, { invierno: 2026, mar: 3.7 }, { invierno: 2026 }, { invierno: 2027, mar: 3.5 }, { invierno: '2026', mar: 3.5 }, undefined].map((ahora) => conOlivo((x) => { x.ahora = ahora; })),
+    conOlivo((x) => { x.casos.push(unaCosecha(2026, 10, 3)); x.ahora.invierno = 2025; })); // la cosecha de 2026 sale del invierno de 2025, que ya no es de los de antes
+  sinOlivo('no cuenta los casos', suCosecha(0, { cuando: 1983 }), conOlivo((x) => { x.ahora.invierno = 2025; }), conOlivo((x) => { x.frase += ' En 2027 será igual.'; }), conOlivo((x) => { x.frase = undefined; }), conOlivo((x) => { x.casos.push(unaCosecha(2026, 10, 3)); }));
 });
 
 test('cuando llega menos: las dos frases, de otras verduras, y una cifra que a la cuarta semana ya no se nota', async () => {
@@ -1178,9 +1210,9 @@ test('lo que ya cambió lo básico lleva las cuatro semanas que terminan el día
 });
 
 test('la frase de lo básico da el rango de 8 de cada 10, y si queda todo de un lado del cero, el de 9', () => {
-  const dice = (p10, p90, nombre = 'Piura', p05 = p10 - 2, p95 = p90 + 2) => costaria({ nombre, cambio: { ...PIURA.cambio, p05, p10, p90, p95 } }).match(/^En (.+), comer lo básico costaría (.+) en las próximas cuatro semanas que en las cuatro que terminaron\.$/).slice(1);
-  assert.deepEqual(dice(-2.1, 8.9), ['Piura', 'de 2 % menos a 9 % más']);
-  assert.deepEqual(dice(3.4, 8.6, 'Callao'), ['el Callao', 'de 1 a 11 % más']);
+  const dice = (p10, p90, nombre = 'Piura', p05 = p10 - 2, p95 = p90 + 2) => costaria({ nombre, cambio: { ...PIURA.cambio, p05, p10, p90, p95 } }).match(/^En los mercados (del? .+), lo básico costaría (.+) en las próximas cuatro semanas que en las cuatro que terminaron\.$/).slice(1);
+  assert.deepEqual(dice(-2.1, 8.9), ['de Piura', 'de 2 % menos a 9 % más']);
+  assert.deepEqual(dice(3.4, 8.6, 'Callao'), ['del Callao', 'de 1 a 11 % más']);
   assert.deepEqual([dice(-0.4, 6)[1], dice(-0.6, 6)[1], dice(-5, 0.3)[1], dice(-5, 0.5)[1]], ['de 2 % menos a 8 % más', 'de 1 % menos a 6 % más', 'de 7 % menos a 2 % más', 'de 5 % menos a 1 % más']);
 });
 

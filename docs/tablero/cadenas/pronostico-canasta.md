@@ -125,7 +125,7 @@ Con todo publicado una semana más tarde gana 8,7 % [5,4 a 11,9]. El mayorista d
 
 ## Lo que se puede decir en la pantalla, y lo que no
 
-* **La frase firmada:** «En Piura, comer lo básico costaría de A a B % más en las próximas cuatro semanas que en las cuatro que terminaron». Si A es negativo, «de A % menos a B % más». A y B son los bordes del rango de 80 %, en enteros.
+* **La frase firmada:** «En los mercados de Piura, lo básico costaría de A a B % más en las próximas cuatro semanas que en las cuatro que terminaron». Si A es negativo, «de A % menos a B % más». A y B son los bordes del rango de 80 %, en enteros.
 * **Si ese rango queda todo de un lado del cero, va el de 90 %.** Esas veces el de 80 % contuvo menos de lo que dice: 70 de cada 100 cuando todo era alza y 54 cuando todo era baja.
 * **«Costaría menos» no se dice.** Si también el de 90 % es todo de baja, ese departamento no se publica: pasó 22 veces en cinco años, y bajó en 16.
 * **Un rango de más de 40 puntos tampoco se publica** (`anchoMayor`, en la firma): de 4665, solo 5 pasaron de ahí, y no se sabe cómo les va. Los de 20 a 40 puntos contuvieron 93 de cada 100: pecan de anchos.

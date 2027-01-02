@@ -86,6 +86,12 @@ def test_lo_ultimo_medido_va_en_su_caja_y_se_va_solo(cadena):
     assert _hoy(cadena, "2027-02-01", [suelto]) == [cadena], "su frase habla de 2027, y sigue"
 
 
+def test_las_otras_veces_se_van_solas_el_dia_que_hay_una_mas(cadena):
+    sin = json.loads(json.dumps(cadena))
+    _de(cadena, "campo")["otrasVeces"] = {"dice": "Las cinco veces", "vence": {"fecha": "2027-01-20"}}
+    assert [_hoy(cadena, dia) for dia in ("2027-01-20", "2027-01-21")] == [[cadena], [sin]], "lo que se espera sigue, con su frase"
+
+
 def test_la_caja_que_solo_trae_lo_contado_pasa_a_su_frase_de_antes_cuando_eso_vence(cadena):
     contado = {"id": "dengue", "columna": 0, "dice": "En 2026 hubo 9", "diceAntes": "En 2023 hubo 8", "antes": {"valor": 8}, "ultimo": {"valor": 9, "vence": "2027-03-01"}}
     cadena["cajas"].append(contado)
@@ -139,7 +145,7 @@ def test_la_parte_de_verdad_trae_su_frase_sin_2027_o_dice_que_no_tiene():
 
 #: La huella de lo que la validación firmó, palabra por palabra y cifra por cifra: la parte con ``firma`` vacía, las claves en orden y sin espacios. Si cambia algo, se borra la firma, se
 #: vuelve a pedir y la huella nueva la da quien firma.
-FIRMADO = "bae4ce7c2839f5480f979fd65da17c814379c93c50432fb178113c0ea227c30f"
+FIRMADO = "36be1768efffad0923e93f9ed6caa67b278c8856f25cc1d2e9e8023403b0a042"
 
 
 def _huella(parte):

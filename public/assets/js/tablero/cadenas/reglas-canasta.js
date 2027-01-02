@@ -1,4 +1,4 @@
-// K17: cuánto costará comer lo básico en cada departamento, las próximas cuatro semanas contra las cuatro que terminaron.
+// K17: cuánto costará lo básico en los mercados de cada departamento, las próximas cuatro semanas contra las cuatro que terminaron.
 //
 // Lo que esto no sabe: qué departamento pasará de 10 %. Se probó en 2022 y 2023, y ningún modelo acertó más que decir siempre la frecuencia de antes. Por eso un
 // renglón que traiga una probabilidad no pasa, y la frase da siempre el rango y nunca «subirá» (docs/tablero/cadenas/pronostico-canasta.md).
@@ -45,5 +45,5 @@ export function basico(b, doc) {
 /** La frase firmada por quien valida, solo de uno publicable. */
 export function costaria({ nombre, cambio }) {
   const [de, a] = rango(cambio);
-  return `En ${nombre === 'Callao' ? 'el Callao' : nombre}, comer lo básico costaría de ${de < 0 ? `${-de} % menos` : de} a ${a} % más en las próximas cuatro semanas que en las cuatro que terminaron.`;
+  return `En los mercados ${nombre === 'Callao' ? 'del Callao' : `de ${nombre}`}, lo básico costaría de ${de < 0 ? `${-de} % menos` : de} a ${a} % más en las próximas cuatro semanas que en las cuatro que terminaron.`;
 }

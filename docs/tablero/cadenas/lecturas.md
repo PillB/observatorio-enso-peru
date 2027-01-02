@@ -159,7 +159,7 @@ Sale de `sustitutos` ([sustitutos.md](sustitutos.md)), dentro de «De dónde lle
 
 ## Comer lo básico
 
-Es el final del camino: lo que los alimentos, juntos, le cuestan a una familia en cada departamento. Sale de `basicos` (K17, [pronostico-canasta.md](pronostico-canasta.md)).
+Es el final del camino: lo que los alimentos, juntos, cuestan en los mercados de cada departamento. Sale de `basicos` (K17, [pronostico-canasta.md](pronostico-canasta.md)).
 
 * **Primero lo que ya pasó, después el rango.** En el ensayo del 4 de enero de 2027 el rango cruzaba el cero en los 16 departamentos que hablan: solo, la pantalla habría dicho 16 veces «puede subir o bajar».
   Lo que ya cambió (`yaCambio`) se contó, y es la noticia. Ese campo es opcional: mientras no venga firmado, la vista va con los rangos solos.
@@ -167,10 +167,12 @@ Es el final del camino: lo que los alimentos, juntos, le cuestan a una familia e
 * **Se ordena por lo que ya pasó, no por el rango.** Ordenar rangos se leería como «estos pasarán de 10 %», que se probó y no se sabe. Sin `yaCambio` van por su nombre. El mapa tampoco pinta rangos.
 * **Las dos columnas van en la misma escala,** para que 1 % mida lo mismo. Lo que pasó va lleno y con su orilla; lo que puede pasar, claro y a los dos lados del cero.
 * **Naranja es «más de lo que suele cambiar ese departamento»,** no «subió»: en Apurímac 2 % es lo de siempre. Lo ordinario va en gris: en celeste se confundía con «más barato». El más oscuro, desde 10 %, el corte de la pantalla Alimentos.
-* **El que calla dice por qué en su renglón:** «cambia demasiado» o «último precio, 18 dic». Con «s/d» en Piura, la que más subió, 4 de 4 lectores creyeron que era un descuido. Si falta lo que ya cambió, se dice al mirarlo. Los otros motivos son del trabajo y no salen (`calla`, en `basico-dice.js`).
+* **El que calla dice por qué en su renglón:** «cambia demasiado», «último precio, 18 dic», «pocos precios» o «precio repetido». Este último es donde el SIEA repite el precio semanas enteras: ahí tampoco se dice lo que ya cambió, porque un «0 %» sería que nadie lo volvió a preguntar. Con «s/d» en Piura, la que más subió, 4 de 4 lectores creyeron que era un descuido. Si falta lo que ya cambió, se dice al mirarlo. Los otros motivos son del trabajo y no salen (`calla`, en `basico-dice.js`).
 * **En soles, del que se mira:** «De cada S/ 100 que costaba…». Redondea el producto de lo que ya cambió y de cada lado del rango. Con los porcentajes ya redondeados sale S/ 1 distinto en 9 de 15 departamentos, así que
   quien multiplique a mano los del dibujo puede no llegar a la misma cifra. En su examen, el rango en soles contuvo 79 de cada 100 casos, y 75 donde la comida ya había subido más de lo usual. Las frases con porcentajes quedan en «Con detalle».
 * **«Lo básico» se explica bajo el titular:** nadie sabía qué alimentos son.
+* **Dice «en los mercados de Piura», y nunca lo que pagan o sienten las familias.** Cuando un departamento se aparta de los demás, los precios de SIEA cambian unas tres veces más que el índice del INEI. En la encuesta de hogares del INEI de 2022 a 2024, en el que SIEA
+  daba como el que más subió cada mes, los mercados subieron 10,2 % en promedio y las familias pagaron 1,6 % más (de 0,2 a 3,1), contado dos veces y por separado.
 * **No va:** una probabilidad de pasar de 10 %, la cifra del medio, ni «subirá».
 
 ## Del mercado mayorista al puesto
@@ -395,6 +397,16 @@ los precios y la pobreza, y el 31 de marzo casi todo lo demás: si nadie la renu
 - **En soles** (`esperado.enSoles`) es producción que se deja de hacer, no el costo de lo que se destruye. Lo calculó el Instituto Peruano de Economía en octubre, y se va con lo demás que se espera.
 - **La barra de 2027 de la economía junta tres cuentas**: 1,2 es del Banco Central, 1,5 del Ministerio de Economía y 1,7 de BBVA Research; lo dice el renglón debajo de su dibujo. Ese dibujo es solo del Banco Central, y por eso termina en 1,2.
 - **La cifra de un El Niño más largo** la tienen solo la fruta para exportar y la economía, cada una de una sola fuente, y la frase va entera: la de la economía cuenta también con que al mundo le vaya mal.
+- **Lo que se pescó las otras veces** (`otrasVeces`, en la caja de la pesca): cada vez que el mar siguió cálido dos medios años seguidos, cuánto se pescó en el segundo, de cada 100 toneladas de esos mismos meses sin mar cálido. Un medio año va de abril a
+  setiembre o de octubre a marzo, y es cálido con tres meses o más de un ICEN mayor de 0,5. Son cinco casos de cuatro El Niño: dice lo que pasó, no lo que pasará. K25 cuenta la frase desde los casos, que van uno por uno en la tabla, con qué es «lo usual». Vence el 20 de mayo de
+  2027, cuando sale el dato de marzo: de octubre de 2026 a marzo de 2027 sería la sexta vez. Al renovar la cadena a fines de marzo, esta frase no se renueva con ella: se cuenta otra vez. Va aparte, con su título, «Otras veces»: seguida de «subiría 14,9 %», dos lectores de dos las vieron chocar
+  (una es toda la pesca contra 2026, y la otra, la anchoveta contra lo usual). Tampoco va al lado de cuándo mejoraría la pesca, que lo dicen otros: una cosa no desmiente a la otra. Debajo van los años, sacados de los casos («dos veces entre 1997 y 1998»: seguidos se leían como el mismo El Niño contado dos veces), y por dónde va esta vez; «si dura hasta marzo» se va el 31 de marzo.
+- **«Lo dice quien se nombra aquí»** es lo que alguien dice con su nombre y sin una cuenta publicada. Decía «alguien lo dice, sin contarlo», y se leía que nadie había contado los empleos, que sí cuenta el gremio. En la clave dice «alguien lo dice, con su nombre», porque ahí todavía no se nombra a nadie. Al abrir una caja no va entre paréntesis: la frase ya empieza con «Según…».
+- **La pesca se cuenta contra el año antes de cada El Niño** cuando su parte trae esa unidad: −36 en 2026 y −26 en 2027 contra 2025, al lado de 1998 contra 1996, 1983 contra 1981 y 2023 contra 2022. Con «−0,1 puntos» en el dibujo, lo primero que se leía era «no es grave», y cuatro rondas de cambiar las palabras de abajo no lo movieron. Es una cuenta y no lo que El Niño hizo: por eso dice «cuánto produce». 2017 no va: el año de antes también fue El Niño. En la caja cabe «% contra antes»; los 0,1 puntos quedan en su frase.
+- **Los puntos son contra un año sin El Niño.** La pesca y las fábricas dicen «lo que le quita a la economía del país, en puntos» al abrirlas, en la tabla y para quien escucha, mientras todo lo que llevan quite; si algo sumara, vuelven a «puntos del PBI». La economía dice «puntos del PBI, por El Niño». En el dibujo no cabe, y las tres se quedan en «puntos del PBI». Con «por El Niño» no bastaba: cuatro lectores de cuatro veían dos barras iguales de −0,1 sobre «caería 35,7 %» y «subiría 14,9 %» sin entender cómo. Por
+  eso la frase de la pesca empieza con cuánto pesa en la economía, y va pegada a las barras.
+- **Si la condición no cabe al lado de la cifra, el renglón no va** en la caja y queda solo 2026: nunca la cifra sola ni la condición cortada. Se lee al tocarla.
+- **Una cifra con condición va con ella**: «−20 000 si empieza tarde» en la caja, y «si la pesca empieza tarde» al abrirla, en la tabla y para quien escucha. Tres lectores la repitieron como un hecho. Si la frase trae una condición que `CONDICIONES` no tiene, la cifra no se dibuja y se queda en la frase.
 - **«El país crece, pero menos que sin El Niño»** (`ultimo.sinElNino`) va debajo de lo último medido del país: «produjo 3,0 % más» junto a lo que El Niño quita se leía como que no quita nada. Sale solo si el país crece, con la cifra del Banco Central para 2026. Se va el día en que vence lo que se espera, también en una página que quedó abierta.
 - **Lo último contado** (`ultimo`) va aparte cuando está en otra unidad. Es lo que ya pasó, y nunca comparte vara con lo que se espera.
 - **La línea del campo** mide los puntos que le quita a la economía (0,3 en 2026 y 0,4 en 2027, del Banco Central), y su caja, cuánto cambia la producción. Los puntos se leen al tocarla.
@@ -407,6 +419,16 @@ los precios y la pobreza, y el 31 de marzo casi todo lo demás: si nadie la renu
 
 Sale de `adaptacion` (K27) y no aparece sin firma. Lo que se sembró (lo de ahora que no es «lo dice») va antes y en su propio cuadro, «¿Cuánto se sembró?»: debajo de «¿Cómo se adapta?», dos lectores entendieron que se sembró menos por El Niño, y nadie lo mostró. Solo esas cifras, que son oficiales, van en negrita. Son hechos que otros publicaron, en dos columnas, agricultores y empresas, y ninguno aconseja. Lo de ahora caduca; lo que pasó otra vez, no, pero si solo queda eso el cuadro se va. Al tocar una caja de la cadena se marca lo
 que le toca y lo demás se queda: la diferencia entre unos y otras solo se ve con las dos columnas. Qué no dicen esas cifras está en [`contrato.md`](contrato.md).
+
+### La aceituna después de un invierno cálido
+
+Sale de `aceituna` (K29), en «¿Qué pasó en otros años?», y no aparece sin firma. Dice qué se cosechó después de los tres inviernos con el mar más cálido, y que el de 2026 fue igual al mayor. **No dice cuánto se cosechará en 2027:** el 30 de noviembre, cuando eso se sabe, la frase se va sola.
+
+- **Un cuadro con las tres cosechas,** cada una con cuántos grados más que lo usual tuvo el mar el invierno de antes, y qué año fue. Van con esas palabras: «3,6 °C» solo se leería como la temperatura del mar. El marco de cada barra es lo usual.
+- **No lleva un renglón para la cosecha de 2027.** Uno vacío al lado de los otros tres se leería como un pronóstico.
+- **En un teléfono, los cinco alimentos van antes del dibujo.** La lista está a tres pantallas, y dos personas que viven de la aceituna cerraron la página en «de cada 100 kg de papa». Debajo de los botones va la frase del que se toca: junto a su dibujo quedaba fuera de la pantalla, y «el toque casi no hizo nada». «Aceituna» trae ahí mismo su cuadro, y las demás cosechas se van mientras está escogida; antes bajaba hasta el final de la página, y el título quedaba a media pantalla, debajo de la papa. En un teléfono el cuadro está solo ahí, y el renglón de la lista lleva a él. En una pantalla ancha no hay botones: la lista ya está a la vista.
+- **En la lista de las cosechas tiene su renglón,** el último, con un enlace que baja al cuadro: quien compra aceitunas cerraba la página al ver «Limón, Papa, Cebolla, Tomate». Lleva su razón («al año siguiente de un invierno con el mar muy cálido»): sin ella se juntaba con «el calor de 1998» del dibujo. Y dice cómo fue el invierno de 2026: quien no lo encontró ahí lo mandó como una suposición suya. Está firmado sin meses, sin color, sin barra y sin casilla. Si un lector lo toma por lo que pasará en 2027, el renglón se va y queda el cuadro.
+- **Las barras son grises,** como todo lo de otros años. El rojo queda para lo que se espera de este.
 
 ### Cuánto tarda en volver
 

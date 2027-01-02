@@ -422,11 +422,12 @@ const HACE = {
   estacion: (e, cual) => { const [id, que] = cual.split(':'), v = LLEVA[que]; Object.assign(e, { alimento: id, escogio: true }); HACE.vista(e, tiene(e, v, id) ? v : 'origen'); if (que === 'chacra') elMismoLugar(e); },
   paseo: (e) => alTocarPaseo(e, () => pinta(e)),
   pico: (e, k) => alCuadro(e, Number(k), () => pinta(e)),
-  vista: (e, id) => { para(e); paseoQuieto(e); aQuieto(e); casoQuieto(e); mesQuieto(e); llavesQuietas(e); anosQuietos(e); duraQuieta(e); empieza(e, id === 'viaje' && !e.escogio ? elQueMas(e.viaje) : e.alimento); e.vista = id === 'chacra' ? enElCampo(e, e.alimento) : id; e.anota(direccion(e)); pinta(e); if (!e.caja.contains(document.activeElement)) $('[data-vista][aria-pressed=true]', e.caja)?.focus(); }, // desde «Ver la chacra», que ya no está
+  vista: (e, id) => { para(e); paseoQuieto(e); aQuieto(e); casoQuieto(e); mesQuieto(e); llavesQuietas(e); anosQuietos(e); duraQuieta(e); e.aceituna = false; empieza(e, id === 'viaje' && !e.escogio ? elQueMas(e.viaje) : e.alimento); e.vista = id === 'chacra' ? enElCampo(e, e.alimento) : id; e.anota(direccion(e)); pinta(e); if (!e.caja.contains(document.activeElement)) $('[data-vista][aria-pressed=true]', e.caja)?.focus(); }, // desde «Ver la chacra», que ya no está
   visita: (e, que) => MUEVE_VISITA[que](e, () => pinta(e)),
   alza: (e) => { HACE.vista(e, 'puesto'); const x = $('.alz', e.caja); x?.focus({ preventScroll: true }); x?.scrollIntoView({ block: 'nearest' }); },
+  baja: (e, id) => { if (!$(`.dur-${id}`, e.caja)) HACE.cosecha(e, id); const x = $(`.dur-${id} h3`, e.caja); x?.focus({ preventScroll: true }); x?.scrollIntoView({ block: 'start' }); },
   caso: (e, que) => alTocarCaso(e, que, () => pinta(e), { quieto: sinMover() }),
-  cosecha: (e, id) => { e.alimento = id; e.escogio = true; pinta(e); },
+  cosecha: (e, id) => { e.aceituna = id === 'aceituna'; if (!e.aceituna) Object.assign(e, { alimento: id, escogio: true }); pinta(e); }, // la aceituna solo está aquí: en las otras vistas sigue el alimento que se miraba
   sitioCaso: (e, id) => alLugarDelCaso(e, id, () => pinta(e)),
   clima: (e, id) => { casoQuieto(e); mesQuieto(e); anosQuietos(e); e.vista = id; e.anota(direccion(e)); pinta(e); },
   anos: (e) => alTocarAnos(e, () => pinta(e)),
@@ -445,7 +446,7 @@ const HACE = {
   mueve: (e, que) => MUEVE[que](e),
 };
 function alTocar(e, ev) {
-  const el = ev.target.closest('[data-estacion], [data-depto], [data-paseo], [data-pico], [data-vista], [data-alza], [data-clima], [data-caso], [data-sitio-caso], [data-anos], [data-dura], [data-caja], [data-cosecha], [data-visita], [data-mes], [data-lugar], [data-junta], [data-llave], [data-salida], [data-alimento], [data-ventana], [data-toma], [data-sitio], [data-mueve]');
+  const el = ev.target.closest('[data-estacion], [data-depto], [data-paseo], [data-pico], [data-vista], [data-alza], [data-baja], [data-clima], [data-caso], [data-sitio-caso], [data-anos], [data-dura], [data-caja], [data-cosecha], [data-visita], [data-mes], [data-lugar], [data-junta], [data-llave], [data-salida], [data-alimento], [data-ventana], [data-toma], [data-sitio], [data-mueve]');
   if (!el || el.getAttribute('aria-disabled') === 'true') return;
   const [que, valor] = Object.entries(el.dataset)[0];
   HACE[que](e, valor);

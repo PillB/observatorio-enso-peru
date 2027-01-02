@@ -9,9 +9,11 @@ const MUCHO = 10;
 /** Contra lo que suelen cambiar cuatro semanas en ese departamento. */
 const contra = ({ pct, usual: [de, a] }) => (pct < de ? 'menos' : pct <= a ? 'igual' : Math.round(pct) >= MUCHO ? 'mucho' : 'algo');
 export const deMas = ({ va }) => va === 'mucho' || va === 'algo';
+/** Donde el precio oficial se repite semanas enteras, lo que ya cambió tampoco dice nada: un «0 %» ahí es que nadie lo volvió a preguntar. */
+export const REPITE = /^su precio se repite/;
 /** ``motivo`` es de quien hizo la cuenta: a la pantalla pasa solo lo que traduce ``calla``. */
 const uno = ({ departamento: id, nombre, desde, hasta, publicable, cambio, motivo = '', yaCambio: ya }) => ({
-  id, nombre, desde, hasta, motivo, rango: publicable ? rango(cambio) : null, exacto: publicable ? exacto(cambio) : null, dicho: publicable ? costaria({ nombre, cambio }).replaceAll(' %', '\u00a0%') : '', ya: ya ? { ...ya, va: contra(ya) } : null,
+  id, nombre, desde, hasta, motivo, rango: publicable ? rango(cambio) : null, exacto: publicable ? exacto(cambio) : null, dicho: publicable ? costaria({ nombre, cambio }).replaceAll(' %', '\u00a0%') : '', ya: ya && !REPITE.test(motivo) ? { ...ya, va: contra(ya) } : null,
 });
 /** Lo que ya pasó se puede ordenar: está contado. De un rango no se saca un puesto, así que sin eso van por su nombre. */
 const enOrden = (l) => l.toSorted((a, b) => (b.ya?.pct ?? -Infinity) - (a.ya?.pct ?? -Infinity) || a.nombre.localeCompare(b.nombre, 'es'));

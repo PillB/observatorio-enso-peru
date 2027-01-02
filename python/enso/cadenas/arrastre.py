@@ -29,6 +29,11 @@ def _sin_lo_medido_viejo(caja: dict, hoy: str) -> dict:
     return _sin(caja, "ultimo") if "ultimo" in caja and caja["ultimo"]["vence"] < hoy else caja
 
 
+def _sin_otras_veces_viejas(caja: dict, hoy: str) -> dict:
+    """«Las cinco veces» deja de ser cierto cuando hay una sexta. Se va sola, y el resto de la caja no cambia."""
+    return _sin(caja, "otrasVeces") if "otrasVeces" in caja and caja["otrasVeces"]["vence"]["fecha"] < hoy else caja
+
+
 def _sin_lo_esperado(caja: dict) -> dict:
     """La caja solo con lo que ya pasó. Su tubo también: los años que se esperaban se van."""
     partes = {"partes": [p for p in caja["partes"] if not p.get("esperado")]} if "partes" in caja else {}
@@ -41,6 +46,7 @@ def _vencio(caja: dict, hoy: str) -> bool:
 
 def _caja(caja: dict, hoy: str) -> Optional[dict]:
     """La caja como se puede mostrar hoy, o nada. ``diceAntes`` es su frase sin 2027: vale también cuando lo que venció es lo último medido."""
+    caja = _sin_otras_veces_viejas(caja, hoy)
     queda = _sin_lo_medido_viejo(caja, hoy)
     queda = _sin_lo_esperado(queda) if _vencio(caja, hoy) else queda
     if queda == caja or "esperado" in queda:
