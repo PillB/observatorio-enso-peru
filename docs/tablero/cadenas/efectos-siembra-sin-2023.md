@@ -75,7 +75,7 @@ Error por departamento, en puntos: 2022-23, 5,7 con la lluvia, 7,8 con «lo suyo
 ## Qué quiere decir
 
 * **La raya no depende de esas dos campañas:** sin ellas da lo mismo, −4,4 %. La frase queda como asociación.
-* **En la sequía más fuerte de las 25 campañas, la cifra cayó tres veces lo que la raya decía.** De los 7 puntos, la lluvia pone unos 2. El resto lo puso otra cosa, que no siguió a la lluvia: en Huánuco y Pasco la raya no decía ninguna caída, y se informó 11 % menos.
+* **En la sequía más fuerte de las 25 campañas, la cifra cayó tres veces lo que la raya decía.** De los 7 puntos, con esa lluvia se esperaban unos 2. El resto no siguió a la lluvia: en Huánuco y Pasco la raya no decía ninguna caída, y se informó 11 % menos.
   El fertilizante caro de 2022 es sospechoso; aquí no se midió.
 * **Nadie debe leer el 4 % como lo que cae en una sequía.** Es lo que suele acompañar a la lluvia, no el total de un año malo.
 * **Por departamento no se puede decir nada.** La frase habla de los 13 juntos.
@@ -86,4 +86,4 @@ En hectáreas de los 13 departamentos, sin ninguna cuenta: 315 539 en 2021-22, 2
 
 Lo que mandaba la regla: junto a la cifra, cuánto se apartó esa campaña y que la lluvia no lo explica. Las palabras las firma Validación. Las que propongo:
 
-> En 2022-23, cuando llovió 42 % menos al sembrar, la cifra oficial fue 7 % menor que un año antes. Por la lluvia se esperaba 2 % menos: el resto tuvo otra causa, que aquí no se midió.
+> En 2022-23, cuando llovió 42 % menos al sembrar, la cifra oficial fue 7 % menor que un año antes. Con esa lluvia se esperaba 2 % menos; por qué fue más, aquí no se midió.
