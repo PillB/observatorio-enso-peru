@@ -465,6 +465,25 @@ def test_lo_anunciado_sigue_ahi_cuando_la_sesion_contesta_despues(abre):
 
 
 @pytest.mark.browser
+def test_lo_anunciado_sigue_ahi_cuando_lo_interno_llega_despues(abre):
+    """Para quien sí entró, el Tablero retira los cambios que él mismo dijo cuando llega lo interno: lo que dijo esta página no es suyo."""
+    page, api = abre(_corrido(DOC, timedelta(minutes=-40)))
+    api.docs.update({k: EJEMPLOS[k] for k in ("externo", "interno", "prospectiva")})
+    api.sesion, retenidos = True, []
+    page.route("**/api/tablero/estado*", retenidos.append)
+    page.reload()
+    voz = page.locator("#anuncio")
+    pw.expect(voz).to_contain_text("más vieja de lo normal")
+    dicho = voz.inner_text()
+    assert retenidos
+    for pedido in retenidos:
+        with page.expect_response(pedido.request.url):
+            api.atiende(pedido)
+    page.clock.run_for(1000)  # la página dibuja con la respuesta
+    assert voz.inner_text() == dicho
+
+
+@pytest.mark.browser
 def test_al_irse_y_volver_el_titulo_de_la_pestania_no_se_ensucia(abre):
     page, _ = abre()
     limpio = page.title()
