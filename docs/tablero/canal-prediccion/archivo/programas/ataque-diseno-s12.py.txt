@@ -1,0 +1,29 @@
+"""Cuánto cuesta decidir solo con el rango, con los pronósticos de un documento. Uso: python3 ataque-diseno-s12.py public/assets/tablero/cadenas/cadenas.json"""
+import json,random,sys
+from statistics import NormalDist
+random.seed(12); N=NormalDist(); Z=N.inv_cdf(.9)
+d=json.load(open(sys.argv[1]))
+Q=[('p05',.05),('p10',.1),('p25',.25),('p50',.5),('p75',.75),('p90',.9),('p95',.95)]
+def cola(s,t):
+    x=[(s[k],q) for k,q in Q]
+    if t<=x[0][0] or t>=x[-1][0]: return None
+    for (a,p),(b,q) in zip(x,x[1:]):
+        if a<=t<=b: return 1-(p+(q-p)*(t-a)/(b-a) if b>a else q)
+def ve(s,t):  # quien solo tiene el rango: una campana en medio de sus dos bordes
+    m,sd=(s['p10']+s['p90'])/2,(s['p90']-s['p10'])/2/Z; return 1-N.cdf((t-m)/sd)
+def corre(sel,C=(0.02,0.8),err=None):
+    n=mal=0; opt=reg=0; dif=[]
+    for p in d['pronosticos']:
+        if not sel(p): continue
+        for s in p['semanas']:
+            for _ in range(400):
+                t=random.uniform(s['p10'],s['p95']); v=cola(s,t)
+                if v is None: continue
+                c=random.uniform(*C); g=ve(s,t)
+                if err: g=min(1,max(0,g+random.gauss(0,err)))
+                n+=1; dif.append(abs(g-v)); a,b=min(c,v),(c if g>c else v); opt+=a; reg+=b-a; mal+=(g>c)!=(v>c)
+    dif.sort(); return n,round(100*mal/n,1),round(100*reg/opt,1),round(100*dif[len(dif)//2],1),round(100*dif[int(.95*len(dif))],1)
+print('n, % decisiones distintas, % de sobrecosto, diferencia mediana, p95')
+for nombre,sel in (('puesto',lambda p:p['nodo'].startswith('consumo')),('todos',lambda p:True),('publicables',lambda p:p['publicable'])):
+    print(nombre,corre(sel),'a ojo ±10:',corre(sel,err=.10))
+print(sorted({p['nodo'] for p in d['pronosticos']}))

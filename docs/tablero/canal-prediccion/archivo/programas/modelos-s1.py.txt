@@ -1,0 +1,31 @@
+"""S1: ¿van juntos los errores de toneladas, precio mayorista y precio en el puesto? Regla: revision/sistema/s1-errores.md. Solo semanas hasta diciembre de 2023."""
+import pickle,warnings; warnings.filterwarnings('ignore'); import numpy as np; from pathlib import Path; from itertools import combinations; from scipy.stats import rankdata
+from enso.cadenas import pronostico_banco as B, pronostico_consumo as K, pronostico_cuestiones as C; from enso.cadenas.documento import ALIMENTOS; from enso.cadenas.pronostico_panel import Uso; from enso.cadenas.pronostico_rango import que_corrige, que_corrige_lo_propio
+LAB=Path('/home/user/lab'); D=LAB/'datos27'; lee=lambda r: pickle.load(open(r,'rb'))
+def corridas():
+    """Las reglas en uso con su ancho, en los lunes con nota, y lo que pasó. Alimentos en el orden de la página."""
+    sale={}
+    t=C.tabla(D,'ingreso',Uso.ELEGIR); c=B.suple(B.une(lee(LAB/'corridas/ingreso~arima.pkl'),lee(LAB/'corridas/ingreso~chronos-2-synth-P.pkl')),'arima'); sale['toneladas']=(que_corrige_lo_propio(B.solo(c,['chronos-2-synth-P'],{s for s,_ in c.pregunta.objetivos}),t),t)
+    t=C.tabla(D,'precio-mayor',Uso.ELEGIR); sale['mayorista']=(que_corrige(lee(LAB/'corridas/precio-mayor~ultimo-dia.pkl'),t),t)
+    t=K.tabla(D,Uso.ELEGIR); c=B.suple(lee(LAB/'consumo27.pkl'),'ultimo-dia'); c=B.promedia(c,'junta',K.medias()['junta']); sale['puesto']=(que_corrige(B.solo(c,['junta'],{s for s,_ in c.pregunta.objetivos}),t),t)
+    r={}
+    for n,(c,t) in sale.items():
+        c=B.desde(c); k=[[s.split('.')[1] for s,_ in c.pregunta.objetivos].index(a) for a in ALIMENTOS]; r[n]=dict(q=c.cuantiles[0][:,k],y=B.lo_que_paso(t.verdad(),c.origenes,c.pregunta)[:,k],lunes=c.origenes,niveles=list(c.pregunta.niveles),modelo=c.modelos[0])
+    assert r['toneladas']['lunes']==r['mayorista']['lunes']==r['puesto']['lunes']; return r
+def error(x):
+    """(lunes, alimento, horizonte): en medios rangos de 80 %."""
+    N=x['niveles']; q=np.log(x['q']); return (np.log(x['y'])-q[...,N.index(.5)])/((q[...,N.index(.9)]-q[...,N.index(.1)])/2)
+def spearman(a,b):
+    hay=np.isfinite(a)&np.isfinite(b)
+    return np.corrcoef(rankdata(a[hay]),rankdata(b[hay]))[0,1] if hay.sum()>20 else np.nan
+def tabla(a,b): return np.array([[spearman(a[:,k,h],b[:,k,h]) for h in range(a.shape[2])] for k in range(a.shape[1])])  # (alimento, horizonte)
+def bloques(rng,n,v,largo=8): return ((rng.integers(0,n,(v,-(-n//largo)))[:,:,None]+np.arange(largo))%n).reshape(v,-1)[:,:n]
+if __name__=='__main__':
+    import sys; V=int(sys.argv[1]) if len(sys.argv)>1 else 3000
+    r=corridas(); e={n:error(x) for n,x in r.items()}; n=len(r['puesto']['lunes']); rng=np.random.default_rng(1)
+    print({k:x['modelo'] for k,x in r.items()},n,'lunes',r['puesto']['lunes'][0],r['puesto']['lunes'][-1],{k:int(np.isfinite(v).sum()) for k,v in e.items()})
+    idx=bloques(rng,n,V)
+    for a,b in combinations(e,2):
+        T=tabla(e[a],e[b]); z=np.quantile([np.nanmean(tabla(e[a][i],e[b][i])) for i in idx],[.025,.975]); gira=np.array([np.nanmean(tabla(e[a],np.roll(e[b],s,0))) for s in range(20,n-20)])
+        antes=np.nanmean(tabla(e[a][1:],e[b][:-1])),np.nanmean(tabla(e[a][:-1],e[b][1:]))
+        print(f'{a} y {b}: {np.nanmean(T):+.2f} [{z[0]:+.2f}, {z[1]:+.2f}] | por semanas {np.nanmean(T,0).round(2)} | por alimento {dict(zip(ALIMENTOS,np.nanmean(T,1).round(2)))} | el error de {b} del lunes anterior {antes[0]:+.2f}, el de {a} {antes[1]:+.2f} | corrido 20 a {n-20} lunes: {gira.mean():+.2f}, de {gira.min():+.2f} a {gira.max():+.2f}')

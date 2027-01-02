@@ -1,0 +1,45 @@
+"""S2: 200 caminos juntos de toneladas, mayorista y puesto, con el orden de lunes pasados. Regla: revision/sistema/s2-caminos.md."""
+import pickle,sys,warnings; warnings.filterwarnings('ignore'); import numpy as np; from datetime import timedelta; from scipy.stats import rankdata
+sys.path.insert(0,'/mnt/project-files/interrelacion/simulaciones/modelos/sistema'); from s1 import error,bloques
+from enso.cadenas.documento import ALIMENTOS
+CAMINOS,MINIMO=200,26; SERIES=('toneladas','mayorista','puesto'); P7=(.05,.1,.25,.5,.75,.9,.95)
+def valores(q,niveles,n=CAMINOS):
+    """(..., nivel) en logaritmo → (..., camino), de menor a mayor. Fuera de 5 a 95 % sigue la última pendiente."""
+    p=(np.arange(n)+.5)/n; N=np.array(niveles); v=np.apply_along_axis(lambda f:np.interp(p,N,f),-1,q); abajo,arriba=p<N[0],p>N[-1]
+    v[...,abajo]=q[...,:1]+(p[abajo]-N[0])*((q[...,1:2]-q[...,:1])/(N[1]-N[0])); v[...,arriba]=q[...,-1:]+(p[arriba]-N[-1])*((q[...,-1:]-q[...,-2:-1])/(N[-1]-N[-2])); return v
+def orden(pasados,rng,n=CAMINOS):  # n=None: un camino por cada lunes pasado, sin repetir (regla de Métodos)
+    """(lunes pasado, alimento, semana) → (alimento, semana, camino): el puesto de cada camino, según el error de un lunes sorteado. Los empates, al azar."""
+    cual=rng.permutation(len(pasados)) if n is None else rng.integers(0,len(pasados),n); e=pasados[cual]; azar=rng.random(e.shape); return np.lexsort((azar,e),axis=0).argsort(0).transpose(1,2,0),cual
+def caminos(r,e,o,rng,juntos=True,n=CAMINOS):
+    """serie → (alimento, semana, camino) en logaritmo."""
+    conocidos=o-5; assert conocidos>=MINIMO  # el error a cuatro semanas del lunes o-5 termina el domingo anterior al lunes o-1
+    estado=rng.bit_generator.state; sale={}
+    for s in SERIES:
+        if juntos: rng.bit_generator.state=estado
+        x=e[s][:conocidos+1]; x=np.where(np.isfinite(x),x,0); puesto,_=orden(x,rng,n); v=valores(np.log(r[s]['q'][o]),r[s]['niveles'],n or len(x)); sale[s]=np.take_along_axis(v,puesto,-1)
+    return sale
+def perdida(y,c):
+    q=np.quantile(c,P7,axis=-1); a=np.array(P7).reshape(-1,*[1]*y.ndim); d=y-q; return np.where(d>=0,a*d,(a-1)*d).mean(0)
+def corre(r,semilla,cuantos=CAMINOS):
+    e={s:error(r[s]) for s in SERIES}; n=len(r['puesto']['lunes']); rng=np.random.default_rng(semilla); R={m:{'dentro':[],'ancho':[],'perdida':[]} for m in('juntos','sueltos','simple')}; L=range(MINIMO+5,n); real=np.log(r['puesto']['y'])-np.log(r['mayorista']['y'])
+    med=lambda s:np.log(r[s]['q'][...,r[s]['niveles'].index(.5)]); hoy=med('puesto')[:,:,:1]*0+real*0
+    for o in L:
+        for m in('juntos','sueltos'):
+            c=caminos(r,e,o,rng,m=='juntos',cuantos); z=c['puesto']-c['mayorista']; anota(R[m],real[o],z)
+        # simple: la razón de la última semana terminada y los cambios que tuvo antes, a la misma distancia. Corregido el 2 de enero: partía de una semana antes (lo halló la validación)
+        ult=real[:o,:,0]; base=ult[-1]; z=np.stack([np.stack([quita(base[k]+(ult[h+1:,k]-ult[:-h-1,k])) for h in range(4)]) for k in range(5)]); anota(R['simple'],real[o],z)
+    return {m:{k:np.array(v) for k,v in x.items()} for m,x in R.items()}
+def quita(x,n=CAMINOS): x=x[np.isfinite(x)]; return np.quantile(x,(np.arange(n)+.5)/n) if len(x) else np.full(n,np.nan)
+def anota(R,y,z):
+    b,a=np.quantile(z,[.1,.9],-1); R['dentro'].append(np.where(np.isfinite(y),(y>=b)&(y<=a),np.nan)); R['ancho'].append(a-b); R['perdida'].append(perdida(y,z))
+if __name__=='__main__':
+    r=pickle.load(open('/home/user/lab/s1.pkl','rb'))
+    cuantos=None if sys.argv[1:]==['uno'] else CAMINOS; print('un camino por cada lunes pasado' if cuantos is None else '200 caminos')
+    for semilla in (1,2,3):
+        R=corre(r,semilla,cuantos); J,S=R['juntos'],R['sueltos']; n=len(J['dentro']); idx=bloques(np.random.default_rng(9),n,3000); f=lambda x:np.nanmean(x)
+        print(f'semilla {semilla}, {n} lunes'); 
+        for m,x in R.items(): print(f"  {m:8} el rango de 80 % contuvo {100*f(x['dentro']):.1f} | ancho {f(x['ancho']):.3f} | pérdida {f(x['perdida']):.4f} | por semana {(100*np.nanmean(x['dentro'],(0,1))).round(0)} | por alimento {dict(zip(ALIMENTOS,(100*np.nanmean(x['dentro'],(0,2))).round(0).tolist()))}")
+        for nom,k in(('ancho','ancho'),('pérdida','perdida')):
+            for riv in('sueltos','simple'):
+                g=lambda i:100*(1-np.nanmean(J[k][i])/np.nanmean(R[riv][k][i])); z=np.quantile([g(i) for i in idx],[.025,.975]); print(f'  {nom}: juntos contra {riv} {g(slice(None)):+.1f} % [{z[0]:+.1f}, {z[1]:+.1f}] menos')
+        z=np.quantile([100*np.nanmean(J['dentro'][i]) for i in idx],[.025,.975]); print(f'  lo que contuvo juntos, de {z[0]:.0f} a {z[1]:.0f}')

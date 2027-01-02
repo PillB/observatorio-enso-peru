@@ -1,0 +1,37 @@
+import json,os,time,urllib.request,sys
+import numpy as np
+UA={'User-Agent':'Mozilla/5.0 (compatible; generic-client/1.0)'}; B='https://ftp.cpc.ncep.noaa.gov/International/nmme/monthly_nmme_hindcast_in_cpt_format/nmme_sst_hcst_%sic_%d_1991.txt'; O='/tmp/ag/nmme-hc.json'
+tot=0
+def rng(u,a,b):
+    global tot
+    for k in range(4):
+        try:
+            d=urllib.request.urlopen(urllib.request.Request(u,headers={**UA,'Range':f'bytes={a}-{b}'}),timeout=60).read()
+            if len(d)>b-a+1: raise SystemExit('ignora el rango')
+            tot+=len(d); return d.decode()
+        except OSError: time.sleep(3)
+def baja(S,T):
+    u=B%(S,T); n=int(urllib.request.urlopen(urllib.request.Request(u,headers=UA,method='HEAD'),timeout=60).headers['Content-Length'])
+    out={}; ini=rng(u,0,60); cab=ini.index('cpt:field') if 'cpt:field' in ini else 55
+    anos=30 if abs((n-cab)/30-round((n-cab)/30))<1e-9 else None
+    N=anos or 30; A=(n-cab)/N; pos=cab+172+3961+93*4331
+    for i in range(N):
+        a=int(pos-(93*330 if i==0 else 3500)); s=rng(u,a,a+ (70000 if i==0 else 27600)); off=a; rows={}; found=None
+        for x in s.split('\n'):
+            f=x.split('\t')
+            if len(f)==361 and f[0]:
+                la=float(f[0])
+                if la==-3: found=off
+                if -7<=la<=-3: rows[la]=np.array(f[1:],float)
+            off+=len(x)+1
+        if found is None or len(rows)<5: print('perdido',S,T,1991+i,sorted(rows)); break
+        g=np.array([rows[k][270:279] for k in sorted(rows)]); g[g<-90]=np.nan; out[1991+i]=round(float(np.nanmean(g)),3); pos=found+A; time.sleep(.05)
+    return out
+if __name__=='__main__':
+    R=json.load(open(O)) if os.path.exists(O) else {}; t0=time.time()
+    for S,Ts in(('Jan',range(2,8)),('Mar',range(4,10))):
+        for T in Ts:
+            k=f'{S}-{T}'
+            if len(R.get(k,{}))>=30: continue
+            if time.time()-t0>90: print('sigue',k); sys.exit()
+            R[k]=baja(S,T); json.dump(R,open(O,'w')); print(k,len(R[k]),list(R[k].items())[6:8],round(tot/1e6,1),'MB',flush=True)

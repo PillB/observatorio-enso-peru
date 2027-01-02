@@ -1,0 +1,25 @@
+import sys, numpy as np
+from pathlib import Path
+sys.path.insert(0, "/mnt/project-files/interrelacion/simulaciones/metodos/quiebres")
+from enso.cadenas import pronostico_curva as c, pronostico_banco as b, pronostico_rivales as r
+from enso.cadenas.pronostico_cuestiones import pregunta
+from enso.cadenas.pronostico_notas import ventaja
+from califica import duro
+g=sys.argv[1]; suf, riv, simple = ("+corrige","ultimo-dia","ultimo-dia") if g=="precio-mayor" else ("+propio","chronos-2-synth-P","arima")
+quien=[simple]+[f"{m}-P" for m in ("lineal","var","arboles","red","tabpfn","toto-2","chronos-2-synth")]
+k=r.lee(Path("/tmp/s9"),g); print(k.modelos)
+q=k.cuantiles[[k.modelos.index(m) for m in quien]]; print("huecos",[int((~np.isfinite(x)).any((1,2,3)).sum()) if x.ndim==4 else 0 for x in q])
+k=k._replace(modelos=[*k.modelos,"mediana"],cuantiles=np.concatenate([k.cuantiles,np.median(q,0,keepdims=True)]))
+t=c.corta(Path("/tmp/d"),g).solo_de(pregunta(g).objetivos)
+k=r.con_rango(k,t,g,b.RIVAL[g]); n=b.pon_notas(k,t); L=dict(zip(k.modelos,b.por_lunes(n.perdida))); D=duro(k.origenes)
+f=lambda v:f"{100*v.valor:+.1f} [{100*v.li95:+.1f},{100*v.ls95:+.1f}]"
+M="mediana"+suf
+for z in dict.fromkeys((riv,"chronos-2-synth-P",simple)):
+    z+=suf; print(g,M,"contra",z,f(ventaja(L[M],L[z])),"duros %+.1f"%(100*(1-L[M][D].mean()/L[z][D].mean())))
+i,j=k.modelos.index(M),k.modelos.index(riv+suf); print("por horizonte",(100*(1-np.nanmean(n.perdida[i],(0,1))/np.nanmean(n.perdida[j],(0,1)))).round(1), n.perdida.shape)
+v=t.verdad; print([x for x in n._fields])
+print("80%", {m: round(float(np.nanmean(n.en80[k.modelos.index(m)])),3) for m in (M, riv+suf, "chronos-2-synth-P"+suf)})
+kk=[k.modelos.index(m) for m in dict.fromkeys((M,riv+suf,simple+suf))]
+k2=k._replace(modelos=[k.modelos[x] for x in kk],cuantiles=k.cuantiles[kk],fallas=[])
+reg=b.Registro(Path("/mnt/project-files/interrelacion/revision/intentos"),"Redes profundas",f"{g}: S9, mediana de ocho modelos","revision/sistema/s9-mediana.md; no toca el examen")
+print(b.muestra(b.resultados(k2,t,riv+suf,reg)))

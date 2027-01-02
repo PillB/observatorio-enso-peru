@@ -1,0 +1,13 @@
+import sys, numpy as np, pickle
+from pathlib import Path
+sys.path.insert(0, "/mnt/project-files/interrelacion/simulaciones/metodos/quiebres")
+from enso.cadenas import pronostico_curva as c, pronostico_banco as b, pronostico_rivales as r
+from enso.cadenas.pronostico_cuestiones import pregunta
+from califica import duro
+L="/mnt/project-files/interrelacion/modelos-lunes/corridas/"
+for g,suf,simple in (("precio-mayor","+corrige","ultimo-dia"),("ingreso","+propio","arima")):
+    abre=lambda ruta: pickle.loads(Path(ruta).read_bytes())
+    k=b.une(abre(f"/tmp/s14/{g}~chronos-juntos.pkl"),*[abre(f"{L}{g}~{m}.pkl") for m in ("chronos-2-synth-P","chronos-2-synth-PI",simple)])
+    t=c.corta(Path("/tmp/d"),g).solo_de(pregunta(g).objetivos); k=r.con_rango(k,t,g,b.RIVAL[g])
+    reg=b.Registro(Path("/mnt/project-files/interrelacion/revision/intentos"),"Redes profundas",f"{g}: S14, precio y toneladas a la vez","revision/sistema/s14-juntos.md; no toca el examen")
+    print(g); print(b.muestra(b.resultados(k,t,"chronos-2-synth-P"+suf,reg)))

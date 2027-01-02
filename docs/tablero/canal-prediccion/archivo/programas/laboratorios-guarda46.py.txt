@@ -1,0 +1,31 @@
+"""Guarda las 51 versiones del pronóstico ECMWF de 46 días (EC46, vía Open-Meteo) para nueve valles.
+
+Uso: python guarda46.py      Guarda la última corrida: la fuente solo entrega las versiones de esa.
+Las corridas pasadas se pueden pedir, desde el 1 de abril de 2026, pero solo con el promedio (modelo
+`ecmwf_ec46_ensemble_mean`, parámetro `run`). Por eso, lo que no se guarda el mismo día se pierde.
+"""
+import csv,datetime as dt,gzip,io,json,urllib.parse,urllib.request
+from pathlib import Path
+AQUI=Path('/mnt/project-files/interrelacion/laboratorios/piloto/ec46/')
+V={'1502':(-10.7533,-77.765),'1508':(-11.1081,-77.6103),'1506':(-11.4953,-77.2069),'1501':(-12.0453,-77.0308),'1505':(-13.0778,-76.3878),'1101':(-14.0636,-75.7292),'1103':(-14.8269,-74.9372),'0407':(-17.09,-71.77),'0401':(-16.59,-71.92)}
+def pide():
+    k=dict(latitude=",".join(str(a) for a,_ in V.values()),longitude=",".join(str(b) for _,b in V.values()),daily="temperature_2m_min",models="ecmwf_ec46")
+    u="https://seasonal-api.open-meteo.com/v1/seasonal?"+urllib.parse.urlencode(k)
+    return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"python-urllib"}),timeout=100).read())
+def corrida():
+    u="https://seasonal-api.open-meteo.com/data/ecmwf_ec46/static/meta.json"
+    return str(dt.datetime.fromtimestamp(json.loads(urllib.request.urlopen(u,timeout=60).read())["last_run_initialisation_time"],dt.timezone.utc).date())
+def guarda():
+    run=corrida(); f=AQUI/f"ec46-minima-{run}.csv.gz"
+    if f.exists(): print(run,'ya estaba'); return
+    d=pide(); t=io.StringIO(); w=csv.writer(t); n=set(); dias=set()
+    w.writerow(["corrida","lugar","version","fecha","minima_c"])
+    for l,x in zip(V,d):
+        for c,vs in x["daily"].items():
+            if not c.startswith("temperature_2m_min"): continue
+            m=c.removeprefix("temperature_2m_min").strip("_") or "control"; n.add(m)
+            for a,b in zip(x["daily"]["time"],vs):
+                if b is not None and a>=run: w.writerow([run,l,m,a,b]); dias.add(a)
+    if len(n)<50 or len(dias)<40: print(run,'incompleta:',len(n),'versiones,',len(dias),'días; no se guarda'); return
+    f.write_bytes(gzip.compress(t.getvalue().encode(),mtime=0)); print(run,len(n),'versiones',len(dias),'días',f.stat().st_size,'bytes')
+guarda()

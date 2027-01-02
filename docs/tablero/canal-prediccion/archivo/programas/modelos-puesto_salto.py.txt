@@ -1,0 +1,12 @@
+"""¿El puesto falla más cuando el que saltó es el mayorista? junta+corrige, 104 lunes de 2022-23. Lo que hoy calla (su propio salto > 2 o se mueve > 1,6) aparte."""
+import sys; sys.argv=['x']; sys.path.insert(0,'/mnt/project-files/interrelacion/simulaciones/modelos/sistema'); from s3 import *
+from enso.cadenas.pronostico_salto import salto; from enso.cadenas.pronostico_rango import lo_que_se_mueve; from s1 import bloques
+t=K.tabla(D,Uso.ELEGIR); c=B.suple(pickle.load(open(LAB/'consumo27.pkl','rb')),'ultimo-dia'); c=B.promedia(c,'junta',K.medias()['junta']); c=B.solo(c,['ultimo-dia','junta'],{s for s,_ in c.pregunta.objetivos}); u=B.une(c,que_corrige(c,t)); i=u.modelos.index('junta+corrige'); r=u.modelos.index('ultimo-dia')
+veces=np.array([lo_que_se_mueve(u._replace(origenes=u.origenes[:o+1],cuantiles=u.cuantiles[:,:o+1]),i,r)[1] if o>=4 else np.full(5,np.nan) for o in range(len(u.origenes))])
+L=[o for o in u.origenes if o>=B.DESDE]; veces=veces[-len(L):]; n=B.pon_notas(B.desde(u),t); d=n.en80[i]; pe=n.perdida; 
+S={g:np.array([[salto(v,f'{g}.{a}',K.AQUI) for a in K.PAREJAS] for v in map(t.vista,L)]) for g in (K.CONSUMO,K.MAYOR)}
+calla=(S[K.CONSUMO]>2)|(veces>1.6); may=S[K.MAYOR]>2; idx=bloques(np.random.default_rng(5),len(L),3000)
+def f(m):
+    g=lambda ix:100*np.nanmean(np.where(m[...,None],d,np.nan)[ix]); z=np.nanquantile([g(j) for j in idx],[.025,.975]); ep=int((m&~np.vstack([np.zeros((1,5),bool),m[:-1]])).sum()); w=np.where(m[...,None],d,np.nan); return f'{int(m.sum()):4} casos, {ep:3} episodios: contuvo {g(slice(None)):.1f} [{z[0]:.0f}, {z[1]:.0f}]; por semana {(100*np.nanmean(w,(0,1))).round(0)}; 2022 {100*np.nanmean(w[:52]):.0f}, 2023 {100*np.nanmean(w[52:]):.0f}'
+for nom,m in (('todo',np.ones_like(may)),('sale hoy',~calla),('calla hoy',calla),('saltó el mayorista',may),('saltó el mayorista y sale hoy',may&~calla),('no saltó ninguno y sale hoy',~may&~calla)): print(f'{nom:32}',f(m))
+for corte in (1,1.5,2,2.5,3): print('mayorista >',corte,'y sale hoy',f((S[K.MAYOR]>corte)&~calla))

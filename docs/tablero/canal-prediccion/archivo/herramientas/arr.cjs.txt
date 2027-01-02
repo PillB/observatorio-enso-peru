@@ -1,0 +1,8 @@
+// node arr.cjs <doc> <caja|-> w:h[:osc][:letra%] ...
+const { chromium } = require('playwright'); const fs=require('fs');
+(async()=>{const [doc,caja,...tam]=process.argv.slice(2),b=await chromium.launch(),L=fs.readFileSync(`/tmp/w/esc/${doc}.json`);
+for(const t of tam){const [w,h,esq,letra]=t.split(':'),c=await b.newContext({viewport:{width:+w,height:+h},reducedMotion:'reduce',colorScheme:esq==='osc'?'dark':'light'}),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>{if(m.type()==='error')console.log('CON',m.text().slice(0,200))});
+await p.clock.setFixedTime(new Date(process.env.DIA??'2027-01-01T15:30:00Z'));if(letra)await p.addInitScript(z=>addEventListener('DOMContentLoaded',()=>{document.documentElement.style.fontSize=z+'%'}),letra);
+await p.route('**/data/cadenas/cadenas.json',r=>r.fulfill({contentType:'application/json',body:L}));await p.route('**/tablero/cadenas/documento.js',r=>r.fulfill({contentType:'text/javascript',body:'export const revisa=(d)=>d;'}));await p.goto('http://127.0.0.1:8792/tablero/#/publico/cadenas/nino/arrastre');await p.waitForSelector('.cad-panel');await p.waitForTimeout(400);
+if(caja!=='-'){await p.click(`[data-caja="${caja}"]`);await p.waitForTimeout(200)}
+const f=`/tmp/w/arr-${caja}-${w}${esq||''}${letra||''}.png`;await p.screenshot({path:f,fullPage:true});console.log(f,await p.evaluate(()=>JSON.stringify({alto:document.documentElement.scrollHeight,ancho:document.documentElement.scrollWidth,corta:[...document.querySelectorAll('.arr-caja,.arr-caja *')].filter(x=>x.scrollWidth>x.clientWidth+1&&x.clientWidth).map(x=>x.textContent.slice(0,40))})));await c.close()}await b.close()})()

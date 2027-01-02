@@ -1,0 +1,24 @@
+import subprocess,shutil,os,sys
+from concurrent.futures import ThreadPoolExecutor
+R=__import__('os').environ.get('RR','/home/user/observatorio-enso-peru'); D='public/assets/js/tablero/cadenas/'
+M=eval(open(sys.argv[1]).read()); T=sys.argv[2]
+def una(k):
+    f,a,b=M[k]; w=f'/tmp/w/mut/{k}'; shutil.rmtree(w,ignore_errors=True); os.makedirs(w+'/public/assets'); os.makedirs(w+'/python/tests')
+    shutil.copytree(f'{R}/public/assets/js',w+'/public/assets/js'); shutil.copytree(f'{R}/python/tests/js',w+'/python/tests/js')
+    for x in ('package.json',):
+        if os.path.exists(f'{R}/{x}'): shutil.copy(f'{R}/{x}',w)
+    for d in os.listdir(f'{R}/public/assets'):
+        if d!='js': os.symlink(f'{R}/public/assets/{d}',f'{w}/public/assets/{d}')
+    for d in os.listdir(f'{R}/python'):
+        if d!='tests': os.symlink(f'{R}/python/{d}',f'{w}/python/{d}')
+    for d in os.listdir(f'{R}/python/tests'):
+        if d!='js': os.symlink(f'{R}/python/tests/{d}',f'{w}/python/tests/{d}')
+    for d in os.listdir(R):
+        if d not in('public','python','package.json','.git'): os.symlink(f'{R}/{d}',f'{w}/{d}')
+    p=f'{w}/{D}{f}'; s=open(p).read()
+    if s.count(a)!=1: return k,f'NO APLICA ({s.count(a)})',a
+    open(p,'w').write(s.replace(a,b))
+    r=subprocess.run(['node','--test',*[f'python/tests/js/{t}.test.mjs' for t in T.split(',')]],cwd=w,capture_output=True,text=True); shutil.rmtree(w,ignore_errors=True)
+    n=r.stdout.count('\nnot ok'); return k,(f'muere ({n})' if n else 'ERROR DE ARRANQUE') if r.returncode else 'VIVE',a[:90]
+with ThreadPoolExecutor(4) as e:
+    for x in e.map(una,range(len(M))): print(*x)

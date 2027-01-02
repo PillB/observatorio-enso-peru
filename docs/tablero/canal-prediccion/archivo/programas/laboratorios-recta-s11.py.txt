@@ -1,0 +1,25 @@
+# Revisa la recta de S11: calor del mar (ICEN de mayo a octubre) contra kilos perdidos por cada 1 % por grado, con los 43 años de noches y no con tres caminos.
+import pickle,collections,statistics as st,datetime as dt,random
+import numpy as np
+I={}
+for l in open('/mnt/project-files/interrelacion/nino-largo/icen-igp-2027-01-01.txt',encoding='latin1'):
+    p=l.split()
+    if len(p)>=3 and p[0].isdigit() and len(p[0])==4: I[int(p[0]),int(p[1])]=float(p[2])
+P=pickle.load(open('/tmp/ag/pisco-min.pkl','rb'))
+W={'0401':9.1,'1103':5.0,'1101':3.4,'1502':2.9,'1506':2.5,'1501':2.0,'1505':1.9,'1508':.8}
+def K(a,lim=15):   # de cada 100 kg que llegan de setiembre a diciembre: siembras de abril a julio, riesgo en las cinco semanas tras el mes de siembra
+    s=0
+    for l,w in W.items():
+        v=[]
+        for m in (5,6,7,8): # mes de riesgo que sigue a cada siembra (mas la primera semana del siguiente)
+            x=[g for d,g in P[l].items() if d.startswith(f'{a}-{m:02d}') or (d.startswith(f'{a}-{m+1:02d}') and int(d[8:])<=7)]
+            v.append(max(0,st.mean(x)-lim))
+        s+=w*st.mean(v)/100
+    return s
+A=[a for a in range(1981,2026) if all((a,m) in I for m in range(5,11))]
+ic={a:st.mean(I[a,m] for m in range(5,11)) for a in A}; k={a:K(a) for a in A}
+for a in sorted(A,key=lambda a:-ic[a])[:12]: print(a,'ICEN may-oct',round(ic[a],2),'kilos por 1 %/°C',round(k[a],2),'recta',round(max(0,.265*ic[a]-.135),2))
+x=np.array([ic[a] for a in A]); y=np.array([k[a] for a in A]); r=np.clip(.265*x-.135,0,None)
+b=np.polyfit(x,y,1); print('correl',round(np.corrcoef(x,y)[0,1],2),'ajuste recta 45 años',b.round(3),'error medio de la recta de S11',round(np.mean(abs(r-y)),3),'sesgo',round(np.mean(r-y),3)); c=x>1; print('años con ICEN>1:',c.sum(),'recta',r[c].mean().round(2),'real',y[c].mean().round(2)); print('con ICEN<0.5: real',y[x<.5].mean().round(3), 'max',y[x<.5].max().round(2))
+# dispersión alrededor de una recta con codo
+best=min(((t,*np.linalg.lstsq(np.c_[np.clip(x-t,0,None)],y,rcond=None)[0],((np.clip(x-t,0,None)*np.linalg.lstsq(np.c_[np.clip(x-t,0,None)],y,rcond=None)[0][0]-y)**2).mean()**.5) for t in np.arange(-.5,1.6,.05)),key=lambda q:q[2]); print('codo',[round(float(q),3) for q in best])

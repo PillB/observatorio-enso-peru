@@ -1,0 +1,18 @@
+import sys; sys.path.insert(0,'/tmp/ag')
+import json,numpy as np,math
+from potencia import *
+H=json.load(open('/tmp/ag/nmme-hc.json')); phi=np.vectorize(lambda z:.5*(1+math.erf(z/2**.5)))
+def brier(m,s,y): return (phi((m-.5)/s)-(y>.5))**2
+for S in('Jan','Mar'):
+    p,Y=datos(S); C={};Br={}
+    for n in('nmme','igual','usual','los dos'):
+        c=[];b=[]
+        for t,y in Y.items():
+            f=np.array([H[f'{S}-{t}'][str(a)] for a in A]); X={'nmme':f[:,None],'igual':p[:,None],'usual':np.zeros((30,0)),'los dos':np.c_[f,p]}[n]; q=loo(X,y); c.append(crps(*q,y)); b.append(brier(*q,y) if n!='usual' else np.array([(np.mean(np.delete(y,i)>.5)-(y[i]>.5))**2 for i in range(30)]))
+        C[n]=np.array(c);Br[n]=np.array(b)
+    print('\n',S,'meses',list(Y),'| calidos por mes',[int((y>.5).sum()) for y in Y.values()]); r=np.random.default_rng(2)
+    for nom,s in(('todos',A>0),('sin 1998',A!=1998)):
+        m={n:C[n][:,s].mean() for n in C}; riv=min(('igual','usual'),key=m.get); d=(C[riv]-C['nmme']).mean(0)[s]; b=[d[r.integers(0,len(d),len(d))].mean()/m[riv]*100 for _ in range(4000)]
+        print(nom,'CRPS',{k:round(float(v),3) for k,v in m.items()},'rival',riv,f"NMME {100*(1-m['nmme']/m[riv]):.0f} % ({np.quantile(b,.025):.0f} a {np.quantile(b,.975):.0f}); los dos {100*(1-m['los dos']/m[riv]):.0f} %",'| Brier',{k:round(float(Br[k][:,s].mean()),3) for k in Br})
+    print('por mes, CRPS nmme/igual/usual',[(t,*(round(float(C[n][i].mean()),2) for n in('nmme','igual','usual'))) for i,t in enumerate(Y)])
+    w=p>.8 if S=='Jan' else p>.8; print('años que empiezan cálidos',A[w],'CRPS',{k:round(float(C[k][:,w].mean()),2) for k in C})
