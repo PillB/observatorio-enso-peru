@@ -17,6 +17,7 @@ from enso.cadenas import documento  # noqa: E402
 from enso.cadenas import pronostico_banco as banco  # noqa: E402
 from enso.cadenas import pronostico_consumo as consumo  # noqa: E402
 from enso.cadenas import pronostico_cuestiones as cuestiones  # noqa: E402
+from enso.cadenas import pronostico_publica as publica  # noqa: E402
 from enso.cadenas import pronostico_repite as repite  # noqa: E402
 from enso.cadenas import pronostico_sello as s  # noqa: E402
 from enso.cadenas.pronostico_panel import DatosNoSirven, Uso  # noqa: E402
@@ -252,6 +253,16 @@ def test_una_regla_que_no_va_a_la_pantalla_y_calla_no_detiene_el_sello(sellado, 
     sello, callada = s.sella(sellado[0], LUNES, AHORA, "abc123"), ("precio-consumidor", "reciente+corrige")
     assert sello["calla"] == {"precio-consumidor:reciente+corrige": "ValueError: faltan semanas"} and sello["pantalla"] == sellado[1]["pantalla"]
     assert sello["respuestas"] == [r for r in sellado[1]["respuestas"] if (r["grupo"], r["regla"]) != callada]
+
+
+def test_lo_que_dice_el_otro_sello_no_se_corre_ni_se_pone_en_la_pantalla_y_lo_demas_no_cambia(sellado, tmp_path, monkeypatch):
+    """El modelo de toneladas pide una biblioteca grande: la ronda sigue sellando las simples, a las que se le compara, y las otras preguntas salen igual."""
+    acierto = json.loads(publica.ACIERTO.read_text(encoding="utf-8"))
+    (tmp_path / "acierto.json").write_text(json.dumps({**acierto, "ingreso": {**acierto["ingreso"], "modelo": "chronos-2-synth-P+propio", "clase": "modelo"}}), encoding="utf-8")
+    monkeypatch.setattr(publica, "ACIERTO", tmp_path / "acierto.json")
+    sello = s.sella(sellado[0], LUNES, AHORA, "abc123")
+    assert sello["calla"] == {} and sello["respuestas"] == sellado[1]["respuestas"]
+    assert sello["pantalla"]["pronosticos"] == [p for p in sellado[1]["pantalla"]["pronosticos"] if not p["nodo"].startswith("abasto")]
 
 
 # --- Con qué firma ---------------------------------------------------------------------------------------------------------

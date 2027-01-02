@@ -37,7 +37,8 @@ from enso.tablero.alimentos_refresco import Fuente, todas, una
 from enso.tablero.ext_base import LIMA, iso
 
 from . import alzas, caras_hoy, cultivos_calendario, cultivos_cosecha, cultivos_pantalla, datos_riego, documento, efectos_hoy, flete, limon_lluvia, pronostico_canasta
-from . import pronostico_canasta_sello, pronostico_sello, reemplazo, sustitutos
+from . import pronostico_abasto, pronostico_canasta_sello, pronostico_sello, reemplazo, sustitutos
+from .pronostico_panel import DatosNoSirven
 from .refresco import CABECERA, REESCRITAS, Cambio, Clave, Dato, Filas, escribe, junta
 
 ESQUEMA, CADA = "tablero-cadenas-estado/1", 180
@@ -336,6 +337,17 @@ def _deja_caras(datos: Path, rama: Path, ahora: datetime) -> str:
     return caras_hoy.hasta_cuando(_ayer(ahora)).isoformat()
 
 
+def _deja_abasto(_datos: Path, rama: Path, ahora: datetime) -> str:
+    """Las toneladas que llegarán, de lo que selló su modelo. Vacía mientras esté apagado. Si no hay sello, lo de hace dos lunes no se queda en la pantalla."""
+    try:
+        salen, lunes = pronostico_abasto.del_dia(rama, ahora)
+    except DatosNoSirven:
+        _deja_parte(rama, "abasto", {"pronosticos": []})
+        raise
+    _deja_parte(rama, "abasto", {"pronosticos": salen})
+    return lunes
+
+
 def _ayer(ahora: datetime) -> date:
     """En Lima. El día de hoy está a medio informar."""
     return ahora.astimezone(LIMA).date() - timedelta(days=1)
@@ -502,7 +514,8 @@ def _toca_sellar(sellos: Path, ahora: datetime) -> Optional[date]:
 CADA_RONDA = (("limites", "Calor de cada cultivo", _deja_limites), ("calendario", "Siembras y cosechas del año", _deja_calendario), ("alzas", "Alzas de golpe", _deja_alzas),
               ("limon-lluvia", "El limón y la lluvia de Piura", _deja_limon),
               ("flete", "Diésel de cada viaje", _deja_flete), ("sustitutos", "Lo que se come en lugar de la papa", _deja_sustitutos),
-              ("riego", "El canal de Poechos a Piura", _deja_riego), ("caras", "Cuánto dura un precio al doble", _deja_caras))
+              ("riego", "El canal de Poechos a Piura", _deja_riego), ("caras", "Cuánto dura un precio al doble", _deja_caras),
+              *((("abasto", "Toneladas que llegarán", _deja_abasto),) if pronostico_abasto.prendido() else ()))
 #: El renglón del estado que no se llama como su archivo.
 PARTE_DE = {"pronostico": "pronosticos"}
 #: Lo que hace la ronda por su cuenta. Su renglón no dice si alguna fuente respondió.

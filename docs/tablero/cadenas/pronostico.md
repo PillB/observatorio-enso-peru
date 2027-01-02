@@ -305,7 +305,15 @@ Los modelos que aprobaron y esperan su firma, y los que solo pueden entrar por l
 * **Por qué compite el que mira solo el precio** y no `chronos-2-synth-PIC`, el que fue al examen: mirar además toneladas, lluvia, cierres de vías y diésel no se notó (0,6 % menos pérdida, de −1,6 a 2,8) y pide cuatro fuentes más cada lunes. Se decidió el 2 de enero
   de 2027, antes del primer sello. Lo que se paga: si esas cuatro cosas ayudaban un poco, no se sabrá.
 * **Cuándo puede entrar:** con 26 lunes sellados, y después cada 13, si falla menos que la mejor regla simple y el intervalo no incluye el cero. La cuenta la hace la validación. Si para entonces la regla en uso es `ultimo-dia+salto`, se compara con ella.
-* **Lo que se paga:** los pesos viven en una página ajena. Si la página cae un lunes y un martes, esa semana no cuenta para nadie. Antes de que las toneladas salgan en la pantalla hace falta la regla simple de reemplazo, con su nombre a la vista.
+* **Lo que se paga:** los pesos viven en una página ajena. Si la página cae un lunes y un martes, esa semana no cuenta para nadie. En la pantalla queda entonces lo del lunes anterior, una semana más.
+
+**Cómo saldrán las toneladas en la pantalla** (`pronostico_abasto.py`, apagado):
+
+* La ronda no corre ese modelo: lee lo que selló el lunes y lo pone con su firma. Lo que se ve es lo mismo que después se compara con lo que pasó.
+* **Se prende** cuando `pronostico_acierto.json` nombra a `chronos-2-synth-P+propio`, y se publica con la firma de la validación. Mientras tanto no sale ni en el estado.
+* El lunes, hasta que llega el sello de las 05:40, sigue lo que se dijo el anterior, con su fecha. Sin sello de este lunes ni del anterior no hay pronóstico de toneladas, y el estado dice por qué.
+* **No lleva freno:** la validación miró si alguna manera de moverse lo pedía, con la regla escrita antes, y ninguna lo pide. Por eso tampoco trae `movido`.
+* **Nadie toma su puesto solo.** Las dos versiones de la regla simple fallaron su examen: la que se ponga en su lugar tendrá que llevar su propia firma.
 
 ## La competencia de cada semana
 

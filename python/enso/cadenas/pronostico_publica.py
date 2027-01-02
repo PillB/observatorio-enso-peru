@@ -63,7 +63,7 @@ def _motivo(prueba: dict, alimento: str, cambio: float, veces: float) -> str:
         return NO_CUMPLE.format(f"{prueba['rangos']['juntos']['en80']:g}".replace(".", ","))
     if not prueba["firma"]:
         return prueba.get("rechazo", SIN_FIRMA)
-    se_pasa = veces > prueba["freno"] and not es_ancha(prueba, veces)
+    se_pasa = prueba["freno"] is not None and veces > prueba["freno"] and not es_ancha(prueba, veces)
     return prueba["sinFirma"].get(alimento) or (SE_MUEVE.format(cambio) if se_pasa else "")
 
 
@@ -101,6 +101,12 @@ def _uno(grupo: str, k: int, c: banco.Corrida, vista: Vista, prueba: dict) -> di
         semanas = [{**s, "pasa": pasa(q[n], base)} for n, s in enumerate(semanas)]
         va = _sin_salto({**va, "movido": movido(prueba, veces[k])}, salto.salto(vista, *objetivo))
     return {"nodo": f"{nodo}-{alimento}", "corte": (origen - timedelta(days=1)).isoformat(), "clase": prueba["clase"], "semanas": semanas, **va}
+
+
+def la_corre_la_ronda(grupo: str, modelo: str) -> bool:
+    """Un modelo que pide una biblioteca grande no se corre aquí: dice lo suyo en otro sello, y de ahí sale a la pantalla (``pronostico_abasto.py``)."""
+    suelto = modelo.removesuffix(banco.CORRIGE).removesuffix(banco.PROPIO).removesuffix(banco.SALTO)
+    return suelto in CUESTIONES[grupo].modelos or suelto in CUESTIONES[grupo].medias
 
 
 def reglas_de(prueba: dict) -> list[str]:
@@ -156,7 +162,8 @@ def main(argv: list[str]) -> int:
         return 2
     carpeta, salida, origen = Path(argv[0]), Path(argv[1]), date.fromisoformat(argv[2])
     try:
-        listos = [x for g in NODO for x in pronostica(tabla(carpeta, g, Uso.PUBLICAR), g, origen, prueba_de(g, origen), procesos=4)]
+        pruebas = {g: p for g in NODO if la_corre_la_ronda(g, (p := prueba_de(g, origen))["modelo"])}
+        listos = [x for g, p in pruebas.items() for x in pronostica(tabla(carpeta, g, Uso.PUBLICAR), g, origen, p, procesos=4)]
     except DatosNoSirven as exc:
         print(f"::error::No hay pronóstico de esta semana. {exc}")
         return 1

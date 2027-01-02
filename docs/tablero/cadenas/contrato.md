@@ -178,7 +178,7 @@ vez, por alguien que no los hizo, con las que van del 22 de enero de 2024 al fin
 * **Cómo le va ahora** (`acierto.ahora`), de ese alimento y con cuántos casos. No decide: se dice al lado. Un margen cierto en dos años puede estar fallando este mes.
 * **Cuánto se está moviendo** (`movido`): cuántas veces la mitad de su rango de una semana cambió, en promedio, en las últimas cuatro. Hasta 1,6 va el rango de siempre. Por encima y hasta 2,5,
   el ancho (`rangoAncho: true`), que tiene su propio examen: 20 casos o más de semanas agitadas y de 75 a 85 dentro; la pantalla dice que es más ancho y por qué. Más de 2,5, ninguno. El ancho no trae `ahora`: todavía nadie midió
-  cómo le fue en las últimas semanas. Las toneladas no tienen este freno definido, y por eso tampoco se pueden publicar.
+  cómo le fue en las últimas semanas. Las toneladas no llevan este freno, porque el examen no encontró un tramo que lo pida, y por eso no traen `movido`.
 * **Cuánto saltó ya** (`salto`): entre el último día y la media de la semana anterior, en veces lo que ese precio suele moverse en una semana. Con más de 2 (5 si `modelo` es `ultimo-dia+salto`) sale con `publicable: false` y su motivo, aunque su
   `movido` lo deje pasar: el freno mira cuatro semanas y un salto de tres días se le escapa ([pronostico.md](pronostico.md), «Cuando el precio saltó en los últimos días»).
 * **Qué rangos se dibujan** (`rangos`): de 50, 80 y 90 %, los que pasaron. El de 80 va siempre.

@@ -290,6 +290,14 @@ test('en fin de año el margen se prueba aparte, y solo se dibujan los rangos qu
   assert.doesNotThrow(con((d) => { Object.assign(d.pronosticos[0], { rangos: undefined, publicable: false, motivo: 'en prueba' }); }));
 });
 
+test('las toneladas no dicen cuánto se movieron, porque no llevan freno; un precio que no lo dice no se publica', () => {
+  const de = (nodo, grupo, x = {}) => (d) => { const { movido, ...p } = d.pronosticos[0]; d.examen[grupo] = d.examen.precio; d.pronosticos = [{ ...p, nodo, ...x }]; };
+  assert.doesNotThrow(con(de('abasto', 'abasto')));
+  falla('K7', de('precio', 'precio'), 'rango que le toca');
+  for (const mal of [{ movido: 1.7 }, { movido: null }, { rangoAncho: true }]) falla('K7', de('abasto', 'abasto', mal));
+  assert.doesNotThrow(con(de('abasto', 'abasto', { movido: 1 })));
+});
+
 test('a un alimento que se mueve mucho le toca el rango ancho, y si se mueve demasiado, ninguno', () => {
   const con2 = (...x) => (d) => { Object.assign(d.pronosticos[0], { clase: 'simple' }, ...x); };
   const ancho = { rangoAncho: true, movido: 2, acierto: { origenes: 20, mejora: 0, li95: 0, ls95: 0, cobertura80: 75 } };

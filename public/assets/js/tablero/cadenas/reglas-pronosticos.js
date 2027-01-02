@@ -36,10 +36,13 @@ const GANA = { simple: (p) => (p.rangoAncho ? margenAncho(p.acierto) : margen(p.
 const diceAhora = (a) => esFecha(a.ahora?.desde) && a.ahora.casos > 0 && num(a.ahora.cobertura80);
 const conRangos = (l) => Array.isArray(l) && l.includes(80) && unicos(l) && l.every((n) => RANGOS.includes(n));
 /** El examen que le toca: el de su pregunta, precio o abasto. */
-const suExamen = (p, doc) => doc.examen?.[doc.nodos.find((n) => n.id === p.nodo)?.grupo];
+const suGrupo = (p, doc) => doc.nodos.find((n) => n.id === p.nodo)?.grupo;
+const suExamen = (p, doc) => doc.examen?.[suGrupo(p, doc)];
+/** A las toneladas el examen no les encontró un tramo que pida freno: no dicen cuánto se movieron. Un precio lo dice siempre. */
+const noSeFrena = (p, doc) => suGrupo(p, doc) === 'abasto' && p.movido === undefined && p.rangoAncho === undefined;
 function publicable(p, doc, donde) {
   exige(GANA[p.clase](p, suExamen(p, doc)) && firmado(p), 'K7', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
-  exige(anchoQueToca(p), 'K7', `${donde} no lleva el rango que le toca a un alimento que se movió ${p.movido} veces la mitad de su rango`);
+  exige(noSeFrena(p, doc) || anchoQueToca(p), 'K7', `${donde} no lleva el rango que le toca a un alimento que se movió ${p.movido} veces la mitad de su rango`);
   exige(p.rangoAncho || diceAhora(p.acierto), 'K7', `${donde} no dice cómo le fue en las últimas semanas`);
   exige(conRangos(p.rangos), 'K7', `${donde} no dice cuáles de sus rangos (${RANGOS.join(', ')}) pasaron su prueba`);
 }

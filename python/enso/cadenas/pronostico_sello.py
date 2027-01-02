@@ -43,7 +43,7 @@ from .pronostico_consumo import CONSUMO
 from .pronostico_cuestiones import CUESTIONES, corridas, faltan, tabla
 from .pronostico_notas import CON_NOTA
 from .pronostico_panel import DatosNoSirven, Tabla, Uso, Vista, lunes_de
-from .pronostico_publica import NODO, arma, examenes, firmas_de, partida, prueba_de, reglas_de
+from .pronostico_publica import NODO, arma, examenes, firmas_de, la_corre_la_ronda, partida, prueba_de, reglas_de
 
 #: Las reglas que se sellan, se publiquen o no. En cada pregunta va la que repite lo último: sin ella no se sabría si las otras ganan algo.
 REGLAS = {"precio-mayor": ("ultimo-dia+corrige", "reciente+corrige", "ultimo-dia+salto"), "ingreso": ("ultimo", "arima"),
@@ -142,12 +142,18 @@ class Semana(NamedTuple):
     calla: dict[str, str]
 
 
+def _las_de_la_pantalla(grupo: str, lunes: date, firmas: Firmas) -> list[str]:
+    """Ninguna, si la que va a la pantalla dice lo suyo en el sello de los aspirantes."""
+    prueba = prueba_de(grupo, lunes, firmas)
+    return reglas_de(prueba) if la_corre_la_ronda(grupo, prueba["modelo"]) else []
+
+
 def nombres_de(grupo: str, lunes: date, firmas: Firmas = None) -> list[str]:
-    return [*dict.fromkeys([*REGLAS[grupo], *reglas_de(prueba_de(grupo, lunes, firmas))])]
+    return [*dict.fromkeys([*REGLAS[grupo], *_las_de_la_pantalla(grupo, lunes, firmas)])]
 
 
 def _corridas(t: Tabla, grupo: str, lunes: date, firmas: Firmas) -> Corrida:
-    return corridas(t, grupo, lunes, nombres_de(grupo, lunes, firmas), procesos=4, piden=reglas_de(prueba_de(grupo, lunes, firmas)))
+    return corridas(t, grupo, lunes, nombres_de(grupo, lunes, firmas), procesos=4, piden=_las_de_la_pantalla(grupo, lunes, firmas))
 
 
 def _con_alza(t: Tabla, grupo: str, c: Corrida, pantalla: list[dict]) -> tuple[list[dict], dict[str, str]]:
@@ -164,8 +170,10 @@ def _mueve(p: dict) -> dict:
 def responde(t: Tabla, grupo: str, c: Corrida, firmas: Firmas = None) -> Semana:
     """El último lunes de la corrida."""
     lunes = c.origenes[-1]
-    vista, pantalla, motivos = t.vista(lunes), arma(t, grupo, c, prueba_de(grupo, lunes, firmas)), {f.modelo: f.motivo for f in c.fallas if f.origen == lunes}
-    respuestas = [{"grupo": grupo, **r, **_mueve(p)} for regla in REGLAS[grupo] if regla in c.modelos for r, p in zip(_de_una_regla(c, vista, regla), pantalla)]
+    vista, motivos = t.vista(lunes), {f.modelo: f.motivo for f in c.fallas if f.origen == lunes}
+    pantalla = arma(t, grupo, c, prueba_de(grupo, lunes, firmas)) if _las_de_la_pantalla(grupo, lunes, firmas) else []
+    mueve = [*map(_mueve, pantalla)] or [{}] * len(c.pregunta.objetivos)
+    respuestas = [{"grupo": grupo, **r, **m} for regla in REGLAS[grupo] if regla in c.modelos for r, m in zip(_de_una_regla(c, vista, regla), mueve)]
     pantalla, sin_alza = _con_alza(t, grupo, c, pantalla)
     return Semana(respuestas, pantalla, {**faltan(vista, grupo), **{f"{grupo}:{r}": motivos[r] for r in REGLAS[grupo] if r not in c.modelos}, **sin_alza})
 
