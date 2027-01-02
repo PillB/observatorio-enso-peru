@@ -141,6 +141,16 @@ test('el que calla dice por qué si es cosa de sus precios; lo demás no sale en
   assert.match(sinMarcas(ver(TODOS, '20')), /Sus precios cambian demasiado/); assert.doesNotMatch(sinMarcas(ver(TODOS, '20')), /puntos|casos|probar|valida|22|undefined|NaN/);
 });
 
+test('un lunes con muchos callados: cada uno dice por qué, los que hablan siguen primero, y donde el precio se repite tampoco se dice lo que ya pasó', () => {
+  const calladoPor = (id, nombre, motivo, mas = {}) => depto(id, nombre, { publicable: false, motivo, ...mas });
+  const l = [calladoPor('06', 'Cajamarca', 'su precio se repite: 71 de cada 100 soles de lo básico llevan el precio de la semana anterior', { yaCambio: ya(0), cambio: cambio(-3, -2, 2, 3) }), calladoPor('19', 'Pasco', 'menos de cuatro de cada cinco alimentos básicos tuvieron precio en el último mes'),
+    calladoPor('18', 'Moquegua', 'en el último mes no hay precio del pollo, que es 14 de cada 100 soles de lo básico', { yaCambio: ya(9) }), HUANUCO, calladoPor('25', 'Ucayali', 'todavía no lo revisa quien valida'), LIMA, CALLAO];
+  const x = prepara({ basicos: l }), dice = (id) => sinMarcas(ver(l, id)).match(/<?\b(Su precio oficial[^.]*\.|En el último mes[^.]*\.|Su último precio[^.]*\.)/)?.[1];
+  assert.deepEqual(x.l.map((y) => [y.nombre, callaCorto(y)]), [['Moquegua', 'pocos precios'], ['Lima', 's/d'], ['Callao', 's/d'], ['Cajamarca', 'precio sin renovar'], ['Huánuco', 'último precio, 18 dic'], ['Pasco', 'pocos precios'], ['Ucayali', 's/d']]);
+  assert.deepEqual(['06', '19', '18', '10', '25'].map(dice), ['Su precio oficial se repite de una semana a otra: que no cambie no dice que cueste lo mismo.', 'En el último mes, menos de cuatro de cada cinco de sus alimentos básicos tuvieron precio.', 'En el último mes no hay precio del pollo, que es 14 de cada 100 soles de lo básico.', 'Su último precio es del 18 dic.', undefined]);
+  assert.equal(x.con.some((y) => y.nombre === 'Cajamarca'), false); assert.equal(segunda(x), 'Subió en 2 departamentos y el Callao, todos los que tienen precio; en 2, más de lo ordinario.'); assert.doesNotMatch(sinMarcas(ver(l, '25')), /valida|revisa|undefined/);
+});
+
 test('la página nombra los que no tienen renglón y no promete un alza', () => {
   assert.ok(sinMarcas(ver()).includes(QUE_ES)); assert.match(QUE_ES, /al menos la mitad de los hogares de cada departamento, a los precios de sus mercados\.$/);
   assert.match(String(ver()).replace(/<[^>]*>/g, ''), /\. Lo básico:/, 'en una laptop las dos van en el mismo renglón: sin el espacio, se pegan');

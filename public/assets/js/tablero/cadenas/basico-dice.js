@@ -1,7 +1,7 @@
 // «Comer lo básico»: las frases. La del rango viene firmada y armada de reglas-canasta.js; las otras cuentan lo que ya pasó, siempre con las fechas de sus cuatro semanas.
 import { html } from '../../lib/dom.js';
 import { fechaCorta, rangoDeDias, sumaDias } from '../tiempo.js';
-import { alturas, cuentaDe, deMas, LIMA } from './basico-modelo.js';
+import { alturas, cuentaDe, deMas, LIMA, REPITE } from './basico-modelo.js';
 import { SD } from './origen-dice.js';
 
 const MENOS = '\u2212', DURO = '\u00a0';
@@ -32,11 +32,17 @@ export function segunda({ con }) {
   if (!suben.length) return '';
   return `Subió en ${suben.length === con.length ? `${lugares(con)}, ${con.length > 1 ? 'todos los que tienen' : 'el único con'} precio` : `${suben.length} de los ${con.length} lugares con precio`}${fuera ? `; en ${fuera === con.length ? 'todos' : fuera}, más de lo ordinario` : ''}.`;
 }
-/** Por qué un departamento no dice lo que viene, si es algo que le pasa a sus precios: en su renglón y, entero, al mirarlo. «s/d» en el que más subió se leía como un descuido. */
+/** Por qué un departamento no dice lo que viene, si es algo que le pasa a sus precios: en su renglón y, entero, al mirarlo. «s/d» en el que más subió se leía como un descuido. Lo que empieza de otra manera es del trabajo, y no sale. */
+const PORQUES = [
+  [/último precio es del (\d{4}-\d{2}-\d{2})/, ([, f]) => [`último precio, ${fechaCorta(f)}`, `Su último precio es del ${fechaCorta(f)}.`]],
+  [/^su rango mide/, () => ['cambia demasiado', 'Sus precios cambian demasiado para decir cuánto costaría.']],
+  [REPITE, () => ['precio sin renovar', 'Su precio oficial se repite de una semana a otra: que no cambie no dice que cueste lo mismo.']],
+  [/^menos de cuatro de cada cinco alimentos/, () => ['pocos precios', 'En el último mes, menos de cuatro de cada cinco de sus alimentos básicos tuvieron precio.']],
+  [/^en el último mes no hay precio (.+), que es (\d+) de cada 100/, ([, de, n]) => ['pocos precios', `En el último mes no hay precio ${de}, que es ${n} de cada 100 soles de lo básico.`]],
+];
 function porque({ motivo }) {
-  const [, fecha] = /último precio es del (\d{4}-\d{2}-\d{2})/.exec(motivo) ?? [];
-  if (fecha) return [`último precio, ${fechaCorta(fecha)}`, `Su último precio es del ${fechaCorta(fecha)}.`];
-  return /^su rango mide/.test(motivo) ? ['cambia demasiado', 'Sus precios cambian demasiado para decir cuánto costaría.'] : [SD, ''];
+  const [como, dice] = PORQUES.find(([x]) => x.test(motivo)) ?? [];
+  return como ? dice(como.exec(motivo)) : [SD, ''];
 }
 export const callaCorto = (x) => porque(x)[0];
 export const calla = (x) => porque(x)[1];
