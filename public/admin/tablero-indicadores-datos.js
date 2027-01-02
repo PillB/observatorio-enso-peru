@@ -53,16 +53,21 @@ function cualEs(tema, nombre, registros, nueva) {
   const o = porNombre(opcionesDe(tema, registros), nombre);
   return o ? { ...o, crea: false } : { clave: nueva(tema, nombre), nombre, vigente: null, crea: true };
 }
+const SENTIDOS = { empeora: 'peor', peor: 'peor', mejora: 'mejor', mejor: 'mejor', neutro: 'neutro' };
+/** null si no lo dice; undefined si no se entiende. */
+const sentidoDe = (texto) => (oNada(texto) === null ? null : SENTIDOS[llano(texto)]);
 function leeFila(celdas, linea, { registros, ahora, nueva }) {
-  const [deTema, nombre, valor, unidad, hora, comentario] = Array.from({ length: 6 }, (_, i) => celdas[i] ?? '');
+  const [deTema, nombre, valor, unidad, hora, comentario, siSube] = Array.from({ length: 7 }, (_, i) => celdas[i] ?? '');
   const tema = TEMAS_INTERNOS.find((t) => llano(t.nombre) === llano(deTema));
   if (!tema) return { linea, nombre, fallas: [{ campo: 'tema', mensaje: SIN_TEMA }] };
   const { clave, nombre: suyo, vigente, crea } = cualEs(tema.id, nombre, registros, nueva);
   const registro = registroDe({ tema: tema.id, nombre: suyo, valor, unidad: unidad || vigente?.unidad, corte: horaDe(hora, ahora), comentario }, vigente);
-  return { linea, nombre: registro.nombre, clave, vigente, registro, crea, fallas: fallasDe(registro, ahora) };
+  const sentido = sentidoDe(siSube), fallas = fallasDe(registro, ahora);
+  if (sentido) registro.sentido = sentido;
+  return { linea, nombre: registro.nombre, clave, vigente, registro, crea, fallas: sentido === undefined ? [...fallas, { campo: 'sentido', mensaje: 'En «Si sube» escriba empeora, mejora o neutro, o déjela vacía.' }] : fallas };
 }
 
-/** Lo pegado, una fila por valor: tema, indicador, valor, unidad, fecha y hora, comentario. La fila de títulos es opcional. No guarda nada. */
+/** Lo pegado, una fila por valor: tema, indicador, valor, unidad, fecha y hora, comentario y si subir empeora o mejora. La fila de títulos es opcional. No guarda nada. */
 export function leerVarios(texto, { registros, ahora, claveNueva, claves = new Map() }) {
   // dos filas del mismo indicador nuevo son el mismo indicador
   const nueva = (tema, nombre) => { const k = `${tema}|${llano(nombre)}`; if (!claves.has(k)) claves.set(k, claveNueva()); return claves.get(k); };

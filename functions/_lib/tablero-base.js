@@ -33,12 +33,15 @@ export const ACTUALIZACIONES = `CREATE TABLE IF NOT EXISTS actualizaciones (n IN
 export const REGISTROS_SIN_CAMBIOS = `CREATE TRIGGER IF NOT EXISTS registros_sin_cambios BEFORE UPDATE ON registros
      BEGIN SELECT RAISE(ABORT, 'registros solo se agrega'); END`;
 
+/** Solo empezar de nuevo sin la llave (tablero-cifrado-admin.js) lo quita, y lo repone en la misma transacción. */
+export const REGISTROS_SIN_BORRADO = `CREATE TRIGGER IF NOT EXISTS registros_sin_borrado BEFORE DELETE ON registros
+     BEGIN SELECT RAISE(ABORT, 'registros solo se agrega'); END`;
+
 const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS registros ${REVISIONES}`,
   `CREATE TABLE IF NOT EXISTS registros_salud ${REVISIONES}`,
   REGISTROS_SIN_CAMBIOS,
-  `CREATE TRIGGER IF NOT EXISTS registros_sin_borrado BEFORE DELETE ON registros
-     BEGIN SELECT RAISE(ABORT, 'registros solo se agrega'); END`,
+  REGISTROS_SIN_BORRADO,
   `CREATE TABLE IF NOT EXISTS vigentes (demo INTEGER NOT NULL, tipo TEXT NOT NULL, id TEXT NOT NULL, rev INTEGER NOT NULL,
      corte TEXT NOT NULL, autor TEXT NOT NULL, confirmaciones INTEGER NOT NULL, cuerpo TEXT NOT NULL,
      guardado_en TEXT NOT NULL, PRIMARY KEY (demo, tipo, id)) WITHOUT ROWID`,

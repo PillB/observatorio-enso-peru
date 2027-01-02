@@ -274,6 +274,11 @@ describe('la memoria de la página', () => {
 
 describe('lo que arma la consola', () => {
   const guardado = { tipo: 'indicador', id: ID, rev: 3, ...uno({ nombre: 'Locales cerrados', sentido: 'mejor', corte: antes(1) }) };
+  it('la séptima columna dice si subir empeora o mejora; vacía, queda como estaba', () => {
+    const filas = leerVarios('Entorno; Uno más; 1\nEntorno; Dos más; 1; ; ; ; Mejora\nEntorno; Tres más; 1; ; ; ; neutro\nEntorno; Cuatro más; 1; ; ; ; sube', { registros: [], ahora: hace(0), claveNueva: () => 'k-prueba-123456' });
+    assert.deepEqual(filas.map((f) => f.registro.sentido), ['peor', 'mejor', 'neutro', 'peor']);
+    assert.deepEqual(filas.map((f) => f.fallas.map((x) => x.campo)), [[], [], [], ['sentido']]);
+  });
   const lee = (texto, registros = [guardado]) => { let n = 0; return leerVarios(texto, { registros, ahora: antes(0), claveNueva: () => `nueva-${++n}` }); };
 
   it('cada tema ofrece los suyos, también los que aún no tienen valor', () => {

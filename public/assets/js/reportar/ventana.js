@@ -160,8 +160,8 @@ class Ventana {
     this.$('#rep-entrar').hidden = !entrar;
   }
 
-  /** Volvió de entrar en otra pestaña: se pregunta otra vez, sin recargar. */
-  vuelve() { if (this.d.open && !document.hidden && !this.$('#rep-entrar').hidden) this.preguntaComo(); }
+  /** Volvió de entrar en otra pestaña: se pregunta otra vez, sin recargar. También si antes no hubo respuesta. */
+  vuelve() { if (this.d.open && !document.hidden && !this.como) this.preguntaComo(); }
 
   /** La ventana no espera al servidor para abrir. Cuando contesta, cambia solo lo que depende de eso: lo escrito y el foco quedan. */
   async preguntaComo() {
