@@ -30,10 +30,12 @@ export function conTema(estado, id) {
 
 /** El país pintado por distrito: solo si el dato baja hasta ahí y ya llegaron los límites de todos. */
 const porDistrito = (estado, capa, distritos) => !estado.depto && !estado.porDepto && capa.finos.size && DEPTOS.every((d) => distritos[d]);
+const deUnDepto = ({ distrito }, { pais, capitales }) => (distrito && pais && capitales ? 'cerca' : 'depto');
 /** Qué se puede dibujar con lo que llegó, de lo más fino a lo más simple. Una capa sin dato no se lleva los desvíos: vienen de otra fuente, y el mapa va sin color. */
-export function queDibuja(estado, capa, { pais, distritos, capitales, falla }) {
+export function queDibuja(estado, capa, datos) {
+  const { pais, distritos, falla } = datos;
   if (capa.falta && !estado.desvios) return 'sindato';
-  if (estado.depto && distritos[estado.depto]) return estado.distrito && pais && capitales ? 'cerca' : 'depto';
+  if (estado.depto && distritos[estado.depto]) return deUnDepto(estado, datos);
   if (!pais) return falla ? 'falla' : 'espera';
   return porDistrito(estado, capa, distritos) ? 'detalle' : 'pais';
 }
@@ -135,13 +137,18 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
     if (estado.depto) cerca.pide(estado);
     limites.trae(estado.depto ? [estado.depto] : !estado.porDepto && capa().finos.size ? DEPTOS : []);
     if (estado.desvios) { rutas.trae(); planos.trae(INDICE); }
-    if (estado.cauces) for (const c of new Set([estado.depto || 'pais', dondeCauces() || 'pais'])) rios.trae(c);
+    if (estado.cauces) pideCauces();
   }
+  const pideCauces = () => { for (const c of new Set([estado.depto || 'pais', dondeCauces() || 'pais'])) rios.trae(c); };
   const susRutas = (filas) => (estado.desvios ? { ...rutasDe(rutas, filas, estado.tiposRuta, estado.depto, planos.datos[INDICE]), verCierres: estado.verCierres } : null);
   /** El departamento cuyos cauces se dibujan; vacío mientras sus distritos no llegan, porque se sigue viendo el país. */
   const dondeCauces = () => (queDibuja(estado, capa(), datos()) === 'depto' ? estado.depto : '');
   const suyosCerca = () => lugaresCerca(estado, { donde, capas, rutas: suyas, datos: datos(), estaciones: estaciones() });
   const susCauces = () => (estado.cauces ? { depto: dondeCauces(), doc: rios.datos[dondeCauces() || 'pais'], falla: rios.falla(dondeCauces() || 'pais') } : null);
+  /** Todo lo que cambia el dibujo: si no cambió, no se dibuja otra vez. */
+  const huellaTodo = (c) => [estado.capa, Boolean(c.porCasos), estado.depto, estado.distrito, estado.ciudad, estado.distrito && huellaCerca(datos(), estado.depto), Boolean(datos().capitales), queDibuja(estado, c, datos()), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones()), Boolean(susCauces()?.doc), huellaRutas(suyas), vanCierres(estado, c, datos()) && [...DEPTOS.map((d) => senalesDe(capas, d).join()), ...cierresDe(capas).map((x) => [x.id, x.punto, x.que])].join(';')].join('|');
+  const trazado = (c) => (queDibuja(estado, c, datos()) === 'cerca' ? dibujoDe(estado, c, datos(), enVista(suyosCerca(), estado))
+    : dibujoDe(estado, c, datos(), marcasDeRutas(estado, suyas, datos()) || pinesDelNumero(estado, donde, datos(), estaciones()), html`${caucesDelMapa(estado, c, datos(), rios.datos)}${iconosDe(estado, c, capas, datos())}`));
   return {
     /** Lo que dibuja la pantalla: el estado, las capas y qué falta. ``enPeriodo``: el número elegido con lo que lleva en el periodo que se mira; sus lugares son los de ese periodo. */
     sigue(filas, periodo = 'semana', enPeriodo = numero) {
@@ -164,11 +171,10 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
     pinta() {
       const sitio = raiz();
       if (!sitio || !capas) return;
-      const c = capa(), clave = [estado.capa, Boolean(c.porCasos), estado.depto, estado.distrito, estado.ciudad, estado.distrito && huellaCerca(datos(), estado.depto), Boolean(datos().capitales), queDibuja(estado, c, datos()), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones()), Boolean(susCauces()?.doc), huellaRutas(suyas), vanCierres(estado, c, datos()) && [...DEPTOS.map((d) => senalesDe(capas, d).join()), ...cierresDe(capas).map((x) => [x.id, x.punto, x.que])].join(';')].join('|');
+      const c = capa(), clave = huellaTodo(c);
       if (clave === antes && sitio.childElementCount) return;
       antes = clave;
-      if (queDibuja(estado, c, datos()) === 'cerca') { sitio.innerHTML = dibujoDe(estado, c, datos(), enVista(suyosCerca(), estado)).toString(); return; }
-      sitio.innerHTML = dibujoDe(estado, c, datos(), marcasDeRutas(estado, suyas, datos()) || pinesDelNumero(estado, donde, datos(), estaciones()), html`${caucesDelMapa(estado, c, datos(), rios.datos)}${iconosDe(estado, c, capas, datos())}`).toString();
+      sitio.innerHTML = trazado(c).toString();
     },
     acciones: {
       capa: (id) => pone({ ...estado, capa: id, porDepto: abrePorDepto(id), kpi: '' }),

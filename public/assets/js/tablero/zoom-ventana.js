@@ -1,5 +1,5 @@
 // El mapa de una ventana y de un tema de «Detalle»: qué capas pinta y qué lugares lleva encima. Salen de las mismas filas que su lista; lo que
-// una fuente da para todo el país no tiene dónde ponerse, y la ventana lo dice en vez de quedarse sin mapa.
+// una fuente da para todo el país no tiene dónde ponerse: su mapa va sin colores y lo dice.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
@@ -23,16 +23,18 @@ export const lugaresDe = (lista) => lista.map(suelto).filter((x) => DEP_NAMES[x.
 /** Cada vía cerrada, con su triángulo. */
 export const deVias = (cerradas = []) => cerradas.map((c) => ({ codigo: c.codigo, depto: c.codigo.slice(0, 2), nombre: c.lugar, que: [c.via, c.km, c.que].filter(Boolean).join(', '), marca: 'via', enlace: c.enlace, quien: 'MTC', ...(c.punto && { punto: c.punto }) }));
 
+const SOLO_PAIS = 'Su fuente no dice en qué departamento. El mapa sirve para ubicarse: lleva los distritos, los ríos y los sitios de cada ciudad, sin repartir este dato.';
+/** El mapa de lo que no tiene lugar, o no llegó hoy: va sin colores, y dice por qué. ``capa``: la que falta, si es eso. */
+export const sinLugar = (capa) => ({ id: 'sin-lugar', titulo: capa?.titulo || 'Sin lugar', corte: 'departamento', niveles: 'propio', sinColor: true, finos: new Map(), deptos: new Map(), aclara: capa ? `Sin dato por lugar: ${capa.motivo || 'no llegó su fuente'}. El mapa va sin colores.` : SOLO_PAIS });
 /** El mapa con su lista debajo: al acercarse, la lista deja solo lo de ese lugar. ``capas``: [{capa, lugares, porValor, pais}]. */
 export function conMapa(id, capas, cuerpo) {
-  const van = capas.filter((x) => x && !x.capa.falta);
-  if (!van.length) return html`${cuerpo}`;
+  const hay = capas.filter((x) => x && !x.capa.falta), van = hay.length ? hay : [{ capa: sinLugar(capas.find((x) => x)?.capa) }];
   return html`<div data-zoom-lista="${id}"><div class="tb-con-mapa">${zoom(id, { capas: van, leyenda: true, propio: true })}</div><p class="tb-nota" role="status" data-zoom-cuenta></p>${cuerpo}</div>`;
 }
 /** El de un número: su capa y los lugares que cuenta. */
 export function deNumero(numero, filas, capas) {
   const { lugares, porValor } = dondeDe(numero, filas), suya = capas[capaDe(numero)], van = lugares.map(conNombre);
-  if (!suya || suya.falta) return lugares.length ? { capa: deLista(numero.que, van), lugares: van, porValor } : null;
+  if (!suya || suya.falta) return lugares.length ? { capa: deLista(numero.que, van), lugares: van, porValor } : suya && { capa: suya };
   return { capa: suya, lugares: van, porValor };
 }
 /** Los de un tema: cada una de sus capas, con los lugares del número que la usa. */
@@ -51,7 +53,6 @@ export function deFamilias(titulo, lista) {
   const deptos = new Map(cifras.map((i) => [i.ambito.codigo, { tramo: 0, temas: [1], valor: fmtNumber(i.valor), dice: cifra(i) || fmtNumber(i.valor) }]));
   return [{ capa: { id: 'cifras', titulo, corte: 'departamento', niveles: 'temas', cifras: true, maximo: 1, finos: new Map(), deptos }, leyenda: false }];
 }
-export const SIN_LUGAR = html`<p class="tb-nota tb-sin-mapa">Sin mapa: ninguna fuente de este tema dice el lugar.</p>`;
 
 // --- Las demás ventanas -----------------------------------------------------------------------------------------------------
 
@@ -78,5 +79,10 @@ export function deCasos(lineas, sedes = []) {
   const lugares = lineas.filter((x) => DEP_NAMES[x.lugar]).map((x) => { const s = sedes.find((y) => y.nombre === x.titulo); return enZona(s?.ubigeo || x.lugar, x.titulo, x.accion, { rango: x.rango, ...(Number.isFinite(s?.lat) && { punto: [s.lat, s.lon] }) }); });
   return sueltos('Casos por verificar', lugares);
 }
+/** Quién debe un reporte: cada sede en su punto y, de lo que se anota por zona, su departamento. */
+export const deVencidos = (bloques, sedes = [], nombra = (_, ambito) => ambito) => sueltos('Reportes vencidos', bloques.flatMap((b) => b.quienes.map(({ ambito }) => {
+  const s = sedes.find((x) => x.id === ambito), codigo = s?.ubigeo || ambito.split(':')[0];
+  return enZona(codigo, nombra(b.id, ambito), b.titulo, Number.isFinite(s?.lat) ? { punto: [s.lat, s.lon] } : {});
+})).filter((x) => DEP_NAMES[x.depto]));
 /** Las rutas y los cierres de «Desvíos». */
 export const deDesvios = (titulo, lista, dice) => sueltos(titulo, lista.filter((x) => x.codigo).map((x) => enZona(x.codigo, x.lugar, dice(x), x.punto ? { punto: x.punto } : {})));

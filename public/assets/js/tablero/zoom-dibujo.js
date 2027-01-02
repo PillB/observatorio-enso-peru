@@ -77,14 +77,16 @@ function rotulos(e, m, { pais, capitales, distritos }) {
   return separa([...vecinos, suya], letra, m).map((n) => html`<text class="${n.clase}" x="${fijo(n.x)}" y="${fijo(n.y)}" font-size="${fijo(letra)}">${n.texto}</text>`);
 }
 
+/** Los vecinos, más claros, y encima el que se mira, con su borde grueso. */
+function losDistritos(e, capa, bordes, capitales) {
+  const uno = (c, clase) => tocaDistrito(capa, c, bordes[c], valorEn(capa, c)?.v || null, distritoDe(capitales, c)?.nombre || c, clase);
+  return [...Object.keys(bordes).filter((c) => c !== e.distrito).map((c) => uno(c, ' tb-lado')), uno(e.distrito, ' tb-elegida')];
+}
 /** Un distrito, o su ciudad, con sus vecinos alrededor. ``lugares``: los de la lista, ya ubicados. ``encima``: las marcas propias de quien lo pide. */
 export function dibujaCerca(e, capa, geo, lugares, encima = '') {
-  const { pais, distritos, finos = {}, capitales, rios = {}, manzanas = null, sitios = {} } = geo, m = marcoDe(e, geo), d = distritoDe(capitales, e.distrito), r = lado(m) * 0.012;
-  const bordes = finos[e.depto] || distritos[e.depto], trazos = Object.entries(bordes), valor = (c) => valorEn(capa, c)?.v || null, nombra = (c) => distritoDe(capitales, c)?.nombre || c;
-  const ven = e.ciudad ? sitiosEn(sitios[e.depto], m, pais).van : [];
+  const { pais, capitales, rios = {} } = geo, m = marcoDe(e, geo), d = distritoDe(capitales, e.distrito), r = lado(m) * 0.012, bordes = geo.finos?.[e.depto] || geo.distritos[e.depto];
   return html`<svg class="tb-mapa-svg tb-mapa-cerca" viewBox="${[m.x, m.y, m.ancho, m.alto].map(fijo).join(' ')}" role="img" aria-label="Mapa ${e.ciudad ? `de la ciudad de ${d.capital || d.nombre}` : `del distrito de ${d.nombre}`}. ${capa.titulo}. El texto de abajo dice lo mismo.">
-    ${trazos.filter(([c]) => c !== e.distrito).map(([c, t]) => tocaDistrito(capa, c, t, valor(c), nombra(c), ' tb-lado'))}${tocaDistrito(capa, e.distrito, bordes[e.distrito], valor(e.distrito), d.nombre, ' tb-elegida')}
-    ${dibujaCauces(rios[e.depto])}${manzanasEn(manzanas, m, pais).map(manzana(r * (e.ciudad ? 0.55 : 0.4)))}${ven.map(sitio(r * 1.3))}${capitalDe(d, r, e.ciudad)}
+    ${losDistritos(e, capa, bordes, capitales)}${dibujaCauces(rios[e.depto])}${manzanasEn(geo.manzanas, m, pais).map(manzana(r * (e.ciudad ? 0.55 : 0.4)))}${e.ciudad ? sitiosEn(geo.sitios?.[e.depto], m, pais).van.map(sitio(r * 1.3)) : ''}${capitalDe(d, r, e.ciudad)}
     ${rotulos(e, m, geo)}${dibujaLugares(lugares.filter((x) => dentro(x.xy, m) && !x.amplio), m)}${encima}${escala(m, pais)}</svg>`;
 }
 /** Un departamento, con lo que trae la lista encima, menos lo que solo dice el departamento: en su centro taparía a un distrito. Sin ríos: con doscientas quebradas no se leería el color. */

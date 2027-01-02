@@ -1,6 +1,6 @@
 // El tablero: ingreso, consulta cada minuto, dos pantallas y el modo sala. Sin sesión no se dibuja ni un dato.
 import { abreEn, deCerca, dondeEsta, escuchaA, olvida, ponEstaciones, refresca } from './zoom.js';
-import { conMapa, deAvisos, deCasos, deDesvios, deLoQueViene, deNumero, deTema, deTitulares, deTodo, deVias } from './zoom-ventana.js';
+import { conMapa, deAvisos, deCasos, deDesvios, deLoQueViene, deNumero, deTema, deTitulares, deTodo, deVencidos, deVias } from './zoom-ventana.js';
 import { $, html, raw } from '../lib/dom.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { laQueToca, lasQueVe, noExiste, PANTALLAS, porQueOtra, seQuita, siguiente, sinEnlaces, susBloques, TODO } from './acceso.js';
@@ -427,12 +427,15 @@ function deLaLista(id, depto) {
 }
 /** ¿Su ventana empieza con todo lo que se sabe de la cuenta? ``conDetalle``: la tarjeta dejó algo afuera, como por qué es una copia. */
 const diceMas = (x) => Boolean(x.largo && (x.tramo || x.desdeNov || x.sinTotal || x.conDetalle));
+const comoFrase = (texto) => html`<p>${texto[0].toUpperCase()}${texto.slice(1)}${texto.endsWith('.') ? '' : '.'}</p>`;
+/** Lo que va debajo del mapa en la ventana de un número; las tablas del país, solo con la lista entera. */
+const cuerpoDeLista = (x, id, depto) => html`${diceMas(x) ? comoFrase(x.largo) : ''}${depto ? '' : html`${detalleColumnas(x)}${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}${detalleUmbrales(x, vista.filas)}`;
 /** «agua» o «agua:15»: la lista de un número, entera o de un departamento; con uno elegido, sin las tablas del país, que lo dejaban fuera de la vista. */
 function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
   if (!x) return;
   if (!depto || !dondeEsta(`v:lista:${id}`).startsWith(depto)) abreEn(`v:lista:${id}`, depto);
-  abreConMapa(`lista:${id}`, `${x.hay ? `${x.columnas?.grande ?? x.grande} ` : ''}${x.que}`, [deNumero(x, vista.filas, vista.mapa.capas)], html`${diceMas(x) ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : html`${detalleColumnas(x)}${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}${detalleUmbrales(x, vista.filas)}`, partes('externo'));
+  abreConMapa(`lista:${id}`, `${x.hay ? `${x.columnas?.grande ?? x.grande} ` : ''}${x.que}`, [deNumero(x, vista.filas, vista.mapa.capas)], cuerpoDeLista(x, id, depto), partes('externo'));
 }
 /** Al acercar el mapa de una lista a otro departamento, la ventana pasa a la lista de ese departamento, como con sus botones. */
 function sigueAlMapa({ detail: { id, donde, antes } }) {
@@ -585,7 +588,7 @@ const ACCIONES = {
   medidas: () => abre('Todas las medidas', html`<ul class="tb-medidas">${vista.medidas.map(filaMedida)}</ul>`, partes('interno')),
   verificacion: () => abre('Qué significa la probabilidad', detalleVerificacion(vista.docs.prospectiva?.verificacion || [], corregida(vista.docs.prospectiva)), partes('prospectiva')),
   fuentes: () => abre('Fuentes del frente externo', detalleFuentes(vista.docs.externo, vista.t), partes('externo')),
-  vencidos: () => abre('Datos internos vencidos', detalleVencidos(vista.bloques, vista.t, (tipo, ambito) => nombreAmbito(tipo, ambito, vista.docs.interno, zona)), partes('interno')),
+  vencidos: () => abreConMapa('vencidos', 'Datos internos vencidos', deVencidos(vista.bloques, vista.docs.interno?.sedes, (tipo, ambito) => nombreAmbito(tipo, ambito, vista.docs.interno, zona)), detalleVencidos(vista.bloques, vista.t, (tipo, ambito) => nombreAmbito(tipo, ambito, vista.docs.interno, zona)), partes('interno')),
   sala: () => modo.cambia(),
   pausa: () => modo.pausa(),
   detiene: () => banda.pausa(),

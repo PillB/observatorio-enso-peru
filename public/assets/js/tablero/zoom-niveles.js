@@ -65,11 +65,18 @@ export function enTrazo([x, y], d) {
 const distritoEn = (xy, distritos = {}) => Object.keys(distritos).find((c) => enTrazo(xy, distritos[c])) || '';
 
 /** Dónde va un lugar. ``exacto``: la fuente o el sitio da sus coordenadas; si no, va al centro de su distrito, provincia o departamento. ``ciudad``: el dato es de la ciudad misma, y va en su capital. */
-export function ubica(x, { pais, distritos = {}, capitales }, estaciones) {
+export const ubica = (x, geo, estaciones) => enCapital(x, geo) || enPunto(x, geo, estaciones?.[x.codigo]) || enCentro(x, geo);
+function enCapital(x, { capitales }) {
   const suya = x.ciudad && distritoDe(capitales, x.codigo.length === 2 ? `${x.codigo}0101` : x.codigo);
-  if (suya) return { ...x, xy: suya.xy, exacto: !suya.aprox, distrito: suya.codigo };
-  const punto = x.punto || estaciones?.[x.codigo];
-  if (punto && pais.lonLat) { const xy = enElPais(pais, punto); return { ...x, xy, exacto: !x.aprox, distrito: x.codigo.length === 6 && !estaciones?.[x.codigo] ? x.codigo : distritoEn(xy, distritos[x.depto]) }; }
+  return suya ? { ...x, xy: suya.xy, exacto: !suya.aprox, distrito: suya.codigo } : null;
+}
+/** ``estacion``: las coordenadas de su estación. Su código no es el de un distrito: se busca en cuál cae. */
+function enPunto(x, { pais, distritos = {} }, estacion) {
+  if (!(x.punto || estacion) || !pais.lonLat) return null;
+  const xy = enElPais(pais, x.punto || estacion);
+  return { ...x, xy, exacto: !x.aprox, distrito: x.codigo.length === 6 && !estacion ? x.codigo : distritoEn(xy, distritos[x.depto]) };
+}
+function enCentro(x, { pais }) {
   const centro = (x.codigo.length > 2 && pais.points?.[x.codigo]) || pais.departments.find((d) => d.code === x.depto)?.label;
   return centro ? { ...x, xy: centro, exacto: false, distrito: /^\d{6}$/.test(x.codigo) ? x.codigo : '' } : null;
 }

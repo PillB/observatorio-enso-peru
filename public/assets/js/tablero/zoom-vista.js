@@ -42,7 +42,7 @@ function faltaDibujo(e, { pais, distritos, capitales }, falla) {
 export const ubicados = (lugares, geo, estaciones) => (geo.pais ? lugares.map((x) => ubica(x, geo, estaciones)).filter(Boolean) : []);
 /** El país con un pin por lugar o, si no caben, por departamento: los mismos que el mapa de «Cómo amaneció». */
 function delPais({ capa, lugares = [], porValor = false }, pais, estaciones) {
-  const pines = lugares.length ? pinesDe({ lugares, porValor }, pais, estaciones) : [];
+  const pines = lugares.length ? pinesDe({ lugares: lugares.map((x) => ({ ...x, valor: x.valor ?? 1 })), porValor }, pais, estaciones) : [];
   return mapaPais(capa, pais, pines.length ? dibujaPines(pines, 'zoom', pais.width, porValor) : '');
 }
 /** ``pais``: el dibujo del país de quien lo pide, con lo suyo encima; si no da uno, va el de siempre con los lugares de la lista. */
@@ -56,16 +56,18 @@ export function dibujo(e, suya, geo, lugares, { falla = false, estaciones = null
 
 // --- Lo que se sabe ahí -----------------------------------------------------------------------------------------------------
 
+const LLEGA = { departamento: ' Este dato llega hasta el departamento: sus distritos llevan el mismo color.', provincia: ' Este dato llega hasta la provincia.' };
 const DE = { provincia: 'Es el dato de toda la provincia.', departamento: 'Es el dato de todo el departamento: su fuente no lo da por distrito.' };
-const LLEGA = { provincia: 'provincia', departamento: 'departamento' };
+/** De dónde sale el dato de un distrito y, si no es de todo el departamento, cuál es el del departamento. */
+function delDistrito(e, capa, de) {
+  const todo = de !== 'departamento' && capa.deptos.get(e.depto);
+  return ` ${DE[de] || ''}${todo ? ` Todo ${DEP_NAMES[e.depto]}: ${dicho('', todo).slice(2)}.` : ''}`;
+}
 /** El valor del lugar, y el del departamento si no es el mismo. */
 function valores(e, capa) {
-  const depto = DEP_NAMES[e.depto];
   if (capa.sinColor) return '';
-  const x = valorDe(capa, e), suyo = x ? dicho('', x.v).slice(2) : 'sin dato';
-  if (!e.distrito) return html`<p><b>${capa.titulo}:</b> ${suyo || 'sin aviso'}.${alcance(capa) === 'departamento' ? ' Este dato llega hasta el departamento: sus distritos llevan el mismo color.' : alcance(capa) === 'provincia' ? ' Este dato llega hasta la provincia.' : ''}</p>`;
-  const todo = capa.deptos.get(e.depto);
-  return html`<p><b>${capa.titulo}:</b> ${suyo || 'sin aviso'}. ${DE[x?.de] || ''}${x?.de === LLEGA.departamento || !todo ? '' : ` Todo ${depto}: ${dicho('', todo).slice(2)}.`}</p>`;
+  const x = valorDe(capa, e), suyo = (x ? dicho('', x.v).slice(2) : 'sin dato') || 'sin aviso';
+  return html`<p><b>${capa.titulo}:</b> ${suyo}.${e.distrito ? delDistrito(e, capa, x?.de) : LLEGA[alcance(capa)] || ''}</p>`;
 }
 const LISTADOS = 8;
 /** Hasta dónde se sabe el lugar de un renglón; vacío si su punto es exacto. */
@@ -96,11 +98,13 @@ const titulo = (e, capitales) => {
   if (!d) return DEP_NAMES[e.depto];
   return `${e.ciudad ? `Ciudad de ${d.capital || d.nombre}` : d.nombre}, ${[...new Set([d.provincia, DEP_NAMES[e.depto]])].filter(Boolean).join(', ')}`;
 };
+const aclara = (capa) => (capa.aclara ? html`<p class="tb-nota">${capa.aclara}</p>` : '');
+const delPaisEntero = (capa) => html`${aclara(capa)}<p class="tb-nota" data-desde="1">Toque un departamento, o elíjalo en la lista, para acercarse a sus distritos y sus ciudades.${capa.sinColor ? '' : ` Este dato llega hasta ${HASTA[alcance(capa)]}.`}</p>`;
 /** El texto de debajo del mapa. ``invita``: con el país entero, cómo acercarse. ``abre``: el botón de quien tiene más que decir de ese departamento. */
 export function ficha(e, { capa, abre }, geo, lugares, invita = false) {
-  if (!e.depto) return invita ? html`<p class="tb-nota" data-desde="1">Toque un departamento, o elíjalo en la lista, para acercarse a sus distritos y sus ciudades.${capa.sinColor ? '' : ` Este dato llega hasta ${HASTA[alcance(capa)]}.`}</p>` : '';
+  if (!e.depto) return invita ? delPaisEntero(capa) : '';
   const cerca = e.distrito && geo.capitales && geo.pais && geo.distritos[e.depto];
-  return html`<h4>${titulo(e, geo.capitales)}</h4>${valores(e, capa)}${lista(e, lugares)}${cerca ? deCerca(e, geo) : ''}${abre ? html`<p>${abre(e.depto)}</p>` : ''}`;
+  return html`<h4>${titulo(e, geo.capitales)}</h4>${aclara(capa)}${valores(e, capa)}${lista(e, lugares)}${cerca ? deCerca(e, geo) : ''}${abre ? html`<p>${abre(e.depto)}</p>` : ''}`;
 }
 /** Qué capa se ve, si hay más de una. */
 export const eligeCapa = (capas, puesta) => (capas.length > 1 ? html`<div class="tb-capas tb-zoom-capas" role="group" aria-label="Qué muestra el mapa">${capas.map(({ capa }, k) => html`<button type="button" class="tb-capa" data-zoom-capa="${k}" aria-pressed="${String(k === puesta)}">${capa.titulo}</button>`)}</div>` : '');

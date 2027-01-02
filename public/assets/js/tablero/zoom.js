@@ -112,6 +112,6 @@ function escucha() {
   document.addEventListener('click', toca, true);
   document.addEventListener('change', elige, true);
   tienda.pide(PAIS);
-  setInterval(() => { for (const caja of todos()) tienda.pide(estadoDe(caja.dataset.zoomMapa)); }, VUELVE);
+  setInterval(() => { for (const caja of todos()) tienda.pide(estadoDe(caja.dataset.zoomMapa)); }, VUELVE).unref?.(); // en las pruebas, Node no se queda esperándolo
 }
 if (globalThis.document?.addEventListener) escucha();

@@ -1,7 +1,7 @@
 // Pantalla 1, «Cómo amaneció»: los cinco temas, el mapa y lo de adentro. Solo dibuja; qué dice cada cosa lo deciden temas.js,
 // capas.js y modelo1.js.
 import { caeEn } from './zoom-niveles.js';
-import { conMapa, deFila, SIN_LUGAR } from './zoom-ventana.js';
+import { conMapa, deFila } from './zoom-ventana.js';
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
@@ -238,7 +238,6 @@ const deSuVista = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](f
 export function detalleDimension(fila, ahora, vista = {}) {
   if (!vista.mapa) return sinSuMapa(fila, ahora, vista);
   const son = deFila(fila), enPestana = vista.pestana === 'mapa';
-  if (!son.length) return html`${SIN_LUGAR}${sinSuMapa(fila, ahora, vista)}`;
   return enPestana ? sinSuMapa(fila, ahora, { ...vista, zoom: conMapa(vista.mapa, son, '') }) : conMapa(vista.mapa, son, sinSuMapa(fila, ahora, vista));
 }
 function sinSuMapa(fila, ahora, vista) {
