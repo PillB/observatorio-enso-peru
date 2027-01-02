@@ -465,11 +465,11 @@ def _por_venir(doc: dict) -> dict:
 
 def _con_su_tabla(doc: dict) -> dict:
     """El calendario de siembras, solo al lado de una tabla del ENFEN que hable de ese año: sin ella, el camino más largo quedaría sin su número. El 1 de enero que sigue la tabla ya no trae meses de ese año (``_por_venir``), y se calla.
-    ``piso`` habla de enero a marzo: desde abril sobra."""
+    ``piso`` habla de enero a marzo: desde abril sobra. El limón trae solo lo que se cosechó en aquellos años, sin ``ano`` ni ``hasta``: no envejece, y sale mientras la tabla hable del año de los caminos."""
     de_que_ano = {m["mes"][:4] for tabla in doc.get("duracion", []) for m in tabla["meses"]}
 
     def vale(x: dict) -> bool:
-        return str(x["ano"]) in de_que_ano and _de_estos_dias(doc, x["hasta"])
+        return str(x.get("ano", datos_duracion.ANO)) in de_que_ano and ("hasta" not in x or _de_estos_dias(doc, x["hasta"]))
 
     def de_hoy(x: dict) -> dict:
         return {k: v for k, v in x.items() if k != "piso" or _hoy(doc) <= f"{x['ano']}-03-31"}

@@ -685,6 +685,15 @@ def test_el_calendario_de_siembras_calla_sin_una_tabla_del_enfen_de_ese_ano_y_el
     assert d.vigente({**doc, "duracion": [{**tabla, "vence": "2027-12-19"}]})["calendario"] == []
 
 
+@pytest.mark.parametrize("meses, generado, sale", [(["2027-12"], "2027-12-20T12:00:00Z", True), ([], "2027-12-20T12:00:00Z", False), (["2027-12", "2028-01"], "2028-01-01T05:00:00Z", False)])
+def test_el_limon_que_solo_trae_aquellas_cosechas_sale_al_lado_de_la_tabla_aunque_los_demas_callen(dura, meses, generado, sale):
+    """No dice nada de este año: no trae ``ano`` ni ``hasta``. El 2 de enero de 2027 esa falta tumbó la parte entera, y la página salió sin la papa, el tomate ni la cebolla."""
+    limon, papa = {"alimento": "limon", "entonces": {"anos": []}}, {"alimento": "papa", "ano": 2027, "hasta": "2027-10-01"}
+    tabla = {**dura, "vence": "2028-01-20", "meses": [{"mes": m} for m in meses]}
+    doc = {"generado": generado, "datosHasta": "2027-12-19", "nodos": [], "pronosticos": [], "duracion": [tabla], "calendario": [papa, limon]}
+    assert d.vigente(doc)["calendario"] == ([limon] if sale else [])
+
+
 @pytest.mark.parametrize(("generado", "sigue"), [("2027-04-01T04:59:00Z", True), ("2027-04-01T05:00:00Z", False)])
 def test_que_los_tres_anos_se_quedan_cortos_se_dice_solo_hasta_marzo(dura, generado, sigue):
     suyo = {"ano": 2027, "hasta": "2027-03-28", "piso": "Hasta marzo, …"}
