@@ -94,13 +94,13 @@ test('el titular dice el que más subió y Lima', () => {
   assert.equal(t(CALLAO), 'En cuatro semanas, lo básico subió 2 % en los mercados del Callao .');
   assert.deepEqual([t(PIURA, con(LIMA, 0.4)), t(con(LIMA, 30), PIURA)], ['En cuatro semanas, lo básico subió 20 % en los mercados de Piura .', 'En cuatro semanas, lo básico subió 30 % en los mercados de Lima .']);
   assert.deepEqual([t(con(LIMA, -3), con(CALLAO, 0.3)), t(con(CALLAO, 0.3)), t(con(PIURA, -1), con(LIMA, -3))], ['En cuatro semanas, lo básico no subió en los mercados de 1 departamento y el Callao.', 'En cuatro semanas, lo básico no subió en los mercados del Callao.', 'En cuatro semanas, lo básico no subió en los mercados de los 2 departamentos.']);
-  assert.equal(t(...sinYa(TODOS)), 'En Lima, comer lo básico costaría de 10 % menos a 10 % más en las próximas cuatro semanas que en las cuatro que terminaron.');
+  assert.equal(t(...sinYa(TODOS)), 'En los mercados de Lima, lo básico costaría de 10 % menos a 10 % más en las próximas cuatro semanas que en las cuatro que terminaron.');
 });
 
 test('lo que ya pasó es de los mercados, y nada dice que sea lo que pagan o sienten las familias', () => {
   for (const l of [TODOS, [CALLAO], sinYa(TODOS)]) for (const { id } of prepara({ basicos: l }).l) {
     const t = sinMarcas(ver(l, id)); assert.doesNotMatch(t, /famil|pagan|sienten|bolsillo/i);
-    assert.doesNotMatch(t, /comer lo básico (subió|no subió|costó)/); assert.match(t, /¿Cuánto subió lo básico en los mercados/);
+    assert.doesNotMatch(t, /comer lo básico (subió|no subió|costó|costaría)/); assert.match(t, /¿Cuánto subió lo básico en los mercados/);
   }
 });
 
@@ -131,14 +131,24 @@ test('en soles: de cada 100 que costaba, cuántos ya son y entre cuáles quedar�
 
 test('con la cuenta en soles a la vista, los porcentajes quedan para el detalle; sin ella, son lo primero', () => {
   const p = (l, id) => [...ver(l, id).match(/class="bas-suyo"[\s\S]*?<div class="bas-todos"/)[0].matchAll(/<p[^>]*data-desde="(\d)">([\s\S]*?)<\/p>/g)].map(([, n, x]) => [n, sinMarcas(x).split(' ').slice(0, 3).join(' ')]).filter(([, x]) => x);
-  assert.deepEqual([p(TODOS, '15'), p(TODOS, '20')], [[['1', 'De cada S/'], ['4', 'En los mercados'], ['4', 'En Lima, comer']], [['1', 'De cada S/'], ['4', 'En los mercados'], ['1', 'Sus precios cambian']]]);
-  assert.deepEqual([p([PIURA, { ...LIMA, yaCambio: undefined }], '15'), p(TODOS, '10')], [[['1', 'No se sabe'], ['1', 'En Lima, comer']], [['1', 'Su último precio']]]);
+  assert.deepEqual([p(TODOS, '15'), p(TODOS, '20')], [[['1', 'De cada S/'], ['4', 'En los mercados'], ['4', 'En los mercados']], [['1', 'De cada S/'], ['4', 'En los mercados'], ['1', 'Sus precios cambian']]]);
+  assert.deepEqual([p([PIURA, { ...LIMA, yaCambio: undefined }], '15'), p(TODOS, '10')], [[['1', 'No se sabe'], ['1', 'En los mercados']], [['1', 'Su último precio']]]);
 });
 
 test('el que calla dice por qué si es cosa de sus precios; lo demás no sale en la pantalla', () => {
   assert.deepEqual(['su último precio es del 2026-12-18', PIURA.motivo, 'todavía no lo revisa quien valida', ''].map((motivo) => calla({ motivo })), ['Su último precio es del 18 dic.', 'Sus precios cambian demasiado para decir cuánto costaría.', '', '']);
   assert.deepEqual(['todavía no lo revisa quien valida', ''].map((motivo) => callaCorto({ motivo })), ['s/d', 's/d']);
   assert.match(sinMarcas(ver(TODOS, '20')), /Sus precios cambian demasiado/); assert.doesNotMatch(sinMarcas(ver(TODOS, '20')), /puntos|casos|probar|valida|22|undefined|NaN/);
+});
+
+test('un lunes con muchos callados: cada uno dice por qué, los que hablan siguen primero, y donde el precio se repite tampoco se dice lo que ya pasó', () => {
+  const calladoPor = (id, nombre, motivo, mas = {}) => depto(id, nombre, { publicable: false, motivo, ...mas });
+  const l = [calladoPor('06', 'Cajamarca', 'su precio se repite: 71 de cada 100 soles de lo básico llevan el precio de la semana anterior', { yaCambio: ya(0), cambio: cambio(-3, -2, 2, 3) }), calladoPor('19', 'Pasco', 'menos de cuatro de cada cinco alimentos básicos tuvieron precio en el último mes'),
+    calladoPor('18', 'Moquegua', 'en el último mes no hay precio del pollo, que es 14 de cada 100 soles de lo básico', { yaCambio: ya(9) }), HUANUCO, calladoPor('25', 'Ucayali', 'todavía no lo revisa quien valida'), LIMA, CALLAO];
+  const x = prepara({ basicos: l }), dice = (id) => sinMarcas(ver(l, id)).match(/<?\b(Su precio oficial[^.]*\.|En el último mes[^.]*\.|Su último precio[^.]*\.)/)?.[1];
+  assert.deepEqual(x.l.map((y) => [y.nombre, callaCorto(y)]), [['Moquegua', 'pocos precios'], ['Lima', 's/d'], ['Callao', 's/d'], ['Cajamarca', 'precio sin renovar'], ['Huánuco', 'último precio, 18 dic'], ['Pasco', 'pocos precios'], ['Ucayali', 's/d']]);
+  assert.deepEqual(['06', '19', '18', '10', '25'].map(dice), ['Su precio oficial se repite de una semana a otra: que no cambie no dice que cueste lo mismo.', 'En el último mes, menos de cuatro de cada cinco de sus alimentos básicos tuvieron precio.', 'En el último mes no hay precio del pollo, que es 14 de cada 100 soles de lo básico.', 'Su último precio es del 18 dic.', undefined]);
+  assert.equal(x.con.some((y) => y.nombre === 'Cajamarca'), false); assert.equal(segunda(x), 'Subió en 2 departamentos y el Callao, todos los que tienen precio; en 2, más de lo ordinario.'); assert.doesNotMatch(sinMarcas(ver(l, '25')), /valida|revisa|undefined/);
 });
 
 test('la página nombra los que no tienen renglón y no promete un alza', () => {
