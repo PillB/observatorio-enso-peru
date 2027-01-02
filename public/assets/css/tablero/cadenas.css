@@ -1058,7 +1058,7 @@ body.tb [data-subpestana=cadenas] :is(.tod-e small, .cas-provincias small, .sus-
 [data-subpestana=cadenas] .arr-cerca { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem 1.5rem; padding-top: 0.5rem; border-top: 1px solid var(--cad-vidrio); font-size: 0.88rem; }
 [data-subpestana=cadenas] .arr-cerca h3 { margin: 0 0 0.25rem; font-size: 0.95rem; }
 [data-subpestana=cadenas] .arr-cerca h3 small { color: var(--fg-2); font-weight: 400; }
-[data-subpestana=cadenas] .arr-otras p[data-desde] + p[data-desde] { margin-top: 0.4rem; }
+[data-subpestana=cadenas] :is(.arr-otras, .arr-veces) p[data-desde] + p[data-desde] { margin-top: 0.4rem; }
 [data-subpestana=cadenas] .arr-echada .arr-cerca { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 [data-subpestana=cadenas] .arr-echada .arr-cerca:has(> :nth-child(3):not(.arr-veces)) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
 [data-subpestana=cadenas] .arr-echada .arr-cerca:has(> .arr-veces) { grid-template-rows: auto 1fr; } [data-subpestana=cadenas] .arr-echada .arr-cerca:has(> .arr-veces) > .arr-otras { grid-row: span 2; } [data-subpestana=cadenas] .arr-echada .arr-veces { grid-column: 2 / -1; }

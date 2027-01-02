@@ -725,7 +725,7 @@ def test_del_mar_a_la_gente_cumple_la_vara_y_al_tocar_una_caja_se_prende_su_cami
     pesca.focus()
     page.keyboard.press("Enter")
     page.locator(".arr-caja.arr-lejos").first.wait_for()
-    assert [pesca.get_attribute("aria-pressed"), page.evaluate("document.activeElement.dataset.caja"), page.locator(".arr-otras h3").inner_text().split()[0]] == ["true", "pesca", "Pesca"]
+    assert [pesca.get_attribute("aria-pressed"), page.evaluate("document.activeElement.dataset.caja"), page.locator(".arr-otras h3").inner_text().split()[0]] == ["true", "pesca", "Pesca:"]
     assert [page.locator(f"[data-caja={x}].arr-lejos").count() for x in ("caminos", "mar")] == [1, 0]
     page.get_by_role("button", name="Siembras y cosechas", exact=True).click()
     assert page.evaluate("location.hash") == "#/publico/cadenas/nino" and page.locator(".dur-panel").count() == 1
