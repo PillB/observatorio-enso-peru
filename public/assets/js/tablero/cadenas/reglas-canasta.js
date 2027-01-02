@@ -24,12 +24,11 @@ const seFirmo = ({ cambio, acierto }) => cambio.p90 - cambio.p10 <= acierto.anch
 /** Lo que ya cambió, si viene: una cuenta de las cuatro semanas que terminan el día antes de que empiece el pronóstico. El que calla porque le faltan precios no la trae. */
 const lasQueTerminaron = ({ desde, hasta }, lunes) => esFecha(desde) && esFecha(hasta) && dias(desde, hasta) === CUATRO && dias(hasta, lunes) === 1;
 const yaPaso = ({ yaCambio: y, cambio, desde }) => y === undefined || (Boolean(cambio) && Object.keys(y ?? {}).filter((k) => k !== 'alimentos').join() === YA.join() && lasQueTerminaron(y, desde) && num(y.pct) && y.usual?.length === 2 && ordenados(y.usual));
-/** Qué alimentos lo subieron más, si viene: de uno a tres, de más a menos, con los soles que agregó cada uno de cada 100. Solo donde subió más de lo usual. Si son menos de tres, ningún otro
- *  subió: juntos no pueden quedar por debajo de lo que subió todo. */
-const NOMBRAN = 3, REDONDEO = 0.2;
-const deMasAMenos = (l) => l.every((x, k) => Object.keys(x).join() === 'nombre,soles' && x.nombre && num(x.soles) && x.soles > 0 && (k === 0 || x.soles <= l[k - 1].soles));
-const juntos = (l) => l.reduce((s, x) => s + x.soles, 0);
-const loSubieron = ({ alimentos: l, pct, usual }) => Array.isArray(l) && l.length <= NOMBRAN && pct > usual[1] && deMasAMenos(l) && (l.length === NOMBRAN || juntos(l) >= pct - REDONDEO);
+/** Qué alimentos lo subieron más, si viene: de uno a tres, de más a menos, con los soles que agregó cada uno de cada 100. Solo donde subió más de lo usual, y cada uno con un
+ *  sol o más: por unos céntimos, el tercer lugar cambia de alimento de un día a otro. */
+const NOMBRAN = 3, AGREGA = 1;
+const deMasAMenos = (l) => l.every((x, k) => Object.keys(x).join() === 'nombre,soles' && x.nombre && num(x.soles) && x.soles >= AGREGA && (k === 0 || x.soles <= l[k - 1].soles));
+const loSubieron = ({ alimentos: l, pct, usual }) => Array.isArray(l) && l.length > 0 && l.length <= NOMBRAN && pct > usual[1] && deMasAMenos(l);
 function publicado(b, donde) {
   exige(paso(b) && firmado(b), 'K17', `${donde} se da por publicable sin haber ganado su prueba o sin firma`);
   exige(seFirmo(b), 'K17', `${donde} se da por publicable con un rango más ancho que los que se probaron, o todo de baja`);
@@ -45,7 +44,7 @@ export function basico(b, doc) {
   exige(b.publicable === false ? Boolean(b.motivo) : b.publicable === true, 'K17', `${donde} no dice si se puede publicar, o por qué no`);
   exige(ordenada(b.cambio) || (b.cambio === null && !b.publicable), 'K17', `${donde} trae sus rangos en desorden o incompletos`);
   exige(yaPaso(b), 'K17', `${donde} dice cuánto cambió ya sin las cuatro semanas que terminaron, sin lo usual o sin tener precios de ahora`);
-  exige(!b.yaCambio?.alimentos || loSubieron(b.yaCambio), 'K17', `${donde} nombra los alimentos que más lo subieron sin orden, sin sus soles o donde no subió más de lo usual`);
+  exige(!b.yaCambio?.alimentos || loSubieron(b.yaCambio), 'K17', `${donde} nombra los alimentos que más lo subieron sin orden, sin sus soles, con menos de un sol o donde no subió más de lo usual`);
   if (b.publicable) publicado(b, donde);
 }
 

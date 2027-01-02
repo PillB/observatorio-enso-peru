@@ -96,6 +96,13 @@ def test_si_solo_subio_uno_nombra_a_uno():
     assert _sube({"papa": 2.0, "arroz": 0.9, "pollo": 0.9, "huevos": 0.9, "ajo": 0.9})["alimentos"] == [{"nombre": "papa", "soles": 50.0}]
 
 
+def test_el_que_agrego_menos_de_un_sol_no_se_nombra():
+    """En el Callao el tercer lugar era de la cebolla o del limón según si ya estaba el precio de un día. El arroz agrega un sol justo; el huevo, 90 céntimos."""
+    assert _sube({"papa": 1.25, "arroz": 1.04, "huevos": 1.18})["alimentos"] == [{"nombre": "papa", "soles": 12.5}, {"nombre": "arroz", "soles": 1.0}]
+    todos = _sube({"papa": 1.018, "arroz": 1.02, "huevos": 1.1, "ajo": 1.1})
+    assert todos["pct"] == 2.4 and "alimentos" not in todos
+
+
 def test_los_soles_son_de_cada_100_de_las_cuatro_semanas_de_antes():
     assert _sube({"papa": 3.0, "arroz": 2.0, "pollo": 2.0, "huevos": 2.0, "ajo": 2.0}, antes=2.0)["alimentos"] == [{"nombre": "papa", "soles": 25.0}]
 

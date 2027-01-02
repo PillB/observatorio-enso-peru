@@ -20,8 +20,8 @@ from .pronostico_panel import Vista
 PESAN = 0.9
 #: Lo usual: entre qué cifras cayeron 8 de cada 10 de estos mismos cambios. Con menos de dos años no se dice.
 USUAL, SEMANAS = (0.1, 0.9), 104
-#: Cuántos alimentos se nombran como mucho: los que más lo subieron.
-SE_NOMBRAN = 3
+#: Cuántos alimentos se nombran como mucho, y cuántos soles de cada 100 tiene que haber agregado cada uno: por menos, el tercer lugar cambiaba con un día más de precios.
+SE_NOMBRAN, AGREGA = 3, 1.0
 NOMBRES = {"aceite": "el aceite", "ajo": "el ajo", "arroz": "el arroz", "azucar": "el azúcar", "camote": "el camote", "carne-de-res": "la carne de res", "cebolla": "la cebolla",
            "choclo": "el choclo", "fideos": "los fideos", "huevos": "los huevos", "leche": "la leche", "lenteja": "la lenteja", "limon": "el limón", "papa": "la papa",
            "platano": "el plátano", "pollo": "el pollo", "tomate": "el tomate", "yuca": "la yuca", "zanahoria": "la zanahoria", "zapallo": "el zapallo"}
@@ -74,7 +74,7 @@ def lo_que_falta(vista: Vista, departamento: str) -> str:
 def _los_que_mas(m: Mes) -> list[dict]:
     """Los que más lo subieron, de más a menos, en soles de cada 100. Es una suma y no una causa: con los que bajaron da ``pct``."""
     soles = [(round(float(m.suma[k]), 1), m.alimentos[k]) for k in np.argsort(-m.suma, kind="stable")[:SE_NOMBRAN]]
-    return [{"nombre": NOMBRES[a].split(" ", 1)[1], "soles": s} for s, a in soles if s > 0]
+    return [{"nombre": NOMBRES[a].split(" ", 1)[1], "soles": s} for s, a in soles if s >= AGREGA]
 
 
 def ya_cambio(vista: Vista, departamento: str) -> Optional[dict]:
@@ -87,4 +87,5 @@ def ya_cambio(vista: Vista, departamento: str) -> Optional[dict]:
     if len(antes) < SEMANAS or not np.isfinite(pct[-1]):
         return None
     dice = {"pct": round(float(pct[-1]), 1), "usual": [round(float(x), 1) for x in np.quantile(antes, USUAL)]}
-    return {**dice, "alimentos": _los_que_mas(m)} if dice["pct"] > max(dice["usual"][1], 0) else dice
+    nombra = _los_que_mas(m) if dice["pct"] > max(dice["usual"][1], 0) else []
+    return {**dice, "alimentos": nombra} if nombra else dice
