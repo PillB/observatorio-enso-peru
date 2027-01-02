@@ -11,6 +11,7 @@ np = pytest.importorskip("numpy")
 from enso.cadenas import pronostico_banco as banco  # noqa: E402
 from enso.cadenas import pronostico_todos as todos  # noqa: E402
 from enso.cadenas.pronostico_bases import Pregunta  # noqa: E402
+from enso.cadenas.pronostico_panel import DatosNoSirven  # noqa: E402
 
 
 @pytest.mark.parametrize("nombre, y, sale", [
@@ -73,3 +74,14 @@ def test_un_alimento_que_se_mueve_diez_veces_mas_no_decide_por_los_demas():
 def test_cuanto_siguen_los_otros_a_los_cinco():
     cinco = np.array([0.0, 0.1, -0.1, 0.2])
     assert todos.sigue_a(0.04 + 0.5 * cinco, cinco) == pytest.approx(0.5)
+
+
+def test_no_se_compara_si_falta_una_regla_simple(tmp_path):
+    import pickle
+
+    p = _pregunta(2)
+    for m in (m for m in todos.MODELOS if m != "arima"):
+        c = banco.Corrida([m], [banco.DESDE], p, np.ones((1, 1, 2, len(p.horizontes), len(p.niveles))), np.ones((1, 2)), [])
+        (tmp_path / f"todos-precio-mayor~{m}.pkl").write_bytes(pickle.dumps(c))
+    with pytest.raises(DatosNoSirven, match="arima"):
+        todos.notas(tmp_path, tmp_path, "precio-mayor")

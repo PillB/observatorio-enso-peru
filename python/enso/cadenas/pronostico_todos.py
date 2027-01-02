@@ -187,6 +187,9 @@ def sigue_a(otros: np.ndarray, cinco: np.ndarray) -> float:
 def notas(carpeta: Path, corridas: Path, grupo: str) -> tuple[banco.Corrida, dict[str, np.ndarray], dict[str, np.ndarray], str]:
     """La corrida, la pérdida y el acierto del rango de 80 % de cada modelo, (lunes, alimento), y la regla simple elegida."""
     todas = [pickle.loads(r.read_bytes()) for r in sorted(corridas.glob(f"todos-{grupo}~*.pkl"))]  # noqa: S301 (las escribió ``main``)
+    faltan = {*MODELOS} - {m for c in todas for m in c.modelos}
+    if faltan:  # sin una regla simple se le ganaría a la segunda mejor, y nadie lo vería
+        raise DatosNoSirven(f"{grupo}: todavía no corrieron {sorted(faltan)}")
     t = curva.corta(carpeta, grupo).solo_de(todas[0].pregunta.objetivos)
     desde, otros = todas[0].origenes.index(banco.DESDE), de_los_otros(todas[0].pregunta)
 
