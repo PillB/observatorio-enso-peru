@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generadoEn": "2027-01-01T08:31:45+00:00",
- "hasta": "2026-12-30",
+ "generadoEn": "2027-01-02T07:49:42+00:00",
+ "hasta": "2026-12-31",
  "desde": "2026-12-13",
  "diaPluviometrico": "de 07:00 del día indicado a 07:00 del siguiente, hora de Perú",
  "fuentes": [
@@ -9,14 +9,14 @@
   "NOAA/CPC, CMORPH2"
  ],
  "resumen": {
-  "mide_lluvia": 549,
-  "sin_datos": 41,
-  "sin_prueba": 53,
-  "cero_dudoso": 4,
-  "en_observacion": 3
+  "mide_lluvia": 585,
+  "sin_datos": 20,
+  "sin_prueba": 59,
+  "cero_dudoso": 5,
+  "en_observacion": 4
  },
- "diasConSatelite": 15,
- "perdida": 0.421,
+ "diasConSatelite": 14,
+ "perdida": 0.423,
  "seguimiento": {
   "dias": 14,
   "episodios": 0,
@@ -24,23 +24,24 @@
   "diasConLluviaObservados": 0
  },
  "avisos": [
-  "satelite_incompleto: 2026-12-31 trae 24 de 48 medias horas",
-  "se_repite: satelite_incompleto salió en 4 de las últimas 5 noches"
+  "satelite_incompleto: 2027-01-01 trae 0 de 48 medias horas",
+  "se_repite: satelite_incompleto salió en 5 de las últimas 5 noches"
  ],
  "notas": [
   "dos_aparatos: HUANCA (116058, 47E3A5A6): 2 de 15 días no se pueden atribuir y quedan sin dato",
   "dos_aparatos: IMATA (115029, 47E3834A): 1 de 15 días no se pueden atribuir y quedan sin dato",
   "dos_aparatos: CHIVAY (115025, 4723D752): 1 de 15 días no se pueden atribuir y quedan sin dato",
-  "dos_aparatos: FONAGRO (100043, 4728B11C): 2 de 15 días no se pueden atribuir y quedan sin dato",
-  "dos_aparatos: ÑAÑA (111023, 111290): 1 de 15 días no se pueden atribuir y quedan sin dato",
-  "dos_aparatos: SANTIAGO DE TUNA (111092, 472CA750): 5 de 15 días no se pueden atribuir y quedan sin dato",
-  "dos_aparatos: SANTA EULALIA (111086, 472E24B0): 9 de 15 días no se pueden atribuir y quedan sin dato",
+  "dos_aparatos: FONAGRO (100043, 4728B11C): 1 de 15 días no se pueden atribuir y quedan sin dato",
+  "dos_aparatos: ÑAÑA (111023, 111290): 2 de 15 días no se pueden atribuir y quedan sin dato",
+  "dos_aparatos: SANTIAGO DE TUNA (111092, 472CA750): 4 de 15 días no se pueden atribuir y quedan sin dato",
+  "dos_aparatos: SANTA EULALIA (111086, 472E24B0): 8 de 15 días no se pueden atribuir y quedan sin dato",
   "dos_aparatos: TARMA (111029, 47257764): 1 de 15 días no se pueden atribuir y quedan sin dato",
-  "dos_aparatos: CHUGUR (106077, 4727F484): 3 de 15 días no se pueden atribuir y quedan sin dato",
-  "dos_aparatos: MALACASI (108007, 472FA05E): 1 de 14 días no se pueden atribuir y quedan sin dato",
+  "dos_aparatos: CHUGUR (106077, 4727F484): 2 de 15 días no se pueden atribuir y quedan sin dato",
+  "dos_aparatos: MALACASI (108007, 472FA05E): 3 de 14 días no se pueden atribuir y quedan sin dato",
   "sumas_no_cuadran: 5 aparatos tienen días que no dan la suma publicada: CUYAU, HUANCABAMBA, HUANCABAMBA, PIURA, PUENTE MAGDALENA II",
   "sin_dueno: 1 series sin código en un lugar con más de un aparato no se guardan esta noche: PIURA",
-  "codigos_cambiados: 2 aparatos con otro código o en otro lugar esperan tres noches: MIRAFLORES, TARATA"
+  "codigos_cambiados: 5 aparatos con otro código o en otro lugar esperan tres noches: BUENA VISTA, LA PAMPILLA, MIRAFLORES, PAMPAHUTA, VILACOTA",
+  "satelite_incompleto: 2026-12-31 trae 24 de 48 medias horas"
  ],
  "estaciones": [
   {
@@ -53,9 +54,9 @@
    "lon": -78.51834,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -98,9 +99,9 @@
    "lon": -76.30962,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -112,10 +113,10 @@
    "lat": -15.61344,
    "lon": -69.84222,
    "estado": "mide_lluvia",
-   "sorpresa": 0.8,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -128,9 +129,9 @@
    "lon": -71.64938,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -159,7 +160,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 1.3,
    "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 27 dic.",
    "pruebas": []
   },
@@ -172,9 +173,9 @@
    "lat": -7.11887,
    "lon": -79.56118,
    "estado": "mide_lluvia",
-   "sorpresa": 2.7,
+   "sorpresa": 4.8,
    "ultimaLluvia": "2026-12-19",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 19 dic.",
    "pruebas": []
   },
@@ -188,9 +189,9 @@
    "lon": -71.46778,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -249,7 +250,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-19",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 19 dic.",
    "pruebas": []
   },
@@ -263,9 +264,9 @@
    "lon": -74.33361,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -277,10 +278,10 @@
    "lat": -16.14109,
    "lon": -70.5427,
    "estado": "mide_lluvia",
-   "sorpresa": 1.2,
-   "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 28 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -308,9 +309,9 @@
    "lon": -80.56927,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -338,9 +339,24 @@
    "lon": -70.37415,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "100088",
+   "nombre": "LOS UROS",
+   "departamento": "PUNO",
+   "provincia": "PUNO",
+   "distrito": "PUNO",
+   "lat": -15.82039,
+   "lon": -69.97413,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -368,9 +384,9 @@
    "lon": -79.12902,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -383,9 +399,9 @@
    "lon": -71.59668,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -398,9 +414,9 @@
    "lon": -71.85087,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -458,9 +474,9 @@
    "lon": -78.45694,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -473,9 +489,9 @@
    "lon": -70.7544,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -488,9 +504,9 @@
    "lon": -75.01224,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -548,9 +564,9 @@
    "lon": -79.87049,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -562,10 +578,10 @@
    "lat": -7.28005,
    "lon": -79.4191,
    "estado": "mide_lluvia",
-   "sorpresa": 2.2,
-   "ultimaLluvia": "2026-12-24",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 24 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -609,7 +625,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 28 dic.",
    "pruebas": []
   },
@@ -653,9 +669,9 @@
    "lon": -80.19857,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -698,9 +714,9 @@
    "lon": -70.5119,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -713,9 +729,9 @@
    "lon": -80.50546,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -728,9 +744,9 @@
    "lon": -80.39538,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -773,9 +789,9 @@
    "lon": -80.65058,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -788,9 +804,9 @@
    "lon": -73.08182,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -847,9 +863,9 @@
    "lat": -3.3188,
    "lon": -71.8588,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 3.0,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -893,9 +909,9 @@
    "lon": -80.73945,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -907,9 +923,9 @@
    "lat": -4.64288,
    "lon": -80.54717,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 1.1,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -923,9 +939,9 @@
    "lon": -79.98178,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -938,9 +954,9 @@
    "lon": -80.3979,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -983,9 +999,9 @@
    "lon": -79.71077,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1028,9 +1044,9 @@
    "lon": -80.73556,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1058,9 +1074,9 @@
    "lon": -80.27982,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1073,9 +1089,9 @@
    "lon": -81.05969,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1088,9 +1104,9 @@
    "lon": -79.89047,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1118,9 +1134,9 @@
    "lon": -80.74262,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1148,9 +1164,9 @@
    "lon": -79.7857,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1194,7 +1210,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -1238,9 +1254,9 @@
    "lon": -79.28488,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1253,9 +1269,9 @@
    "lon": -79.31722,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 27 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1268,9 +1284,9 @@
    "lon": -78.99512,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1283,9 +1299,9 @@
    "lon": -80.68436,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1298,9 +1314,9 @@
    "lon": -79.51975,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1313,9 +1329,9 @@
    "lon": -79.09,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1326,11 +1342,11 @@
    "distrito": "JAEN",
    "lat": -5.67664,
    "lon": -78.77416,
-   "estado": "sin_prueba",
-   "sorpresa": 1.9,
-   "ultimaLluvia": "2026-12-14",
-   "ultimoDato": "2026-12-30",
-   "texto": "Marca cero. Hubo 2 días en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1344,7 +1360,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -1358,9 +1374,9 @@
    "lon": -80.16956,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1372,9 +1388,9 @@
    "lat": -5.3085,
    "lon": -78.89759,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 2.5,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -1403,9 +1419,9 @@
    "lon": -79.81908,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1523,9 +1539,9 @@
    "lon": -77.39264,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1553,9 +1569,9 @@
    "lon": -80.81275,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1568,9 +1584,24 @@
    "lon": -79.97107,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "105112",
+   "nombre": "MIRAFLORES",
+   "departamento": "PIURA",
+   "provincia": "PIURA",
+   "distrito": "CASTILLA",
+   "lat": -5.17528,
+   "lon": -80.61654,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1583,9 +1614,9 @@
    "lon": -79.30992,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1613,9 +1644,9 @@
    "lon": -78.14485,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1657,9 +1688,9 @@
    "lat": -6.04481,
    "lon": -76.96822,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 2.5,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -1672,9 +1703,9 @@
    "lat": -6.41874,
    "lon": -76.52794,
    "estado": "mide_lluvia",
-   "sorpresa": 1.1,
+   "sorpresa": 3.1,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -1718,9 +1749,9 @@
    "lon": -78.86722,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1733,9 +1764,9 @@
    "lon": -78.64863,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1747,9 +1778,9 @@
    "lat": -6.80141,
    "lon": -79.60002,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 1.6,
    "ultimaLluvia": "2026-12-24",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 24 dic.",
    "pruebas": []
   },
@@ -1778,9 +1809,9 @@
    "lon": -78.85308,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1793,9 +1824,9 @@
    "lon": -78.744,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1807,9 +1838,9 @@
    "lat": -6.58903,
    "lon": -76.31825,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 1.6,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -1822,10 +1853,10 @@
    "lat": -6.8808,
    "lon": -79.547,
    "estado": "mide_lluvia",
-   "sorpresa": 1.1,
-   "ultimaLluvia": "2026-12-23",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 23 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1852,9 +1883,9 @@
    "lat": -6.88613,
    "lon": -79.8355,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 1.5,
    "ultimaLluvia": "2026-12-24",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 24 dic.",
    "pruebas": []
   },
@@ -1868,9 +1899,9 @@
    "lon": -79.76869,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1913,9 +1944,9 @@
    "lon": -78.94761,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1928,9 +1959,9 @@
    "lon": -78.80512,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1943,9 +1974,9 @@
    "lon": -78.8886,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1973,9 +2004,9 @@
    "lon": -79.3557,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -1987,10 +2018,10 @@
    "lat": -6.04167,
    "lon": -79.13389,
    "estado": "mide_lluvia",
-   "sorpresa": 0.9,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2018,9 +2049,9 @@
    "lon": -78.738,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2048,9 +2079,9 @@
    "lon": -78.7389,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2063,9 +2094,9 @@
    "lon": -76.90761,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2108,9 +2139,9 @@
    "lon": -76.48075,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2138,9 +2169,9 @@
    "lon": -76.4072,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2198,9 +2229,9 @@
    "lon": -79.32062,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2242,10 +2273,10 @@
    "lat": -6.93722,
    "lon": -76.25267,
    "estado": "mide_lluvia",
-   "sorpresa": 0.8,
-   "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 27 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2288,9 +2319,9 @@
    "lon": -78.6334,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2303,9 +2334,9 @@
    "lon": -78.49106,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2318,9 +2349,9 @@
    "lon": -78.1727,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2333,9 +2364,9 @@
    "lon": -78.05131,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2348,9 +2379,9 @@
    "lon": -78.04013,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2377,9 +2408,9 @@
    "lat": -7.05517,
    "lon": -76.55836,
    "estado": "mide_lluvia",
-   "sorpresa": 1.6,
+   "sorpresa": 2.6,
    "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 27 dic.",
    "pruebas": []
   },
@@ -2408,9 +2439,9 @@
    "lon": -78.65261,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2438,9 +2469,9 @@
    "lon": -78.49309,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2453,9 +2484,9 @@
    "lon": -78.83083,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2468,9 +2499,9 @@
    "lon": -78.32782,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2483,9 +2514,9 @@
    "lon": -78.21262,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2498,9 +2529,9 @@
    "lon": -78.82273,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2513,9 +2544,9 @@
    "lon": -78.47727,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2528,9 +2559,9 @@
    "lon": -79.04045,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2558,9 +2589,9 @@
    "lon": -78.83799,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2573,9 +2604,9 @@
    "lon": -78.75503,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2603,9 +2634,9 @@
    "lon": -78.0681,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2663,9 +2694,9 @@
    "lon": -77.90148,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2678,9 +2709,9 @@
    "lon": -78.40242,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2693,9 +2724,9 @@
    "lon": -78.6071,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2708,9 +2739,9 @@
    "lon": -79.85794,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2723,9 +2754,9 @@
    "lon": -77.45733,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2738,9 +2769,9 @@
    "lon": -75.81393,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2753,9 +2784,9 @@
    "lon": -75.50624,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2798,9 +2829,9 @@
    "lon": -78.48607,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2813,9 +2844,9 @@
    "lon": -78.30791,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2827,9 +2858,9 @@
    "lat": -8.09184,
    "lon": -78.14938,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 3.0,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -2858,9 +2889,9 @@
    "lon": -77.65,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2873,9 +2904,9 @@
    "lon": -78.00461,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-28",
-   "texto": "Registró lluvia por última vez el 28 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2887,9 +2918,9 @@
    "lat": -8.11203,
    "lon": -78.9851,
    "estado": "mide_lluvia",
-   "sorpresa": 1.6,
+   "sorpresa": 4.1,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -2903,9 +2934,9 @@
    "lon": -77.35072,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2917,9 +2948,9 @@
    "lat": -9.95201,
    "lon": -76.24856,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 1.2,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -2933,9 +2964,9 @@
    "lon": -78.20825,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -2963,9 +2994,9 @@
    "lon": -77.74998,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3023,9 +3054,9 @@
    "lon": -76.50094,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3038,9 +3069,9 @@
    "lon": -76.00049,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3053,9 +3084,9 @@
    "lon": -76.00944,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3067,10 +3098,10 @@
    "lat": -9.3851,
    "lon": -74.96376,
    "estado": "mide_lluvia",
-   "sorpresa": 3.9,
-   "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 28 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3083,9 +3114,9 @@
    "lon": -77.65519,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3143,9 +3174,9 @@
    "lon": -76.77374,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3157,9 +3188,9 @@
    "lat": -9.9378,
    "lon": -76.24793,
    "estado": "mide_lluvia",
-   "sorpresa": 0.8,
+   "sorpresa": 2.0,
    "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 28 dic.",
    "pruebas": []
   },
@@ -3173,9 +3204,9 @@
    "lon": -77.7763,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3218,9 +3249,9 @@
    "lon": -76.5129,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3233,9 +3264,9 @@
    "lon": -74.86681,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3247,10 +3278,10 @@
    "lat": -10.06812,
    "lon": -78.16232,
    "estado": "sin_prueba",
-   "sorpresa": 3.0,
+   "sorpresa": 5.7,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
-   "texto": "Marca cero. Hubo 3 días en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
+   "ultimoDato": "2026-12-31",
+   "texto": "Marca cero. Hubo 4 días en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
    "pruebas": []
   },
   {
@@ -3278,9 +3309,9 @@
    "lon": -77.15949,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3293,9 +3324,9 @@
    "lon": -76.98971,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3338,9 +3369,9 @@
    "lon": -76.17658,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3353,9 +3384,9 @@
    "lon": -75.4184,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3368,9 +3399,9 @@
    "lon": -76.26421,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3473,9 +3504,9 @@
    "lon": -76.71983,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3488,9 +3519,9 @@
    "lon": -76.76171,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3518,9 +3549,9 @@
    "lon": -76.52927,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3533,9 +3564,9 @@
    "lon": -77.52504,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3548,9 +3579,9 @@
    "lon": -76.73703,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3562,9 +3593,9 @@
    "lat": -11.06068,
    "lon": -77.55011,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 1.2,
    "ultimaLluvia": "2026-12-20",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 20 dic.",
    "pruebas": []
   },
@@ -3578,9 +3609,9 @@
    "lon": -75.48687,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3638,9 +3669,9 @@
    "lon": -76.62569,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3668,9 +3699,9 @@
    "lon": -75.6899,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3683,9 +3714,9 @@
    "lon": -75.6391,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3698,9 +3729,9 @@
    "lon": -75.95762,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3743,9 +3774,9 @@
    "lon": -76.25967,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3803,9 +3834,9 @@
    "lon": -76.63487,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3833,9 +3864,9 @@
    "lon": -76.74675,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3938,9 +3969,9 @@
    "lon": -75.5273,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3953,9 +3984,9 @@
    "lon": -75.29665,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -3968,9 +3999,9 @@
    "lon": -76.08333,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4028,9 +4059,9 @@
    "lon": -76.301,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4057,10 +4088,10 @@
    "lat": -11.847,
    "lon": -76.5636,
    "estado": "mide_lluvia",
-   "sorpresa": 0.9,
-   "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 27 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4116,11 +4147,11 @@
    "distrito": "VIQUES",
    "lat": -12.15603,
    "lon": -75.2283,
-   "estado": "sin_prueba",
+   "estado": "sin_datos",
    "sorpresa": 3.3,
    "ultimaLluvia": null,
    "ultimoDato": "2026-12-26",
-   "texto": "Marca cero. Hubo 3 días en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
+   "texto": "Sin datos suyos desde el 26 dic.",
    "pruebas": []
   },
   {
@@ -4253,9 +4284,9 @@
    "lon": -74.7181,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4268,9 +4299,9 @@
    "lon": -74.5616,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4282,9 +4313,9 @@
    "lat": -12.9113,
    "lon": -74.2832,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 2.5,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -4343,9 +4374,9 @@
    "lon": -75.22158,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4432,10 +4463,10 @@
    "lat": -12.89858,
    "lon": -75.83365,
    "estado": "mide_lluvia",
-   "sorpresa": 0.7,
-   "ultimaLluvia": "2026-12-25",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 25 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4463,9 +4494,9 @@
    "lon": -72.2785,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4478,9 +4509,9 @@
    "lon": -74.6835,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4494,7 +4525,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -4509,7 +4540,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -4529,6 +4560,21 @@
    "pruebas": []
   },
   {
+   "codigo": "112264",
+   "nombre": "PONGO DE MAINIQUE",
+   "departamento": "CUSCO",
+   "provincia": "LA CONVENCION",
+   "distrito": "ECHARATE",
+   "lat": -12.24986,
+   "lon": -72.82447,
+   "estado": "sin_prueba",
+   "sorpresa": 2.6,
+   "ultimaLluvia": null,
+   "ultimoDato": "2026-12-31",
+   "texto": "Marca cero. Hubo un día en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
+   "pruebas": []
+  },
+  {
    "codigo": "112269",
    "nombre": "COCHABAMBA GRANDE",
    "departamento": "HUANCAVELICA",
@@ -4537,10 +4583,10 @@
    "lat": -12.19238,
    "lon": -74.51493,
    "estado": "cero_dudoso",
-   "sorpresa": 23.7,
+   "sorpresa": 26.4,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
-   "texto": "No ha registrado lluvia desde el 13 dic, cuando empezó este control. En ese tiempo hubo 12 días en que lo más probable era que lloviera. El 25 dic, COLCABAMBA, a 30,8 km, midió 35,0 mm.",
+   "ultimoDato": "2026-12-31",
+   "texto": "No ha registrado lluvia desde el 13 dic, cuando empezó este control. En ese tiempo hubo 13 días en que lo más probable era que lloviera. El 25 dic, COLCABAMBA, a 30,8 km, midió 35,0 mm.",
    "pruebas": [
     {
      "dia": "2026-12-14",
@@ -4690,6 +4736,18 @@
        "mm": 11.1
       }
      ]
+    },
+    {
+     "dia": "2026-12-31",
+     "probabilidad": 0.93,
+     "vecinas": [
+      {
+       "nombre": "COLCABAMBA",
+       "codigo": "112163",
+       "km": 30.8,
+       "mm": 7.3
+      }
+     ]
     }
    ]
   },
@@ -4719,7 +4777,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
@@ -4748,9 +4806,9 @@
    "lon": -74.0681,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4763,9 +4821,9 @@
    "lon": -73.36679,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4778,9 +4836,9 @@
    "lon": -72.73487,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-27",
-   "texto": "Registró lluvia por última vez el 27 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4808,9 +4866,9 @@
    "lon": -72.12455,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4854,7 +4912,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
@@ -4868,9 +4926,9 @@
    "lon": -72.17522,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4914,7 +4972,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-25",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 25 dic.",
    "pruebas": []
   },
@@ -4929,7 +4987,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-25",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 25 dic.",
    "pruebas": []
   },
@@ -4943,9 +5001,9 @@
    "lon": -75.29625,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-24",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 24 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -4974,7 +5032,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 27 dic.",
    "pruebas": []
   },
@@ -4988,9 +5046,9 @@
    "lon": -75.07145,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5002,10 +5060,10 @@
    "lat": -13.66882,
    "lon": -73.95238,
    "estado": "mide_lluvia",
-   "sorpresa": 1.4,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5018,9 +5076,9 @@
    "lon": -73.7268,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5033,9 +5091,9 @@
    "lon": -71.67336,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5048,9 +5106,9 @@
    "lon": -70.41,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5063,9 +5121,9 @@
    "lon": -71.69581,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5079,7 +5137,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-25",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 25 dic.",
    "pruebas": []
   },
@@ -5109,7 +5167,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
@@ -5153,9 +5211,9 @@
    "lon": -71.58878,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5168,9 +5226,9 @@
    "lon": -74.7993,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5184,7 +5242,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
@@ -5199,8 +5257,23 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 28 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "114008",
+   "nombre": "SAN CAMILO",
+   "departamento": "ICA",
+   "provincia": "ICA",
+   "distrito": "PARCONA",
+   "lat": -14.07331,
+   "lon": -75.71101,
+   "estado": "sin_prueba",
+   "sorpresa": 0.0,
+   "ultimaLluvia": null,
+   "ultimoDato": "2026-12-31",
+   "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
   {
@@ -5214,7 +5287,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
@@ -5229,7 +5302,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
@@ -5244,7 +5317,7 @@
    "estado": "sin_prueba",
    "sorpresa": 1.8,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero. Hubo 2 días en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
    "pruebas": []
   },
@@ -5273,9 +5346,9 @@
    "lon": -72.08774,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5303,9 +5376,9 @@
    "lon": -70.88052,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5333,9 +5406,9 @@
    "lon": -70.5916,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5348,9 +5421,9 @@
    "lon": -70.42205,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5363,9 +5436,9 @@
    "lon": -70.3678,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5377,10 +5450,10 @@
    "lat": -14.9172,
    "lon": -70.19046,
    "estado": "mide_lluvia",
-   "sorpresa": 0.9,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5408,9 +5481,9 @@
    "lon": -73.6386,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5423,9 +5496,9 @@
    "lon": -71.57258,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5438,9 +5511,9 @@
    "lon": -70.79278,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5454,7 +5527,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 27 dic.",
    "pruebas": []
   },
@@ -5467,10 +5540,10 @@
    "lat": -14.36419,
    "lon": -70.02592,
    "estado": "mide_lluvia",
-   "sorpresa": 2.2,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5484,7 +5557,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-25",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 25 dic.",
    "pruebas": []
   },
@@ -5514,7 +5587,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -5528,9 +5601,9 @@
    "lon": -69.8757,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5558,9 +5631,9 @@
    "lon": -72.6669,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5618,9 +5691,9 @@
    "lon": -72.08952,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5632,10 +5705,10 @@
    "lat": -14.67242,
    "lon": -71.51991,
    "estado": "mide_lluvia",
-   "sorpresa": 1.5,
-   "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 28 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5648,9 +5721,9 @@
    "lon": -71.35831,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5663,9 +5736,24 @@
    "lon": -71.28145,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "114127",
+   "nombre": "PAMPA GALERAS",
+   "departamento": "AYACUCHO",
+   "provincia": "LUCANAS",
+   "distrito": "LUCANAS",
+   "lat": -14.66917,
+   "lon": -74.40361,
+   "estado": "sin_prueba",
+   "sorpresa": 0.0,
+   "ultimaLluvia": null,
+   "ultimoDato": "2026-12-31",
+   "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
   {
@@ -5694,7 +5782,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.9,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -5724,7 +5812,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -5738,9 +5826,9 @@
    "lon": -72.65065,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5753,9 +5841,9 @@
    "lon": -72.5683,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5768,9 +5856,9 @@
    "lon": -71.77019,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5782,10 +5870,10 @@
    "lat": -15.4892,
    "lon": -71.45696,
    "estado": "mide_lluvia",
-   "sorpresa": 0.7,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5798,9 +5886,9 @@
    "lon": -71.60169,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5812,10 +5900,10 @@
    "lat": -15.4837,
    "lon": -70.676,
    "estado": "mide_lluvia",
-   "sorpresa": 1.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5827,9 +5915,9 @@
    "lat": -15.84266,
    "lon": -71.09062,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 1.6,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -5843,9 +5931,9 @@
    "lon": -70.34661,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5858,9 +5946,9 @@
    "lon": -70.10904,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5873,9 +5961,9 @@
    "lon": -69.7583,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5887,10 +5975,10 @@
    "lat": -15.3881,
    "lon": -69.4842,
    "estado": "mide_lluvia",
-   "sorpresa": 0.9,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5902,9 +5990,9 @@
    "lat": -15.6226,
    "lon": -71.97409,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 0.8,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -5918,9 +6006,9 @@
    "lon": -72.83202,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5933,9 +6021,9 @@
    "lon": -70.9113,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5948,9 +6036,9 @@
    "lon": -70.36663,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5963,9 +6051,9 @@
    "lon": -69.97247,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5978,9 +6066,9 @@
    "lon": -69.69107,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -5993,9 +6081,9 @@
    "lon": -70.33949,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -6007,10 +6095,10 @@
    "lat": -15.99017,
    "lon": -69.80961,
    "estado": "mide_lluvia",
-   "sorpresa": 0.7,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -6022,10 +6110,10 @@
    "lat": -15.0118,
    "lon": -69.3612,
    "estado": "mide_lluvia",
-   "sorpresa": 0.7,
-   "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 28 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -6039,7 +6127,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -6098,9 +6186,9 @@
    "lon": -72.3551,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -6159,7 +6247,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -6174,7 +6262,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -6187,10 +6275,10 @@
    "lat": -15.60999,
    "lon": -71.80654,
    "estado": "mide_lluvia",
-   "sorpresa": 0.9,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -6203,9 +6291,9 @@
    "lon": -71.44702,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -6232,9 +6320,9 @@
    "lat": -15.98124,
    "lon": -71.2167,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 0.9,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -6247,9 +6335,9 @@
    "lat": -15.77649,
    "lon": -72.87584,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 0.9,
    "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 28 dic.",
    "pruebas": []
   },
@@ -6263,9 +6351,24 @@
    "lon": -72.50322,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "115133",
+   "nombre": "LOMAS",
+   "departamento": "AREQUIPA",
+   "provincia": "CARAVELI",
+   "distrito": "LOMAS",
+   "lat": -15.57119,
+   "lon": -74.8503,
+   "estado": "sin_prueba",
+   "sorpresa": 0.0,
+   "ultimaLluvia": null,
+   "ultimoDato": "2026-12-31",
+   "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
   {
@@ -6278,9 +6381,9 @@
    "lon": -70.2078,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -6309,7 +6412,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 1.1,
    "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 28 dic.",
    "pruebas": []
   },
@@ -6324,7 +6427,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
@@ -6339,7 +6442,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
@@ -6352,10 +6455,10 @@
    "lat": -16.3357,
    "lon": -72.1525,
    "estado": "sin_prueba",
-   "sorpresa": 1.6,
+   "sorpresa": 2.3,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
-   "texto": "Marca cero. Hubo 2 días en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
+   "ultimoDato": "2026-12-31",
+   "texto": "Marca cero. Hubo 3 días en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
    "pruebas": []
   },
   {
@@ -6368,9 +6471,9 @@
    "lon": -68.85034,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -6384,7 +6487,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -6399,7 +6502,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -6414,7 +6517,7 @@
    "estado": "sin_prueba",
    "sorpresa": 1.8,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero. Hubo 2 días en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
    "pruebas": []
   },
@@ -6429,7 +6532,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
@@ -6444,7 +6547,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 28 dic.",
    "pruebas": []
   },
@@ -6457,9 +6560,9 @@
    "lat": -16.62978,
    "lon": -71.18476,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 1.0,
    "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 28 dic.",
    "pruebas": []
   },
@@ -6474,7 +6577,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-26",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 26 dic.",
    "pruebas": []
   },
@@ -6489,7 +6592,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 28 dic.",
    "pruebas": []
   },
@@ -6503,9 +6606,9 @@
    "lon": -69.71544,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -6518,9 +6621,9 @@
    "lon": -69.64039,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -6533,9 +6636,9 @@
    "lon": -69.3695,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -6563,9 +6666,9 @@
    "lon": -70.04587,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -6579,7 +6682,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 1.0,
    "ultimaLluvia": "2026-12-25",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 25 dic.",
    "pruebas": []
   },
@@ -6594,7 +6697,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 1.8,
    "ultimaLluvia": "2026-12-25",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 25 dic.",
    "pruebas": []
   },
@@ -6609,7 +6712,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.7,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero. Hubo un día en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
    "pruebas": []
   },
@@ -6622,10 +6725,10 @@
    "lat": -16.56327,
    "lon": -69.03682,
    "estado": "mide_lluvia",
-   "sorpresa": 0.9,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -6633,7 +6736,7 @@
    "nombre": "PATAHUASI-AREQUIPA",
    "departamento": "AREQUIPA",
    "provincia": "AREQUIPA",
-   "distrito": "YURA",
+   "distrito": "YANAHUARA",
    "lat": -16.05542,
    "lon": -71.41481,
    "estado": "mide_lluvia",
@@ -6654,7 +6757,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 28 dic.",
    "pruebas": []
   },
@@ -6667,10 +6770,10 @@
    "lat": -16.48827,
    "lon": -71.33463,
    "estado": "mide_lluvia",
-   "sorpresa": 0.8,
-   "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 27 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -6684,7 +6787,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 28 dic.",
    "pruebas": []
   },
@@ -6729,7 +6832,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-26",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 26 dic.",
    "pruebas": []
   },
@@ -6744,7 +6847,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
@@ -6759,7 +6862,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -6774,7 +6877,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -6804,7 +6907,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -6816,11 +6919,11 @@
    "distrito": "ILABAYA",
    "lat": -17.41783,
    "lon": -70.51281,
-   "estado": "sin_datos",
+   "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-21",
-   "texto": "Sin datos suyos desde el 21 dic.",
+   "ultimoDato": "2026-12-31",
+   "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
   {
@@ -6834,7 +6937,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 27 dic.",
    "pruebas": []
   },
@@ -6864,7 +6967,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 27 dic.",
    "pruebas": []
   },
@@ -6894,7 +6997,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 27 dic.",
    "pruebas": []
   },
@@ -6909,7 +7012,7 @@
    "estado": "en_observacion",
    "sorpresa": 10.9,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "No ha registrado lluvia desde el 13 dic, cuando empezó este control. En ese tiempo hubo 6 días en que lo más probable era que lloviera. El 26 dic, CALANA, a 33,1 km, midió 12,5 mm.",
    "pruebas": [
     {
@@ -7068,9 +7171,9 @@
    "lon": -69.7391,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7099,7 +7202,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -7114,7 +7217,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.7,
    "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 28 dic.",
    "pruebas": []
   },
@@ -7129,7 +7232,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -7143,9 +7246,9 @@
    "lon": -69.21467,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7157,9 +7260,9 @@
    "lat": -7.66069,
    "lon": -78.96109,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 2.3,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -7172,10 +7275,10 @@
    "lat": -10.90961,
    "lon": -77.46789,
    "estado": "sin_prueba",
-   "sorpresa": 1.2,
+   "sorpresa": 2.4,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
-   "texto": "Marca cero. Hubo un día en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
+   "ultimoDato": "2026-12-31",
+   "texto": "Marca cero. Hubo 2 días en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
    "pruebas": []
   },
   {
@@ -7187,10 +7290,25 @@
    "lat": -7.2689,
    "lon": -76.73698,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 0.9,
    "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 28 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "213101",
+   "nombre": "PACARAN",
+   "departamento": "LIMA",
+   "provincia": "CAÑETE",
+   "distrito": "PACARAN",
+   "lat": -12.86133,
+   "lon": -76.05483,
+   "estado": "sin_prueba",
+   "sorpresa": 0.8,
+   "ultimaLluvia": null,
+   "ultimoDato": "2026-12-31",
+   "texto": "Marca cero. Hubo un día en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
    "pruebas": []
   },
   {
@@ -7204,7 +7322,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -7216,11 +7334,11 @@
    "distrito": "COLASAY",
    "lat": -5.88406,
    "lon": -78.96256,
-   "estado": "sin_prueba",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": null,
-   "ultimoDato": "2026-12-26",
-   "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7232,10 +7350,10 @@
    "lat": -13.43493,
    "lon": -73.82737,
    "estado": "mide_lluvia",
-   "sorpresa": 1.4,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7248,9 +7366,9 @@
    "lon": -79.68203,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7263,9 +7381,9 @@
    "lon": -76.76482,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7278,9 +7396,9 @@
    "lon": -74.05389,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7293,9 +7411,9 @@
    "lon": -73.23936,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7308,9 +7426,9 @@
    "lon": -70.66759,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7323,9 +7441,9 @@
    "lon": -70.08281,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7338,9 +7456,9 @@
    "lon": -71.61941,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7353,9 +7471,9 @@
    "lon": -70.96281,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7366,11 +7484,11 @@
    "distrito": "JUAN GUERRA",
    "lat": -6.58906,
    "lon": -76.31824,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-21",
-   "ultimoDato": "2026-12-21",
-   "texto": "Sin datos suyos desde el 21 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7383,9 +7501,9 @@
    "lon": -75.87215,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7398,9 +7516,9 @@
    "lon": -71.60169,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7411,11 +7529,11 @@
    "distrito": "MOQUEGUA",
    "lat": -17.17874,
    "lon": -70.93267,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-19",
-   "ultimoDato": "2026-12-19",
-   "texto": "Sin datos suyos desde el 19 dic.",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 19 dic.",
    "pruebas": []
   },
   {
@@ -7428,9 +7546,9 @@
    "lon": -77.39321,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-27",
-   "texto": "Registró lluvia por última vez el 27 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7442,10 +7560,10 @@
    "lat": -11.13472,
    "lon": -77.19833,
    "estado": "mide_lluvia",
-   "sorpresa": 3.1,
-   "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 27 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7458,9 +7576,9 @@
    "lon": -80.45689,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7473,9 +7591,24 @@
    "lon": -73.8361,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "47252718",
+   "nombre": "ENAPU PERU",
+   "departamento": "LORETO",
+   "provincia": "MAYNAS",
+   "distrito": "PUNCHANA",
+   "lat": -3.72722,
+   "lon": -73.23694,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7487,9 +7620,9 @@
    "lat": -11.3967,
    "lon": -75.6899,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 3.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -7518,9 +7651,9 @@
    "lon": -77.17529,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7533,9 +7666,9 @@
    "lon": -74.6087,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7546,11 +7679,11 @@
    "distrito": "HUANCABAMBA",
    "lat": -10.59417,
    "lon": -75.38417,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-16",
-   "ultimoDato": "2026-12-16",
-   "texto": "Sin datos suyos desde el 16 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7561,12 +7694,157 @@
    "distrito": "PEDRO GALVEZ",
    "lat": -7.32249,
    "lon": -78.17269,
-   "estado": "sin_prueba",
-   "sorpresa": 7.4,
+   "estado": "cero_dudoso",
+   "sorpresa": 10.3,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-29",
-   "texto": "Marca cero. Hubo 4 días en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
-   "pruebas": []
+   "ultimoDato": "2026-12-31",
+   "texto": "No ha registrado lluvia desde el 13 dic, cuando empezó este control. En 4 días de ese tiempo, el otro aparato del mismo sitio sí midió lluvia. El 31 dic, el otro aparato del mismo sitio midió 28,6 mm.",
+   "pruebas": [
+    {
+     "dia": "2026-12-15",
+     "probabilidad": 0.38,
+     "vecinas": [
+      {
+       "nombre": "SAN MARCOS",
+       "codigo": "107006",
+       "km": 0.0,
+       "mm": 1.0
+      },
+      {
+       "nombre": "SONDOR-MATARA",
+       "codigo": "107038",
+       "km": 10.5,
+       "mm": 0.0
+      },
+      {
+       "nombre": "NAMORA",
+       "codigo": "107037",
+       "km": 21.8,
+       "mm": 4.7
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-19",
+     "probabilidad": 0.84,
+     "vecinas": [
+      {
+       "nombre": "SAN MARCOS",
+       "codigo": "107006",
+       "km": 0.0,
+       "mm": 2.3
+      },
+      {
+       "nombre": "SONDOR-MATARA",
+       "codigo": "107038",
+       "km": 10.5,
+       "mm": 5.0
+      },
+      {
+       "nombre": "NAMORA",
+       "codigo": "107037",
+       "km": 21.8,
+       "mm": 3.7
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-20",
+     "probabilidad": 0.82,
+     "vecinas": [
+      {
+       "nombre": "SONDOR-MATARA",
+       "codigo": "107038",
+       "km": 10.5,
+       "mm": 0.5
+      },
+      {
+       "nombre": "NAMORA",
+       "codigo": "107037",
+       "km": 21.8,
+       "mm": 2.2
+      },
+      {
+       "nombre": "LA ENCAÑADA",
+       "codigo": "107093",
+       "km": 28.4,
+       "mm": 1.4
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-25",
+     "probabilidad": 0.56,
+     "vecinas": [
+      {
+       "nombre": "SAN MARCOS",
+       "codigo": "107006",
+       "km": 0.0,
+       "mm": 0.0
+      },
+      {
+       "nombre": "SONDOR-MATARA",
+       "codigo": "107038",
+       "km": 10.5,
+       "mm": 4.7
+      },
+      {
+       "nombre": "NAMORA",
+       "codigo": "107037",
+       "km": 21.8,
+       "mm": 1.9
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-29",
+     "probabilidad": 0.96,
+     "vecinas": [
+      {
+       "nombre": "SAN MARCOS",
+       "codigo": "107006",
+       "km": 0.0,
+       "mm": 7.4
+      },
+      {
+       "nombre": "SONDOR-MATARA",
+       "codigo": "107038",
+       "km": 10.5,
+       "mm": 7.9
+      },
+      {
+       "nombre": "NAMORA",
+       "codigo": "107037",
+       "km": 21.8,
+       "mm": 2.2
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-31",
+     "probabilidad": 0.99,
+     "vecinas": [
+      {
+       "nombre": "SAN MARCOS",
+       "codigo": "107006",
+       "km": 0.0,
+       "mm": 28.6
+      },
+      {
+       "nombre": "SONDOR-MATARA",
+       "codigo": "107038",
+       "km": 10.5,
+       "mm": 9.1
+      },
+      {
+       "nombre": "NAMORA",
+       "codigo": "107037",
+       "km": 21.8,
+       "mm": 21.5
+      }
+     ]
+    }
+   ]
   },
   {
    "codigo": "4725F170",
@@ -7578,9 +7856,9 @@
    "lon": -76.57584,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7593,9 +7871,9 @@
    "lon": -71.23669,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7608,9 +7886,9 @@
    "lon": -72.85693,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7623,9 +7901,9 @@
    "lon": -78.14487,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7636,11 +7914,11 @@
    "distrito": "SAN IGNACIO",
    "lat": -5.14422,
    "lon": -78.99989,
-   "estado": "sin_datos",
-   "sorpresa": 1.2,
-   "ultimaLluvia": "2026-12-13",
-   "ultimoDato": "2026-12-16",
-   "texto": "Sin datos suyos desde el 16 dic.",
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7653,9 +7931,9 @@
    "lon": -78.52346,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7666,11 +7944,11 @@
    "distrito": "JAEN",
    "lat": -5.67667,
    "lon": -78.77418,
-   "estado": "sin_datos",
-   "sorpresa": 1.4,
-   "ultimaLluvia": "2026-12-21",
-   "ultimoDato": "2026-12-25",
-   "texto": "Sin datos suyos desde el 25 dic.",
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7682,10 +7960,10 @@
    "lat": -6.37914,
    "lon": -78.81339,
    "estado": "mide_lluvia",
-   "sorpresa": 4.0,
-   "ultimaLluvia": "2026-12-24",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 24 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7698,9 +7976,9 @@
    "lon": -78.67588,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7712,10 +7990,10 @@
    "lat": -6.66975,
    "lon": -78.54119,
    "estado": "en_observacion",
-   "sorpresa": 10.0,
+   "sorpresa": 13.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
-   "texto": "No ha registrado lluvia desde el 13 dic, cuando empezó este control. En ese tiempo hubo 7 días en que lo más probable era que lloviera. El 29 dic, QUEBRADA SHUGAR, a 9,5 km, midió 24,1 mm.",
+   "ultimoDato": "2026-12-31",
+   "texto": "No ha registrado lluvia desde el 13 dic, cuando empezó este control. En ese tiempo hubo 8 días en que lo más probable era que lloviera. El 29 dic, QUEBRADA SHUGAR, a 9,5 km, midió 24,1 mm.",
    "pruebas": [
     {
      "dia": "2026-12-13",
@@ -7884,8 +8162,47 @@
        "mm": 3.1
       }
      ]
+    },
+    {
+     "dia": "2026-12-31",
+     "probabilidad": 0.95,
+     "vecinas": [
+      {
+       "nombre": "BAMBAMARCA M",
+       "codigo": "472680EE",
+       "km": 2.3,
+       "mm": 0.8
+      },
+      {
+       "nombre": "BAMBAMARCA",
+       "codigo": "100015",
+       "km": 2.6,
+       "mm": 9.1
+      },
+      {
+       "nombre": "QUEBRADA SHUGAR",
+       "codigo": "100113",
+       "km": 9.5,
+       "mm": 14.8
+      }
+     ]
     }
    ]
+  },
+  {
+   "codigo": "47270400",
+   "nombre": "TINGO MARIA",
+   "departamento": "HUANUCO",
+   "provincia": "LEONCIO PRADO",
+   "distrito": "RUPA-RUPA",
+   "lat": -9.29601,
+   "lon": -76.00207,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
   },
   {
    "codigo": "472722EC",
@@ -7895,11 +8212,11 @@
    "distrito": "ASCENSION",
    "lat": -12.77163,
    "lon": -75.01237,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-18",
-   "ultimoDato": "2026-12-18",
-   "texto": "Sin datos suyos desde el 18 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7912,9 +8229,9 @@
    "lon": -78.83798,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7925,11 +8242,11 @@
    "distrito": "HUARMACA",
    "lat": -5.56586,
    "lon": -79.52544,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-25",
-   "ultimoDato": "2026-12-25",
-   "texto": "Sin datos suyos desde el 25 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7942,9 +8259,9 @@
    "lon": -76.68964,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -7971,10 +8288,10 @@
    "lat": -6.66878,
    "lon": -78.738,
    "estado": "sin_prueba",
-   "sorpresa": 0.0,
+   "sorpresa": 3.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-26",
-   "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
+   "ultimoDato": "2026-12-31",
+   "texto": "Marca cero. Hubo un día en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
    "pruebas": []
   },
   {
@@ -7988,7 +8305,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -8003,7 +8320,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-26",
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 26 dic.",
    "pruebas": []
   },
@@ -8018,8 +8335,23 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-28",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
+   "pruebas": []
+  },
+  {
+   "codigo": "472852EE",
+   "nombre": "INTIHUATANA M",
+   "departamento": "CUSCO",
+   "provincia": "URUBAMBA",
+   "distrito": "MACHUPICCHU",
+   "lat": -13.17418,
+   "lon": -72.56036,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8030,11 +8362,41 @@
    "distrito": "PEBAS",
    "lat": -3.31791,
    "lon": -71.85962,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-21",
-   "ultimoDato": "2026-12-21",
-   "texto": "Sin datos suyos desde el 21 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "472897F0",
+   "nombre": "MACHU PICCHU",
+   "departamento": "CUSCO",
+   "provincia": "URUBAMBA",
+   "distrito": "MACHUPICCHU",
+   "lat": -13.16655,
+   "lon": -72.54585,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "4728A26A",
+   "nombre": "CONTA M",
+   "departamento": "ICA",
+   "provincia": "CHINCHA",
+   "distrito": "ALTO LARAN",
+   "lat": -13.43936,
+   "lon": -75.97517,
+   "estado": "sin_prueba",
+   "sorpresa": 0.0,
+   "ultimaLluvia": null,
+   "ultimoDato": "2026-12-31",
+   "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
   {
@@ -8048,7 +8410,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-14",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
@@ -8063,7 +8425,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-25",
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 25 dic.",
    "pruebas": []
   },
@@ -8077,9 +8439,9 @@
    "lon": -72.5736,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8092,9 +8454,9 @@
    "lon": -72.61988,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8107,9 +8469,9 @@
    "lon": -71.95524,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8122,9 +8484,9 @@
    "lon": -72.09645,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8137,9 +8499,9 @@
    "lon": -74.19889,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8152,9 +8514,9 @@
    "lon": -72.15266,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8165,11 +8527,11 @@
    "distrito": "CAJABAMBA",
    "lat": -7.62167,
    "lon": -78.05111,
-   "estado": "sin_datos",
-   "sorpresa": 1.0,
-   "ultimaLluvia": null,
-   "ultimoDato": "2026-12-19",
-   "texto": "Sin datos suyos desde el 19 dic.",
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8182,9 +8544,9 @@
    "lon": -72.29832,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8196,9 +8558,9 @@
    "lat": -11.77606,
    "lon": -77.15139,
    "estado": "mide_lluvia",
-   "sorpresa": 1.9,
+   "sorpresa": 4.1,
    "ultimaLluvia": "2026-12-22",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 22 dic.",
    "pruebas": []
   },
@@ -8213,7 +8575,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-23",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 23 dic.",
    "pruebas": []
   },
@@ -8226,10 +8588,10 @@
    "lat": -5.45077,
    "lon": -78.69579,
    "estado": "mide_lluvia",
-   "sorpresa": 1.1,
-   "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 28 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8242,9 +8604,24 @@
    "lon": -72.34056,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "472B16EA",
+   "nombre": "HUACULLO",
+   "departamento": "APURIMAC",
+   "provincia": "ANTABAMBA",
+   "distrito": "OROPESA",
+   "lat": -14.65289,
+   "lon": -72.57275,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8257,9 +8634,9 @@
    "lon": -78.66413,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 28 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8272,9 +8649,9 @@
    "lon": -78.4894,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8286,9 +8663,9 @@
    "lat": -5.75461,
    "lon": -78.69208,
    "estado": "mide_lluvia",
-   "sorpresa": 3.3,
+   "sorpresa": 5.0,
    "ultimaLluvia": "2026-12-20",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 20 dic.",
    "pruebas": []
   },
@@ -8302,9 +8679,9 @@
    "lon": -76.1519,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8316,10 +8693,40 @@
    "lat": -11.39139,
    "lon": -76.48,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 3.0,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "472BA564",
+   "nombre": "YASO",
+   "departamento": "LIMA",
+   "provincia": "CANTA",
+   "distrito": "SANTA ROSA DE QUIVES",
+   "lat": -11.57833,
+   "lon": -76.77167,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "472BC082",
+   "nombre": "ANDACANCHA",
+   "departamento": "JUNIN",
+   "provincia": "YAULI",
+   "distrito": "SANTA BARBARA DE CARHUACAYAN",
+   "lat": -11.16528,
+   "lon": -76.46667,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8332,9 +8739,9 @@
    "lon": -76.4705,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8347,9 +8754,9 @@
    "lon": -76.32006,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8362,9 +8769,24 @@
    "lon": -76.15944,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "472C07A8",
+   "nombre": "SAN CRISTOBAL",
+   "departamento": "JUNIN",
+   "provincia": "YAULI",
+   "distrito": "YAULI",
+   "lat": -11.73986,
+   "lon": -76.05328,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8392,9 +8814,9 @@
    "lon": -76.44328,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8408,7 +8830,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.7,
    "ultimaLluvia": "2026-12-26",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 26 dic.",
    "pruebas": []
   },
@@ -8420,12 +8842,109 @@
    "distrito": "GUZMANGO",
    "lat": -7.38133,
    "lon": -78.9033,
-   "estado": "mide_lluvia",
-   "sorpresa": 6.8,
+   "estado": "en_observacion",
+   "sorpresa": 9.8,
    "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 27 dic.",
-   "pruebas": []
+   "ultimoDato": "2026-12-31",
+   "texto": "No registra lluvia desde el 27 dic. En ese tiempo hubo 4 días en que lo más probable era que lloviera. El 30 dic, SAN BENITO, a 5,8 km, midió 34,1 mm.",
+   "pruebas": [
+    {
+     "dia": "2026-12-28",
+     "probabilidad": 0.55,
+     "vecinas": [
+      {
+       "nombre": "SAN BENITO",
+       "codigo": "107057",
+       "km": 5.8,
+       "mm": 4.7
+      },
+      {
+       "nombre": "CONTUMAZA",
+       "codigo": "107052",
+       "km": 9.1,
+       "mm": 0.4
+      },
+      {
+       "nombre": "CASCAS",
+       "codigo": "472EA2A4",
+       "km": 14.0,
+       "mm": 2.4
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-29",
+     "probabilidad": 0.97,
+     "vecinas": [
+      {
+       "nombre": "SAN BENITO",
+       "codigo": "107057",
+       "km": 5.8,
+       "mm": 24.2
+      },
+      {
+       "nombre": "CONTUMAZA",
+       "codigo": "107052",
+       "km": 9.1,
+       "mm": 7.3
+      },
+      {
+       "nombre": "CASCAS",
+       "codigo": "472EA2A4",
+       "km": 14.0,
+       "mm": 2.8
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-30",
+     "probabilidad": 0.99,
+     "vecinas": [
+      {
+       "nombre": "SAN BENITO",
+       "codigo": "107057",
+       "km": 5.8,
+       "mm": 34.1
+      },
+      {
+       "nombre": "CONTUMAZA",
+       "codigo": "107052",
+       "km": 9.1,
+       "mm": 29.4
+      },
+      {
+       "nombre": "CASCAS",
+       "codigo": "472EA2A4",
+       "km": 14.0,
+       "mm": 9.6
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-31",
+     "probabilidad": 0.97,
+     "vecinas": [
+      {
+       "nombre": "CONTUMAZA",
+       "codigo": "107052",
+       "km": 9.1,
+       "mm": 12.6
+      },
+      {
+       "nombre": "CASCAS",
+       "codigo": "472EA2A4",
+       "km": 14.0,
+       "mm": 6.2
+      },
+      {
+       "nombre": "CHILETE",
+       "codigo": "107058",
+       "km": 19.4,
+       "mm": 6.1
+      }
+     ]
+    }
+   ]
   },
   {
    "codigo": "472C92CA",
@@ -8437,9 +8956,9 @@
    "lon": -78.72682,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8452,9 +8971,9 @@
    "lon": -76.5242,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-28",
-   "texto": "Registró lluvia por última vez el 28 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8467,9 +8986,9 @@
    "lon": -70.04589,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 28 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8482,9 +9001,9 @@
    "lon": -78.66725,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8497,9 +9016,9 @@
    "lon": -76.378,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8512,9 +9031,9 @@
    "lon": -70.17122,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8526,9 +9045,9 @@
    "lat": -9.515,
    "lon": -75.9425,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 2.9,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -8542,9 +9061,9 @@
    "lon": -75.9825,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8558,7 +9077,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -8571,9 +9090,9 @@
    "lat": -7.75031,
    "lon": -79.18869,
    "estado": "mide_lluvia",
-   "sorpresa": 5.3,
+   "sorpresa": 7.1,
    "ultimaLluvia": "2026-12-20",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 20 dic.",
    "pruebas": []
   },
@@ -8587,9 +9106,9 @@
    "lon": -78.55135,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8602,9 +9121,9 @@
    "lon": -78.41497,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8617,9 +9136,9 @@
    "lon": -76.23325,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8632,9 +9151,9 @@
    "lon": -78.47729,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8647,9 +9166,9 @@
    "lon": -76.32508,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8662,9 +9181,9 @@
    "lon": -76.02935,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8677,9 +9196,24 @@
    "lon": -70.01208,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "472DF5D6",
+   "nombre": "HUAYTAPALLANA",
+   "departamento": "JUNIN",
+   "provincia": "HUANCAYO",
+   "distrito": "HUANCAYO",
+   "lat": -11.92717,
+   "lon": -75.06186,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8692,9 +9226,9 @@
    "lon": -69.62592,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8707,9 +9241,9 @@
    "lon": -76.66664,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-28",
-   "texto": "Registró lluvia por última vez el 28 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8722,9 +9256,9 @@
    "lon": -70.59313,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8737,9 +9271,9 @@
    "lon": -70.07988,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8752,9 +9286,24 @@
    "lon": -78.81051,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "472E74CC",
+   "nombre": "PUENTE COINA",
+   "departamento": "LA LIBERTAD",
+   "provincia": "OTUZCO",
+   "distrito": "USQUIL",
+   "lat": -7.79636,
+   "lon": -78.38012,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8767,9 +9316,24 @@
    "lon": -78.82367,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "472EB1D2",
+   "nombre": "CAPACHIQUE",
+   "departamento": "LA LIBERTAD",
+   "provincia": "OTUZCO",
+   "distrito": "USQUIL",
+   "lat": -7.85642,
+   "lon": -78.31184,
+   "estado": "sin_prueba",
+   "sorpresa": 3.0,
+   "ultimaLluvia": null,
+   "ultimoDato": "2026-12-31",
+   "texto": "Marca cero. Hubo un día en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
    "pruebas": []
   },
   {
@@ -8781,10 +9345,10 @@
    "lat": -11.847,
    "lon": -76.56359,
    "estado": "mide_lluvia",
-   "sorpresa": 0.9,
-   "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 27 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8797,9 +9361,9 @@
    "lon": -71.11667,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8813,7 +9377,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
@@ -8827,9 +9391,9 @@
    "lon": -80.42962,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8855,11 +9419,11 @@
    "distrito": "CASITAS",
    "lat": -3.93905,
    "lon": -80.65055,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-16",
-   "ultimoDato": "2026-12-16",
-   "texto": "Sin datos suyos desde el 16 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8870,11 +9434,11 @@
    "distrito": "PAMPAS DE HOSPITAL",
    "lat": -3.81333,
    "lon": -80.4575,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-18",
-   "ultimoDato": "2026-12-18",
-   "texto": "Sin datos suyos desde el 18 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8885,11 +9449,11 @@
    "distrito": "MATAPALO",
    "lat": -3.68276,
    "lon": -80.19851,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-15",
-   "ultimoDato": "2026-12-19",
-   "texto": "Sin datos suyos desde el 19 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8902,9 +9466,9 @@
    "lon": -79.98416,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8915,11 +9479,11 @@
    "distrito": "CHULUCANAS",
    "lat": -5.10844,
    "lon": -80.16954,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-21",
-   "ultimoDato": "2026-12-21",
-   "texto": "Sin datos suyos desde el 21 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8930,11 +9494,11 @@
    "distrito": "MORROPON",
    "lat": -5.19465,
    "lon": -79.97107,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-13",
-   "ultimoDato": "2026-12-13",
-   "texto": "Sin datos suyos desde el 13 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8947,9 +9511,9 @@
    "lon": -79.6052,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8962,9 +9526,9 @@
    "lon": -79.78569,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-26",
-   "ultimoDato": "2026-12-26",
-   "texto": "Registró lluvia por última vez el 26 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8977,9 +9541,9 @@
    "lon": -79.85794,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-27",
-   "texto": "Registró lluvia por última vez el 27 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -8992,9 +9556,9 @@
    "lon": -79.83,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9007,9 +9571,9 @@
    "lon": -79.94581,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9020,11 +9584,11 @@
    "distrito": "LANCONES",
    "lat": -4.6429,
    "lon": -80.54716,
-   "estado": "sin_datos",
-   "sorpresa": 0.0,
+   "estado": "mide_lluvia",
+   "sorpresa": 1.1,
    "ultimaLluvia": "2026-12-24",
-   "ultimoDato": "2026-12-24",
-   "texto": "Sin datos suyos desde el 24 dic.",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 24 dic.",
    "pruebas": []
   },
   {
@@ -9050,11 +9614,11 @@
    "distrito": "SAPILLICA",
    "lat": -4.79639,
    "lon": -79.99972,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-16",
-   "ultimoDato": "2026-12-16",
-   "texto": "Sin datos suyos desde el 16 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9081,10 +9645,10 @@
    "lat": -11.91417,
    "lon": -76.60972,
    "estado": "mide_lluvia",
-   "sorpresa": 2.6,
-   "ultimaLluvia": "2026-12-25",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 25 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9097,9 +9661,9 @@
    "lon": -76.15306,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9112,9 +9676,9 @@
    "lon": -76.46167,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9127,9 +9691,9 @@
    "lon": -70.05389,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9142,9 +9706,9 @@
    "lon": -80.4609,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9156,9 +9720,9 @@
    "lat": -5.18871,
    "lon": -79.89148,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 3.0,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -9170,11 +9734,11 @@
    "distrito": "CHULUCANAS",
    "lat": -5.1128,
    "lon": -80.17296,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-19",
-   "ultimoDato": "2026-12-19",
-   "texto": "Sin datos suyos desde el 19 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9187,9 +9751,9 @@
    "lon": -80.34703,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9202,9 +9766,9 @@
    "lon": -79.83761,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9217,9 +9781,9 @@
    "lon": -79.69909,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9231,9 +9795,9 @@
    "lat": -5.07954,
    "lon": -80.0162,
    "estado": "cero_dudoso",
-   "sorpresa": 21.5,
+   "sorpresa": 24.5,
    "ultimaLluvia": "2026-12-21",
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "No registra lluvia desde el 21 dic. En 4 días de ese tiempo, el otro aparato del mismo sitio sí midió lluvia. El 27 dic, el otro aparato del mismo sitio midió 88,0 mm.",
    "pruebas": [
     {
@@ -9427,6 +9991,30 @@
        "mm": 6.6
       }
      ]
+    },
+    {
+     "dia": "2026-12-31",
+     "probabilidad": 0.98,
+     "vecinas": [
+      {
+       "nombre": "MORROPON",
+       "codigo": "105106",
+       "km": 13.7,
+       "mm": 60.9
+      },
+      {
+       "nombre": "MORROPON",
+       "codigo": "472F7636",
+       "km": 13.7,
+       "mm": 59.8
+      },
+      {
+       "nombre": "SANTO DOMINGO",
+       "codigo": "100131",
+       "km": 16.8,
+       "mm": 15.2
+      }
+     ]
     }
    ]
   },
@@ -9440,9 +10028,9 @@
    "lon": -80.38819,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9455,9 +10043,9 @@
    "lon": -78.70655,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9470,9 +10058,9 @@
    "lon": -81.02038,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9485,9 +10073,9 @@
    "lon": -79.96412,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9500,9 +10088,9 @@
    "lon": -80.39788,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9515,9 +10103,9 @@
    "lon": -80.11825,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9528,11 +10116,11 @@
    "distrito": "LAS LOMAS",
    "lat": -4.7285,
    "lon": -80.06956,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-19",
-   "ultimoDato": "2026-12-19",
-   "texto": "Sin datos suyos desde el 19 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9546,7 +10134,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 27 dic.",
    "pruebas": []
   },
@@ -9560,9 +10148,9 @@
    "lon": -70.15231,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9576,7 +10164,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-27",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 27 dic.",
    "pruebas": []
   },
@@ -9591,7 +10179,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -9605,9 +10193,9 @@
    "lon": -70.76097,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9620,9 +10208,9 @@
    "lon": -70.09896,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9636,7 +10224,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -9649,10 +10237,10 @@
    "lat": -6.64934,
    "lon": -78.99733,
    "estado": "mide_lluvia",
-   "sorpresa": 1.4,
-   "ultimaLluvia": "2026-12-25",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 25 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9664,10 +10252,10 @@
    "lat": -6.61515,
    "lon": -79.27136,
    "estado": "mide_lluvia",
-   "sorpresa": 2.3,
-   "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 28 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9680,9 +10268,9 @@
    "lon": -78.91262,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9695,9 +10283,9 @@
    "lon": -78.78432,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9710,9 +10298,9 @@
    "lon": -78.81392,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9724,10 +10312,10 @@
    "lat": -11.37,
    "lon": -77.02833,
    "estado": "mide_lluvia",
-   "sorpresa": 1.8,
-   "ultimaLluvia": "2026-12-25",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 25 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9739,10 +10327,10 @@
    "lat": -11.2989,
    "lon": -76.8518,
    "estado": "mide_lluvia",
-   "sorpresa": 1.2,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9755,9 +10343,9 @@
    "lon": -76.7881,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9771,7 +10359,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
@@ -9785,9 +10373,9 @@
    "lon": -79.60729,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9801,7 +10389,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 29 dic.",
    "pruebas": []
   },
@@ -9816,7 +10404,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 28 dic.",
    "pruebas": []
   },
@@ -9831,7 +10419,7 @@
    "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-28",
+   "ultimoDato": "2026-12-31",
    "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
@@ -9845,9 +10433,9 @@
    "lon": -76.50789,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -9859,9 +10447,9 @@
    "lat": -6.65489,
    "lon": -79.42792,
    "estado": "cero_dudoso",
-   "sorpresa": 10.2,
+   "sorpresa": 12.6,
    "ultimaLluvia": "2026-12-19",
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "No registra lluvia desde el 19 dic. En 3 días de ese tiempo, el otro aparato del mismo sitio sí midió lluvia. El 27 dic, el otro aparato del mismo sitio midió 19,5 mm.",
    "pruebas": [
     {
@@ -9983,6 +10571,30 @@
        "mm": 0.0
       }
      ]
+    },
+    {
+     "dia": "2026-12-31",
+     "probabilidad": 0.91,
+     "vecinas": [
+      {
+       "nombre": "PUENTE SAN CARLOS",
+       "codigo": "47E1D6C2",
+       "km": 17.8,
+       "mm": 5.0
+      },
+      {
+       "nombre": "SIPAN",
+       "codigo": "106036",
+       "km": 25.0,
+       "mm": 0.0
+      },
+      {
+       "nombre": "OYOTUN",
+       "codigo": "106109",
+       "km": 26.1,
+       "mm": 2.7
+      }
+     ]
     }
    ]
   },
@@ -9996,9 +10608,9 @@
    "lon": -78.86721,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10011,9 +10623,9 @@
    "lon": -76.77937,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10026,9 +10638,9 @@
    "lon": -76.63487,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10039,11 +10651,11 @@
    "distrito": "ATAVILLOS ALTO",
    "lat": -11.23284,
    "lon": -76.65514,
-   "estado": "sin_datos",
+   "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-18",
-   "ultimoDato": "2026-12-18",
-   "texto": "Sin datos suyos desde el 18 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10056,9 +10668,9 @@
    "lon": -79.22406,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10066,14 +10678,14 @@
    "nombre": "PATAHUASI-AREQUIPA",
    "departamento": "AREQUIPA",
    "provincia": "AREQUIPA",
-   "distrito": "YURA",
+   "distrito": "YANAHUARA",
    "lat": -16.05542,
    "lon": -71.41481,
-   "estado": "sin_datos",
+   "estado": "sin_prueba",
    "sorpresa": 0.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-16",
-   "texto": "Sin datos suyos desde el 16 dic.",
+   "ultimoDato": "2026-12-31",
+   "texto": "Marca cero, y cerca tampoco llovió lo bastante para saber si mide bien.",
    "pruebas": []
   },
   {
@@ -10086,9 +10698,9 @@
    "lon": -71.21333,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-26",
-   "ultimoDato": "2026-12-26",
-   "texto": "Registró lluvia por última vez el 26 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10101,9 +10713,9 @@
    "lon": -71.09062,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-28",
-   "texto": "Registró lluvia por última vez el 28 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10117,7 +10729,7 @@
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
    "ultimaLluvia": "2026-12-23",
-   "ultimoDato": "2026-12-29",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 23 dic.",
    "pruebas": []
   },
@@ -10131,9 +10743,9 @@
    "lon": -71.32836,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10146,9 +10758,9 @@
    "lon": -71.36446,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10161,9 +10773,9 @@
    "lon": -69.5175,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10176,9 +10788,9 @@
    "lon": -76.21294,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10190,10 +10802,10 @@
    "lat": -7.89825,
    "lon": -74.49886,
    "estado": "mide_lluvia",
-   "sorpresa": 1.3,
-   "ultimaLluvia": "2026-12-28",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 28 dic.",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10205,9 +10817,9 @@
    "lat": -12.52296,
    "lon": -73.83956,
    "estado": "mide_lluvia",
-   "sorpresa": 0.0,
+   "sorpresa": 1.5,
    "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
+   "ultimoDato": "2026-12-31",
    "texto": "Registró lluvia por última vez el 30 dic.",
    "pruebas": []
   },
@@ -10221,9 +10833,54 @@
    "lon": -77.40607,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "47E8A60E",
+   "nombre": "COTACOTA",
+   "departamento": "AREQUIPA",
+   "provincia": "CAYLLOMA",
+   "distrito": "TISCO",
+   "lat": -15.21331,
+   "lon": -71.38955,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "47E8B578",
+   "nombre": "SIBINACOCHA",
+   "departamento": "CUSCO",
+   "provincia": "CANCHIS",
+   "distrito": "PITUMARCA",
+   "lat": -13.92214,
+   "lon": -71.01823,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "47E8C3E8",
+   "nombre": "MARCAPOMACOCHA - EDEGEL",
+   "departamento": "JUNIN",
+   "provincia": "YAULI",
+   "distrito": "MARCAPOMACOCHA",
+   "lat": -11.40867,
+   "lon": -76.33118,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10236,9 +10893,9 @@
    "lon": -80.1673,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10251,9 +10908,9 @@
    "lon": -76.38294,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10266,9 +10923,9 @@
    "lon": -76.62603,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10281,9 +10938,9 @@
    "lon": -77.15679,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-29",
-   "ultimoDato": "2026-12-29",
-   "texto": "Registró lluvia por última vez el 29 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10296,9 +10953,9 @@
    "lon": -77.91019,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10311,9 +10968,9 @@
    "lon": -77.20234,
    "estado": "mide_lluvia",
    "sorpresa": 0.0,
-   "ultimaLluvia": "2026-12-30",
-   "ultimoDato": "2026-12-30",
-   "texto": "Registró lluvia por última vez el 30 dic.",
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10324,11 +10981,26 @@
    "distrito": "POMABAMBA",
    "lat": -8.82002,
    "lon": -77.46052,
-   "estado": "sin_datos",
-   "sorpresa": 0.0,
+   "estado": "sin_prueba",
+   "sorpresa": 3.0,
    "ultimaLluvia": null,
-   "ultimoDato": "2026-12-13",
-   "texto": "Sin datos suyos desde el 13 dic.",
+   "ultimoDato": "2026-12-31",
+   "texto": "Marca cero. Hubo un día en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
+   "pruebas": []
+  },
+  {
+   "codigo": "4AD0C5D6",
+   "nombre": "PASTO RURI",
+   "departamento": "ANCASH",
+   "provincia": "BOLOGNESI",
+   "distrito": "AQUIA",
+   "lat": -9.8986,
+   "lon": -77.17339,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-31",
+   "ultimoDato": "2026-12-31",
+   "texto": "Registró lluvia por última vez el 31 dic.",
    "pruebas": []
   },
   {
@@ -10569,7 +11241,7 @@
    "lat": -6.02229,
    "lon": -80.59778,
    "estado": "en_observacion",
-   "sorpresa": 11.0,
+   "sorpresa": 11.1,
    "ultimaLluvia": null,
    "ultimoDato": "2026-12-30",
    "texto": "No ha registrado lluvia desde el 13 dic, cuando empezó este control. En ese tiempo hubo 6 días en que lo más probable era que lloviera. El 26 dic, CHUSIS, a 59,9 km, midió 42,8 mm.",
@@ -10642,7 +11314,7 @@
     },
     {
      "dia": "2026-12-29",
-     "probabilidad": 0.85,
+     "probabilidad": 0.86,
      "vecinas": [
       {
        "nombre": "NN",

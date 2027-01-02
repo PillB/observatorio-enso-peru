@@ -1,7 +1,7 @@
 {
  "version": 1,
  "casosHasta": "2026-12-24",
- "aviso": "El rojo lo publica la autoridad, el SENAMHI o la ANA, y manda. Estos casos lo acompañan, no lo reemplazan. Se buscaron sobre todo crecidas que llegaron al rojo: que falte un desborde con menos agua no quiere decir que no lo haya. La propuesta es de este observatorio, no de la autoridad: avisa antes que el rojo de hoy, y no asegura que avise antes del desborde.",
+ "aviso": "El rojo lo publica la autoridad, el SENAMHI o la ANA, y manda. El nivel de aviso es una propuesta de este observatorio, no un nivel oficial.",
  "fuentes": [
   "Llauca, H., Montesinos-Caceres, C., Gutierrez-Reynaga, M. y Lavado-Casimiro, W. (2026). CAMELS-PE: Catchment Attributes and Meteorology for Large-sample Studies in Peru, v1.0.1. https://doi.org/10.5281/zenodo.21195425. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.es. Aquí se pasó la lámina diaria a caudal y se contaron las crecidas.",
   "Umbrales rojos: SENAMHI y ANA, con el enlace de cada uno.",
@@ -1042,7 +1042,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 1.798 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en 2 crecidas revisadas, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 1.798 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en 2 crecidas revisadas, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -1588,7 +1588,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 367 m³/s, según el SENAMHI (dic 2023). También se publicó: 350 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 367 m³/s, según el SENAMHI (dic 2023). También se publicó: 350 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -1913,7 +1913,7 @@
     "conOtroRojo": 1,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 283,04 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí. En esa, para la autoridad ya era rojo con menos agua que la de este rojo. Otro desborde, que aquí no se cuenta: Río Reque en Rama Valencia, Callanca (queda a 84 km, dato dudoso), en la crecida del 26 dic 2023, con 257,36 m³/s, medidos cuando el agua ya había salido.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 283,04 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí. En esa, para la autoridad ya era rojo con menos agua que la de este rojo. Otro desborde, que aquí no se cuenta: Río Reque en Rama Valencia, Callanca (queda a 84 km, dato dudoso), en la crecida del 26 dic 2023, con 257,36 m³/s, medidos cuando el agua ya había salido.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -1983,7 +1983,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 300 m³/s, según la ANA (leído el 24 dic 2026). También se publicó: 720 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (8 jun 2022). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 300 m³/s, según la ANA (leído el 24 dic 2026). También se publicó: 720 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (8 jun 2022). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": true,
    "historial": null,
    "casos": [
@@ -2156,7 +2156,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 620 m³/s, según el SENAMHI (jun 2018). También se publicó: 635 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 620 m³/s, según el SENAMHI (jun 2018). También se publicó: 635 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": true,
    "historial": null,
    "casos": [
@@ -2222,7 +2222,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 1
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 75 m³/s, según la ANA (leído el 24 dic 2026). También se publicó: 86 m³/s, según el SENAMHI, citado por el INDECI (29 dic 2020). Llegó al rojo en 2 crecidas revisadas, y no se sabe si se desbordó cerca de aquí. En una de ellas, la autoridad la tenía en un color más bajo que el rojo. Otro desborde, que aquí no se cuenta: Vía Sayán-Churín (queda a 50 km, dato dudoso), en la crecida del 17 mar 2017, con 139,72 m³/s, medidos cuando el agua ya había salido. Aparte, la memoria de desastres de este sitio tiene 5 desbordes de su río en días con caudal medido aquí, de 1981 a 2025. Se buscaron por río y región, no por cercanía, y son muy pocos para saber si coinciden con sus crecidas.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 75 m³/s, según la ANA (leído el 24 dic 2026). También se publicó: 86 m³/s, según el SENAMHI, citado por el INDECI (29 dic 2020). Llegó al rojo en 2 crecidas revisadas, y no se sabe si se desbordó cerca de aquí. En una de ellas, la autoridad la tenía en un color más bajo que el rojo. Otro desborde, que aquí no se cuenta: Vía Sayán-Churín (queda a 50 km, dato dudoso), en la crecida del 17 mar 2017, con 139,72 m³/s, medidos cuando el agua ya había salido. Aparte, la memoria de desastres de este sitio tiene 5 desbordes de su río en días con caudal medido aquí, de 1981 a 2025. Se buscaron por río y región, no por cercanía, y son muy pocos para saber si coinciden con sus crecidas.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -2300,7 +2300,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 140 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (8 jun 2022). Llegó al rojo en 2 crecidas revisadas, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Palpa (Aucallama) (dato dudoso), en la crecida del 15 mar 2017, con 160 m³/s.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 140 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (8 jun 2022). Llegó al rojo en 2 crecidas revisadas, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Palpa (Aucallama) (dato dudoso), en la crecida del 15 mar 2017, con 160 m³/s.",
    "respondeAlCaudal": true,
    "historial": null,
    "casos": [
@@ -2374,7 +2374,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 27,45 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (26 ene 2021). Llegó al rojo en 4 crecidas revisadas, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Comas (La Esperanza) (queda a 68 km, dato dudoso), en la crecida del 13 mar 2023, con 25,4 m³/s.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 27,45 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (26 ene 2021). Llegó al rojo en 4 crecidas revisadas, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Comas (La Esperanza) (queda a 68 km, dato dudoso), en la crecida del 13 mar 2023, con 25,4 m³/s.",
    "respondeAlCaudal": true,
    "historial": null,
    "casos": [
@@ -2859,7 +2859,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 250 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (26 ene 2021). Llegó al rojo en 4 crecidas revisadas, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Lunahuaná, cerca del puente Socsi: 20 ha (dato dudoso), en la crecida del 1 mar 2017, con 230 m³/s.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 250 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (26 ene 2021). Llegó al rojo en 4 crecidas revisadas, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Lunahuaná, cerca del puente Socsi: 20 ha (dato dudoso), en la crecida del 1 mar 2017, con 230 m³/s.",
    "respondeAlCaudal": true,
    "historial": null,
    "casos": [
@@ -3286,7 +3286,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 280 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: San José de Pinilla, Ocucaje (queda a 68 km), en la crecida del 14 mar 2023, con 285,24 m³/s.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 280 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: San José de Pinilla, Ocucaje (queda a 68 km), en la crecida del 14 mar 2023, con 285,24 m³/s.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -3930,7 +3930,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 40 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (8 jun 2022). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 40 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (8 jun 2022). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -3991,7 +3991,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 290 m³/s, según el SENAMHI (ene 2024). Llegó al rojo en 3 crecidas revisadas, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 290 m³/s, según el SENAMHI (ene 2024). Llegó al rojo en 3 crecidas revisadas, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -4168,7 +4168,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 650 m³/s, según el SENAMHI (ene 2024). También se publicó: 480 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (8 jun 2022); 800 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (26 ene 2021). Otro desborde, que aquí no se cuenta: Vía Ayacucho-Huancayo: unos 2 km intransitables; entre lo más crítico, el distrito de Anco (Churcampa) (queda a 100 km, dato dudoso), en la crecida del 4 mar 2024, con 325,51 m³/s. Aparte, la memoria de desastres de este sitio tiene 10 desbordes de su río en días con caudal medido aquí, de 1981 a 2025. Se buscaron por río y región, no por cercanía, y son muy pocos para saber si coinciden con sus crecidas.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 650 m³/s, según el SENAMHI (ene 2024). También se publicó: 480 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (8 jun 2022); 800 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (26 ene 2021). Otro desborde, que aquí no se cuenta: Vía Ayacucho-Huancayo: unos 2 km intransitables; entre lo más crítico, el distrito de Anco (Churcampa) (queda a 100 km, dato dudoso), en la crecida del 4 mar 2024, con 325,51 m³/s. Aparte, la memoria de desastres de este sitio tiene 10 desbordes de su río en días con caudal medido aquí, de 1981 a 2025. Se buscaron por río y región, no por cercanía, y son muy pocos para saber si coinciden con sus crecidas.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -4229,7 +4229,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 400 m³/s, según el SENAMHI (ene 2024). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 400 m³/s, según el SENAMHI (ene 2024). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": true,
    "historial": null,
    "casos": [
@@ -4290,7 +4290,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 802,75 m³/s, según la ANA (leído el 24 dic 2026). Otro desborde, que aquí no se cuenta: Provincias de Urubamba y Calca (queda a 28 km, dato dudoso), en la crecida del 9 feb 2020, con 623,57 m³/s, medidos cuando el agua ya había salido.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 802,75 m³/s, según la ANA (leído el 24 dic 2026). Otro desborde, que aquí no se cuenta: Provincias de Urubamba y Calca (queda a 28 km, dato dudoso), en la crecida del 9 feb 2020, con 623,57 m³/s, medidos cuando el agua ya había salido.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -4347,7 +4347,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 160 m³/s, según el SENAMHI (ene 2024). Llegó al rojo en 3 crecidas revisadas, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 160 m³/s, según el SENAMHI (ene 2024). Llegó al rojo en 3 crecidas revisadas, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -4515,7 +4515,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 145 m³/s, según el SENAMHI (ene 2024). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Provincia de Huancané: 85 viviendas inhabitables y 1.057 hectáreas de cultivos dañadas (según otra fuente, fue el río Ramis), en la crecida del 12 mar 2025, con 236,5 m³/s, medidos antes de que saliera el agua.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 145 m³/s, según el SENAMHI (ene 2024). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Provincia de Huancané: 85 viviendas inhabitables y 1.057 hectáreas de cultivos dañadas (según otra fuente, fue el río Ramis), en la crecida del 12 mar 2025, con 236,5 m³/s, medidos antes de que saliera el agua.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -4671,7 +4671,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 620 m³/s, según el SENAMHI (ene 2024). También se publicó: 700 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (8 jun 2022). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 620 m³/s, según el SENAMHI (ene 2024). También se publicó: 700 m³/s, según el SENAMHI, que lo llama «caudal crítico de inundación» (8 jun 2022). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -4727,7 +4727,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 3 m, según el SENAMHI, citado por el COER Puno (15 mar 2025). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Distrito de Achaya, Azángaro (queda a 63 km), en la crecida del 15 mar 2025, con 3,1 m.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 3 m, según el SENAMHI, citado por el COER Puno (15 mar 2025). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Distrito de Achaya, Azángaro (queda a 63 km), en la crecida del 15 mar 2025, con 3,1 m.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -4853,7 +4853,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 2,15 m, según el SENAMHI (1 feb 2022). Hay uno que no se usa: 54,7 m³/s, según la ANA (leído el 24 dic 2026); está en m³/s, y las medidas de los casos, en metros. Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 2,15 m, según el SENAMHI (1 feb 2022). Hay uno que no se usa: 54,7 m³/s, según la ANA (leído el 24 dic 2026); está en m³/s, y las medidas de los casos, en metros. Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -4914,7 +4914,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 34 m³/s, según el SENAMHI (18 feb 2025). Llegó al rojo en 2 crecidas revisadas, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 34 m³/s, según el SENAMHI (18 feb 2025). Llegó al rojo en 2 crecidas revisadas, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -5074,7 +5074,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 10.343 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 10.343 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -5195,7 +5195,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 5,5 m, según el SENAMHI, que lo llama «nivel crítico de inundación» (8 jun 2022). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Vilcar (Pillco Marca), Conchamarca y Ambo (queda a 16 km), en la crecida del 4 ene 2024, con 5,79 m.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 5,5 m, según el SENAMHI, que lo llama «nivel crítico de inundación» (8 jun 2022). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Vilcar (Pillco Marca), Conchamarca y Ambo (queda a 16 km), en la crecida del 4 ene 2024, con 5,79 m.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -5256,7 +5256,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 3.259 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 3.259 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -5313,7 +5313,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. No se halló con cuántos metros empieza hoy su rojo. Hay uno que no se usa: 9.883 m³/s, según la ANA (leído el 24 dic 2026); está en m³/s, y las medidas de los casos, en metros. Otro desborde, que aquí no se cuenta: Juanjuí (queda a 51 km), en la crecida del 11 nov 2019, con 17,9 m.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. No se halló con cuántos metros empieza hoy su rojo. Hay uno que no se usa: 9.883 m³/s, según la ANA (leído el 24 dic 2026); está en m³/s, y las medidas de los casos, en metros. Otro desborde, que aquí no se cuenta: Juanjuí (queda a 51 km), en la crecida del 11 nov 2019, con 17,9 m.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -5620,7 +5620,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 147 m s.n.m., según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 147 m s.n.m., según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -5771,7 +5771,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 129,22 m s.n.m., según la ANA (leído el 24 dic 2026). También se publicó: 128,5 m s.n.m., según el SENAMHI (12 mar 2013). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 129,22 m s.n.m., según la ANA (leído el 24 dic 2026). También se publicó: 128,5 m s.n.m., según el SENAMHI (12 mar 2013). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -5840,7 +5840,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. No se halló a cuántos metros sobre el nivel del mar empieza hoy su rojo. Hay uno que no se usa: 115,91 m s.n.m., según la ANA (leído el 24 dic 2026); es menor que su propio naranja, 117,02. Tampoco se usa 123,5 m s.n.m., según el SENAMHI (28 mar 2014); en 2025 puso 125,32 en naranja (aviso 1509) y 125,77 en rojo (aviso 1773), según los boletines del MIMP que los repiten, así que su rojo ya estaba entre los dos. Llegó al rojo en 5 crecidas revisadas, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Maypuco, distrito de Urarinas (queda a 139 km), en la crecida del 7 feb 2019, con 123,87 m s.n.m.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. No se halló a cuántos metros sobre el nivel del mar empieza hoy su rojo. Hay uno que no se usa: 115,91 m s.n.m., según la ANA (leído el 24 dic 2026); es menor que su propio naranja, 117,02. Tampoco se usa 123,5 m s.n.m., según el SENAMHI (28 mar 2014); en 2025 puso 125,32 en naranja (aviso 1509) y 125,77 en rojo (aviso 1773), según los boletines del MIMP que los repiten, así que su rojo ya estaba entre los dos. Llegó al rojo en 5 crecidas revisadas, y no se sabe si se desbordó cerca de aquí. Otro desborde, que aquí no se cuenta: Maypuco, distrito de Urarinas (queda a 139 km), en la crecida del 7 feb 2019, con 123,87 m s.n.m.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
@@ -5999,7 +5999,7 @@
     "conOtroRojo": 0,
     "conColorMenor": 0
    },
-   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 123,99 m s.n.m., según la ANA (leído el 24 dic 2026). También se publicó: 122,5 m s.n.m., según el SENAMHI (12 mar 2013). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. El rojo con que se compara es 123,99 m s.n.m., según la ANA (leído el 24 dic 2026). También se publicó: 122,5 m s.n.m., según el SENAMHI (12 mar 2013). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
    "respondeAlCaudal": null,
    "historial": null,
    "casos": [
