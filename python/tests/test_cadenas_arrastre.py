@@ -86,6 +86,17 @@ def test_lo_ultimo_medido_va_en_su_caja_y_se_va_solo(cadena):
     assert _hoy(cadena, "2027-02-01", [suelto]) == [cadena], "su frase habla de 2027, y sigue"
 
 
+@pytest.mark.parametrize(("mes", "dice"), [("2026-10", "la firmada"), ("2026-11", "la de la cosecha")])
+def test_la_frase_firmada_de_lo_ultimo_vale_solo_para_su_mes(cadena, mes, dice):
+    """La cosecha la borraría cada día; y con el mes siguiente ya hablaría de otra cifra."""
+    _de(cadena, "campo")["ultimoFirmado"] = {"mes": "2026-10", "dice": "la firmada"}
+    suelto = {"caja": "campo", "valor": -9.7, "mes": mes, "dice": "la de la cosecha", "vence": "2027-01-31"}
+    (con,) = _hoy(cadena, ultimos=[suelto])
+    assert _de(con, "campo")["ultimo"] == {"valor": -9.7, "mes": mes, "dice": dice, "vence": "2027-01-31"}
+    (sola,) = _hoy(cadena)
+    assert ["ultimoFirmado" in _de(x, "campo") for x in (con, sola)] == [False, False] and "ultimo" not in _de(sola, "campo"), "la página no la conoce"
+
+
 def test_las_otras_veces_se_van_solas_el_dia_que_hay_una_mas(cadena):
     sin = json.loads(json.dumps(cadena))
     _de(cadena, "campo")["otrasVeces"] = {"dice": "Las cinco veces", "vence": {"fecha": "2027-01-20"}}
@@ -145,7 +156,7 @@ def test_la_parte_de_verdad_trae_su_frase_sin_2027_o_dice_que_no_tiene():
 
 #: La huella de lo que la validación firmó, palabra por palabra y cifra por cifra: la parte con ``firma`` vacía, las claves en orden y sin espacios. Si cambia algo, se borra la firma, se
 #: vuelve a pedir y la huella nueva la da quien firma.
-FIRMADO = "36be1768efffad0923e93f9ed6caa67b278c8856f25cc1d2e9e8023403b0a042"
+FIRMADO = "f942eaa0609ac579a7495ee5c9413cf3ff975523ac59543ebca5b57cb418aea8"
 
 
 def _huella(parte):
