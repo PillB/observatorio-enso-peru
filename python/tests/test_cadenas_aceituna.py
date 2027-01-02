@@ -7,7 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from enso.cadenas import documento
+pytest.importorskip("numpy")  # lo pide documento.py
+
+from enso.cadenas import documento  # noqa: E402
 
 PARTE = Path(__file__).resolve().parents[2] / "python/enso/data/cadenas/partes/aceituna.json"
 
