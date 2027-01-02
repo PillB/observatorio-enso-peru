@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import gzip
+import hashlib
 import json
 import math
 from datetime import date, datetime, timedelta, timezone
@@ -21,7 +22,7 @@ from tools import cadenas_aspirantes  # noqa: E402
 
 UN_DIA, INICIO, LUNES = timedelta(days=1), date(2025, 6, 2), date(2027, 1, 4)
 AHORA = datetime(2027, 1, 4, 11, tzinfo=timezone.utc)
-PIC, P = "chronos-2-synth-PIC", "chronos-2-synth-P"
+P, CON_QUE = "chronos-2-synth-P", aspirantes.con_que
 COLUMNAS = ["serie", "lugar", "fecha", "valor", "publicado"]
 
 
@@ -46,7 +47,7 @@ def _calla(vista, p):
 
 @pytest.fixture
 def modelos(monkeypatch):
-    return {"arima": _dice(90), "ultimo-dia": _dice(91), P: _dice(100), PIC: _dice(110)}
+    return {"arima": _dice(90), "ultimo-dia": _dice(91), P: _dice(100)}
 
 
 @pytest.fixture
@@ -61,14 +62,6 @@ def carpeta(monkeypatch, tmp_path, modelos):
     return tmp_path
 
 
-def _con_causas(carpeta, monkeypatch):
-    for a in aspirantes.DE_CAUSAS:
-        if a not in ARCHIVOS.values():
-            _guarda(carpeta / a, [])
-    sale = [("causa.diesel", "lima-mayor", LUNES, 1.0, LUNES + UN_DIA)]  # la semana que empieza: no es un precio de esa semana
-    monkeypatch.setattr(rivales, "filas", lambda d: [*(tuple(x) for g in ARCHIVOS for x in _filas(g)), *sale])
-
-
 def _quienes(sello):
     return {(r["grupo"], r["regla"]) for r in sello["respuestas"]}
 
@@ -81,24 +74,10 @@ DE_TONELADAS = {("ingreso", "arima+propio"), ("ingreso", f"{P}+propio")}
 DE_PRECIO = {("precio-mayor", "ultimo-dia+corrige"), ("precio-mayor", f"{P}+corrige")}
 
 
-def test_cada_aspirante_queda_al_lado_de_la_regla_a_la_que_tiene_que_ganarle(carpeta, monkeypatch):
-    _con_causas(carpeta, monkeypatch)
+def test_cada_aspirante_queda_al_lado_de_la_regla_a_la_que_tiene_que_ganarle(carpeta):
     s = _sella(carpeta)
-    assert _quienes(s) == DE_TONELADAS | DE_PRECIO | {("precio-mayor", f"{PIC}+corrige")} and s["calla"] == {}
-    medio = {r["regla"]: r["semanas"][0][3] for r in s["respuestas"]}
-    assert medio == {"arima+propio": 90, f"{P}+propio": 100, "ultimo-dia+corrige": 91, f"{P}+corrige": 100, f"{PIC}+corrige": 110}
-    assert {*s["datos"]} == {a for a in (*ARCHIVOS.values(), *aspirantes.DE_CAUSAS) if a.endswith(".gz")}
-
-
-def _no_se_llama(vista, p):
-    raise AssertionError("se corrió un modelo al que le faltan sus archivos")
-
-
-def test_sin_las_causas_calla_solo_el_que_las_mira_y_no_se_corre(carpeta, modelos):
-    modelos[PIC] = _no_se_llama
-    s = _sella(carpeta)
-    assert _quienes(s) == DE_TONELADAS | DE_PRECIO and {*s["datos"]} == {*ARCHIVOS.values()}
-    assert {*s["calla"]} == {f"precio-mayor:{PIC}+corrige"} and "via-provias.csv.gz" in s["calla"][f"precio-mayor:{PIC}+corrige"]
+    assert _quienes(s) == DE_TONELADAS | DE_PRECIO and s["calla"] == {} and {*s["datos"]} == {*ARCHIVOS.values()}
+    assert {r["regla"]: r["semanas"][0][3] for r in s["respuestas"]} == {"arima+propio": 90, f"{P}+propio": 100, "ultimo-dia+corrige": 91, f"{P}+corrige": 100}
 
 
 def test_el_que_no_responde_ese_lunes_no_se_sella_con_la_cifra_de_la_regla(carpeta, modelos):
@@ -146,12 +125,27 @@ def test_correrlo_dos_veces_no_cambia_nada_y_uno_tocado_no_vale(carpeta, tmp_pat
         aspirantes.deja(carpeta, rama, LUNES, AHORA)
 
 
-def test_con_otros_pesos_se_niega(monkeypatch, tmp_path):
-    """La huella de los de verdad está escrita en el código, y un archivo que no la tenga no es el modelo que se examinó."""
-    (tmp_path / "model.safetensors").write_bytes(b"otros")
-    monkeypatch.setattr(aspirantes, "_baja_pesos", lambda: tmp_path / "model.safetensors")
-    with pytest.raises(DatosNoSirven, match="tienen la huella 5fb51880"):
+@pytest.mark.parametrize("otro", ["model.safetensors", "config.json"])
+def test_con_otros_pesos_u_otra_forma_se_niega(monkeypatch, tmp_path, otro):
+    """Las huellas de los de verdad están escritas en el código. Aquí uno de los dos archivos trae lo que se espera y el otro no."""
+    for a in aspirantes.HUELLAS:
+        (tmp_path / a).write_bytes(b"de antes")
+    buena = hashlib.sha256(b"de antes").hexdigest()
+    monkeypatch.setattr(aspirantes, "HUELLAS", {a: buena if a != otro else h for a, h in aspirantes.HUELLAS.items()})
+    monkeypatch.setattr(aspirantes, "_baja", lambda archivo: tmp_path / archivo)
+    with pytest.raises(DatosNoSirven, match=f"chronos-2-synth: {otro} tiene la huella {buena[:12]}… y se examinó con [0-9a-f]{{12}}…$"):
         aspirantes.con_que()
+
+
+def test_si_la_pagina_de_los_pesos_ya_no_los_tiene_falla_con_el_motivo_y_no_sella_con_otros(carpeta, tmp_path, monkeypatch, capsys):
+    """La biblioteca lanza un error de red (``OSError``). No hay un segundo lugar de donde bajarlos ni otro modelo de reemplazo."""
+    def ya_no(archivo):
+        raise OSError("404: esa versión ya no está")
+    monkeypatch.setattr(aspirantes, "con_que", CON_QUE)
+    monkeypatch.setattr(aspirantes, "_baja", ya_no)
+    rama = _rama(carpeta, tmp_path / "rama")
+    assert cadenas_aspirantes.main(["--rama", str(rama)], AHORA) == 1 and "404: esa versión ya no está" in capsys.readouterr().out
+    assert not (rama / "sellos-aspirantes").exists()
 
 
 def _rama(carpeta, rama):

@@ -46,7 +46,7 @@ from .pronostico_panel import DatosNoSirven, Tabla, Uso, Vista, lunes_de
 from .pronostico_publica import NODO, arma, examenes, firmas_de, partida, prueba_de, reglas_de
 
 #: Las reglas que se sellan, se publiquen o no. En cada pregunta va la que repite lo último: sin ella no se sabría si las otras ganan algo.
-REGLAS = {"precio-mayor": ("ultimo-dia+corrige", "reciente+corrige"), "ingreso": ("ultimo", "arima"),
+REGLAS = {"precio-mayor": ("ultimo-dia+corrige", "reciente+corrige", "ultimo-dia+salto"), "ingreso": ("ultimo", "arima"),
           "precio-consumidor": ("ultimo-dia+corrige", "reciente+corrige", "junta+corrige", "junta-sin-mayorista+corrige", "brecha+corrige",
                                 "brecha-sin-mayorista+corrige")}
 #: Por qué una pregunta puede no responder. Leer un archivo roto o que falta, y lo que falta instalar, se arreglan en unas horas. Lo demás, con los mismos datos, no.

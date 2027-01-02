@@ -18,6 +18,7 @@ from .pronostico_bases import BASES, Modelo, Pregunta
 from .pronostico_clasicos import CLASICOS
 from .pronostico_panel import DatosNoSirven, Tabla, Uso, Vista, lee
 from .pronostico_rango import CAMBIOS, que_corrige
+from .pronostico_rango_salto import DESDE, con_salto
 
 ARCHIVOS = {"precio-mayor": "siea-precio-lima.csv.gz", "ingreso": "siea-ingreso.csv.gz"}
 
@@ -79,7 +80,7 @@ def _los_que_hay(t: Tabla, grupo: str, modelos: dict[str, Modelo], c: banco.Corr
 def _sueltos_y_medias(t: Tabla, grupo: str, lunes: Sequence[date], nombres: Sequence[str], procesos: int) -> banco.Corrida:
     """Los modelos que hacen falta para esos nombres, y las medias que se piden."""
     cual = CUESTIONES[grupo]
-    sueltos = [n.removesuffix(banco.CORRIGE) for n in (cual.rival, *nombres)]
+    sueltos = [n.removesuffix(banco.CORRIGE).removesuffix(banco.SALTO) for n in (cual.rival, *nombres)]
     medias = {n: cual.medias[n] for n in dict.fromkeys(sueltos) if n in cual.medias}
     corren = {m: cual.modelos[m] for n in sueltos for m in medias.get(n, (n,))}
     c = _los_que_hay(t, grupo, corren, banco.repite(t, corren, lunes, cual.pregunta, procesos))
@@ -88,13 +89,26 @@ def _sueltos_y_medias(t: Tabla, grupo: str, lunes: Sequence[date], nombres: Sequ
     return c
 
 
+def _con_salto(t: Tabla, grupo: str, c: banco.Corrida, nombre: str, procesos: int) -> banco.Corrida:
+    """La misma corrida, con esa regla de ancho. Su ancho aprende desde su propio primer lunes, que es anterior a los de los demás. De esos, el que no tuvo respuesta
+    se salta, como en su examen: un precio que falta en 2020 no deja sin pronóstico a esta semana."""
+    suelto = nombre.removesuffix(banco.SALTO)
+    larga = banco.con_todos(_sueltos_y_medias(t, grupo, banco.origenes(DESDE, c.origenes[-1]), [nombre], procesos))
+    sale = con_salto(banco.solo(larga, [suelto], {serie for serie, _ in c.pregunta.objetivos}), t)
+    return banco.une(c, banco.desde(sale._replace(fallas=[f for f in sale.fallas if f.modelo == nombre]), c.origenes[0]))
+
+
 def corrida(t: Tabla, grupo: str, desde: date, hasta: date, nombres: Sequence[str], procesos: int = 1) -> banco.Corrida:
     """Esas reglas en todos los lunes del tramo y en los de antes que hagan falta: los últimos dicen cuánto se mueve cada alimento y, si un rango se corrige
     solo, los de siempre dan su ancho. Donde una no respondió va la del rival, y la falla queda contada."""
-    cual, corrige = CUESTIONES[grupo], any(n.endswith(banco.CORRIGE) for n in nombres)
+    cual, saltan = CUESTIONES[grupo], [n for n in nombres if n.endswith(banco.SALTO)]
+    corrige = bool(saltan) or any(n.endswith(banco.CORRIGE) for n in nombres)
     lunes = banco.origenes(banco.PREVIO if corrige else desde - CAMBIOS * timedelta(weeks=1), hasta)
     c = banco.suple(_sueltos_y_medias(t, grupo, lunes, nombres, procesos), cual.rival)
-    return banco.une(c, que_corrige(c, t)) if corrige else c
+    c = banco.une(c, que_corrige(c, t)) if corrige else c
+    for nombre in saltan:
+        c = _con_salto(t, grupo, c, nombre, procesos)
+    return c
 
 
 def responden(t: Tabla, c: banco.Corrida, grupo: str, piden: Sequence[str]) -> banco.Corrida:

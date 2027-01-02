@@ -28,7 +28,7 @@ def este_lunes(ahora: datetime) -> date:
 
 
 def carpeta_de(rama: Path, donde: Path) -> Path:
-    """Los archivos que piden los aspirantes, con la historia que guarda la ronda. Las causas del precio no están en la rama: el que las mira calla."""
+    """Los archivos que piden los aspirantes, con la historia que guarda la ronda."""
     historias = {a.removesuffix(".csv.gz"): ronda.historia(rama, a.removesuffix(".csv.gz")) for a in ARCHIVOS.values()}
     if vacias := [a for a, filas in historias.items() if not filas]:
         raise DatosNoSirven(f"la rama no trae la historia de {', '.join(vacias)}")

@@ -214,8 +214,23 @@ El freno de arriba mira cuatro semanas, así que un salto de tres días se le pa
 * **Cómo se cuenta** (`pronostico_salto.py`): entre el último día con precio y la media de la última semana anterior a la de ese día, dividido entre lo que ese precio se mueve de una semana a la otra. Solo con lo publicado antes de ese lunes.
 * **El sello lo guarda igual,** con su `salto` al lado de `movido`. Así esas semanas sirven después para ponerle nota.
 * **El 4 de enero calla solo el limón.** El miércoles 30 pasó de 2,0 a 5,5 soles el kilo en el mercado mayorista: más de 15 veces lo usual.
-* **Lo que se paga:** calla de 8 a 10 de cada 100 casos en años corrientes, y más ahora: entre el 7 de diciembre y el 4 de enero, 9 de 25 en el mercado mayorista. Es justo cuando más se quiere saber. Un rango que crece con el salto contuvo 85 y 81 en el mercado mayorista y
-  72 en el puesto. El del mercado mayorista va a un examen de la validación. Hasta entonces, nada.
+* **Lo que se paga:** calla de 8 a 10 de cada 100 casos en años corrientes, y más ahora: entre el 7 de diciembre y el 4 de enero, 9 de 25 en el mercado mayorista. Es justo cuando más se quiere saber. En el puesto, un rango que
+  crece con el salto contuvo 72: no alcanza, y ahí sigue callando.
+
+**Para el mercado mayorista ya hay un rango que se ensancha el mismo lunes del salto:** `ultimo-dia+salto`, en `pronostico_rango_salto.py`. Pasó el examen de la validación el 2 de enero de 2027, con 28 alimentos y los 150 lunes de siempre:
+
+| Tras un salto de más de 2 | El rango de 80 % contuvo |
+|---|---|
+| Con el ancho de hoy | 75,4 (73 a 78) |
+| Con el que mira el salto | **85,1** (83 a 88) |
+| Con el que mira el salto, en todos los casos | 80,6 |
+
+* **Cómo funciona:** cada lunes mira, en todos los casos ya resueltos, cuántas veces su propio rango hizo falta según cuánto había saltado el precio. Con eso multiplica el ancho de ese día. El medio no cambia y un salto nunca lo angosta.
+* **Hasta 5 movimientos usuales.** Más allá hubo 18 casos en siete años: sigue callando. El limón del 4 de enero, con 15, calla con las dos reglas.
+* **El freno se sigue midiendo con el ancho de hoy.** Con el rango ya ensanchado, el que saltó parecería tranquilo. Un alimento entre 1,6 y 2,5 sigue llevando la regla del rango ancho, y esa calla desde 2.
+* **Desde cuándo sale:** cuando la validación compare este programa con el que examinó y su firma lo nombre. Mientras, sigue la regla de 2. Se sella cada lunes desde el 4 de enero, al lado de la de hoy. Sobre los cinco alimentos da los mismos anchos que el
+  programa examinado, de diciembre de 2019 a 2023.
+* **Lo que se paga:** aprende desde el 9 de diciembre de 2019, como en su examen, y corre la regla simple en 82 lunes más: unos segundos.
 
 ## El sello de cada lunes
 
@@ -245,7 +260,7 @@ python -m enso.cadenas.pronostico_sello CARPETA CARPETA_DE_SELLOS salida.json 20
   2026, de ninguno. En 2024 y de 2020 a 2022 no pasó. En la pantalla sigue una semana más lo que se dijo el lunes anterior, si su firma es la misma: son cuatro semanas y no hay un precio nuevo que lo cambie. Después, nada, hasta que vuelvan los precios.
 * **Con qué firma:** la de `firma.json`, que `firma_viva.py` renueva, baja o retira antes de cada sello. De la pregunta que no esté ahí, la que viene con el código, que vence sola. Con el archivo roto se espera igual, y al final se sella sin
   publicar nada: usar la del código podría publicar lo que ya se retiró.
-* **Cuánto se mueve cada alimento** va en cada respuesta de un precio (`movido`), y cuánto saltó en los últimos días también (`salto`). Por encima del freno o del salto nadie vio ese pronóstico. La firma que se renueva sola todavía cuenta los que callan por el salto.
+* **Cuánto se mueve cada alimento** va en cada respuesta de un precio (`movido`), y cuánto saltó en los últimos días también (`salto`). Por encima del freno o del salto nadie vio ese pronóstico. La firma que se renueva sola no los cuenta.
 * **En la ronda que corre sola** lo llama `ronda.py` con `en_la_rama(datos, rama, lunes)`. Deja `sellos/<lunes>.json` y `partes/pronosticos.json` en la rama de datos.
 * **Cuándo se niega:** si en Lima todavía no es ese lunes o ya pasó el martes, si los datos ya traen un día de esa semana, si la fuente viene atrasada, si el código tiene cambios sin guardar o si alguien tocó el sello que está.
 * **Hasta el martes, y no más.** El precio de un día sale al día siguiente por la tarde. El miércoles el del lunes ya es público aunque el archivo no lo traiga. Lo que se paga: si el robot falla lunes y martes, esa semana
@@ -277,15 +292,20 @@ Los modelos que aprobaron y esperan su firma, y los que solo pueden entrar por l
 | Pregunta | Quién | Contra quién | Qué mira |
 |---|---|---|---|
 | Toneladas | `chronos-2-synth-P+propio`, que pasó el examen | `arima+propio` | Las toneladas de los cinco y los feriados |
-| Precio mayorista | `chronos-2-synth-PIC+corrige`, que no lo pasó por dos centésimas | `ultimo-dia+corrige` | Los cinco precios, y toneladas, lluvia, cierres de vías y diésel |
-| Precio mayorista | `chronos-2-synth-P+corrige`, el mismo modelo sin lo demás | `ultimo-dia+corrige` | Los cinco precios |
+| Precio mayorista | `chronos-2-synth-P+corrige`. Ninguno pasó el examen: este cuenta desde cero | `ultimo-dia+corrige` | Los cinco precios |
 
-* **Con qué se hace:** los pesos de `autogluon/chronos-2-synth`, versión `3607918a`, huella `920a3344…`; `chronos-forecasting` 3.0.0 y `torch` 2.16.0, sin tarjeta gráfica. Con otra huella se niega. Todo eso queda dentro del sello.
-* **Cuánto cuesta:** 225 segundos en cuatro procesos y cerca de 1 GB de memoria en cada uno, más la descarga de 476 MB. En el ensayo del 4 de enero de 2027, con los datos del 1, respondieron los tres.
+* **De dónde salen los pesos:** de la página de sus autores en Hugging Face, [`autogluon/chronos-2-synth`](https://huggingface.co/autogluon/chronos-2-synth), en la versión exacta `3607918a`. Su licencia, Apache 2.0, deja usarlos, copiarlos y publicar lo que salga.
+  Se corren con `chronos-forecasting` 3.0.0 y `torch` 2.16.0, sin tarjeta gráfica. Todo eso queda dentro del sello.
+* **Antes de cargar nada se revisa la huella** de los dos archivos que se bajan: los pesos (`920a3344…`) y la forma del modelo (`01fd2b16…`). Son los que usó la validación en el examen, y están escritas en el código.
+* **Leerlos no puede correr un programa.** Los pesos vienen en `safetensors`, un formato que solo guarda números, y la forma en un texto JSON. El código que los usa es el de la biblioteca, con su versión fija.
+* **Si la página los cambia, los borra o no responde,** el trabajo termina en rojo con su motivo y no sella nada. No hay otro lugar de donde los baje solo ni un modelo que tome su puesto. Hay una copia guardada fuera del repositorio, con las mismas huellas.
+* **Cuánto cuesta:** menos de cuatro minutos en cuatro procesos y cerca de 1 GB de memoria en cada uno, más la descarga de 476 MB. En el ensayo del 4 de enero de 2027, con los datos del 1, respondieron los dos.
 * **El ancho de cada rango aprende desde el 24 de julio de 2023,** el mismo lunes que en el examen. Así lo sellado es lo que se examinó.
 * **Va aparte de los otros sellos,** en otro trabajo. Si falla la biblioteca o la descarga, lo que sí se publica no se entera. Comparten el turno, porque guardan en la misma rama.
-* **El que mira cuatro cosas más calla en la corrida sola:** la ronda no guarda la lluvia, los cierres ni el diésel con la forma que él pide. Mientras, sale cuando se corre a mano con esos archivos. En el examen, mirarlas no se notó: 0,6 % menos, de −1,6 a 2,8.
-* **Lo que se paga:** los pesos viven en una página ajena. Si la página cae un lunes y un martes, esa semana no cuenta para nadie. Antes de que las toneladas salgan en la pantalla hace falta una copia guardada y la regla simple de reemplazo.
+* **Por qué compite el que mira solo el precio** y no `chronos-2-synth-PIC`, el que fue al examen: mirar además toneladas, lluvia, cierres de vías y diésel no se notó (0,6 % menos pérdida, de −1,6 a 2,8) y pide cuatro fuentes más cada lunes. Se decidió el 2 de enero
+  de 2027, antes del primer sello. Lo que se paga: si esas cuatro cosas ayudaban un poco, no se sabrá.
+* **Cuándo puede entrar:** con 26 lunes sellados, y después cada 13, si falla menos que la mejor regla simple y el intervalo no incluye el cero. La cuenta la hace la validación. Si para entonces la regla en uso es `ultimo-dia+salto`, se compara con ella.
+* **Lo que se paga:** los pesos viven en una página ajena. Si la página cae un lunes y un martes, esa semana no cuenta para nadie. Antes de que las toneladas salgan en la pantalla hace falta la regla simple de reemplazo, con su nombre a la vista.
 
 ## La competencia de cada semana
 
@@ -378,7 +398,7 @@ Lo corrió la validación el 2 de enero de 2027, una sola vez, con los 150 lunes
 | Precio mayorista | `toto-2-P+corrige` | 4,4 % (0,4 a 8,4) | 80 | No pasa |
 | Toneladas | `chronos-2-synth-P+propio` | 10,4 % (5,4 a 15,3) | 80,5; en fin de año, 81 | **Pasa** |
 
-* **En los precios sigue la regla simple,** `ultimo-dia+corrige`. Faltaron dos centésimas, y la vara estaba escrita antes. Desde julio de 2026 no le gana a la regla: −0,3 y −6,9 %. Solo puede entrar por la competencia de cada semana.
+* **En los precios sigue la regla simple,** `ultimo-dia+corrige`. El mejor falló 4,98 % menos, pero su intervalo va de 2,0 a 8,0 y la vara, escrita antes, era 5. Desde julio de 2026 no le gana a la regla: −0,3 y −6,9 %. Solo puede entrar por la competencia de cada semana.
 * **En las toneladas, es el primer modelo que le gana a la regla simple.** También a un ARIMA con ondas de un año, que nadie había corrido: 6,0 % menos (2,2 a 9,7). Sin sus diez mejores lunes, 6,8. En el limón y el tomate, cada uno solo, no se ve ventaja, y
   desde julio de 2026 gana 0,5 %. No sale en la pantalla hasta que la validación firme su archivo.
 * **Nadie prueba otra variante con esos 150 lunes:** para estas dos preguntas ya se gastaron.
