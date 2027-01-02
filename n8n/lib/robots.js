@@ -5,7 +5,8 @@
 
 /* global utf8Decode, latin1, classify */
 
-const ROBOTS_AGENT = 'observatorio-enso-peru';
+/** El nombre de hoy (n8n/nombre.mjs) y el anterior: cada política se aplica por separado. */
+const ROBOTS_AGENTS = ['proyecto-datos-abiertos', 'observatorio-enso-peru'];
 /** Entidades públicas del Perú, como reach.PUBLIC_PERU_SUFFIXES: decisión del
  * responsable del proyecto (26 de octubre de 2026, Ley 27806). Su robots.txt
  * no decide qué se pide, pero nunca se evade una verificación antirobots. */
@@ -16,9 +17,17 @@ function publicPeru(url) {
   return PUBLIC_PERU_SUFFIXES.some((s) => host.endsWith(s) || host === s.slice(1));
 }
 
-/** Grupo del observatorio o, si no hay, el grupo «*»: sus reglas y su
+/** El token actual usa su grupo o *; los anteriores aportan solo su grupo explícito. */
+function robotPlans(groups, names) {
+  const [actual = '*', ...previous] = names.map((n) => n.toLowerCase());
+  const match = (n) => groups.filter((g) => g.agents.includes(n));
+  const main = match(actual);
+  return [main.length ? main : match('*'), ...previous.filter((n) => n !== '*').map(match)];
+}
+
+/** Grupo del proyecto o, si no hay, el grupo «*»: sus reglas y su
  * Crawl-delay (segundos, el mayor si hay varios; null si no hay). */
-function robotGroup(text, agent = ROBOTS_AGENT) {
+function robotGroup(text, names = ROBOTS_AGENTS) {
   const groups = [];
   let agents = [];
   let rules = [];
@@ -43,17 +52,15 @@ function robotGroup(text, agent = ROBOTS_AGENT) {
     }
   }
   if (agents.length) groups.push({ agents, rules, delay });
-  const token = agent.toLowerCase();
-  let mine = token !== '*' ? groups.filter((g) => g.agents.includes(token)) : [];
-  if (!mine.length) mine = groups.filter((g) => g.agents.includes('*'));
-  const delays = mine.map((g) => g.delay).filter((d) => d != null);
-  return { rules: mine.flatMap((g) => g.rules), delay: delays.length ? Math.max(...delays) : null };
+  const plans = robotPlans(groups, names);
+  const delays = plans.flat().map((g) => g.delay).filter((d) => d != null);
+  return { rules: plans.map((plan) => plan.flatMap((g) => g.rules)), delay: delays.length ? Math.max(...delays) : null };
 }
 
-/** Reglas del grupo del observatorio o, si no hay, del grupo «*».
+/** Reglas del grupo del proyecto o, si no hay, del grupo «*».
  * Gana la regla más larga; ante un empate, Allow. */
-function robotRules(text, agent = ROBOTS_AGENT) {
-  return robotGroup(text, agent).rules;
+function robotRules(text, names = ROBOTS_AGENTS) {
+  return robotGroup(text, names).rules;
 }
 
 function ruleLength(pattern, path) {
@@ -68,6 +75,10 @@ function robotsAllowed(rules, url) {
   if (!m) return false;
   const path = (m[1] || '/') + (m[2] && m[2].length > 1 ? m[2] : '');
   if (path === '/robots.txt') return true;
+  return rules.every((policy) => permits(policy, path));
+}
+
+function permits(rules, path) {
   let best = -1;
   let allow = true;
   for (const r of rules) {
@@ -143,4 +154,4 @@ function pacing(items) {
 }
 
 // @export
-if (typeof module !== 'undefined') module.exports = { robotGroup, robotRules, robotsAllowed, robotsVerdicts, robotsFetch, publicPeru, pacing, ROBOTS_AGENT };
+if (typeof module !== 'undefined') module.exports = { robotGroup, robotRules, robotsAllowed, robotsVerdicts, robotsFetch, publicPeru, pacing, ROBOTS_AGENTS };

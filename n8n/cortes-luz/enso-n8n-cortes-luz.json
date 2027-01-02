@@ -195,6 +195,15 @@
       "parameters": {
         "method": "POST",
         "url": "https://gisem.osinergmin.gob.pe/InterrupcionesxSE/ServicioVisorInterrupciones.asmx/ConsultaAlerta",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "proyecto-datos-abiertos/1.0 (programa automatico)"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "{\"numRegistros\":30,\"pIDEmpresa\":\"000\"}",

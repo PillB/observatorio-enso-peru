@@ -5,16 +5,18 @@ Ninguna prueba sale a internet. Lo que se mira es qué pidió el programa y cuá
 
 from __future__ import annotations
 
+import argparse
 import gzip
+import json
 import threading
-from datetime import timedelta
+from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import httpx
 import pytest
 
 import glp_muestra as m
-from enso.tablero import glp_red as red
+from enso.tablero import glp, glp_red as red
 from enso.tablero.glp_cuenta import ArchivoRaro
 
 LISTA, PAGINA = "/SCOP/GLP-Registro-precios-PIC-PE-V.csv", "/documentos"
@@ -102,7 +104,7 @@ def pide(monkeypatch):
 
     def _pide(s: Servidor, marca: dict | None = None, quieta: bool = False, **mas):
         pausas: list[float] = []
-        con = httpx.Client(headers={"User-Agent": red.NOMBRE}, timeout=5)
+        con = httpx.Client(headers={"User-Agent": red.UA}, timeout=5)
         lectura = red.descarga(marca, quieta, con=con, archivo=s.base + LISTA, pagina=s.base + PAGINA, espera=pausas.append, **mas)
         return lectura, pausas
     return _pide
@@ -174,7 +176,7 @@ def test_una_negativa_se_respeta_y_no_se_insiste(estado, motivo, pedidos, pide):
         with pytest.raises(red.NoLlego) as e:
             pide(s)
         assert len(s.pedidos) == pedidos
-        assert {c["User-Agent"] for *_, c in s.pedidos} == {red.NOMBRE}
+        assert {c["User-Agent"] for *_, c in s.pedidos} == {red.UA}
     assert e.value.motivo == motivo and f"HTTP {estado}" in str(e.value) and "203.0" not in str(e.value)
 
 
@@ -189,7 +191,7 @@ def test_el_pedido_no_dice_quien_lo_hace(monkeypatch):
     monkeypatch.setattr(red, "only_public", lambda c: c)  # el servidor de la prueba está en este equipo
     with Servidor() as s, red.cliente() as c, c.stream("GET", s.base + LISTA):
         _, _, cabeceras = s.pedidos[0]
-    assert cabeceras["User-Agent"] == red.NOMBRE == "proyecto-datos-abiertos/1.0 (programa automatico)"
+    assert cabeceras["User-Agent"] == red.UA == "proyecto-datos-abiertos/1.0 (programa automatico)"
     assert set(cabeceras) == {"Host", "Accept", "Accept-Encoding", "Connection", "User-Agent"}
 
 
@@ -253,6 +255,84 @@ def test_si_la_conexion_se_corta_no_vale_lo_leido(pide):
             pide(s)
         assert len(s.pedidos) == 1
     assert e.value.motivo == "red"
+
+
+@pytest.mark.parametrize("cuerpo", [b"", b"\xef\xbb\xbf", b"\xef\xbb\xbf\r\n\r\n"])
+def test_un_200_sin_contenido_es_una_lectura_que_no_llego(cuerpo, pide):
+    """El 1 de enero de 2027 la computadora del propietario recibió una lista vacía y sin error."""
+    with Servidor(cuerpo) as s:
+        with pytest.raises(red.NoLlego) as e:
+            pide(s)
+        assert len(s.pedidos) == 1  # no insiste: se pide otra vez a la noche siguiente
+    assert e.value.motivo == "red"
+    assert "sin contenido: HTTP 200" in str(e.value) and f"largo {len(cuerpo)}" in str(e.value)
+
+
+def test_con_un_200_sin_contenido_queda_lo_ultimo_bueno_y_la_noche_siguiente_se_vuelve_a_pedir(pide, tmp_path):
+    """De punta a punta: ni un cero, ni una provincia que se borra, ni las cuentas guardadas pisadas."""
+    doc, salida = tmp_path / "senal.json", tmp_path / "sitio.json"
+    buena = m.lista(callan=m.calla(m.TACNA, .6, m.HOY - timedelta(3), m.HOY))
+
+    def corre(contenido: bytes, noche: int) -> tuple[int, dict]:
+        a = argparse.Namespace(doc=doc, salida=salida, archivo=[], forzar=False)
+        with Servidor(contenido) as s:
+            sale = glp.leer(a, m.ahora(m.HOY + timedelta(noche)), lambda marca, quieta: pide(s, None, quieta)[0])
+        glp.sitio(a)
+        return sale, json.loads(salida.read_text(encoding="utf-8"))
+
+    sale, antes = corre(buena, 0)
+    assert (sale, antes["estado"], m.ubigeos(antes)) == (0, "bien", ["2301"])
+    sale, vacia = corre(b"", 1)
+    assert sale == 1 and vacia.pop("intento") == {"en": glp.iso(m.ahora(m.HOY + timedelta(1))), "como": "nada", "motivo": "red"}
+    assert vacia == {k: v for k, v in antes.items() if k != "intento"}
+    sale, despues = corre(m.lista(hasta=m.HOY + timedelta(2)), 2)
+    assert (sale, despues["estado"], despues["intento"]["motivo"]) == (0, "bien", None)
+    assert despues["datosHasta"] > antes["datosHasta"]
+
+
+ANO_NUEVO = date(2027, 1, 1)
+
+
+@pytest.fixture
+def noche(pide, tmp_path):
+    """Una noche entera del lector contra un servidor que entrega ``contenido``. El documento sigue de una noche a la otra."""
+    doc = tmp_path / "senal.json"
+
+    def una(dia: date, contenido: bytes) -> dict:
+        with Servidor(contenido) as s:
+            glp.leer(argparse.Namespace(doc=doc, archivo=[], forzar=False), m.ahora(dia), lambda marca, quieta: pide(s, None, quieta)[0])
+        return json.loads(doc.read_text(encoding="utf-8"))
+
+    return una
+
+
+def _vacia_no_cambia_nada(doc: dict, semilla: dict) -> None:
+    assert (doc["dias"], doc["provincias"], doc["datosHasta"]) == (semilla["dias"], semilla["provincias"], "2026-12-29")
+
+
+def _corta_no_juzga(doc: dict, semilla: dict) -> None:
+    desde = doc["dias"][0]["dia"]
+    assert (doc["estado"], doc["provincias"], doc["desde"]) == ("sin_historia", [], "2027-01-29")
+    assert [x for x in doc["dias"] if x in semilla["dias"]] == [x for x in semilla["dias"] if x["dia"] >= desde]
+    assert {x["juzgadas"] for x in doc["dias"] if x["dia"] > "2026-12-29"} == {None}  # sin juzgar, no 0
+
+
+def test_el_ano_nuevo_con_la_lista_vacia_y_despues_corta_nunca_da_un_cero(noche):
+    """Lo que pasó en enero de 2027: la dirección de siempre queda vacía y luego empieza de nuevo, con pocos días."""
+    semilla = glp.inicial()
+    for d in range(2):
+        _vacia_no_cambia_nada(noche(ANO_NUEVO + timedelta(d), b""), semilla)
+    for d in range(2, 8):
+        hoy = ANO_NUEVO + timedelta(d)
+        _corta_no_juzga(noche(hoy, m.lista(desde=ANO_NUEVO, hasta=hoy)), semilla)
+
+
+@pytest.mark.parametrize("estado", [204, 416])
+def test_otras_maneras_de_contestar_que_no_hay_nada(estado, pide):
+    """A un pedido de una parte de un archivo vacío, un servidor puede contestar 416."""
+    with Servidor(estado=estado) as s, pytest.raises(red.NoLlego) as e:
+        pide(s)
+    assert (e.value.motivo, len(s.pedidos)) == ("red", 1)
 
 
 def test_pasado_el_plazo_se_suelta(pide):

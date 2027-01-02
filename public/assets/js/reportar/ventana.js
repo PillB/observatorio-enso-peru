@@ -3,7 +3,7 @@
 import { $, html, raw } from '../lib/dom.js';
 import { fmtDateTime } from '../lib/format.js';
 import { deArchivo, deLaPantalla, sePuedeCapturar } from './captura.js';
-import { comoEnviar, dichoEnviado, dichoFallo, envia, porEnviar, privacidad } from './envio.js';
+import { comoEnviar, DONDE_ENTRAR, dichoEnviado, dichoFallo, envia, porEnviar, privacidad } from './envio.js';
 import { abreGuarda } from './guarda.js';
 import { CATEGORIAS, GRAVEDADES, MAX_ARCHIVO, MAX_IMAGENES, NOMBRE_VISTA, TEXTOS, deDireccion, equipoDe, faltas, importa, limpia, limpiaContexto, paquete, partes } from './reporte.js';
 import { senala } from './senalar.js';
@@ -107,6 +107,7 @@ const misReportes = (l, envios, como) => html`<div class="rep-fila">${exportar(l
 const marco = html`<div class="dlg-head"><h2 id="rep-h">Reportar un problema</h2><button type="button" class="icon-btn" data-haz="cierra">Cerrar</button></div>
   <div class="dlg-body"><p class="rep-urg"><strong>Esto no es para emergencias.</strong> Si está en peligro, llame al 116 (Bomberos) o al 115 (Defensa Civil).</p>
   <p class="rep-aviso" id="rep-sin-guardar" hidden>Este navegador no deja guardar. Si cierra o recarga la página, se pierde lo escrito: exporte el archivo antes de salir.</p>
+  <p class="rep-aviso" id="rep-entrar" hidden>Para enviar reportes, <a href="${DONDE_ENTRAR}" target="_blank" rel="noopener">entre con su cuenta (se abre en otra pestaña)</a> y vuelva aquí. Mientras tanto, lo que escriba se guarda solo en este navegador.</p>
   <div class="seg rep-seg" role="group" aria-label="Qué ver"><button type="button" data-parte="escribe">Escribir un reporte</button><button type="button" data-parte="lista">Mis reportes</button></div>
   <p id="rep-dice" role="status" tabindex="-1"></p><div id="rep-cuerpo"></div>
   <p class="small" id="rep-apaga"><button type="button" class="linkish" data-haz="apaga">Quitar el botón de este navegador</button></p></div>`;
@@ -134,7 +135,7 @@ function arma(b, id, ahora) {
 
 class Ventana {
   constructor(op, guarda, borrador, reportes, envios) {
-    Object.assign(this, op, { guarda, reportes, envios, como: null, guardando: false, parte: 'escribe', b: borrador || nuevo(op.lee), cola: Promise.resolve(), ocupada: false });
+    Object.assign(this, op, { guarda, reportes, envios, como: null, guardando: false, leyendo: null, parte: 'escribe', b: borrador || nuevo(op.lee), cola: Promise.resolve(), ocupada: false });
     this.d = document.createElement('dialog');
     this.d.id = 'rep-dialogo';
     this.d.setAttribute('aria-labelledby', 'rep-h');
@@ -153,9 +154,20 @@ class Ventana {
     this.preguntaComo();
   }
 
+  async mira() {
+    const { como, entrar } = await comoEnviar();
+    this.como = como;
+    this.$('#rep-entrar').hidden = !entrar;
+  }
+
+  /** Volvió de entrar en otra pestaña: se pregunta otra vez, sin recargar. */
+  vuelve() { if (this.d.open && !document.hidden && !this.$('#rep-entrar').hidden) this.preguntaComo(); }
+
   /** La ventana no espera al servidor para abrir. Cuando contesta, cambia solo lo que depende de eso: lo escrito y el foco quedan. */
   async preguntaComo() {
-    this.como = await comoEnviar();
+    const antes = this.como;
+    await this.mira();
+    if (!antes && !this.como) return; // nada cambió: ya está pintado así
     if (this.guardando) return; // lo que se guarda en este momento termina como empezó, y después se pinta entero
     if (this.parte === 'lista') { this.pinta(); return; }
     const foco = document.activeElement?.dataset?.haz;
@@ -204,8 +216,9 @@ class Ventana {
 
   async guardaUno() {
     const { como } = this; // lo que decía el botón al apretarlo: si el servidor contesta mientras se guarda, no cambia lo que la persona pidió
-    const r = arma(this.b, crypto.randomUUID(), new Date().toISOString());
-    if (this.marcaFaltas(faltas(r))) return;
+    const armado = () => arma(this.b, crypto.randomUUID(), new Date().toISOString());
+    if (this.marcaFaltas(faltas(armado())) || !(await this.esperaImagen())) return;
+    const r = armado();
     const listo = limpia(r);
     if (!listo) { this.dice('No se pudo guardar: una imagen no es válida. Quítela y vuelva a intentar.'); return; }
     // Mientras se guarda no se puede escribir: lo escrito entonces no iría en el reporte y volvería después como borrador.
@@ -239,7 +252,7 @@ class Ventana {
       await this.enCola(() => this.guarda.anotaEnvio(structuredClone(e))).catch((x) => console.warn(x)); // sin la nota solo se podría enviar otra vez, y eso no duplica
     };
     try { return dichoEnviado(await envia(r, como, { antes: this.envios.get(r.id), trampa: relleno, anota }), como); } catch (e) {
-      if (e.status === 401) this.como = await comoEnviar(); // la sesión venció: lo que se ofrece ahora puede ser otra cosa
+      if (e.status === 401) await this.mira(); // la sesión venció: lo que se ofrece ahora puede ser otra cosa
       return dichoFallo(e, this.envios.get(r.id));
     }
   }
@@ -254,6 +267,18 @@ class Ventana {
     this.pinta();
     this.dice(dicho);
     this.$('#rep-dice').focus();
+  }
+
+  /** Una imagen que todavía se lee es de este reporte: se la espera. Si no se pudo leer no se guarda sin ella, porque la persona cree que va. */
+  async esperaImagen() {
+    if (!this.leyendo) return true;
+    this.$('#rep-cuerpo').inert = true;
+    const entro = await this.leyendo;
+    this.$('#rep-cuerpo').inert = false;
+    if (entro) return true;
+    if (this.parte !== 'escribe') { this.parte = 'escribe'; this.pinta(); }
+    this.$('#rep-imagen')?.focus();
+    return false;
   }
 
   marcaFaltas(l) {
@@ -313,9 +338,22 @@ class Ventana {
     this.guardaBorrador();
   }
 
+  /** → ¿quedó en el reporte para el que se eligió? Si mientras se leía se borró lo escrito, no pasa al siguiente. */
+  async lee1(archivo, b) {
+    if (this.lleno()) return false;
+    try {
+      const url = await deArchivo(archivo);
+      if (this.b === b) this.suma(url);
+      return true;
+    } catch (e) { this.dice(e.message); return false; }
+  }
+
+  /** Lo que se elige se lee de a uno, y `leyendo` dice si todo entró. */
   async adjunta(archivo) {
-    if (this.lleno()) return;
-    try { this.suma(await deArchivo(archivo)); } catch (e) { this.dice(e.message); }
+    const { b, leyendo } = this;
+    const este = this.leyendo = (async () => { const antes = await leyendo; return (await this.lee1(archivo, b)) && antes !== false; })();
+    await este;
+    if (this.leyendo === este) this.leyendo = null;
     if (this.parte !== 'escribe') return;
     this.pintaAdjuntos();
     this.$('#rep-imagen').focus();
@@ -400,12 +438,15 @@ class Ventana {
   }
 
   escucha() {
+    const fin = new AbortController(), vuelve = () => this.vuelve();
+    document.addEventListener('visibilitychange', vuelve, { signal: fin.signal });
+    window.addEventListener('focus', vuelve, { signal: fin.signal }); // si entró en otra ventana, la página no dejó de verse
     this.d.addEventListener('click', (e) => this.toca(e));
     this.d.addEventListener('input', (e) => { if (e.target.type !== 'file') this.cambia(e); });
     this.d.addEventListener('change', (e) => { if (e.target.type === 'file') this.cambia(e); });
     this.d.addEventListener('submit', (e) => { e.preventDefault(); this.guardaReporte(); });
     // El aviso de cierre llega después: si la ventana ya se volvió a abrir (una captura cancelada al instante), no se quita.
-    this.d.addEventListener('close', () => { if (!this.ocupada && !this.d.open) { this.d.remove(); this.boton.focus(); } });
+    this.d.addEventListener('close', () => { if (!this.ocupada && !this.d.open) { fin.abort(); this.d.remove(); this.boton.focus(); } });
   }
 }
 

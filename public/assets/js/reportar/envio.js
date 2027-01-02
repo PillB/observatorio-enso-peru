@@ -14,14 +14,22 @@ async function pide(ruta, op = {}) {
   return data;
 }
 
-/** Cómo se puede enviar ahora: { publico, usuario }, o null si no se puede (sin servidor, apagado o sin cuenta y cerrado al público). */
+/**
+ * Cómo se puede enviar ahora. `como`: { publico, usuario }, o null si no se puede (sin servidor, apagado o sin cuenta y cerrado al público).
+ * `entrar`: no se puede solo porque falta entrar con una cuenta.
+ */
 export async function comoEnviar() {
-  if (!hasBackend()) return null;
+  const no = { como: null, entrar: false };
+  if (!hasBackend()) return no;
   try {
     const e = await pide('estado');
-    return e.activo && (e.cuenta || e.publico) ? { publico: !e.cuenta, usuario: e.cuenta?.usuario || '' } : null;
-  } catch { return null; }
+    if (!e.activo) return no;
+    return e.cuenta || e.publico ? { como: { publico: !e.cuenta, usuario: e.cuenta?.usuario || '' }, entrar: false } : { como: null, entrar: true };
+  } catch { return no; }
 }
+
+/** Ahí se entra con la cuenta, y si no tiene permiso para reportar lo dice. */
+export const DONDE_ENTRAR = new URL('../../../admin/reportes.html', import.meta.url).href;
 
 /** ¿Se le ofrece a cualquiera que visita el sitio? Si no se sabe, no. */
 export const recibeDelPublico = async () => hasBackend() && pide('estado').then((e) => e.activo && e.publico, () => false);
@@ -43,7 +51,8 @@ const bytes = (url) => Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c
 async function mandaImagenes(r, e, como, anota) {
   for (const i of [...e.faltan]) {
     const url = r.imagenes[i];
-    await pide(`reportes/${e.n}/imagenes/${i}`, { method: 'POST', headers: { 'Content-Type': url.slice(5, url.indexOf(';')), ...quien(como) }, body: bytes(url) });
+    await pide(`reportes/${e.n}/imagenes/${i}`, { method: 'POST', headers: { 'Content-Type': url.slice(5, url.indexOf(';')), ...quien(como) }, body: bytes(url) })
+      .catch((x) => { if (x.status !== 410) throw x; e.borrada = true; }); // se borró del reporte: no va a entrar nunca, y no se ofrece otra vez
     e.faltan = e.faltan.filter((x) => x !== i);
     await anota(e);
   }
@@ -71,7 +80,7 @@ const DEL_CORREO_PUBLICO = { true: DEL_CORREO.true, false: ' El correo de alerta
 
 export function dichoEnviado(e, como) {
   const correo = (como.publico ? DEL_CORREO_PUBLICO : DEL_CORREO)[e.aviso] || '';
-  return como.publico ? `Gracias. Recibimos su reporte, número ${e.n}.${correo} No podemos responderle, porque no pedimos sus datos.` : `Enviado. Es el reporte número ${e.n}.${correo}`;
+  return como.publico ? `Gracias. Recibimos su reporte, número ${e.n}.${correo} No podemos responderle, porque no pedimos sus datos.` : `Enviado. Es el reporte número ${e.n}.${correo}${e.borrada ? ' Una imagen no se recibió, porque ya se borró de ese reporte.' : ''}`;
 }
 
 export const dichoFallo = (error, e) => (e

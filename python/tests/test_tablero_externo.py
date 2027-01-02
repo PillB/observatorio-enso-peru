@@ -59,7 +59,8 @@ def test_documento_completo_cumple_el_contrato_y_cabe(tmp_path):
     # La meta era 300 kB. Sin los distritos cuyo aviso difiere del de su provincia (519 ese día) se cumple a 6 kB; con
     # ellos pesa más, y sin ellos una agencia en amarillo saldría en rojo (docs/tablero/externo.md).
     # Eran 599 kB; las muertes por toda causa, con una fila por departamento, suman 13, y lo dicho por autoridades, hasta 15 titulares, 6, y los cortes de luz, 11. El informe del Chira Piura, con 28 filas, suma 15. Sin los campos vacíos son 557 kB. La ingesta acepta 1,5 MB.
-    assert (tmp_path / "doc.json").stat().st_size < 580_000
+    # Sin el nombre de la escala en cada fila, que ninguna pantalla lee, pasa de 580 a 536 kB: el tope baja de 580 a 560, y queda sitio para lo que siga. Las camas de EsSalud, con 26 filas, suman 9.
+    assert (tmp_path / "doc.json").stat().st_size < 560_000
 
 
 def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monkeypatch):
@@ -84,6 +85,7 @@ def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monke
         "tablero-primera-lectura",
         "tablero-fuente-caida",  # los reportes del COEN tienen sus propias respuestas archivadas
         *["tablero-fuente-caida"] * 3,  # la ayuda en alimentos y el satélite, también
+        "tablero-fuente-caida",  # las camas de las clínicas tienen sus propias filas: el equipo del Perú todavía no traía su archivo
         "tablero-fuente-caida",  # las lagunas tienen sus propias respuestas archivadas, del 29
         "tablero-fila-ilegible",  # la 221 termina una emergencia de gas natural que la búsqueda del MINEM nunca mostró empezar
         "tablero-fuente-caida",  # las notas de abastecimiento de OSINERGMIN y del MINEM no están en las capturas
@@ -114,7 +116,7 @@ def _pesan_sus_distritos(ids: dict, provincia: str) -> int:
 def test_solo_se_quitan_las_provincias_que_hagan_falta_y_las_de_aviso_mas_bajo(tmp_path, monkeypatch):
     monkeypatch.setattr(externo, "TOPE_BYTES", 1_000_000)
     _, entero = corre(tmp_path)
-    doc = _con_quebradas(entero, 1200)
+    doc = _con_quebradas(entero, 1500)
     lleno = por_id(doc)
     externo.recorta(doc, [])
     assert externo._pesa(doc) <= externo.TOPE_BYTES
@@ -373,9 +375,12 @@ def test_las_muertes_se_piden_despues_del_dengue():
 
 
 def _corto(doc: dict) -> dict:
-    """``tablero-externo/2``: el mismo documento sin sus campos vacíos, escrito aparte del código."""
+    """``tablero-externo/2``: el mismo documento sin sus campos vacíos ni el nombre de cada escala, escrito aparte del código."""
     vacios = {"denominador", "nivel", "motivo", "anterior", "enlace"}
-    return {**doc, "schema": "tablero-externo/2", "indicadores": [{k: v for k, v in i.items() if v is not None or k not in vacios} for i in doc["indicadores"]]}
+    filas = json.loads(json.dumps(doc["indicadores"]))
+    for i in filas:
+        (i.get("nivel") or {}).pop("escala", None)
+    return {**doc, "schema": "tablero-externo/2", "indicadores": [{k: v for k, v in i.items() if v is not None or k not in vacios} for i in filas]}
 
 
 def test_la_forma_corta_cumple_el_contrato_y_deja_igual_la_parte_publica():

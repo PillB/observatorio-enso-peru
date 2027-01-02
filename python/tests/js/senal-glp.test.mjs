@@ -57,7 +57,7 @@ test('los datos valen cuatro días; al quinto la señal se esconde con su motivo
   const t = dice(con({ intento: INTENTO('red') }), el('2027-01-03'));
   assert.doesNotMatch(t, /Posible|Arequipa|Tacna/);
   assert.match(t, /Sin datos de GLP vehicular: los últimos son del 29 dic 2026\./);
-  assert.match(t, /La última lectura falló \(30 dic 2026, 21:26\): OSINERGMIN no respondió/);
+  assert.match(t, /La última lectura falló \(30 dic 2026, 21:26\): OSINERGMIN no entregó la lista/);
   assert.doesNotMatch(dice(con({ datosHasta: 'mañana' })), /Posible/, 'una fecha que no se entiende no está vigente');
 });
 
@@ -82,7 +82,7 @@ test('cada motivo del contrato tiene su frase, y ninguno muestra provincias', ()
 });
 
 test('si la última lectura falló, se muestra lo de antes y se dice por qué', () => {
-  for (const [motivo, x] of [['negado', /no dejó leer/], ['mudado', /no está donde siempre/], ['red', /no respondió/]]) {
+  for (const [motivo, x] of [['negado', /no dejó leer/], ['mudado', /no está donde siempre/], ['red', /no entregó la lista/]]) {
     const t = dice(con({ intento: INTENTO(motivo) }));
     assert.match(t, /Posible desabastecimiento en Arequipa y Tacna/);
     assert.match(t, new RegExp(`La última lectura falló \\(30 dic, 21:26\\):.*${x.source}`));

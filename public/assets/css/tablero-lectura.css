@@ -81,6 +81,7 @@
 @media screen {
   /* Letra blanca sobre rojo: 5,6 a 1 con el de siempre. Solo el rótulo: la barra del tema tiene que verse también sobre negro. */
   [data-contraste='mas'] body.tb :is(.tb-chip.tb-r3, .tb-cinta-rotulo:not(.tb-cinta-nada)) { background: #9c1a12; }
+  [data-contraste='mas'] body.tb :is(.tb-main, .tb-dialogo) { --tb-g4: #9c1a12; --tb-g5: #9c1a12; } /* el rojo de los mapas y sus cifras, también con letra blanca */
   :root:root:root[data-contraste='mas'] .tb-panel > header :is(.tb-nota, .tb-clave) { color: inherit; } /* «Señal» pone ahí un gris propio */
   /* --- La letra --- */
   :root:root:root:root[data-letra='legible'] { --font: 'Atkinson Hyperlegible Next', system-ui, sans-serif; --tb-titulo: var(--font); --tb-cifra: var(--font); }

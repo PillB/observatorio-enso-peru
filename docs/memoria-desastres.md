@@ -99,7 +99,7 @@ obtuvieron, el número de registros que aportan, los que se descartaron y por qu
 
 ### Fuentes que no se pudieron usar
 
-- **datosabiertos.gob.pe** responde con un muro antibots (HTTP 418); no se intentó saltarlo.
+- **datosabiertos.gob.pe** respondió HTTP 418 a los pedidos de fuera del Perú, también con nuestro nombre. Su portada abrió en un navegador en el Perú; falta medir el archivo con el recolector ([rutas](../registry/RUTAS.md)).
 - **Decretos de emergencia de 2017 y 2023**: no hay una tabla de los distritos declarados; están en anexos en PDF.
 - **EM-DAT** pide registro; **DFO** y **GDACS** son demasiado gruesos para el nivel distrital.
 - **GDELT** (noticias del mundo desde 2015): la serie histórica solo se consulta en BigQuery y necesita un proyecto
@@ -1024,7 +1024,8 @@ pytest -q tests/test_historico.py tests/test_historico_conciliacion.py tests/tes
   (los reportes en PDF del portal llevan una clave en la dirección y no se enlazan).
 - Cada fuente tiene su SHA-256 en `fuentes.json`. Si cambia, el script se detiene: hay que revisar el cambio y
   repetir con `--aceptar-cambios`, que actualiza el manifiesto. Así un cambio silencioso de una fuente no altera el
-  catálogo publicado.
+  catálogo publicado. De un ZIP se anota también la huella de los archivos que trae (`sha256_contenido`): el de
+  DesInventar se vuelve a armar con la fecha del día (visto el 31-12-2026), y si trae los mismos datos la construcción sigue.
 - Las capas de ArcGIS se descargan por bloques de 1 000 elementos (por rango de OBJECTID) y se guardan como JSON
   canónico (claves ordenadas), para que el SHA-256 solo cambie si cambian los datos.
 - El servidor del INGEMMET no envía su certificado intermedio; `enso/data/ca-intermedios.pem` lo agrega (Sectigo

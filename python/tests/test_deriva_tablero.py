@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 
+import entre_todos
 import pytest
 
 from enso.tablero import externo
@@ -11,8 +12,10 @@ from tools import deriva_tablero as d
 
 
 @pytest.fixture(scope="module")
-def casos():
-    return d.simula()
+def casos(tmp_path_factory):
+    """``d.simula()``, familia por familia y repartida entre los procesos que la piden: entera tarda minuto y medio."""
+    comun, familias = entre_todos.carpeta_comun(tmp_path_factory, "deriva-tablero"), d._por_familia()
+    return sum(entre_todos.reparte(comun, sorted(familias), lambda familia: d.simula({familia}, familias)), [])
 
 
 def test_ningun_cambio_pasa_callado(casos):

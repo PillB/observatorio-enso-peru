@@ -21,7 +21,7 @@ computadora en el Perú y hacer doble clic en `INSTALAR` y luego en
 
 | Hora (Lima) | Qué pasa |
 |---|---|
-| 21:00 | La tarea programada descarga el listado y los PDF del ENFEN (con los mismos sondeos de los números siguientes que la actualización diaria: hasta 6, y dos ausencias seguidas cortan), el listado de informes técnicos y los PDF de los dos más recientes (hasta 20 MB cada uno), las páginas de SENAMHI, ANA e IMARPE, la lista de avisos meteorológicos del SENAMHI (`servicios.senamhi.gob.pe/api/risks/weather-warnings`) y la página de su observatorio, los avisos de los últimos 5 días del GeoServer de IDESEP (capa `g_100_01:view_aviso_24horas_5dias_ultimos` y su lista de campos), el SIG del CENEPRED, los dos feeds del COEN del INDECI (emergencias y boletines: el 21-12-2026 dejaron de responder a Actions y a n8n a la vez), sus páginas anteriores hasta 72 horas atrás y la página y el PDF de hasta 80 publicaciones, el ICEN del IGP (por http: su dirección https no responde ni desde el Perú) y, del repositorio del IMARPE, las búsquedas, los paquetes de archivos y los PDF que lee el sitio; cuenta las muertes por mes y departamento en el archivo del SINADEF (Minsa), que no guarda, y sube la copia a `data-peru`. Luego mide (sin guardarlas) las URL del registro que nadie midió todavía desde el Perú |
+| 21:00 | La tarea programada descarga el listado y los PDF del ENFEN (con los mismos sondeos de los números siguientes que la actualización diaria: hasta 6, y dos ausencias seguidas cortan), el listado de informes técnicos y los PDF de los dos más recientes (hasta 20 MB cada uno), las páginas de SENAMHI, ANA e IMARPE, la lista de avisos meteorológicos del SENAMHI (`servicios.senamhi.gob.pe/api/risks/weather-warnings`) y la página de su observatorio, los avisos de los últimos 5 días del GeoServer de IDESEP (capa `g_100_01:view_aviso_24horas_5dias_ultimos` y su lista de campos), el SIG del CENEPRED, los dos feeds del COEN del INDECI (emergencias y boletines: el 21-12-2026 dejaron de responder a Actions y a n8n a la vez), sus páginas anteriores hasta 72 horas atrás y la página y el PDF de hasta 80 publicaciones, el ICEN del IGP (por http: su dirección https no responde ni desde el Perú) y, del repositorio del IMARPE, las búsquedas, los paquetes de archivos y los PDF que lee el sitio; cuenta las muertes por mes y departamento en el archivo del SINADEF (Minsa), que no guarda; lee el desvío que Provías escribe para cada vía nacional cortada, y sube la copia a `data-peru`. Luego mide (sin guardarlas) las URL del registro que nadie midió todavía desde el Perú |
 | 21:00 + unos minutos | Pide a GitHub la actualización del sitio en el momento (`--dispatch`) |
 | 21:30 a 23:30 | Reintentos cada 30 minutos, solo si la de las 21:00 falló |
 | Al encender o iniciar sesión | Si esa noche no hubo copia (equipo apagado o sin internet), la recolecta en ese momento |
@@ -310,7 +310,11 @@ nadie está mirando.
   ni se intenta evadir. Tampoco se guarda una respuesta con otro formato
   que el que el registro espera (`expect`): por ejemplo, una página HTML
   donde debía llegar un PDF o un JSON, que suele ser una página de error
-  servida con 200. Si la URL principal de una fuente del registro no
+  servida con 200. Tampoco un mensaje de error que llega con 200, como los
+  de los servidores de mapas (`{"error": …}` o `ServiceExceptionReport`), ni
+  un JSON o un XML cortado: el latido dice qué error fue, y queda la copia
+  buena anterior con su fecha. Una capa sin elementos sí se guarda, porque
+  puede no haber ningún aviso. Si la URL principal de una fuente del registro no
   sirve, se prueban sus alternativas (`alt_urls`), en orden.
 - **Si una fuente falla esta noche,** se conserva su última copia buena
   de las 72 horas anteriores (contadas desde que se bajó), marcada
@@ -453,6 +457,17 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   nuevo, sube el mínimo (`MIN_COLLECTOR_CONTRACT` en
   `enso/observatory.py`) y la corrida diaria abre `relay-kit-outdated`
   hasta que se ejecute `ACTUALIZAR` en el equipo.
+- **Actualizar, paso a paso en la Mac.** De día, para no cruzarse con la corrida de las 21:00.
+  1. En Finder, menú **Ir → Ir a la carpeta…**, pegue `~/Library/Application Support/ObservatorioENSO/recolector` y abra
+     `otras-acciones`. Haga doble clic en **ACTUALIZAR-Mac**.
+  2. Se abre una ventana negra con seis pasos y una verificación. Terminó bien si dice **«Instalación terminada.»**. Si algo falla lo dice
+     en rojo, no instala nada y el recolector sigue como estaba.
+  3. Para comprobarlo sin esperar a la noche, haga doble clic en **RECOLECTAR-AHORA-Mac**: baja y sube una copia real en unos minutos.
+
+  **Para volver a la versión anterior:** en GitHub, **Actions → `recolector-kit`**, abra la última corrida de `main` con fecha anterior a su
+  actualización y baje **recolector-peru** de *Artifacts* (hay que haber entrado a GitHub). Descomprímalo y haga doble clic en su **INSTALAR-Mac**. Si la Mac no
+  lo abre, clic derecho y **Abrir**. Conserva el token y la hora. No use una copia de la carpeta instalada: trae el token y se reinstala
+  sobre sí misma.
 - **Renovar el token:** ver [Token de GitHub](#1-token-de-github).
 - **Cambiar de computadora:** `DESINSTALAR` en la vieja (quita la tarea y
   el token) e `INSTALAR` en la nueva.
@@ -496,15 +511,24 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   El sitio también lo exige (`MIN_COLLECTOR_CONTRACT` en 6):
   el Minsa no responde fuera del Perú y sin esa cuenta el tablero no tiene muertes. Si el equipo sube
   su copia pero lleva más de 36 horas sin contarlas, se abre `relay-sinadef-missing`.
+  Desde el kit 8, el equipo lee el desvío que Provías Nacional escribe para cada vía cortada (grupo
+  `desvios-escritos`, `enso/desvios_escritos.py`): las dos listas de su mapa y la ficha de cada cierre, hasta 80 por
+  noche, con 2 segundos entre una y otra y 6 minutos en total. Si el servidor se niega (HTTP 401, 403 o 429, o una
+  verificación antirobots), no pide ni una más en esa corrida. Lo leído vale hasta 7 días mientras el cierre siga en el mapa. El
+  sitio no lo exige: ninguna página lo muestra. Si el equipo sube su copia pero lleva más de 36 horas sin leerlo, o
+  leyéndolo a medias, se abre `relay-desvios-missing`. Para apagarlo sin tocar el equipo basta con quitar del
+  registro la lista del mapa de Provías (`GetEmergenciaList`): deja de pedirse todo lo de ese mapa.
   Lo que el registro marca `robots-disallowed` (el robots.txt del servidor
   no permite la ruta) no se pide; si está en la lista base, el equipo
   vuelve a leer ese robots.txt cada noche y la pide solo si ahora lo
   permite (`robots_recheck`).
-  Todo se guarda tal cual, salvo el archivo del SINADEF: el análisis se hace en
+  Todo se guarda tal cual, salvo el archivo del SINADEF y las fichas de Provías: el análisis se hace en
   GitHub Actions, así que corregir un lector no exige actualizar este equipo.
   El del SINADEF trae una línea por persona fallecida y la rama es pública: se
   cuenta mientras baja, se descarta y solo se suben totales. Si el Minsa cambia sus
-  columnas, hay que corregir `enso/sinadef.py` y ejecutar `ACTUALIZAR`. Las URL deben
+  columnas, hay que corregir `enso/sinadef.py` y ejecutar `ACTUALIZAR`. Las fichas de
+  Provías traen al contratista y relatos donde puede haber nombres y teléfonos: solo se sube el texto
+  del desvío, sin datos de contacto. Las URL deben
   coincidir con las que pide el pipeline (se buscan por URL y alias).
 - **Historial:** la rama `data-peru` guarda solo la última copia; el
   historial de git conserva las anteriores y la rama `data-archive`
@@ -519,10 +543,12 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   informes, ni en los gestores de credenciales del sistema.
 - La computadora no abre puertos ni recibe conexiones: solo descarga de
   las fuentes y sube a GitHub.
-- Las fuentes ven en el User-Agent la dirección del sitio publicado si el
-  kit la trae (`contact_url` en `kit.json`, cuando el sitio no está en
-  GitHub Pages), o la del repositorio. Una línea `ENSO_CONTACT_URL=...` en
-  `.env` la reemplaza.
+- Las fuentes ven un nombre genérico, `proyecto-datos-abiertos/1.0
+  (programa automatico)`: ni la persona, ni una cuenta, ni la dirección del
+  sitio o del repositorio. Es el mismo en todo el proyecto
+  (`python/enso/nombre.py`). Una instalación anterior al 31 de diciembre de
+  2026 manda el nombre de antes hasta que se actualiza; `ENSO_CONTACT_URL`
+  en `.env` ya no cambia nada.
 - `kit.json` permite detectar archivos del programa modificados; la
   actualización comprueba el sha256 del kit antes de instalarlo.
 - Si la computadora se pierde o se comparte, revocar el token en GitHub

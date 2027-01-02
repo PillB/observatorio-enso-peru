@@ -87,7 +87,15 @@ export function revisaFormula(x) {
 
 /** Las filas parten lo reciente y lo antiguo; una cifra mensual cae en lo segundo y sigue siendo la última publicada. */
 const DE_SALUD = ['salud', 'enfermedades']; // una enfermedad puede cambiar de fila, y su número no debe perderse por eso
-const deFila = (id, filas) => filas.filter((x) => (DE_SALUD.includes(id) ? DE_SALUD : [id]).includes(x.id)).flatMap((f) => [...f.lista, ...(f.antiguos || [])]);
+/** Cada carga pregunta lo mismo cientos de veces. Se guarda por la lista que llega: con otro documento, son otras filas y se arma de nuevo. */
+const YA = new WeakMap();
+const juntas = (id, filas) => filas.filter((x) => (DE_SALUD.includes(id) ? DE_SALUD : [id]).includes(x.id)).flatMap((f) => [...f.lista, ...(f.antiguos || [])]);
+function deFila(id, filas) {
+  if (!YA.has(filas)) YA.set(filas, new Map());
+  const de = YA.get(filas);
+  if (!de.has(id)) de.set(id, juntas(id, filas));
+  return de.get(id);
+}
 const delPais = (lista, familia, sitio = 'PE') => lista.find((i) => i.familia === familia && i.ambito.codigo === sitio) || null;
 const deptosDe = (lista, familia) => lista.filter((i) => i.familia === familia && i.ambito.nivel === 'departamento');
 const dep = (i) => i.ambito.codigo.slice(0, 2);

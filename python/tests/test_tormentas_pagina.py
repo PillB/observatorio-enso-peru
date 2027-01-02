@@ -57,7 +57,7 @@ def abre(browser, sitio):  # noqa: F811
         page.on("pageerror", lambda e: fallas.append(str(e)))
         page.on("request", lambda r: page.pedidos.append((r.method, r.url, r.post_data)))
         page.clock.install(time=AHORA)
-        page.route("**/api/tablero/**", api.atiende)
+        api.en(page, documentos=False)
         page.goto(f"{sitio}/tablero/#/publico/tormentas")
         page.locator("[data-clase]").wait_for()
         return page, api

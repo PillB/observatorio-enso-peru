@@ -28,9 +28,10 @@ from typing import Callable, NamedTuple, Optional
 
 import httpx
 
-from . import den_sala, ext_cdc
+from . import den_sala, ext_cdc, ext_fin_de_anio
 from .ext_base import LIMA, UTC, Contexto, FuenteCaida, codigo_dep, departamentos, iso, reciente
 from .ext_base import _gaz as gazetteer
+from .semana_epi import cerrada, previa
 
 ENFERMEDADES = ("dengue", "leptospirosis")
 #: Qué cuenta → (la tabla y su título en la página, cómo empieza ese título).
@@ -48,7 +49,11 @@ SEMANAS = 53
 #: Cada cuántas horas se vuelven a leer las tablas de un mismo corte, por si el CDC corrige una sin cambiar la fecha.
 RELEE_H = 6
 #: Desde cuántos casos en el año ya no se cree que un departamento pase a no tener ninguno. Con menos, pueden haberlos descartado todos.
+#: En un año nuevo se cuentan en las cuatro últimas semanas completas del anterior. En 2026, de las 2 128 veces que un departamento tuvo 20 o más
+#: en cuatro semanas (casos, hospitalizados y muertes de las dos enfermedades), en ninguna pasó las dos siguientes en cero.
 NO_SE_BORRAN = 20
+#: Cómo se llama cada tabla en los avisos.
+NOMBRES = {"casos": "casos", "hospital": "hospitalizados", "muertes": "muertes"}
 
 
 class Diaria(NamedTuple):
@@ -61,6 +66,8 @@ class Diaria(NamedTuple):
     confirmadas: int
     #: Casos confirmados del país en cada semana; los demás son probables. ``None``: la sala no dio la separación.
     confirmados: Optional[list[int]] = None
+    #: Las tablas, aparte de la de casos, que llegaron sin alguien que tenía: sus ceros no son ceros, son «no se sabe».
+    no_se_sabe: frozenset[str] = frozenset()
 
     def pais(self, que: str) -> list[int]:
         return [sum(c) for c in zip(*self.tablas[que].values())]
@@ -191,7 +198,8 @@ def _confirmadas(detalle: dict, muertes: int) -> int:
 
 
 def _de(guardada: dict) -> Diaria:
-    return Diaria(date.fromisoformat(guardada["corte"]), anio_de(guardada), guardada["tablas"], guardada["confirmadas"], guardada.get("confirmados"))
+    return Diaria(date.fromisoformat(guardada["corte"]), anio_de(guardada), guardada["tablas"], guardada["confirmadas"], guardada.get("confirmados"),
+                  frozenset(guardada.get("no_se_sabe") or {}))
 
 
 def anio_de(guardada: dict) -> int:
@@ -213,15 +221,50 @@ def del_anio_anterior(ctx: Contexto, enfermedad: str) -> Optional[Diaria]:
     return _de(antes) if antes else None
 
 
-def _comprueba_que_esten(leida: Diaria, guardada: Optional[dict]) -> None:
-    """La tabla omite al departamento sin casos, y uno que falta por error se ve igual: sus casos quedarían en cero, y el país con menos. Un total del año no
-    vuelve a cero: el que ya tenía casos tiene que seguir ahí."""
-    if not guardada or anio_de(guardada) != leida.anio:
-        return
-    ahora = leida.tablas["casos"]
-    faltan = [gazetteer().deps[c]["name"] for c, v in guardada["tablas"]["casos"].items() if sum(v) >= NO_SE_BORRAN and not any(ahora.get(c, []))]
-    if faltan:
-        raise FuenteCaida(f"la tabla del {leida.corte.isoformat()} ya no trae a {', '.join(sorted(faltan))}, que tenía casos")
+def _con_pais(sumas: dict[str, int]) -> dict[str, int]:
+    return {**sumas, "PE": sum(sumas.values())}
+
+
+def _del_anio(guardada: Optional[dict], anio: int, que: str) -> dict[str, int]:
+    """Código → lo que ya sumaba este año. Si la lectura anterior tampoco lo trajo, sigue faltando."""
+    if not guardada or anio_de(guardada) != anio:
+        return {}
+    faltaban = (guardada.get("no_se_sabe") or {}).get(que, [])
+    return {**_con_pais({c: sum(v) for c, v in guardada["tablas"].get(que, {}).items()}), **dict.fromkeys(faltaban, NO_SE_BORRAN)}
+
+
+def _del_anterior(guardada: Optional[dict], enfermedad: str, leida: Diaria, que: str) -> dict[str, int]:
+    """Código → lo que sumó en las últimas semanas completas del año anterior, cuando el nuevo ya tiene una: antes, un cero puede ser cierto."""
+    if cerrada(leida.corte)[0] != leida.anio:
+        return {}
+    antes = _antes(guardada, leida.anio).get("antes")
+    if not antes or anio_de(antes) != leida.anio - 1:
+        return ext_fin_de_anio.ultimas(enfermedad, leida.anio, que)
+    anio, semana = cerrada(date.fromisoformat(antes["corte"]))
+    tabla = antes["tablas"].get(que, {})
+    fin = semana if anio == leida.anio - 1 else previa(leida.anio, 1)[1]  # 52, o 53
+    return _con_pais({c: sum(v[:fin][-ext_fin_de_anio.ULTIMAS:]) for c, v in tabla.items()})
+
+
+def _faltan(leida: Diaria, guardada: Optional[dict], enfermedad: str, que: str) -> list[str]:
+    """La tabla omite al que no tiene ninguno, y uno que falta por error se ve igual: lo suyo quedaría en cero, y el país con menos. Un total del
+    año no vuelve a cero, y quien tenía hasta diciembre no deja de tener porque cambie el año."""
+    ahora = {"PE": leida.pais(que), **leida.tablas[que]}
+    tenia = (_del_anio(guardada, leida.anio, que), _del_anterior(guardada, enfermedad, leida, que))
+    return sorted({c for t in tenia for c, n in t.items() if n >= NO_SE_BORRAN and not any(ahora.get(c, []))})
+
+
+def _nombra(codigos: list[str]) -> str:
+    """Los departamentos o, si no trae ninguno, eso."""
+    return "ningún departamento" if "PE" in codigos else ", ".join(sorted(gazetteer().deps[c]["name"] for c in codigos))
+
+
+def _comprueba_que_esten(leida: Diaria, guardada: Optional[dict], enfermedad: str) -> dict[str, list[str]]:
+    """Sin un departamento en la de casos, la lectura no se usa. En las otras dos, esa tabla no se sabe y las demás valen."""
+    faltan = {que: codigos for que in leida.tablas if (codigos := _faltan(leida, guardada, enfermedad, que))}
+    if "casos" in faltan:
+        raise FuenteCaida(f"la tabla del {leida.corte.isoformat()} ya no trae a {_nombra(faltan['casos'])}, que tenía casos")
+    return faltan
 
 
 def _pide(ctx: Contexto, clave: str, enfermedad: str) -> Diaria:
@@ -234,25 +277,29 @@ def _pide(ctx: Contexto, clave: str, enfermedad: str) -> Diaria:
     leida = convierte(crudo, enfermedad)
     if leida.corte > ctx.ahora.astimezone(LIMA).date():
         raise FuenteCaida("dice un corte que todavía no llega")
-    _comprueba_que_esten(leida, guardada)
+    faltan = _comprueba_que_esten(leida, guardada, enfermedad)
+    leida = leida._replace(no_se_sabe=frozenset(faltan))
     ctx.estado[clave] = {"corte": leida.corte.isoformat(), "anio": leida.anio, "leido": iso(ctx.ahora), "tablas": leida.tablas,
                          "confirmadas": leida.confirmadas, "confirmados": leida.confirmados,
-                         "sin_separar": "tipos" in dice and leida.confirmados is None, **_antes(guardada, leida.anio)}
+                         "sin_separar": "tipos" in dice and leida.confirmados is None, "no_se_sabe": faltan, **_antes(guardada, leida.anio)}
     return leida
 
 
-def _sin_separar(guardada: dict) -> list[tuple[str, str]]:
-    """Sin esto, el cuadro de confirmados y probables se iría sin que nadie lo sepa."""
-    if not guardada.get("sin_separar"):
-        return []
-    return [("tablero-fuente-caida", f"el corte del {guardada['corte']} no se pudo separar en confirmados y probables: ¿cambió la figura {FIGURA}?")]
+def _dichos(guardada: dict) -> list[tuple[str, str]]:
+    """Lo que falta de la lectura que se usa. Sin esto, se iría de la pantalla sin que nadie lo sepa."""
+    corte = guardada["corte"]
+    dichos = [f"la tabla de {NOMBRES[que]} del {corte} no trae a {_nombra(codigos)}: no se sabe cuántos fueron, y no van como cero"
+              for que, codigos in (guardada.get("no_se_sabe") or {}).items()]
+    if guardada.get("sin_separar"):
+        dichos.append(f"el corte del {corte} no se pudo separar en confirmados y probables: ¿cambió la figura {FIGURA}?")
+    return [("tablero-fuente-caida", dicho) for dicho in dichos]
 
 
 def lee(ctx: Contexto, enfermedad: str) -> tuple[Diaria, list[tuple[str, str]]]:
     """(lectura, avisos). Si hoy no responde o no se entiende, vale la última, con su fecha: vence sola."""
     clave = f"cdc-diaria-{enfermedad}"
     try:
-        return _pide(ctx, clave, enfermedad), _sin_separar(ctx.estado[clave])
+        return _pide(ctx, clave, enfermedad), _dichos(ctx.estado[clave])
     except (FuenteCaida, LookupError, TypeError, ValueError) as exc:
         guardada = ctx.estado.get(clave)
         if not guardada:

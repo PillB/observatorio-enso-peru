@@ -705,7 +705,7 @@ def test_probe_from_peru_judges_the_type_the_registry_expects(monkeypatch):
             return httpx.Response(200, headers={"content-type": "application/rss+xml"},
                                   text="<?xml version='1.0'?><rss><channel><title>t</title></channel></rss>")
         return httpx.Response(200, headers={"content-type": "text/xml"},
-                              text="<?xml version='1.0'?><ServiceExceptionReport>" + "x" * 900 + "</ServiceExceptionReport>")
+                              text="<?xml version='1.0'?><capa>" + "x" * 900 + "</capa>")
 
     real = httpx.Client
     monkeypatch.setattr(probe_sources.httpx, "Client", lambda **kw: real(**{**kw, "transport": httpx.MockTransport(net)}))

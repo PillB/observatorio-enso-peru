@@ -56,7 +56,7 @@ def pagina(abre):  # noqa: F811
 def test_va_al_costado_de_alimentos_y_se_llega_por_el_menu(pagina):
     page = pagina()
     menu = page.locator(".tb-cab:visible nav a")
-    assert menu.all_inner_texts() == ["Cómo amaneció", "Alimentos", "Combustibles", "Lo que viene", "Datos públicos"]
+    assert menu.all_inner_texts() == ["Cómo amaneció", "Alimentos", "Combustibles", "Camas", "Lo que viene", "Datos públicos"]
     menu.filter(has_text="Alimentos").click()
     expect(page.locator(".tb-cab:visible nav a[aria-current=page]")).to_have_text("Alimentos")
     page.locator(".tb-cab:visible nav a", has_text="Combustibles").click()
@@ -182,7 +182,7 @@ def test_cada_combustible_periodo_y_departamento_se_dibuja(pagina, ancho, alto):
 
     def sano(que):
         assert not re.search(r"undefined|NaN|\[object|Infinity", page.locator(CAJA).inner_text()), que
-    for p in ("Desde el 1 nov", "Último mes", "Última semana", "Hoy"):
+    for p in ("Total", "Último mes", "Última semana", "Hoy"):
         page.locator(".tb-cab:visible button", has_text=p).click()
         for q in page.locator(f"{MAPA} select[name=producto] option").evaluate_all("(l) => l.map((o) => o.value)"):
             page.locator(f"{MAPA} select[name=producto]").select_option(q)

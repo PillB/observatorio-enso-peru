@@ -112,7 +112,7 @@
           "parameters": [
             {
               "name": "User-Agent",
-              "value": "=Observatorio-ENSO-Peru/4.0 (+{{ 'https://github.com/PillB/observatorio-enso-peru' }}; datos abiertos; n8n)"
+              "value": "proyecto-datos-abiertos/1.0 (programa automatico)"
             },
             {
               "name": "Cache-Control",
@@ -187,7 +187,7 @@
           "parameters": [
             {
               "name": "X-Enso-Flow",
-              "value": "1aa97408e7"
+              "value": "25b275ea36"
             }
           ]
         },
@@ -481,7 +481,7 @@
   },
   "meta": {
     "templateCredsSetupCompleted": false,
-    "ensoVersion": "1aa97408e7"
+    "ensoVersion": "25b275ea36"
   },
   "tags": []
 }

@@ -15,6 +15,7 @@ import unicodedata
 from collections import Counter
 from datetime import date
 from functools import lru_cache
+from itertools import dropwhile
 from pathlib import Path
 from typing import Iterable, Iterator
 
@@ -36,6 +37,13 @@ class ArchivoRaro(RuntimeError):
     def __init__(self, motivo: str, dice: str):
         super().__init__(dice)
         self.motivo = motivo
+
+
+class ArchivoVacio(ArchivoRaro):
+    """No trae nada. Si lo mandó el servidor, es que no la mandó: lo de antes sigue valiendo (``glp_red``)."""
+
+    def __init__(self):
+        super().__init__("cortado", "llegó vacío")
 
 
 @lru_cache(maxsize=4096)
@@ -131,12 +139,18 @@ class Lector:
         return len(casillas(linea)) != self._ancho
 
 
+def _en_blanco(linea: bytes) -> bool:
+    return not linea.strip(b"\xef\xbb\xbf \r")
+
+
 def lee(trozos: Iterable[bytes], encabezado: bytes | None = None) -> Lector:
     """Todo el archivo, o su parte final si ya se tiene el encabezado: entonces la primera línea está a medias y no cuenta."""
     filas = lineas(trozos)
+    if encabezado is None:
+        filas = dropwhile(_en_blanco, filas)
     primera = next(filas, None)
     if primera is None:
-        raise ArchivoRaro("cortado", "llegó vacío")
+        raise ArchivoVacio()
     lector, anterior = Lector(primera if encabezado is None else encabezado), None
     for linea in filas:
         if anterior is not None:

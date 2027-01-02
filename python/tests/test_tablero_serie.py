@@ -157,6 +157,7 @@ def test_de_una_a_cuatro_personas_va_como_null_y_en_el_pais_no():
     assert "dengue-muertes:20" not in semanas
 
 
+@pytest.mark.usefixtures("sin_copia_de_diciembre")
 def test_en_enero_diciembre_sigue_en_la_serie():
     estado = {}
     vieja = {"tablas": {q: {"20": [10] * 51} for q in ("casos", "hospital", "muertes")}, "confirmadas": 0}

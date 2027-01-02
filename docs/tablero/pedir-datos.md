@@ -8,7 +8,7 @@ esperar la lectura de siempre. **No sale hasta hacer los [dos pasos](#encenderlo
 | Situación | Qué se hace | ¿Gasta el turno? |
 |---|---|---|
 | Ya hay una lectura en camino, pedida por alguien o de las de siempre | Nada. Dice que ya está en curso y a qué hora deberían llegar los datos | No |
-| La de siempre empieza en 5 minutos o menos | Nada. Dice que el pedido quedó en cola y a qué hora deberían llegar | No |
+| La de siempre empieza en 15 minutos o menos | Nada. Dice que el pedido quedó en cola y a qué hora deberían llegar | No |
 | Esa cuenta ya pidió una en las últimas 12 horas | Nada. Dice desde qué hora puede otra vez | — |
 | Cualquier cuenta pidió una hace menos de 30 minutos | Nada. Dice desde qué hora se puede | No |
 | GitHub dijo que no, o no respondió antes de pedirle nada | Dice que no salió. Nadie puede insistir por 2 minutos | No |
@@ -37,8 +37,8 @@ las tormentas ni los boletines que se bajan una vez al día. Si una institución
    entonces pide una.
 4. `tablero.yml` tiene su propia cola (`concurrency`): dos corridas nunca leen a la vez, aunque una venga de otro lado.
 
-**Cuándo toca la de siempre.** El reloj usa su propia regla: el primer despertar, cada 15 minutos, en que el documento ya pasó de 3 minutos y la última
-corrida, de 6. Cuenta también con el minuto 7 de n8n, solo si n8n pidió algo en las últimas dos horas. Un turno que ya pasó y no trajo nada
+**Cuándo toca la de siempre.** El reloj usa su propia regla: el primer despertar, cada 15 minutos, en que el documento ya pasó de 1 hora y cuarto y la última
+corrida tiene una hora. Cuenta también con el minuto 7 de n8n, solo si n8n pidió algo en las últimas dos horas. Un turno que ya pasó y no trajo nada
 no se vuelve a prometer: si los relojes se detienen, el pedido sale. Con los turnos propios de GitHub no se cuenta, porque llegan horas tarde.
 
 **Cuánto se guarda.** Quién pidió y a qué hora, en `actualizaciones`, se borra al cumplir un día, con la limpieza que mueven el envío de cada hora y cada ingreso.

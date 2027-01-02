@@ -10,6 +10,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { NOMBRE } from '../nombre.mjs';
 
 const require = createRequire(import.meta.url);
 const { classify } = require('../lib/classify.js');
@@ -23,8 +24,6 @@ const registry = JSON.parse(readFileSync(arg('registry', 'registry/sources.json'
 const out = arg('out', '');
 const label = arg('label', 'local');
 const only = arg('only', '');
-const contact = process.env.ENSO_CONTACT_URL || 'https://github.com/PillB/observatorio-enso-peru';
-const UA = `Observatorio-ENSO-Peru/4.0 (+${contact}; datos abiertos; sondeo)`;
 const TIMEOUT_MS = Number(arg('timeout', '40000'));
 const CONCURRENCY = Number(arg('concurrency', '8'));
 const year = new Intl.DateTimeFormat('en', { timeZone: 'America/Lima', year: 'numeric' }).format(new Date());
@@ -39,7 +38,7 @@ async function probe(s) {
   const timer = setTimeout(() => ctrl.abort(new Error(`timeout of ${TIMEOUT_MS}ms exceeded`)), TIMEOUT_MS);
   let status = null, headers = {}, body = null, error = null;
   try {
-    const r = await fetch(s.url, { headers: { 'User-Agent': UA, Accept: '*/*' }, redirect: 'follow', signal: ctrl.signal });
+    const r = await fetch(s.url, { headers: { 'User-Agent': NOMBRE, Accept: '*/*' }, redirect: 'follow', signal: ctrl.signal });
     status = r.status;
     headers = Object.fromEntries(r.headers.entries());
     body = new Uint8Array(await r.arrayBuffer());

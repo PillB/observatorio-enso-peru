@@ -14,13 +14,13 @@ no se guarda.
 
 from __future__ import annotations
 
-import json
 import time
 from datetime import datetime, timezone
 from typing import Callable, Iterator, Optional
 
 import httpx
 
+from .error_con_200 import lee_json
 from .reach import BAD_LOCATION, Robots, RobotsHop
 from .senamhi_api import BASE, PATHS, WHY
 
@@ -42,7 +42,7 @@ Pide = Callable[[str], httpx.Response]
 
 def _datos(body: bytes) -> object:
     """``data`` del sobre de la API. Lanza ``ValueError`` si la respuesta no lo tiene."""
-    sobre = json.loads(body)
+    sobre = lee_json(body)
     if not isinstance(sobre, dict) or sobre.get("status") is not True or "data" not in sobre:
         raise ValueError("respuesta sin el sobre de la API")
     return sobre["data"]

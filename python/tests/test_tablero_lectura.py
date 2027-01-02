@@ -14,7 +14,7 @@ from test_accesibilidad_axe import _axe_source
 from test_geo_console import _need_node
 from test_tablero_estilos import _con
 from test_tablero_indicadores import DISENOS
-from test_tablero_pantallas import abre, sitio  # noqa: F401
+from test_tablero_pantallas import abre, asentada, sitio  # noqa: F401
 from test_tablero_personal import _abre_ventana, _guardada, _pon, dia_real  # noqa: F401
 from test_tablero_vivo import _en_sala
 
@@ -222,7 +222,7 @@ PUBLICAS = {"agua": ".te-detalle", "vias": ".te-detalle", "combustible": ".te-de
 def _publica(page, cual: str) -> None:
     page.evaluate("(c) => { location.hash = `#/publico/${c}`; }", cual)
     page.locator(f"#publica {PUBLICAS[cual]}").first.wait_for()
-    page.wait_for_load_state("networkidle")
+    asentada(page)
 
 
 @pytest.mark.browser
@@ -251,7 +251,7 @@ def con_barras(playwright, browser_letras_anchas, tmp_path):
 
 @pytest.mark.browser
 def test_con_la_letra_ancha_y_el_periodo_en_la_cabecera_no_se_corta_ninguna_pestana(abre, dia_real, browser_letras_anchas):  # noqa: F811
-    for ancho, alto in ((1366, 768), (1440, 900), (1920, 1080)):
+    for ancho, alto in ((1300, 768), (1366, 768), (1440, 900), (1920, 1080)):
         page, _ = abre(dia_real, "#/indicadores", ancho=ancho, alto=alto, nav=browser_letras_anchas)
         assert page.evaluate(FALTAS) == [], ancho
 
@@ -334,7 +334,7 @@ TAPADAS = """() => {
       const hay = document.elementFromPoint(c.left + c.width * (0.5 + dx), c.top + c.height * (0.5 + dy));
       if (hay !== i) van.push(`${nombre}: la tapa ${hay?.className}`);
     }
-    const flecha = i.parentElement.querySelector(':scope > .tb-giro');
+    const flecha = i.parentElement.querySelector(':scope > .tb-giro, .tb-dos');
     if (!flecha) continue;
     const textos = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
     while (textos.nextNode()) {
@@ -352,7 +352,7 @@ TAPADAS = """() => {
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080), (390, 844)])
 def test_agrandada_la_flecha_no_tapa_la_i(abre, dia_real, ancho, alto):  # noqa: F811
     page, _ = abre(dia_real, ancho=ancho, alto=alto, periodo="temporada")
-    assert page.locator(".tb-kpi:has(> .tb-giro) > .tb-i:visible").count() >= 2
+    assert page.locator(".tb-kpi:has(> .tb-giro, .tb-dos) > .tb-i:visible").count() >= 2
     faltas = {}
     for tamano in (90, 100, 115, 130, 150, 200):
         _pon(page, {"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "periodo": "temporada", "lectura": {"tamano": tamano}})

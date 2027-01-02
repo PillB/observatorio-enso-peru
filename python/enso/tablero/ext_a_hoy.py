@@ -12,7 +12,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Optional
 
-from . import ext_diaria
+from . import ext_diaria, ext_fin_de_anio
 from .ext_base import Contexto, Fuente, desde_iso
 from .ext_boletines import LEPTO
 from .ext_salud import DENGUE, _dia, de_diaria
@@ -45,7 +45,8 @@ def _confirmados(estado: dict, enfermedad: str, leida: ext_diaria.Diaria, casos:
     memoria = estado.setdefault("confirmados", {}).setdefault(enfermedad, {})
     todos = _por_domingo(leida, leida.pais("casos"))
     memoria.update({d: [n, todos[d]] for d, n in _por_domingo(leida, leida.confirmados or []).items() if d >= TEMPORADA.isoformat()})
-    return {d: n for d, (n, suyos) in memoria.items() if casos.get(d) == suyos}
+    copia = ext_fin_de_anio.confirmados(enfermedad)  # por si la memoria se perdió
+    return {d: n for guardados in (copia, memoria) for d, (n, suyos) in guardados.items() if casos.get(d) == suyos}
 
 
 def _por_domingo(leida: ext_diaria.Diaria, valores: list[int]) -> dict[str, int]:

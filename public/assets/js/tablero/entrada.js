@@ -6,7 +6,14 @@ const DIA = 86400000;
 /** Un reporte puede llevar la hora de su cierre, que cae unas horas después de que se leyó. Más de un día es un error. */
 const esFecha = ({ datosHasta }, generado) => { const t = Date.parse(datosHasta); return Number.isFinite(t) && !(t - generado > DIA) && esDelCalendario(datosHasta); };
 /** El navegador lee «30 de febrero» como 2 de marzo. */
-const esDelCalendario = (texto) => { const [dia] = String(texto).split('T'), t = Date.parse(`${dia}T00:00:00Z`); return Number.isFinite(t) && new Date(t).toISOString().startsWith(dia); };
+const existe = (dia) => { const t = Date.parse(`${dia}T00:00:00Z`); return Number.isFinite(t) && new Date(t).toISOString().startsWith(dia); };
+/** Miles de indicadores repiten unos pocos días: cada uno se mira una vez. */
+const DIAS_VISTOS = new Map();
+function esDelCalendario(texto) {
+  const [dia] = String(texto).split('T');
+  if (!DIAS_VISTOS.has(dia)) DIAS_VISTOS.set(dia, existe(dia));
+  return DIAS_VISTOS.get(dia);
+}
 /** Lo que se cuenta no baja de cero ni pasa de su total. Un cambio sí puede ser negativo, hasta −100 %. */
 const ES_CAMBIO = /-cambio$/, CON_SIGNO = /%|°|anomal|índice/i;
 function minimo({ id, unidad }) {
