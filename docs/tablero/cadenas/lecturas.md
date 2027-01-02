@@ -351,22 +351,26 @@ Sale de `duracion` (la tabla mes a mes del ENFEN y los tres caminos) y de `calen
 - **Cuántos meses seguidos lleva cálido el mar** (`calido`) es del mar frente a la costa, el ICEN del IGP, y no de la tabla del ENFEN. La frase es firmada y se imprime entera; las tres varas son sus mismas cifras. Cuenta los meses cálidos de cualquier fuerza; los 8 de «Del mar a la gente» son los de fuerza extraordinaria, de 2026 a 2027. Coinciden en la cifra y no son los mismos.
 - **Cuál es el que se espera lo decide la fecha del ENFEN**, no un nombre fijo: el que termina a un mes, a lo más, de lo que dice el comunicado. Si ninguno queda tan cerca, el más próximo se llama «lo más parecido a lo
   que se espera». Si el comunicado no pone mes, manda el último en que es más probable que siga a que no (50 de 100 o más).
-- **El peor caso se va solo**: con 1 de 100 o menos de que siga fuerte ya no se ofrece, y con 20 o más deja de llamarse así.
+- **El tercer camino se llama «Todo 2027», y no es un tope.** Se llamó «el peor caso» hasta el 1 de enero de 2027. Con 2023 escondido, las noches de verdad pasaron del camino más caluroso en 9 de 36
+  casillas ([resultado](cultivos-2023.md)): no es el techo de lo que puede pasar. Se va solo con 1 de 100 o menos de que siga fuerte.
+- **Lo primero que se lee de un alimento es de dónde vendría con más calor del que le conviene**, y en qué cosechas: «Papa. Con lo que se espera, haría más calor del que le conviene en Barranca, Lima, Cañete y Huaura, en lo que se
+  cosecha de setiembre a noviembre». Va una sola vez, arriba de su dibujo; en un teléfono, debajo de los botones. Donde no pasa ninguno, se dice de qué cosechas se sabe: las que dependen de este verano no son un «no».
+- **De ningún alimento se dice cuánto dejaría de llegar ni cuánto menos rendiría cada mes.** La papa lo llevaba («de cada 100 kg… dejarían de mandar», «rendirían de 10 a 40 % menos», lo morado de los tubos). La cadena acertó lo que
+  rindió cada hectárea en 2023, pero no los kilos ni los meses. Si el documento lo vuelve a traer, la página no lo escribe, y hay una prueba de eso.
 - **La tabla del ENFEN termina en setiembre y el dibujo lo dice ahí**: vacío, se leía como que ya había terminado.
 - **El camino largo nunca va solo**: lo que se espera va encima, con la misma letra. Las frases van en condicional.
-- **El camino de todo 2027 junta dos años**: 1983 de enero a agosto y 2015 de setiembre a diciembre, porque 1983 se enfrió antes de terminar. Repetir 2026 tal cual no es un camino: es la frase del tope, que va dentro del tercero y con su propia cifra (`lima.tope`).
-- **Cada casilla son los 100 kg enteros** que llegan a Lima **ese mes** (`mes`), y lo anaranjado, cuánto vendría de donde haría más calor del que le conviene. No es cuánto menos llegaría: eso se dice solo de la papa,
-  que es la que tiene estudios, con ella abierta y con lo morado. Va en palabras, y siempre con «calor»: un «83», y después un «casi todo», se leyeron como lo que se iba a perder. Los cortes: 100, todo; desde 75, casi
+- **El camino de todo 2027 junta dos años**: 1983 de enero a agosto y 2015 de setiembre a diciembre, porque 1983 se enfrió antes de terminar. Repetir 2026 tal cual no es un camino, y no se dice.
+- **Cada casilla son los 100 kg enteros** que llegan a Lima **ese mes** (`mes`), y lo anaranjado, cuánto vendría de donde haría más calor del que le conviene. No es cuánto menos llegaría. Va en palabras, y siempre con «calor»: un «83», y después un «casi todo», se leyeron como lo que se iba a perder. Los cortes: 100, todo; desde 75, casi
   todo; desde 60, la mayoría; desde 40, la mitad; desde 15, una parte; menos, muy poco. Las cifras van en la tabla. Lo que pasa cualquier año (`siempre`) va pálido y dice «como siempre».
 - **«Sin calor de más» no es que se salve.** En 1998 se cosechó 21 % menos tomate, que no pasa su límite en ningún mes. Por eso cada alimento lleva debajo lo que el país cosechó esos años.
-- **«Sin dato»** son los meses de los que `calendario` no trae cuenta: en el limón, de enero a agosto, y en la papa, de marzo a agosto. Van a rayas: en blanco, o del gris de «según el calor de este verano», se leía como que no pasaba nada.
+- **«Sin dato»** son los meses de los que `calendario` no trae cuenta: en la papa, de marzo a agosto. Van a rayas: en blanco, o del gris de «según el calor de este verano», se leía como que no pasaba nada.
 - **Una sola casilla, a todo el alto**, es una cosecha que ya está decidida (`decidida`): su calor ya pasó y es la misma en los tres caminos.
 - **Lo gris depende del verano, que no ha pasado**, y es igual en los tres caminos: va una sola vez, sin cifra. No es «s/d» ni un cero.
 - **Los alimentos van del que más alcanza el camino más largo al que menos**, sumando lo que pesa cada cosecha en el año. Esa suma no se escribe.
 - **El mar y el campo van juntos** porque no se calientan a la vez: el mar es el del camino elegido (`mar`, el ICEN) y el campo, los grados sobre lo usual en los valles que siembran. De enero a marzo van en blanco: este
-  verano ya va más caliente que los dos años de los caminos, y con sus cifras el peor caso parecería empezar más frío (`piso`).
-- **La lluvia del limón** va debajo de las cosechas, que son sus meses. Dice cuánto viene de donde llueve fuerte, 28 mm o más en una semana, los milímetros de los deslizamientos. **No dice que esa lluvia dañe el limón.** De
-  enero a marzo sí va con la lluvia de 1983 o 1998, aunque el calor de esos meses vaya en blanco.
+  verano ya va más caliente que los dos años de los caminos, y con sus cifras el camino largo parecería empezar más frío (`piso`).
+- **El limón no lleva meses**: su renglón dice solo lo que el país cosechó en 1998 y 1983, sin casilla ni raya. La cuenta de sus flores no salió con 2023, y su lluvia no dice cuánto se perdería. En un teléfono, su botón abre esa frase
+  y no queda el dibujo de otro. Debajo, lo que duraría El Niño lleva su título: al lado de la aceituna «no se entendía qué tenía que ver».
 - **Lo que costó cada alimento en 1998** va en su propio cuadro, sin las rayas de este año y en gris, el color de lo que ya pasó: debajo de los meses de 2027 se leía como un pronóstico. Es el Mercado Mayorista N.° 1 de Lima, del INEI, y
   cambia con el alimento que se mira: con las doce verduras juntas, setiembre ya parecía normal, y la papa costaba más del doble. El limón no está en ese cuadro: con él van las doce, y lo dice. Se redondea de 5
   en 5 porque lo usual son solo dos años, 1995 y 1996. Del doble para arriba la casilla va encendida del todo, la misma vara para todos. Sus dos frases van siempre con la fila: la segunda es 2023, que fue distinto.

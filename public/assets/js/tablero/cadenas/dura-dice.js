@@ -1,9 +1,9 @@
-// Las frases de «El Niño en 2027». Lo que se espera va siempre primero, en los tres caminos, y los otros dos van en condicional y con su posibilidad al lado: nadie tiene que salir creyendo que dura todo el año.
+// Las frases de «El Niño en 2027». Lo que se espera va siempre primero, en los tres caminos, y los otros dos van en condicional: nadie tiene que salir creyendo que dura todo el año.
 import { html } from '../../lib/dom.js';
 import { mesDe } from './chacra-dice.js';
-import { deMesAMes, menos } from './casos-dice.js';
+import { deMesAMes } from './casos-dice.js';
 import { lista } from '../publico/alimentos-modelo.js';
-import { deMas, loDeEntonces, quePasan, suLima, suParte, seguidos, susMeses } from './dura-modelo.js';
+import { deMas, loDeEntonces, quePasan, seSabe, suParte, seguidos, susMeses } from './dura-modelo.js';
 
 const entre = ([a, b]) => (a === b ? `en ${mesDe(a)}` : `entre ${mesDe(a)} y ${mesDe(b)}`);
 export const pregunta = () => '¿Hasta cuándo dura El Niño y a qué siembras alcanza?';
@@ -23,26 +23,20 @@ export const comoCuando = (c) => (c.anos ?? [{ ano: c.id }]).map(({ ano, desde }
 /** Lo que dice cada botón: cómo se llama y de qué año es el calor con que se calcula. «Como El Niño de 1998» se leía como que iba a ser igual que aquel. Sin posibilidades: un número ahí se lee como la posibilidad del botón, y el ENFEN no da una por camino. */
 export function enElBoton(m, c) {
   const l = c.esperado ? [...new Set(m.fin)] : [c.termina];
-  return { nombre: c.base ? `${comoSeLlama(c)}: hasta ${l.map(mesDe).join(' o ')}` : c.peor ? `El peor caso: ${suLargo(m, c)}` : mayuscula(suLargo(m, c)), dice: `Con el calor de ${(c.anos ?? [{ ano: c.id }]).map(({ ano, desde }) => (desde ? `y, desde ${mesDe(desde)}, el de ${ano}` : ano)).join(' ')}` };
+  return { nombre: c.base ? `${comoSeLlama(c)}: hasta ${l.map(mesDe).join(' o ')}` : mayuscula(suLargo(m, c)), dice: `Con el calor de ${(c.anos ?? [{ ano: c.id }]).map(({ ano, desde }) => (desde ? `y, desde ${mesDe(desde)}, el de ${ano}` : ano)).join(' ')}` };
 }
-const deCada100 = ([a, b]) => (b <= 1 ? 'menos\u00a0de\u00a01' : a === b ? `${a}` : `de ${a} a ${b}`);
-/** Lo que dejaría de llegar a Lima del alimento que se mira. Hoy solo lo trae la papa, que es la que tiene estudios; con otro abierto, hablar de papa confunde. */
-export function segunda(m, f, c) {
-  if (!f || !suLima(f, m.base) || !suLima(f, c)) return '';
-  return html`<strong>Solo por el calor</strong>, de cada 100\u00a0kg de ${f.nombre.toLowerCase()} que entran a Lima ${deMesAMes(f.lima.meses)}, los valles de la costa dejarían de mandar <strong>${deCada100(suLima(f, m.base))}</strong>.${c.base ? '' : html` ${siDurara(m, c)}, <strong>${deCada100(suLima(f, c))}</strong>.`}`;
-}
-/** Qué pasaría si se repitiera el calor de 2026. Es una frase del documento, y va con la tabla: no es ninguno de los caminos. */
-export const tope = (m) => m.l.map((f) => f.lima?.tope?.frase).find(Boolean) ?? '';
 /** Los que más mandan, con su nombre, y cuántos más son. */
 const NOMBRES = 6;
 const quienes = (l) => (l.length > NOMBRES + 1 ? `${l.slice(0, NOMBRES).map((x) => x.nombre).join(', ')} y ${l.length - NOMBRES} lugares más` : lista(l.map((x) => x.nombre)));
 const enQueMeses = (l) => (l.length ? `, en lo que se cosecha ${lista(l.map(deMesAMes))}` : '');
 const suSitio = (f, c) => `en ${quienes(quePasan(f, c))}${enQueMeses(susMeses(f, c))}`;
-/** En qué lugares haría más calor del que le conviene, y en qué cosechas: con lo que se espera y en el camino elegido. */
+/** En qué lugares haría más calor del que le conviene, y en qué cosechas: con lo que se espera y en el camino elegido. Si en ninguno, se dice de qué cosechas se sabe: de las demás, ni sí ni no. */
+const MAS = 'haría más calor del que le conviene';
 export function donde(m, f, c) {
-  const con = siDurara(m, m.base), si = siDurara(m, c), ya = quePasan(f, m.base).length, espera = ya ? `${con}, haría calor de más ${suSitio(f, m.base)}.` : `${con}, no haría calor de más en ningún lugar.`;
+  const con = siDurara(m, m.base), si = siDurara(m, c), ya = quePasan(f, m.base).length, cuales = lista(seSabe(f, m.base).map(deMesAMes)), espera = ya ? `${con}, ${MAS} ${suSitio(f, m.base)}.` : `${con}, no ${MAS} en lo que se cosecha ${cuales}.`;
+  if (!cuales) return '';
   if (c.base) return espera;
-  return quePasan(f, c).length ? `${espera} ${si}, ${ya ? '' : 'sí: '}${suSitio(f, c)}.` : `Ni ${minuscula(con)} ni ${minuscula(si)} haría calor de más en ningún lugar.`;
+  return quePasan(f, c).length ? `${espera} ${si}, ${ya ? '' : 'sí: '}${suSitio(f, c)}.` : `Ni ${minuscula(con)} ni ${minuscula(si)} ${MAS} en lo que se cosecha ${cuales}.`;
 }
 /** Dos cuentas del mismo año, las dos chicas y para el mismo lado, son «algo más»: «de 1 a 8 % más» se leía como el rango de un pronóstico, y a cuatro lectores los dejó preguntando por qué la papa costó el doble. */
 const ALGO = 10, pct = (v) => Math.abs(v), masOMenos = (v) => (v < 0 ? 'menos' : 'más');
@@ -57,9 +51,6 @@ export function entonces(f) {
   const l = loDeEntonces(f);
   return l.length ? `El país cosechó ${lista(l.map((x) => `${cambio(x.pct)} en ${x.ano}${x.hectareas ? `, cuando se cosecharon ${pct(x.hectareas)}\u00a0% menos hectáreas` : ''}`))}.` : '';
 }
-/** Qué dicen las dos filas de la lluvia. Es cuánto viene de donde llueve fuerte: no dice que esa lluvia le haga daño. */
-export const llueve = () => 'De cada 100\u00a0kg que se cosechan ese mes:';
-export const lluviaFuerte = (f) => `${f.nombre} de donde llueve fuerte: de donde caen ${f.lluvia.mm}\u00a0mm o más en una semana.`;
 /** Hasta cuándo este verano le gana a los dos años de los caminos: por eso esos meses del mar van sin cifra. */
 export const piso = (m) => m.l.map((f) => f.piso).find(Boolean) ?? '';
 /** Cuánto de lo que llega ese mes vendría de donde haría calor de más, en palabras: «83» se lee como que van a faltar 83. Las cifras van en la tabla. Lo que pasa igual en un año cualquiera no es noticia. Si no pasa del límite, lo mismo en largo y en corto. */
@@ -82,11 +73,11 @@ const DE = { siembra: ['Sembrada en', 'Se siembra'], flor: ['Florece en', 'Flore
 export const suComienzo = ({ de }) => DE[de][1];
 const conAno = ({ ano }, ym) => `${mesDe(ym)}${ym.startsWith(ano) ? '' : ` de ${ym.slice(0, 4)}`}`;
 export const cuando = (m, s) => [conAno(m, s.siembra), conAno(m, s.cosecha)];
-/** Lo que le pasa a una siembra, en la tabla: cuántos kilos pasan calor de más y, solo si hay estudios, cuánto menos rendiría. */
+/** Lo que le pasa a una siembra, en la tabla: cuántos kilos pasan calor de más. Cuánto rendirían, no: probado con 2023, los meses salieron al revés. */
 export function loSuyo(f, s, c) {
   const x = suParte(f, s, c);
   if (!x) return `según el calor ${suVerano(s)}`;
-  return x.pasa ? `${x.pasa} de 100\u00a0kg${Number.isFinite(x.mas) ? `, que rendirían ${menos(x)}` : ''}` : SIN;
+  return x.pasa ? `${x.pasa} de 100\u00a0kg` : SIN;
 }
 const suVerano = (s) => `del verano de ${s.riesgo[1].slice(0, 4)}`;
 const deOido = (x, s) => (x ? x.pasa || SIN : `según el calor ${suVerano(s)}`);
