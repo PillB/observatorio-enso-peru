@@ -81,10 +81,23 @@ def sha256(archivo: Path) -> str:
 
 # --- el disco externo ------------------------------------------------------------
 
+NUBE = frozenset({"CloudStorage", "Mobile Documents"})
+
+
+def _no_es_nube(ruta: Path) -> None:
+    """Una carpeta que se sincroniza con la nube (Google Drive, iCloud, OneDrive, Dropbox) no sirve: volver a leer la copia lee la de esta computadora,
+    así que parecería guardada sin haber subido, y lo original se borraría."""
+    for r in (ruta, ruta.resolve()):
+        if NUBE & set(r.parts) or r.parts[1:3] == ("Volumes", "GoogleDrive"):
+            raise OSError(f"{ruta} se sincroniza con la nube y no es un disco externo: no se puede saber si lo copiado ya subió. Para Google Drive hay "
+                          "otra forma, que sí lo comprueba: radar_senamhi.py --drive")
+
+
 def elige(ruta: Path, nombre: str) -> dict:
     """Marca la carpeta ``nombre`` de un disco para reconocerlo después: otro disco que se llame igual no sirve."""
     if not ruta.is_dir():
         raise RuntimeError(f"no existe {ruta}: ¿está conectado el disco?")
+    _no_es_nube(ruta)
     lugar = ruta / nombre
     try:
         marca = json.loads((lugar / MARCA).read_text(encoding="utf-8"))["id"]
@@ -99,6 +112,7 @@ def puesto(disco: Optional[dict]) -> Optional[Path]:
     está, y nadie buscaría el permiso que falta."""
     if not disco:
         return None
+    _no_es_nube(Path(disco["ruta"]))
     try:
         marca = json.loads((Path(disco["ruta"]) / MARCA).read_text(encoding="utf-8"))["id"]
     except FileNotFoundError:

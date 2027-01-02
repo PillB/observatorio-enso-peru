@@ -1,4 +1,4 @@
-"""El archivo de imágenes de radar en la computadora: un índice de lo que hay, los paquetes, el tope de espacio y el disco externo.
+"""El archivo de imágenes de radar en la computadora: un índice de lo que hay, los paquetes, el tope de espacio, y Google Drive o un disco externo.
 
 ``indice.sqlite`` tiene una fila por imagen (y por imagen que el SENAMHI no tenía) y sobrevive a los archivos: dice de cuándo
 era, su huella, cuánta lluvia dibujaba y en qué paquete quedó. Si el índice se pierde o se daña, se rehace leyendo los archivos.
@@ -19,10 +19,10 @@ import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Callable, Iterator, NamedTuple, Optional
+from typing import Callable, Iterator, NamedTuple, Optional, Union
 
 from enso import disco
-from tools import equipo, radar_dibujo as dibujo
+from tools import drive, equipo, radar_dibujo as dibujo
 
 #: En un paquete ya no está el archivo del SENAMHI sino el dibujo, así que se espera por si hay que comparar algo.
 REPOSO = timedelta(days=2)
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS imagenes (
   lugar TEXT,                     -- 'suelta', 'paquete', 'no está' (el SENAMHI no la tenía) o 'borrada'
   paquete TEXT, PRIMARY KEY (radar, hora)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS paquetes (nombre TEXT PRIMARY KEY, bytes INT, sha256 TEXT,
-  lugar TEXT,                     -- 'aquí'; 'copiado': aquí y en el disco externo, sin comprobar en otra vuelta; 'disco': solo allá;
+  lugar TEXT,                     -- 'aquí'; 'copiado': aquí y en el disco externo o en Drive, sin comprobar en otra vuelta; 'disco': solo allá;
                                   -- 'borrado' o 'dañado'
   disco TEXT,                     -- en cuál
   leido TEXT);                    -- cuándo se leyó entero por última vez para ver si cambió; vacío si todavía no
@@ -74,6 +74,54 @@ def _pesa(archivo: Path) -> int:
 
 def _es_o_falta(archivo: Path, suma: str) -> bool:
     return not archivo.exists() or disco.sha256(archivo) == suma
+
+
+class EnDisco:
+    """Un disco externo como lugar donde quedan los paquetes. ``drive.Drive`` sabe hacer lo mismo."""
+
+    nombre = "el disco externo"
+
+    def __init__(self, elegido: dict):
+        self.elegido, self.ruta = elegido, Path(elegido["ruta"])
+
+    def esta(self) -> bool:
+        """Si se puede escribir ahora."""
+        return disco.puesto(self.elegido) is not None
+
+    sigue = esta  # se puede desconectar entre un paquete y otro
+
+    def prepara(self, nombres: list[str]) -> None:
+        """Nada que averiguar antes."""
+
+    def tiene(self, nombre: str, suma: str) -> bool:
+        return (self.ruta / nombre).exists() and disco.sha256(self.ruta / nombre) == suma
+
+    def se_puede(self, nombre: str, suma: str) -> bool:
+        return _es_o_falta(self.ruta / nombre, suma)
+
+    def copia(self, origen: Path, nombre: str, suma: str) -> None:
+        disco.copia(origen, self.ruta / nombre, suma)
+
+    def no_estan(self, nombres: list[str]) -> list[str]:
+        """Con el disco desconectado no se sabe, y no falta ninguno."""
+        return [n for n in nombres if not (self.ruta / n).exists()] if self.esta() else []
+
+    def alcanza(self, nombre: str) -> None:
+        """Falla con ``LookupError`` si ahora no se puede leer de ahí."""
+        if not self.esta():
+            raise LookupError(f"{nombre} está en el disco externo {self.ruta}: hay que conectarlo")
+        if self.no_estan([nombre]):
+            raise LookupError(f"{nombre} tendría que estar en el disco externo {self.ruta} y ya no está")
+
+    def abre(self, nombre: str, _: str) -> contextlib.AbstractContextManager[Path]:
+        return contextlib.nullcontext(self.ruta / nombre)
+
+
+Lugar = Union[EnDisco, drive.Drive]
+
+
+def lugar(elegido: dict) -> Lugar:
+    return drive.Drive(elegido) if drive.es(elegido) else EnDisco(elegido)
 
 
 def _borra(archivo: Path) -> None:
@@ -376,49 +424,60 @@ class Archivo:
         _borra(self.png(radar, momento(hora)))
         return borradas
 
-    # --- el disco externo
+    # --- el disco externo, o Google Drive
 
     def muda(self, elegido: Optional[dict], sigue: Callable[[], bool] = lambda: True) -> int:
-        """Pasa los paquetes al disco elegido, si está conectado. Una vuelta copia, y otra posterior vuelve a leer la copia y recién
-        ahí borra lo de esta computadora: un disco que se desconecta puede perder lo que dijo que guardó. Devuelve cuántos
-        quedaron solo en el disco."""
-        externo = disco.puesto(elegido)
-        if externo is None:
+        """Pasa los paquetes al disco elegido, si está conectado, o a Google Drive. Una vuelta copia, y otra posterior comprueba la copia
+        donde quedó y recién ahí borra lo de esta computadora: un disco que se desconecta puede perder lo que dijo que guardó. Devuelve
+        cuántos quedaron solo allá."""
+        if not elegido or not (alla := lugar(elegido)).esta():
             return 0
         cual, mudados = elegido["id"], 0
         with self.db:
-            self.db.execute("INSERT OR REPLACE INTO discos VALUES (?, ?)", (cual, str(externo)))
+            self.db.execute("INSERT OR REPLACE INTO discos VALUES (?, ?)", (cual, elegido["ruta"]))
         for hace, cuales in ((self._comprueba, "lugar = 'copiado' AND disco = ?"), (self._copia, "lugar = 'aquí' OR (lugar = 'copiado' AND disco != ?)")):
-            for nombre, suma in self._pregunta(f"SELECT nombre, sha256 FROM paquetes WHERE {cuales} ORDER BY substr(nombre, 5), nombre", cual):
-                if not sigue() or not disco.puesto(elegido):
+            filas = self._pregunta(f"SELECT nombre, sha256 FROM paquetes WHERE {cuales} ORDER BY substr(nombre, 5), nombre", cual)
+            for k, (nombre, suma) in enumerate(filas):
+                if not sigue() or not alla.sigue():
                     return mudados
-                mudados += hace(nombre, suma, externo, cual)
+                if k % drive.DE_A == 0:
+                    alla.prepara([n for n, _ in filas[k:k + drive.DE_A]])
+                mudados += self._uno(hace, nombre, suma, alla, cual)
         return mudados
 
-    def _comprueba(self, nombre: str, suma: str, externo: Path, _: str) -> bool:
-        alla = externo / nombre
-        if alla.exists() and disco.sha256(alla) == suma:
+    def _uno(self, hace: Callable[..., bool], nombre: str, suma: str, alla: Lugar, cual: str) -> bool:
+        """Lo que le pasa a un solo paquete no deja esperando a los demás."""
+        try:
+            return hace(nombre, suma, alla, cual)
+        except drive.Falla as e:
+            if e.codigo not in drive.DE_UN_PAQUETE:
+                raise
+            self.avisos.append(f"{nombre} sigue en esta computadora: {e}")
+            return False
+
+    def _comprueba(self, nombre: str, suma: str, alla: Lugar, _: str) -> bool:
+        if alla.tiene(nombre, suma):
             self._borra_paquete(nombre)
             return True
-        self.avisos.append(f"la copia de {nombre} no quedó bien en el disco externo: se hace otra vez")
+        self.avisos.append(f"la copia de {nombre} no quedó bien en {alla.nombre}: se hace otra vez")
         with self.db:
             self.db.execute("UPDATE paquetes SET lugar = 'aquí' WHERE nombre = ?", (nombre,))
         return False
 
-    def _copia(self, nombre: str, suma: str, externo: Path, cual: str) -> bool:
-        """Lo que ya hay en el disco no se pisa nunca: puede ser de otra computadora, o de antes de perder el índice. Si con ese
+    def _copia(self, nombre: str, suma: str, alla: Lugar, cual: str) -> bool:
+        """Lo que ya hay allá no se pisa nunca: puede ser de otra computadora, o de antes de perder el índice. Si con ese
         nombre hay otro distinto, este toma el siguiente libre, aquí y allá."""
         origen = self.paquete(nombre)
         if not origen.exists() or disco.sha256(origen) != suma:
             self._pierde(nombre)
             return False
-        nuevo = next(n for n in self._numerados(nombre) if (n == nombre or not self._usado(n)) and _es_o_falta(externo / n, suma))
+        nuevo = next(n for n in self._numerados(nombre) if (n == nombre or not self._usado(n)) and alla.se_puede(n, suma))
         if nuevo != nombre:
             os.replace(origen, self.paquete(nuevo))
         with self.db:
             self.db.execute("UPDATE paquetes SET nombre = ? WHERE nombre = ?", (nuevo, nombre))
             self.db.execute("UPDATE imagenes SET paquete = ? WHERE paquete = ?", (nuevo, nombre))
-        disco.copia(self.paquete(nuevo), externo / nuevo, suma)
+        alla.copia(self.paquete(nuevo), nuevo, suma)
         with self.db:
             self.db.execute("UPDATE paquetes SET lugar = 'copiado', disco = ? WHERE nombre = ?", (cual, nuevo))
         return False
@@ -445,28 +504,21 @@ class Archivo:
 
     # --- lo que se pide de vuelta
 
-    def _donde(self, nombre: str, lugar: str, cual: str, ruta: str) -> Path:
-        if lugar != "disco":
-            return self.paquete(nombre)
-        externo = disco.puesto({"id": cual, "ruta": ruta})
-        if externo is None:
-            raise LookupError(f"{nombre} está en el disco externo {ruta}: hay que conectarlo")
-        if not (externo / nombre).exists():
-            raise LookupError(f"{nombre} tendría que estar en el disco externo {ruta} y ya no está")
-        return externo / nombre
-
     def saca(self, radar: str, dia: str) -> Iterator[tuple[datetime, bytes]]:
-        """Las imágenes de un día (AAAA-MM-DD, UTC) como PNG. Si una parte está en un disco externo que no está puesto, dice cuál y no
-        da ninguna."""
-        junto = dia.replace("-", "")
-        paquetes = [self._donde(*fila) for fila in self._pregunta(
-            "SELECT p.nombre, p.lugar, d.id, d.ruta FROM paquetes p LEFT JOIN discos d ON d.id = p.disco WHERE p.nombre GLOB ? "
-            "AND p.lugar IN ('aquí', 'copiado', 'disco') ORDER BY 1", f"{radar}/{dia}_*")]
+        """Las imágenes de un día (AAAA-MM-DD, UTC) como PNG. Si una parte está en un disco externo que no está puesto, o ya no está en
+        Google Drive, dice cuál y no da ninguna."""
+        junto, lugares = dia.replace("-", ""), {}
+        paquetes = self._pregunta("SELECT p.nombre, p.sha256, p.lugar, d.id, d.ruta FROM paquetes p LEFT JOIN discos d ON d.id = p.disco WHERE p.nombre GLOB ? "
+                                  "AND p.lugar IN ('aquí', 'copiado', 'disco') ORDER BY 1", f"{radar}/{dia}_*")
+        for nombre, _, donde, cual, ruta in paquetes:
+            if donde == "disco":
+                lugares.setdefault(cual, lugar({"id": cual, "ruta": ruta})).alcanza(nombre)
         for hora, in self._pregunta("SELECT hora FROM imagenes WHERE radar = ? AND substr(hora, 1, 8) = ? AND lugar = 'suelta' ORDER BY 1", radar, junto):
             yield momento(hora), self.png(radar, momento(hora)).read_bytes()
-        for paquete in paquetes:
-            for g in dibujo.desempaca(paquete):
-                yield momento(f"{junto}-{g.hora}"), dibujo.arma(g.partes)
+        for nombre, suma, donde, cual, _ in paquetes:
+            with lugares[cual].abre(nombre, suma) if donde == "disco" else contextlib.nullcontext(self.paquete(nombre)) as paquete:
+                for g in dibujo.desempaca(paquete):
+                    yield momento(f"{junto}-{g.hora}"), dibujo.arma(g.partes)
 
 
 def abre(raiz: Path) -> Archivo:

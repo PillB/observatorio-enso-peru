@@ -7831,8 +7831,8 @@
      "group": "channels",
      "name_es": "Archivo de radar: otro programa",
      "name_en": "Radar archive: another program",
-     "what_es": "Guarda esas imágenes en una computadora en el Perú: una por media hora, y todas cuando llueve. Hasta 5 GB; lo viejo puede pasar a un disco externo. No sube ninguna imagen. Sirven para el radar a 2 horas y para medir si el radar mejora el pronóstico de 6 horas.",
-     "what_en": "Keeps those images on a computer in Peru: one per half hour, and all of them when it rains. Up to 5 GB; old ones can move to an external disk. It uploads no image. They feed the 2-hour radar and will serve to measure whether radar improves the 6-hour forecast.",
+     "what_es": "Guarda esas imágenes en una computadora en el Perú: una por media hora, y todas cuando llueve. Hasta 5 GB; lo viejo puede pasar a un disco externo o al Google Drive de la persona. No publica ninguna imagen. Sirven para el radar a 2 horas y para medir si el radar mejora el pronóstico de 6 horas.",
+     "what_en": "Keeps those images on a computer in Peru: one per half hour, and all of them when it rains. Up to 5 GB; old ones can move to an external disk or to the person's Google Drive. It publishes no image. They feed the 2-hour radar and will serve to measure whether radar improves the 6-hour forecast.",
      "tech": [
       "radar_senamhi.py",
       "radar_archivo.py",

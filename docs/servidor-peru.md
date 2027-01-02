@@ -644,7 +644,8 @@ El temporizador usa la zona `America/Lima` aunque el equipo tenga otra, y
 
 `python/tools/radar_senamhi.py` junta las imágenes de los radares de Piura, Ica y Lima. El SENAMHI lista solo las últimas 3 horas;
 las anteriores siguen en su servidor un tiempo que no anuncia y se pueden pedir por su nombre. Sirve para medir si el radar mejora
-el pronóstico de [tormentas](tormentas.md), y de ellas sale el de radar a 2 horas (más abajo). Este programa no sube nada a internet. El cálculo de tormentas es
+el pronóstico de [tormentas](tormentas.md), y de ellas sale el de radar a 2 horas (más abajo). Las imágenes quedan en esa computadora, en un disco externo o en el
+[Google Drive de la persona](drive.md): no se publican. El cálculo de tormentas es
 otro programa, que puede correr en la misma computadora: cómo se instala, en [tormentas](tormentas.md#el-reloj).
 
 | Para | Escribir (macOS, desde `python/tools`) |
@@ -652,6 +653,7 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
 | Instalarlo o actualizarlo | `python3 radar_senamhi.py --instalar` |
 | Ver si anda, cuánto ocupa y desde qué día tiene imágenes el SENAMHI | `python3 radar_senamhi.py --estado` |
 | Pasar las imágenes a un disco externo cada vez que se conecte | `python3 radar_senamhi.py --disco "/Volumes/NOMBRE"` |
+| Que las imágenes pasen solas a Google Drive, paso a paso ([guía](drive.md)) | `python3 radar_senamhi.py --drive` |
 | Sacar las imágenes de un día, como PNG | `python3 radar_senamhi.py --sacar PIU 2026-12-22` |
 | Volver a pedir después de una pausa | `python3 radar_senamhi.py --reanudar` |
 | Quitarlo (las imágenes quedan) | `python3 radar_senamhi.py --quitar` |
@@ -697,13 +699,16 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
 - **Dónde queda.** `~/Library/Application Support/ObservatorioENSO/radar`, fuera de la carpeta del recolector, porque ACTUALIZAR
   reemplaza ese código: `imagenes/`, `paquetes/`, `indice.sqlite` (qué hay, su huella, cuánta lluvia dibuja y dónde está),
   `registro/` (qué pasó en cada vuelta, 90 días) y `estado.json`. Las horas son UTC.
-- **El tope** son 5 GB; al llegar se borra lo más viejo, y a los 4 GB lo avisa en la pantalla una vez por semana. Con menos de 15 GB libres en
+- **El tope** son 5 GB; al llegar se borra lo más viejo, y a los 4 GB lo avisa en la pantalla una vez por semana. Con [Google Drive](drive.md) puesto no se borra nada que Drive no haya confirmado. Con menos de 15 GB libres en
   el disco no baja nada.
+- **Google Drive.** Con `--drive`, los paquetes pasan solos, cada vuelta. Cómo se pone, qué hacer si falla y por qué es así: [drive](drive.md).
 - **El disco externo.** Hay que dejarlo conectado unos 10 minutos, hasta que avise que se puede expulsar: una vuelta copia los
   paquetes, y la siguiente los vuelve a leer del disco y recién entonces los borra de la computadora. Desde ahí queda **una sola copia**,
   en el disco. Si se desconecta antes, no se pierde nada. Lo reconoce por una marca que deja ahí, no por el nombre, y se pueden usar
   varios: `--sacar` y `--estado` dicen cuál hay que conectar y qué falta en él. Lo que ya hay en el disco no se pisa: si con ese nombre hay otro distinto,
   el nuevo termina en `-2`, `-3`… La primera vez macOS pide permiso; si se le dijo que no, `--estado` dice dónde darlo.
+  Una carpeta de iCloud, Google Drive, OneDrive o Dropbox no sirve como disco: lo que se vuelve a leer es la copia de la misma Mac, que puede no haber subido, y el programa se niega.
+  No reconoce la carpeta Documentos cuando iCloud la sincroniza.
 - **Trato con el SENAMHI.** Un pedido a la vez, con pausa, y solo lo que falta. Si responde que no, espera 1, 4, 16 y 24 horas antes de
   volver a probar, o lo que el SENAMHI pida si es más; si dice que está ocupado, lo que pida. Hay que citar al SENAMHI; Piura e Ica
   dicen «producto experimental».
@@ -720,6 +725,7 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
 | `python/tools/collector_noche.py` | El disparo de las 0:20: decide si toca, baja el Excel de últimos precios y se lo da a `combustibles_noche.py` |
 | `python/tools/radar_senamhi.py` | Las imágenes de radar del SENAMHI, sin dependencias y con su propia tarea de launchd: los pedidos y las opciones |
 | `python/tools/radar_plan.py`, `radar_archivo.py`, `radar_dibujo.py` | Qué imagen conviene pedir; índice, paquetes, tope y disco externo; leer la lluvia del PNG y juntar varios en un `.xz` |
+| `python/tools/radar_drive.py`, `drive.py`, `drive_puerta.js`, `drive_puerta.json` | Los paquetes en Google Drive ([drive](drive.md)): cuándo se sube y qué se avisa; el cliente; la puerta que se pega en script.google.com y sus permisos |
 | `python/tools/radar_vivo.py` | El pronóstico de radar a 2 horas ([tormentas](tormentas.md#radar-a-2-horas-qué-se-dice-y-qué-no)): lee las imágenes guardadas, calcula y envía |
 | `python/tools/equipo.py` | Lo que comparten el radar y las tormentas: su carpeta, su registro, su turno y su tarea de launchd |
 | `python/tools/collector_kit.py` | Arma el kit (zip reproducible, `kit.json`, finales de línea y permisos) |

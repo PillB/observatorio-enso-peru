@@ -115,6 +115,7 @@ python -m tools.complexity                  # techo de complejidad (--update al 
 - [Informes en texto libre y vigencia de los datos](docs/informes-texto.md): comunicado e informe técnico del ENFEN leídos del PDF, con su validación y procedencia
 - [Operación diaria, incidencias y recuperación](docs/operaciones.md)
 - [Recolector desde el Perú (mini servidor)](docs/servidor-peru.md): kit descargable, instalación en Windows y macOS, verificación y alarmas
+- [Radar en Google Drive](docs/drive.md): qué baja la Mac, cómo pasan las imágenes viejas a Google Drive sin perder ninguna, y qué hacer si algo falla
 - [Recolector en n8n](docs/n8n.md): segundo canal en la nube y validación semanal
 - [Documentos que hay que bajar a mano](docs/documentos-manuales.md): consola de documentos para los PDF que ninguna ruta automática trae
 - [Publicar en Cloudflare Pages sin enlace al repositorio](docs/despliegue-cloudflare.md)

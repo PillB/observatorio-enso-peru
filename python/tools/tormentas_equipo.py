@@ -47,7 +47,7 @@ TRABADA_S = 2400  # una vuelta que no termina en esto no va a terminar, y mientr
 SITIO = "https://enso-peru.pages.dev"
 SECRETO = "TABLERO_TORMENTAS_TOKEN"
 #: Lo que hace falta del repositorio, con las mismas rutas.
-PARTES = ("python/enso", "python/tools/__init__.py", "python/tools/equipo.py", "python/tools/tormentas_equipo.py",
+PARTES = ("python/enso", "python/tools/__init__.py", "python/tools/drive.py", "python/tools/equipo.py", "python/tools/tormentas_equipo.py",
           "python/tools/tormentas_aguante.py", "docs/tablero/contrato",
           # El pronóstico de radar (radar_vivo.py) usa esta misma copia y sus bibliotecas.
           *(f"python/tools/radar_{x}.py" for x in ("archivo", "dibujo", "estudio", "malla", "plan", "vivo")))

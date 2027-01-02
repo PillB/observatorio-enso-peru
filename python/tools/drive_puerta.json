@@ -1,0 +1,9 @@
+{
+  "timeZone": "America/Lima",
+  "runtimeVersion": "V8",
+  "exceptionLogging": "STACKDRIVER",
+  "dependencies": {"enabledAdvancedServices": [{"userSymbol": "Drive", "serviceId": "drive", "version": "v3"}]},
+  "oauthScopes": ["https://www.googleapis.com/auth/drive.file", "https://www.googleapis.com/auth/script.external_request"],
+  "urlFetchWhitelist": ["https://www.googleapis.com/drive/v3/", "https://www.googleapis.com/upload/drive/v3/"],
+  "webapp": {"executeAs": "USER_DEPLOYING", "access": "ANYONE_ANONYMOUS"}
+}

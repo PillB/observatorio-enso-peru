@@ -7,6 +7,8 @@ pedidos de GitHub, lista solo las últimas 3 horas y guarda las anteriores un ti
     python3 radar_senamhi.py              una vuelta: mira cada radar, baja lo que falta y ordena el archivo
     python3 radar_senamhi.py --instalar   deja una copia en su carpeta y la programa cada 5 minutos (macOS)
     python3 radar_senamhi.py --estado     qué hay guardado, de cuándo es y qué falló (termina en 1 si algo anda mal)
+    python3 radar_senamhi.py --drive      desde ahora, los paquetes pasan a tu Google Drive (paso a paso; «--drive no» lo deja)
+    python3 radar_senamhi.py --drive github   después de lo anterior: para que GitHub pueda leerlos y examinar el radar
     python3 radar_senamhi.py --disco /Volumes/NOMBRE       desde ahora, los paquetes pasan a ese disco cuando esté conectado
     python3 radar_senamhi.py --sacar PIU 2026-12-22        las imágenes de un día, como PNG
     python3 radar_senamhi.py --reanudar   vuelve a pedir después de una pausa
@@ -28,7 +30,6 @@ import json
 import re
 import shutil
 import sqlite3
-import ssl
 import sys
 import time
 import traceback
@@ -43,7 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from enso import disco  # noqa: E402
 from enso.nombre import UA  # noqa: E402
-from tools import equipo, radar_archivo, radar_dibujo as dibujo, radar_plan as plan  # noqa: E402
+from tools import drive, equipo, radar_archivo, radar_dibujo as dibujo, radar_drive, radar_plan as plan  # noqa: E402
 from tools.radar_plan import RADARES  # noqa: E402
 
 SERVIDOR = "servicios.senamhi.gob.pe"
@@ -51,8 +52,9 @@ LISTA = f"https://{SERVIDOR}/api/meteorology/radars/images?station={{radar}}&pro
 RUTA_IMAGEN = "/api/remote-sensing/sat/radar/"
 ETIQUETA = "io.github.pillb.observatorio-enso.radar"
 CADA_S = 300
-PARTES = ("enso/__init__.py", "enso/disco.py", "enso/nombre.py", "tools/__init__.py", "tools/equipo.py", "tools/radar_archivo.py", "tools/radar_dibujo.py",
-          "tools/radar_plan.py", "tools/radar_senamhi.py")
+PARTES = ("enso/__init__.py", "enso/disco.py", "enso/nombre.py", "tools/__init__.py", "tools/drive.py", "tools/equipo.py", "tools/radar_archivo.py",
+          "tools/radar_dibujo.py", "tools/radar_drive.py", "tools/radar_plan.py", "tools/radar_senamhi.py")
+SE_PEGAN = ("tools/drive_puerta.js", "tools/drive_puerta.json")  # no corren aquí: van a script.google.com
 
 PAUSA_S = 1.5  # entre un pedido y el siguiente
 POR_VUELTA = 12  # imágenes nuevas, y otros tantos pedidos para recuperar las viejas: sin ráfagas
@@ -115,18 +117,6 @@ class _SinDesvios(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _tls() -> ssl.SSLContext:
-    """Los certificados del sistema y, si está, certifi: el Python de python.org para macOS viene sin ninguno."""
-    contexto = ssl.create_default_context()
-    try:
-        import certifi
-        contexto.load_verify_locations(cafile=certifi.where())
-    except ImportError:
-        if sys.platform == "darwin" and Path("/etc/ssl/cert.pem").exists():
-            contexto.load_verify_locations(cafile="/etc/ssl/cert.pem")
-    return contexto
-
-
 def _segundos(texto: Optional[str]) -> int:
     """``Retry-After``: segundos, o la fecha en que se puede volver."""
     if not texto or texto.strip().isdigit():
@@ -152,7 +142,7 @@ def _lee(r, maximo: int) -> tuple[bytes, str]:
 
 
 def pide(url: str, maximo: int, metodo: str = "GET") -> Respuesta:
-    abre = urllib.request.build_opener(_SinDesvios, urllib.request.HTTPSHandler(context=_tls()))
+    abre = urllib.request.build_opener(_SinDesvios, urllib.request.HTTPSHandler(context=equipo.tls()))
     pedido = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json, image/png"}, method=metodo)
     try:
         with abre.open(pedido, timeout=30) as r:
@@ -598,23 +588,43 @@ def _empaca(vuelta: Vuelta) -> int:
     return hechos
 
 
+def _muda(vuelta: Vuelta, estado: dict) -> dict:
+    """Lo que pasó a otro lado, y cómo le va a Google Drive si es ahí."""
+    archivo, antes, como = vuelta.archivo, len(vuelta.archivo.paquetes("disco")), {}
+    try:
+        if drive.es(estado.get("disco")):
+            como = radar_drive.muda(archivo, estado, vuelta.ahora(), vuelta.queda)
+        else:
+            archivo.muda(estado.get("disco"), vuelta.queda)
+    except OSError as e:
+        vuelta.fallas.append(str(e))
+        como = getattr(e, "como", {})
+    return {"alDisco": len(archivo.paquetes("disco")) - antes, "drive": como}
+
+
 def ordena(vuelta: Vuelta, estado: dict) -> dict:
-    """Lo que se hace con lo guardado, también en pausa o sin internet: empacar, pasar al disco externo y no pasar del tope. Que uno
-    falle no detiene a los otros, sobre todo al tope."""
-    archivo = vuelta.archivo
-    return {"paquetes": vuelta.paso(_empaca, vuelta) or 0, "alDisco": vuelta.paso(archivo.muda, estado.get("disco"), vuelta.queda) or 0,
-            "borradas": vuelta.paso(archivo.hace_lugar) or 0}
+    """Lo que se hace con lo guardado, también en pausa o sin internet: empacar, pasar al disco externo o a Google Drive y no pasar del tope. Que
+    uno falle no detiene a los otros, sobre todo al tope. Con Google Drive no se borra nada que no haya subido: si no alcanza el espacio se deja de bajar."""
+    en_drive = drive.es(estado.get("disco"))
+    return {"paquetes": vuelta.paso(_empaca, vuelta) or 0, **(vuelta.paso(_muda, vuelta, estado) or {"alDisco": 0}),
+            "borradas": 0 if en_drive else vuelta.paso(vuelta.archivo.hace_lugar) or 0}
+
+
+def _que_conviene(elegido: Optional[dict]) -> str:
+    if drive.es(elegido):
+        return "No se borra ninguna que no haya subido a Google Drive; por qué no suben lo dice --estado"
+    return "Conviene conectar el disco externo" if elegido else "Pronto se borrarán las más viejas"
 
 
 def _avisa(vuelta: Vuelta, estado: dict, hecho: dict, ahora: datetime) -> dict:
     """Lo que necesita a la persona: que ya puede sacar el disco, o que el espacio se está por acabar (una vez por semana)."""
-    if hecho["alDisco"] and not vuelta.archivo.paquetes("aquí", "copiado"):
+    elegido = estado.get("disco")
+    if hecho["alDisco"] and not drive.es(elegido) and not vuelta.archivo.paquetes("aquí", "copiado"):
         equipo.avisa_en_pantalla("Las imágenes de radar ya están en el disco externo. Se puede expulsar.")
     ocupa, semana = vuelta.archivo.ocupa(), f"{ahora:%G-%V}"
     if ocupa < AVISA_DESDE * radar_archivo.TOPE_BYTES or estado.get("avisoEspacio") == semana:
         return estado
-    que = "Conviene conectar el disco externo" if estado.get("disco") else "Pronto se borrarán las más viejas"
-    equipo.avisa_en_pantalla(f"Las imágenes de radar ocupan {ocupa / 1e9:.1f} GB de {radar_archivo.TOPE_BYTES / 1e9:.0f}. {que}.")
+    equipo.avisa_en_pantalla(f"Las imágenes de radar ocupan {ocupa / 1e9:.1f} GB de {radar_archivo.TOPE_BYTES / 1e9:.0f}. {_que_conviene(elegido)}.")
     return {**estado, "avisoEspacio": semana}
 
 
@@ -677,19 +687,24 @@ def _de_radar(archivo: radar_archivo.Archivo, clave: str, ahora: datetime) -> tu
     return f"{'bien ' if al_dia else 'FALTA'}  {RADARES[clave].nombre}: {dice}; {plan.dias_de_mirar(archivo.retencion(clave, ahora))}", al_dia
 
 
-def _de_discos(archivo: radar_archivo.Archivo, elegido: Optional[dict]) -> tuple[list[str], bool]:
-    """Qué hay en cada disco externo, y si está todo lo que tendría que estar."""
-    en, bien = archivo.en_discos(), True
+def _faltan_en(cual: str, ruta: str, nombres: list[str]) -> list[str]:
+    donde = "Google Drive" if drive.es({"id": cual}) else ruta
+    with contextlib.suppress(OSError):  # si no se deja leer, ya se dijo en la primera línea
+        no_estan = radar_archivo.lugar({"id": cual, "ruta": ruta}).no_estan(nombres)
+        return [f"FALTA  {len(no_estan)} paquetes que ya no están en {donde}: {', '.join(no_estan[:3])}"] if no_estan else []
+    return []
+
+
+def _de_discos(archivo: radar_archivo.Archivo, estado: dict) -> tuple[list[str], bool]:
+    """Qué hay en Google Drive y en cada disco externo, y si está todo lo que tendría que estar."""
+    en, elegido, aqui = archivo.en_discos(), estado.get("disco"), len(archivo.paquetes("aquí", "copiado"))
     mio = (elegido or {}).get("id")
-    lineas = [equipo.del_disco(elegido, len(archivo.paquetes("aquí", "copiado")), len(en.get(mio, ("", []))[1]))]
-    lineas += [f"en otro disco externo, {ruta}: {len(nombres)} paquetes" for cual, (ruta, nombres) in en.items() if cual != mio]
-    for cual, (ruta, nombres) in en.items():
-        with contextlib.suppress(OSError):  # si no se deja leer, ya lo dijo del_disco
-            donde = disco.puesto({"id": cual, "ruta": ruta})
-            no_estan = [n for n in nombres if donde and not (donde / n).exists()]
-            bien = bien and not no_estan
-            lineas += [f"FALTA  {len(no_estan)} paquetes que ya no están en {ruta}: {', '.join(no_estan[:3])}"] if no_estan else []
-    return lineas, bien
+    alla = len(en.get(mio, ("", []))[1])
+    primera, bien = radar_drive.dice(elegido, estado.get("drive") or {}, aqui, alla) if drive.es(elegido) else (equipo.del_disco(elegido, aqui, alla), True)
+    lineas = [primera] + [f"en {'otra carpeta de Google Drive' if drive.es({'id': cual}) else f'otro disco externo, {ruta}'}: {len(nombres)} paquetes"
+                          for cual, (ruta, nombres) in en.items() if cual != mio]
+    faltan = [x for cual, (ruta, nombres) in en.items() for x in _faltan_en(cual, ruta, nombres)]
+    return lineas + faltan, bien and not faltan
 
 
 def _de_lo_viejo(estado: dict, bajado: int) -> str:
@@ -720,7 +735,7 @@ def informe(raiz: Path, ahora: datetime) -> tuple[list[str], bool]:
         return [f"FALTA  no se puede leer el índice ({e}): si está dañado, la próxima vuelta lo rehace"], False
     try:
         radares = [_de_radar(archivo, clave, ahora) for clave in RADARES]
-        discos, bien = _de_discos(archivo, estado.get("disco"))
+        discos, bien = _de_discos(archivo, estado)
         lineas = [texto for texto, _ in radares] + [
             f"{archivo.cuantas()} imágenes en esta computadora, {archivo.ocupa() / 1e9:.1f} GB de {radar_archivo.TOPE_BYTES / 1e9:.0f} GB, en {raiz}",
             _de_lo_viejo(estado, archivo.llegado(ahora)),
@@ -734,7 +749,7 @@ def informe(raiz: Path, ahora: datetime) -> tuple[list[str], bool]:
 # --- lo que se pide a mano -------------------------------------------------------
 
 def instala(raiz: Path) -> str:
-    for parte in PARTES:
+    for parte in (*PARTES, *SE_PEGAN):
         equipo.escribe(raiz / "programa" / parte, (Path(__file__).resolve().parents[1] / parte).read_bytes())
     (raiz / "programa" / "radar_senamhi.py").unlink(missing_ok=True)  # la primera versión era un solo archivo
     orden = [sys.executable, str(raiz / "programa" / "tools" / "radar_senamhi.py")]
@@ -759,7 +774,7 @@ def reanuda(raiz: Path) -> str:
 
 def elige_disco(raiz: Path, ruta: str) -> str:
     elegido = disco.elige(Path(ruta).expanduser(), "Radar SENAMHI")
-    equipo.cambia_estado(raiz, disco=elegido)
+    equipo.cambia_estado(raiz, disco=elegido, drive={})
     return (f"Los paquetes pasan a {elegido['ruta']} cada vez que ese disco esté conectado, y recién cuando se comprueba la copia, en la "
             "vuelta siguiente, se borran de aquí. La primera vez macOS pide permiso para usar el disco")
 
@@ -795,13 +810,16 @@ def main(argv: Optional[list[str]] = None) -> int:
     una = p.add_mutually_exclusive_group()
     for opcion in ("instalar", "quitar", "reanudar", "estado"):
         una.add_argument(f"--{opcion}", action="store_true")
+    una.add_argument("--drive", nargs="?", const="", metavar="URL")
     una.add_argument("--disco", metavar="CARPETA")
     una.add_argument("--sacar", nargs=2, metavar=("RADAR", "AAAA-MM-DD"))
     a, raiz = p.parse_args(argv), equipo.carpeta("radar")
+    if a.drive in ("", "github") and sys.platform != "darwin":
+        p.error("el paso a paso de Google Drive está hecho solo para macOS; en otro sistema, con la URL de la puerta: --drive URL (docs/drive.md)")
     if (a.instalar or a.quitar) and sys.platform != "darwin":
         p.error("la programación automática está hecha solo para macOS; en otro sistema, correrlo cada 5 minutos con cron")
     pedidas = ((a.instalar, lambda: instala(raiz)), (a.quitar, lambda: quita(raiz)), (a.reanudar, lambda: reanuda(raiz)),
-               (a.disco, lambda: elige_disco(raiz, a.disco)), (a.sacar, lambda: saca(raiz, *a.sacar)))
+               (a.drive is not None, lambda: radar_drive.pone(raiz, a.drive)), (a.disco, lambda: elige_disco(raiz, a.disco)), (a.sacar, lambda: saca(raiz, *a.sacar)))
     for pedida, hace in pedidas:
         if pedida:
             return _hace_a_mano(hace)
