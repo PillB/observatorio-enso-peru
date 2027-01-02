@@ -40,10 +40,10 @@ function juntaCierres(pais, cerradas, escala) {
 }
 const CABEN = 6;
 const tituloDe = ({ son, exacto }) => `${son.length > 1 ? `${fmtNumber(son.length)} vías cerradas. ` : 'Vía cerrada. '}${son.slice(0, CABEN).map(dondeFue).join('. ')}${son.length > CABEN ? `. Y ${fmtNumber(son.length - CABEN)} más` : ''}${exacto ? '' : '. Lugar aproximado: el centro del distrito'}`;
-/** Un triángulo donde está cortada cada vía, con qué la cerró al pasar por encima. Al tocarlo se abre su departamento. ``ancho``: lo que mide lo que se ve. */
+/** ``polygon`` y no ``path``: un ``path[data-depto]`` es el departamento mismo. Un triángulo donde está cortada cada vía, con qué la cerró al pasar por encima. Al tocarlo se abre su departamento. ``ancho``: lo que mide lo que se ve. */
 export function ponCierres(pais, cerradas, ancho = pais.width) {
   const escala = ancho / pais.width;
-  return html`<g class="tb-cierres-m">${juntaCierres(pais, cerradas, escala).map((v) => html`<g transform="translate(${v.xy[0].toFixed(1)} ${v.xy[1].toFixed(1)}) scale(${escala.toFixed(4)})"><path class="tb-senal tb-senal-via" d="${DIBUJO.via}" data-depto="${v.son[0].depto}"><title>${tituloDe(v)}</title></path></g>`)}</g>`;
+  return html`<g class="tb-cierres-m">${juntaCierres(pais, cerradas, escala).map((v) => html`<g transform="translate(${v.xy[0].toFixed(1)} ${v.xy[1].toFixed(1)}) scale(${escala.toFixed(4)})"><polygon class="tb-senal tb-senal-via" points="0,-9 10,9 -10,9" data-depto="${v.son[0].depto}"><title>${tituloDe(v)}</title></polygon></g>`)}</g>`;
 }
 /** Las cerradas de un departamento o, sin él, de todo el país. */
 export const cierresDe = ({ transporte }, depto = '') => transporte.cerradas.filter((c) => !depto || c.depto === depto);

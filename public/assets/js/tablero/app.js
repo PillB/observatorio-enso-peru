@@ -572,7 +572,7 @@ function pasaNovedad(paso) {
 const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
 
 function alTocar(ev) {
-  const el = ev.target.closest('button, path[data-depto], g[data-lista], .tb-desvios > g, .tb-plano-rutas > g');
+  const el = ev.target.closest('button, :is(path, polygon)[data-depto], g[data-lista], .tb-desvios > g, .tb-plano-rutas > g');
   const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
   if (ev.composedPath().some((x) => x.id === 'publica')) return; // por dónde pasó y no dónde está: al redibujar, el botón ya salió de la página. Lo público escucha lo suyo, y varios se llaman igual: «Borrar» de Tormentas, o un departamento del mapa del dengue
   if (ACCIONES[accion]) ACCIONES[accion](valor);

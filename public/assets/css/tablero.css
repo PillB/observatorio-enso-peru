@@ -357,7 +357,7 @@ body.tb :is(h1, h2, h3, h4, p, dt, dd, th, td:not(.tb-prob), li, label, small, b
 .tb-mapa-svg .tb-cauces .tb-rio-a { fill: var(--tb-agua); fill-rule: evenodd; stroke-width: 0.8px; }
 .tb-mapa-svg .tb-cauces .tb-orilla { stroke: var(--bg-elev); stroke-linejoin: round; } .tb-mapa-svg .tb-cauces .tb-orilla-f { stroke-width: 2.3px; } .tb-mapa-svg .tb-cauces .tb-orilla-g { stroke-width: 3px; }
 .tb-mapa-svg .tb-cauces .tb-qda { stroke-width: 0.8px; } .tb-mapa-svg .tb-cauces .tb-toca { stroke: transparent; stroke-width: 6px; } /* una línea tan delgada no se alcanza con el puntero */
-.tb-cauces :is(.tb-toca, .tb-rio, .tb-rio-a) { pointer-events: auto; } .tb-mapa-svg:has([data-depto]) .tb-cauces * { pointer-events: none; }
+.tb-cauces :is(.tb-toca, .tb-rio, .tb-rio-a) { pointer-events: auto; } .tb-mapa-svg:has(path[data-depto]) .tb-cauces * { pointer-events: none; }
 .tb-pie-cauces { margin: 0; font-size: 0.78rem; line-height: 1.25; } .tb-pie-cauces i { display: inline-block; vertical-align: middle; margin: 0 0.25em 0 0.4em; width: 1.2em; border-top: 2px solid var(--tb-agua); } .tb-pie-cauces i:first-child { margin-left: 0; }
 .tb-pie-cauces .tb-m-qda { border-top-width: 1px; }
 /* Los desvíos: rombos en la tinta del texto. No son un nivel ni un número elegido, y se distinguen de los pines por su forma. */
@@ -554,7 +554,7 @@ body.tb :is(h1, h2, h3, h4, p, dt, dd, th, td:not(.tb-prob), li, label, small, b
 .tb-leyenda-m button, :is(.tb-leyenda-m, .tb-leyenda-i) li > span { font: inherit; color: inherit; background: none; border: 0; padding: 0; min-height: 24px; display: inline-flex; align-items: center; cursor: default; }
 /* Lo que pasa en cada departamento: cada señal con su dibujo, que se distingue sin color, y un borde que la separa del mapa. */
 .tb-senal { stroke: #ffffff; stroke-width: 2.5px; paint-order: stroke; stroke-linejoin: round; } .tb-iconos { pointer-events: none; }
-.tb-cierres-m path { cursor: pointer; }
+.tb-cierres-m polygon { cursor: pointer; }
 .tb-senal-via { fill: #b3160d; } .tb-senal-combustible { fill: #1b1b1b; } .tb-senal-agua { fill: #0f5fa8; } .tb-senal-cosecha { fill: #6a3d9a; }
 .tb-senal-m { width: 1.25em; height: 1.25em; vertical-align: -0.25em; margin-right: 0.3em; flex: none; }
 .tb-leyenda-m button { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }

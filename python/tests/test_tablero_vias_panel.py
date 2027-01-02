@@ -66,7 +66,7 @@ def test_sin_reporte_nuevo_cada_via_cerrada_sigue_en_su_lugar_y_con_su_fecha(abr
     page, _ = abre({"interno": None, "prospectiva": None, "externo": sin_reporte_nuevo(EXTERNO, "2027-01-01T01:55:00Z")}, ancho=ancho, alto=alto,
                    ahora=datetime(2027, 1, 1, 2, tzinfo=timezone.utc))
     mapa = page.locator("[data-seccion=mapa]")
-    mapa.locator(".tb-cierres-m path").first.wait_for()
+    mapa.locator(".tb-cierres-m polygon").first.wait_for()
     assert "reporte del 29 dic" in mapa.locator(".tb-leyenda-i").inner_text()
     assert "Panamericana" in " ".join(mapa.locator(".tb-cierres-m title").all_text_contents())
     mapa.locator("[data-capa=agua-gente]").first.click()
@@ -75,8 +75,8 @@ def test_sin_reporte_nuevo_cada_via_cerrada_sigue_en_su_lugar_y_con_su_fecha(abr
     assert "Vías cerradas en el reporte del 29 dic" in mapa.locator(".tb-vias-corre h3").first.inner_text()
     assert "ninguna en el reporte del 29 dic" in " ".join(mapa.locator("path[data-depto].tb-borde title").all_text_contents())
     # Tocar la marca abre su departamento, y ahí sigue, dentro de lo que se ve.
-    mapa.locator(".tb-cierres-m path[data-depto='20']").first.click()
+    mapa.locator(".tb-cierres-m polygon[data-depto='20']").first.click()
     mapa.locator("h3", has_text="Piura").wait_for()
     fuera = mapa.locator(".tb-mapa-svg").evaluate("""(svg) => { const m = svg.getBoundingClientRect();
-      return [...svg.querySelectorAll('.tb-cierres-m path')].map((p) => p.getBoundingClientRect()).filter((r) => r.width < 4 || r.left < m.left || r.right > m.right || r.top < m.top || r.bottom > m.bottom).length; }""")
-    assert mapa.locator(".tb-cierres-m path").count() > 0 and fuera == 0
+      return [...svg.querySelectorAll('.tb-cierres-m polygon')].map((p) => p.getBoundingClientRect()).filter((r) => r.width < 4 || r.left < m.left || r.right > m.right || r.top < m.top || r.bottom > m.bottom).length; }""")
+    assert mapa.locator(".tb-cierres-m polygon").count() > 0 and fuera == 0

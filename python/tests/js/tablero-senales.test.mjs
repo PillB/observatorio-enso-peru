@@ -51,7 +51,7 @@ test('se quitan con su botón, y no salen con un número encima', () => {
 // --- Cada vía cerrada en su lugar, y el reporte que no llega ----------------------------------------------------------------------
 
 const cierre = (id, codigo, mas = {}) => ({ id, codigo, depto: codigo.slice(0, 2), via: 'PE-1S', km: `km ${id}`, lugar: 'Atico (Arequipa)', que: 'huaico', ...mas });
-const marcas = (h) => [...String(h).matchAll(/translate\(([\d.-]+) ([\d.-]+)\) scale\(([\d.]+)\).*?<title>(.*?)<\/title><\/path>/g)].map((m) => [+m[1], +m[2], +m[3], m[4]]);
+const marcas = (h) => [...String(h).matchAll(/translate\(([\d.-]+) ([\d.-]+)\) scale\(([\d.]+)\).*?<title>(.*?)<\/title><\/polygon>/g)].map((m) => [+m[1], +m[2], +m[3], m[4]]);
 
 test('la marca va en el punto que da el MTC; sin él, en el centro del distrito, y lo dice', () => {
   const van = marcas(ponCierres(PAIS, [cierre('1', '040101'), cierre('2', '040102', { punto: [-5, -70] }), cierre('3', '990101')]));

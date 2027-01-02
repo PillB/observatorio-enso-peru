@@ -37,3 +37,7 @@ Pregunta del propietario: por qué el mapa de «Alimentos» decía «Sin dato ah
 - **T1085.** Los triángulos que se taparían van en uno solo. De cerca se separan, y la ficha nombra cada vía.
 - **T1086.** «Entre Lima y…» solo mira la Panamericana y la Carretera Central hasta Junín. Hay otras rutas, y la ficha no dice que el departamento quedó aislado.
 - **T1087.** El mapa marca solo lo que trae el MTC. Los cierres de la lista revisada a mano siguen en la capa de desvíos.
+
+La prueba completa en GitHub encontró un defecto más: el triángulo era un `path[data-depto]`, igual que el departamento. Con una vía cerrada a la vista, el toque sobre
+el mapa encontraba dos formas y, de cerca, las quebradas dejaban de decir su nombre. Ahora el triángulo es un `polygon` y `path[data-depto]` vuelve a ser solo el departamento;
+lo cuidan las pruebas de `test_tablero_cauces.py`, que no se tocaron.
