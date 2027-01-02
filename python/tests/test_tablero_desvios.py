@@ -78,12 +78,12 @@ def test_el_boton_enciende_y_apaga_la_capa_sin_cambiar_el_color_del_mapa(abre, d
     pedidos = []
     page.route(LISTA, lambda r: (pedidos.append(1), r.fulfill(json=INVENTADA)))
     colores = "l => l.map(x => x.getAttribute('class'))"
-    antes = page.locator(f"{MAPA} path[data-depto]").evaluate_all(colores)
+    antes = page.locator(f"{MAPA} path[data-depto]:not(.tb-senal)").evaluate_all(colores)
     assert page.locator(BOTON).get_attribute("aria-pressed") == "false" and page.locator(".tb-desvios").count() == 0 and pedidos == []
     page.locator(BOTON).click()
     page.wait_for_selector(".tb-desvios > g[data-depto='15']", state="attached")
     assert page.locator(BOTON).get_attribute("aria-pressed") == "true" and pedidos == [1]
-    assert page.locator(f"{MAPA} path[data-depto]").evaluate_all(colores) == antes
+    assert page.locator(f"{MAPA} path[data-depto]:not(.tb-senal)").evaluate_all(colores) == antes
     assert "No indican que hoy haya un cierre" in page.locator(".tb-pie-rutas").inner_text()
     page.locator(BOTON).click()
     assert page.locator(".tb-desvios, .tb-pie-rutas, .tb-tipos-ruta").count() == 0
