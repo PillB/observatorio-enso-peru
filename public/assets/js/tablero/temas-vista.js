@@ -17,6 +17,7 @@ import { explicaCifra, seExplica } from './niveles.js';
 import { cuantosMandan, explicaNivel, loTapado, rumboDelTema, sonVarios } from './nivel-tema.js';
 import { anchoDe, chip, enlace, hora, luz, sinPartir } from './piezas.js';
 import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
+import { ficha, mandosDeDistrito } from './zoom-vista.js';
 import { botonIconos, cierresDe, leyendaCierres, leyendaIconos } from './senales.js';
 import { COMPLETO, conTexto } from './texto-nivel.js';
 import { cuandoFue, diaLima, esDe, fechaCorta, sumaDias, turnoDe } from './tiempo.js';
@@ -355,6 +356,7 @@ function listaPais(m, caben) {
 const enElLugar = (v) => (v.casos === undefined ? cuales(v) : v.dice);
 const pieDepto = ({ depto }) => html`<button type="button" class="tb-link" data-lugar="${depto}">Todo lo de ${DEP_NAMES[depto]}</button>`;
 function listaDepto(m) {
+  if (m.distrito) return html`<div class="tb-zoom-ficha tb-corre" tabindex="0" role="region" aria-label="El lugar que muestra el mapa">${ficha(m, m, m.cerca.datos, m.cerca.lugares)}</div>${pieDepto(m)}`;
   const suyas = provinciasDe(m.capa, m.depto), v = enLugar(m.capa, m.depto);
   return html`<h3>${DEP_NAMES[m.depto]}</h3><p class="tb-linea">${v ? enElLugar(v) : 'Sin dato'}</p>
     ${suyas.length ? html`<ol class="tb-lugares tb-corre" tabindex="0" aria-label="Provincias de ${DEP_NAMES[m.depto]}">${suyas.map(lugarProvincia(m.capa))}</ol>` : html`<p class="tb-nota" data-desde="1">Esta capa solo se sabe por departamento.</p>`}
@@ -380,6 +382,7 @@ const conVias = ({ capa, numero }) => capa.id === 'transporte' && (!numero || nu
 const pieVias = (m) => (m.depto ? pieDepto(m) : m.numero ? pieNumero(m.numero) : html`<button type="button" class="tb-link" data-lugares>Ver todos por tema</button>`);
 /** Los desvíos, un departamento o un número elegidos ganan a la lista del diseño: es lo que la persona acaba de pedir. */
 function alLado(m, caben, lista, ahora) {
+  if (m.distrito) return html`<div class="tb-mapa-l">${listaDepto(m)}</div>`;
   if (m.desvios) return html`<div class="tb-mapa-l">${listaDesvios(m, ahora)}</div>`;
   if (conVias(m) && (m.depto || m.numero || lista === 'peores')) return html`<div class="tb-mapa-l">${panelVias(m, ahora, pieVias(m))}</div>`;
   if (!m.depto && !m.numero) return AL_LADO[lista](m, caben);
@@ -390,7 +393,7 @@ const deCuandoCapa = (capa, ahora) => (capa.id === 'coinciden' ? html`<button ty
 const boton = (dato, texto, puesto) => html`<button type="button" class="tb-btn" ${dato} ${puesto === undefined ? '' : html`aria-pressed="${String(puesto)}"`}>${texto}</button>`;
 /** Los botones bajo el mapa: volver al país, por departamento o por lugar y, en una enfermedad, por habitante o por casos. */
 const botonesMapa = (m) => [
-  m.depto && boton('data-pais', '← Todo el Perú'), !m.depto && m.capa.finos.size > 0 && boton('data-corte', 'Por departamento', m.porDepto),
+  m.depto && boton('data-pais', '← Todo el Perú'), m.depto && mandosDeDistrito(m, m.cerca?.datos.capitales), !m.depto && m.capa.finos.size > 0 && boton('data-corte', 'Por departamento', m.porDepto),
   m.eligeForma && boton('data-gente', 'Por habitante', m.porGente),
 ].filter(Boolean);
 /** En «Con detalle», debajo del mapa: qué quiere decir su capa. En los demás niveles sigue al tocar un nivel de la leyenda. */
@@ -440,7 +443,7 @@ function deCapa(capa) {
   const con = ranking(capa);
   const provincias = (x) => provinciasDe(capa, x.codigo).filter((p) => (p.rango ?? p.tramo) > 0);
   const uno = (x) => { const suyas = provincias(x), dice = html`${nivel(capa, x)} <strong>${x.nombre}</strong> <span class="tb-linea">${cuales(x)}</span>`;
-    return suyas.length ? html`<li><details><summary>${dice}</summary><ul>${suyas.map((p) => html`<li>${nivel(capa, p)} ${p.nombre}${p.dice ? html` <span class="tb-linea">${p.dice}</span>` : ''}</li>`)}</ul></details></li>` : html`<li>${dice}</li>`; };
+    return suyas.length ? html`<li data-cae="${x.codigo}"><details><summary>${dice}</summary><ul>${suyas.map((p) => html`<li data-cae="${p.codigo}">${nivel(capa, p)} ${p.nombre}${p.dice ? html` <span class="tb-linea">${p.dice}</span>` : ''}</li>`)}</ul></details></li>` : html`<li data-cae="${x.codigo}">${dice}</li>`; };
   return html`<section class="tb-de-capa"><h3>${capa.titulo} <span class="tb-nota">${[capa.quien, PALABRAS[capa.niveles], capa.atrasada && 'dato atrasado'].filter(Boolean).join(', ')}</span></h3>
     ${capa.falta ? html`<p class="tb-falta">Sin dato: ${capa.motivo}.</p>` : con.length ? html`<ul class="tb-deptos">${con.map(uno)}</ul>` : html`<p>Ningún departamento con alerta.</p>`}</section>`;
 }
@@ -448,7 +451,7 @@ function deCapa(capa) {
 // --- La lista de un número -------------------------------------------------------------------------------------------------
 
 const celdaLugar = (texto) => (texto ? html`<td class="tb-lugar">${texto}</td>` : html`<td class="tb-lugar tb-nada">—</td>`);
-const filaLugar = (x, ahora, boletin) => html`<tr><th scope="row">${DEP_NAMES[x.depto] || 'Sin precisar'}</th>${celdaLugar(x.provincia)}${celdaLugar(x.lugar)}<td>${x.rango ? html`${chip(`r${x.rango}`, PALABRA[x.rango])} ` : ''}${x.que}${x.nivel && !x.rango ? `. ${x.nivel}` : ''}</td><td>${hora(x.hora, ahora, boletin)}</td><td>${enlace(x.enlace, x.quien) || x.quien}</td></tr>`;
+const filaLugar = (x, ahora, boletin) => html`<tr data-cae="${/^\d+$/.test(x.codigo) ? x.codigo : x.depto}"><th scope="row">${DEP_NAMES[x.depto] || 'Sin precisar'}</th>${celdaLugar(x.provincia)}${celdaLugar(x.lugar)}<td>${x.rango ? html`${chip(`r${x.rango}`, PALABRA[x.rango])} ` : ''}${x.que}${x.nivel && !x.rango ? `. ${x.nivel}` : ''}</td><td>${hora(x.hora, ahora, boletin)}</td><td>${enlace(x.enlace, x.quien) || x.quien}</td></tr>`;
 /** Con un total desde noviembre arriba, de cuándo son las cifras de los departamentos. */
 function deCuandoSon(numero, filas) {
   const que = numero.suma && desglosa(numero, filas).que;
@@ -499,7 +502,7 @@ function todosEnOrden(coinciden) {
 const porQueFalta = (coinciden) => enNinguno(coinciden).map((t) => `${CORTO[t]}: ${coinciden.porQue[t] || 'no llegó su fuente'}`).join('. ');
 export const tablaLugares = (capas) => html`${enNinguno(capas.coinciden).length ? html`<p class="tb-falta">Sin dato en todo el país. ${porQueFalta(capas.coinciden)}.</p>` : ''}<p class="tb-nota" data-desde="2">El color es el del mapa: gris, normal; amarillo, ámbar y rojo, de menos a más. En «Enfermedades», ${(capas.dengue.unidad || CAPAS.dengue.unidad).replace(/^./, (l) => l.toLowerCase())}. Toque un departamento para ver sus provincias.</p>
   <table class="tb-tabla tb-cruce"><thead><tr><th scope="col">Departamento</th><th scope="col">Intensidad</th><th scope="col">Temas en alerta</th>${TEMAS.map((t) => html`<th scope="col">${t.titulo}</th>`)}</tr></thead>
-  <tbody>${todosEnOrden(capas.coinciden).map((x) => html`<tr><th scope="row"><button type="button" class="tb-link" data-lugar="${x.codigo}">${DEP_NAMES[x.codigo]}</button></th><td class="tb-de-5 tb-m-t${x.tramo}"><b>${x.valor}</b></td><td><b>${x.temas.length}</b></td>${TEMAS.map((t) => celda(t, capas, x.codigo))}</tr>`)}</tbody></table>`;
+  <tbody>${todosEnOrden(capas.coinciden).map((x) => html`<tr data-cae="${x.codigo}"><th scope="row"><button type="button" class="tb-link" data-lugar="${x.codigo}">${DEP_NAMES[x.codigo]}</button></th><td class="tb-de-5 tb-m-t${x.tramo}"><b>${x.valor}</b></td><td><b>${x.temas.length}</b></td>${TEMAS.map((t) => celda(t, capas, x.codigo))}</tr>`)}</tbody></table>`;
 
 /** Un departamento: qué pasa en cada tema y en qué provincias. */
 export function detalleLugar(codigo, capas) {

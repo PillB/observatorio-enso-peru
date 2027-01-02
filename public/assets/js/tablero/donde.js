@@ -15,7 +15,7 @@ const sinParentesis = (nombre) => nombre.replace(/ \([^()]*\)$/, '');
 
 /** Un hecho suelto con su lugar, hasta donde la fuente lo diga. */
 export const suelto = (i) => ({ codigo: i.ambito.codigo, depto: deptoDe(i.ambito), provincia: ['provincia', 'distrito'].includes(i.ambito.nivel) ? PROVINCIA[i.ambito.codigo.slice(0, 4)] || '' : '',
-  lugar: i.ambito.nivel === 'departamento' ? '' : i.ambito.nivel === 'provincia' ? '' : sinParentesis(i.ambito.nombre), que: i.nombre, nivel: i.nivel?.texto || '', rango: i.rango, valor: 1, hora: i.datosHasta, enlace: i.enlace, quien: i.institucion });
+  lugar: i.ambito.nivel === 'departamento' ? '' : i.ambito.nivel === 'provincia' ? '' : sinParentesis(i.ambito.nombre), que: i.nombre, nivel: i.nivel?.texto || '', rango: i.rango, valor: 1, hora: i.datosHasta, enlace: i.enlace, quien: i.institucion, ...(i.ambito.punto && { punto: i.ambito.punto }) });
 const sueltos = (lista, sirve) => lista.filter(sirve).map(suelto).sort((a, b) => (b.rango ?? 0) - (a.rango ?? 0) || String(b.hora).localeCompare(String(a.hora)) || a.codigo.localeCompare(b.codigo));
 
 const cuantos = (i) => (i.valor === null ? sonPocos(i) && 'menos de 5' : fmtNumber(i.valor));

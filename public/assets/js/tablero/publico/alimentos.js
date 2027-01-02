@@ -77,7 +77,7 @@ function escucha(e) {
     if (!boton) return;
     ev.stopPropagation(); // las pantallas con cuenta usan las mismas marcas y no deben moverse
     if (boton.dataset.vista !== undefined) compara(e, boton.dataset.vista, boton.dataset.de);
-    else elige(e, boton.dataset.depto, true);
+    else elige(e, boton.dataset.depto, !boton.closest('[data-zoom-mapa]')); // el mapa se acerca ahí mismo: llevar la página a la ficha lo sacaría de la vista
   });
   e.caja.addEventListener('change', (ev) => {
     const { name, value, checked } = ev.target;

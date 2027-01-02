@@ -4,6 +4,7 @@ import { html } from '../lib/dom.js';
 import { PALABRA } from './cifras.js';
 import { chip, enlace, hora } from './piezas.js';
 import { cuando } from './tiempo.js';
+import { codigosDe } from './zoom-ventana.js';
 
 /** Los peligros que ya tienen su fila en «Cómo amaneció»: si esa fila ya dice ese nivel, la cabecera no lo repite. */
 export const TEMA = { Huaicos: 'quebradas', 'Ríos e inundaciones': 'rios', Lluvias: 'lluvia' };
@@ -34,7 +35,7 @@ const TODOS = 25; // departamentos
 const donde = (l) => (l.length >= TODOS ? 'Todo el Perú' : l.join(', ') || 'Su fuente no dice el departamento');
 const plazo = (f, ahora) => [f.desde && `Desde ${cuando(f.desde, ahora)}`, f.hasta ? `hasta ${cuando(f.hasta, ahora)}` : 'sin hora de término'].filter(Boolean).join(', ');
 
-const filaAviso = (f, ahora) => html`<tr><td>${chipAviso(f.rango)}</td><th scope="row">${f.motivo}</th><td>${enlace(f.url, f.titulo) || f.titulo}</td><td>${donde(f.donde)}</td><td>${plazo(f, ahora)}</td><td>${f.institucion}</td></tr>`;
+const filaAviso = (f, ahora) => html`<tr data-cae="${codigosDe(f.donde)}"><td>${chipAviso(f.rango)}</td><th scope="row">${f.motivo}</th><td>${enlace(f.url, f.titulo) || f.titulo}</td><td>${donde(f.donde)}</td><td>${plazo(f, ahora)}</td><td>${f.institucion}</td></tr>`;
 const tabla = (filas, ahora) => html`<table class="tb-tabla"><thead><tr>${['Nivel', 'Peligro', 'Aviso', 'Dónde', 'Vigencia', 'Quién'].map((c) => html`<th scope="col">${c}</th>`)}</tr></thead><tbody>${filas.map((f) => filaAviso(f, ahora))}</tbody></table>`;
 
 const lectura = (o, ahora) => html`<p data-desde="1">${o.leido ? html`Última lectura: ${hora(o.leido, ahora)}. ` : ''}<span data-desde="3">El nivel es el que dio cada institución. Uno por zonas muestra el más alto de hoy: no rige igual en todos los departamentos que nombra.</span></p>

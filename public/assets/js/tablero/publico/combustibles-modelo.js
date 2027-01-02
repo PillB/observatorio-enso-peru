@@ -91,7 +91,9 @@ export function capaPais(doc, pide, marcado) {
 export function provincias(doc, q, depto, periodo) {
   return Object.keys(doc.fotos[corteDe(doc)]).filter((c) => c.length === 4 && c.startsWith(depto)).map((c) => ({ c, ...cambioDe(doc, q, c, periodo) })).filter((x) => x.v !== undefined).sort(deMayor);
 }
-export const capaDepto = (doc, q, depto, periodo) => capa('Cambio de precio por provincia', 'provincia', [], provincias(doc, q, depto, periodo).map((x) => [x.c, enCapa({ ...x, valor: '', dice: '', cortes: CORTES[periodo] }, false)]));
+
+/** La capa del país con el cambio de cada provincia, para el mapa que se acerca. El precio y «la mayor alza» solo van por departamento. */
+export const conProvincias = (doc, c, { q, medida, periodo }) => (medida !== 'cambio' || q === TODOS || periodo === 'temporada' ? c : { ...c, corte: 'provincia', finos: new Map(DEPTOS.flatMap((d) => provincias(doc, q, d, periodo)).map((x) => [x.c, enCapa({ ...x, valor: '', dice: pct(x.v, 1), cortes: CORTES[periodo] }, false)])) });
 
 // --- La serie -------------------------------------------------------------------------------------------------------------------
 

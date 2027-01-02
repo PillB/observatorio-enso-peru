@@ -20,9 +20,9 @@ export function recuadro(base, codigo, minimo = 90) {
   return [x0 + ancho / 2 - lado / 2, y0 + alto / 2 - lado / 2, lado, lado];
 }
 
-/** Acerca (`veces` < 1) o aleja un recuadro sin salirse del mapa. */
+/** Acerca (`veces` < 1) o aleja un recuadro sin salirse del mapa. Los botones no acercan más de 40 unidades; a un distrito se llega tocándolo. */
 export function acerca([x, y, w, h], veces, base) {
-  const nw = Math.min(base.width, Math.max(40, w * veces)), nh = nw * (h / w);
+  const nw = Math.min(base.width, Math.max(Math.min(40, w), w * veces)), nh = nw * (h / w);
   return [Math.max(0, Math.min(base.width - nw, x + (w - nw) / 2)), Math.max(0, Math.min(Math.max(0, base.height - nh), y + (h - nh) / 2)), nw, nh];
 }
 
@@ -81,10 +81,10 @@ const ROTULOS = 12;
 /**
  * El SVG completo. `vista`: {caja, k, px}: el recuadro, qué se muestra y cuántas unidades del mapa mide un píxel de
  * pantalla (las marcas y los rótulos miden lo mismo con cualquier acercamiento). k = -1 es la lluvia de la última imagen y 0 a 3, la
- * ventana. `marcas`: {lugares, elegido, umbral}.
+ * ventana. `marcas`: {lugares, elegido, umbral, cerca}, con lo de cerca.js ya dibujado.
  * El texto del mapa no reemplaza a la lista: las dos dicen lo mismo y la lista se puede leer sin ver el mapa.
  */
-export function mapa(doc, base, { hora, lluvia, celdas, ventanas, tormentas }, vista, { lugares, elegido, umbral }) {
+export function mapa(doc, base, { hora, lluvia, celdas, ventanas, tormentas }, vista, { lugares, elegido, umbral, cerca = '' }) {
   const ahora = vista.k < 0, v = ventanas[vista.k], u = vista.px * 6.5;
   const fondo = ahora ? capa(doc, base, lluvia, celdas, LLUVIA) : capa(doc, base, v.malla, v.celdas, BANDAS);
   const que = ahora ? `Lluvia que vio el satélite a las ${reloj(hora)}` : `Probabilidad de lluvia fuerte de ${reloj(v.desde)} a ${reloj(v.hasta)}`;
@@ -92,7 +92,7 @@ export function mapa(doc, base, { hora, lluvia, celdas, ventanas, tormentas }, v
     <rect class="to-mar" x="-60" y="-60" width="${base.width + 120}" height="${base.height + 120}"/>
     ${base.departments.map((d) => html`<path class="to-tierra" d="${raw(d.d)}"/>`)}
     ${fondo}${ahora ? '' : borde(base, v.malla, v.celdas, umbral)}
-    ${base.departments.map((d) => html`<path class="to-limite" d="${raw(d.d)}"/>`)}
+    ${base.departments.map((d) => html`<path class="to-limite" d="${raw(d.d)}"/>`)}${cerca}
     ${ahora ? tormentas.slice(0, CON_RECORRIDO).map((t) => tormenta(base, t, u)) : ''}
     ${lugares.map((l) => marca(base, l, u, 'to-lugar', lugares.length <= ROTULOS))}
     ${elegido ? marca(base, elegido, u, 'to-elegido', false) : ''}</svg>`;

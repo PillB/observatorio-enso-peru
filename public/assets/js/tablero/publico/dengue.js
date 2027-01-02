@@ -8,6 +8,7 @@ import { Geografia, LIMA_CALLAO, pide } from './dengue-geo.js';
 import { cercano, circulos, dibujo, encuadre, nombres } from './dengue-mapa.js';
 import { autoria, cabeza, pie, pieDeAciertos } from './dengue-pie.js';
 import { entre, miles } from './dengue-textos.js';
+import { abreEn, zoom } from '../zoom.js';
 import { dicho, direccion, filas, grises, lista, menu, otros, pedido, PRIMERAS, VISTAS } from './dengue-vistas.js';
 
 const EL_OTRO = { valor: () => 0, max: 1 };
@@ -37,6 +38,28 @@ const capital = (e) => mapa(e, { id: 'capital', titulo: 'Lima y Callao', prueba:
 
 const pais = (e) => mapa(e, { id: 'pais', titulo: 'El resto del país', prueba: (c) => !deLima(c), caja: { x: 0, y: 0, w: e.geo.pais.width, h: e.geo.pais.height }, ancho: 330, formas: e.geo.departamentos() });
 
+/** Un distrito de cerca, con sus vecinos y su ciudad: el mapa de las demás pantallas, con lo que dice esta lista de cada uno. */
+function deCerca(e) {
+  const v = VISTAS[e.vista], son = e.doc[v.filas], resto = grises(e.doc, e.vista), dice = new Map([...resto.map((f) => [f.codigo, `no está en esta lista; ${miles(f.esperado)} casos esperados, ${entre(f.rango)}`]), ...son.map((f) => [f.codigo, v.globo(f)])]);
+  const finos = new Map(Object.keys(e.geo.bordes[e.depto] || {}).map((c) => [c, { tramo: 0, temas: [], dice: dice.get(c) || 'menos de 10 casos esperados' }]));
+  return zoom('dengue', { clase: 'den-cerca', capas: [{ capa: { id: 'dengue-lista', titulo: v.nombre, corte: 'distrito', niveles: 'temas', deptos: new Map(), finos } }] });
+}
+function acercaDistrito(e, codigo) {
+  e.cerca = codigo;
+  abreEn('dengue', codigo);
+  repinta(e, true);
+  marca(e, codigo);
+}
+/** Lo que se pidió con los mandos del mapa de cerca: otro distrito, su ciudad, o volver a los círculos. */
+function sigueAlMapa(e, { detail: { donde } }) {
+  const codigo = /^\d{6}/.exec(donde)?.[0] || '', depto = donde === 'pais' ? '' : donde.slice(0, 2);
+  const cambia = codigo !== e.cerca;
+  e.cerca = codigo;
+  if (depto !== e.depto) { eligeDepto(e, depto); return; }
+  if (!codigo) repinta(e, true);
+  else if (cambia) marca(e, codigo);
+}
+
 /** El departamento de Lima va partido como el país: su capital no se distingue a la escala de la sierra. */
 function departamento(e) {
   const todo = (c) => c.startsWith(e.depto), partido = e.depto === '15', prueba = partido ? (c) => todo(c) && !deLima(c) : todo;
@@ -64,7 +87,8 @@ function pintaMapas(e) {
   e.mapas = {};
   e.mirado = null;
   const caja = $('.den-mapas', e.caja), falla = e.geo.falla;
-  ponLee(e, '2').textContent = !e.geo.pais ? '' : 'Pase el puntero por un círculo para leer aquí su número; tóquelo para ir a su fila.';
+  if (e.cerca) { ponLee(e, '2').textContent = ''; caja.innerHTML = String(deCerca(e)); return; }
+  ponLee(e, '2').textContent = !e.geo.pais ? '' : 'Pase el puntero por un círculo para leer aquí su número; tóquelo para acercarse.';
   if (!e.geo.pais) caja.innerHTML = String(html`<p class="den-falta${falla ? '' : ' den-espera'}">${falla ? `No llegó el mapa (${falla}).` : 'Cargando el mapa…'} La tabla está completa.</p>`);
   else caja.innerHTML = String(e.depto ? departamento(e) : html`${pais(e)}<div class="den-lado">${capital(e)}${leyenda(e)}</div>`);
 }
@@ -80,13 +104,26 @@ function pintaTabla(e) {
 
 const enTabla = (e, codigo) => $(`tr[data-cod="${codigo}"]`, e.caja);
 
-/** Marca el distrito en el mapa y en la tabla. ``trae``: además lleva la tabla hasta su fila (si se tocó en el mapa). */
-function elige(e, codigo, trae = false) {
-  e.elegido = codigo === e.elegido && !trae ? null : codigo;
-  if (trae && !enTabla(e, codigo)) { e.completa = true; pintaTabla(e); }
+/** Marca el distrito en el mapa y en la tabla. La página no se mueve: se llevaría el mapa de la vista. Tocado otra vez en la tabla, se quita. */
+const marca = (e, codigo) => { e.elegido = null; elige(e, codigo); };
+function elige(e, codigo) {
+  e.elegido = codigo === e.elegido ? null : codigo;
+  if (!enTabla(e, codigo)) { e.completa = true; pintaTabla(e); }
   for (const x of $$('[data-cod]', e.caja)) x.classList.toggle('den-elegido', x.dataset.cod === e.elegido);
   for (const b of $$('.den-nombre', e.caja)) b.setAttribute('aria-pressed', String(b.closest('tr').dataset.cod === e.elegido));
-  if (trae) enTabla(e, codigo)?.scrollIntoView({ block: 'center' });
+  diceElegido(e);
+}
+
+/** Lo del distrito marcado, sobre el mapa, con el botón para acercarse a él: lo mismo que tocarlo en el mapa de su departamento. */
+function diceElegido(e) {
+  if (!e.elegido || e.cerca || !e.geo.pais) return;
+  const [f, texto] = dice(e, e.elegido);
+  ponLee(e, '1').innerHTML = String(html`<b>${f.nombre}</b> (${f.departamento}): ${texto}. <button type="button" class="tb-link" data-acerca="${f.codigo}">Acercar el mapa a ${f.nombre}</button>`);
+}
+async function acercaElElegido(e, codigo) {
+  const suyo = codigo.slice(0, 2);
+  if (e.depto !== suyo) await eligeDepto(e, suyo);
+  if (e.depto === suyo) acercaDistrito(e, codigo);
 }
 
 // --- Gestos ------------------------------------------------------------------------------------------------------------
@@ -118,6 +155,7 @@ function lee(e, ev) {
 
 async function eligeDepto(e, codigo) {
   e.depto = codigo;
+  if (!e.cerca.startsWith(codigo) || !codigo) e.cerca = '';
   e.completa = false;
   $('[name=depto]', e.caja).value = codigo;
   e.anota(direccion(e.vista, codigo));
@@ -133,16 +171,16 @@ async function acercaDesdeElMapa(e, codigo) {
   $('.den-lienzo', e.caja)?.scrollIntoView({ block: 'nearest' });
 }
 
-/** Tocar un distrito lleva a su fila; si no está en la tabla que se ve, primero abre su departamento. Tocar fuera, también. */
+/** Cada toque se acerca un paso: del país al departamento, marcando el distrito que se tocó, y de ahí al distrito. */
 async function tocaMapa(e, ev) {
-  const c = bajoPuntero(e, ev), forma = ev.target.dataset.depto;
-  if (!c) return forma && forma !== e.depto ? acercaDesdeElMapa(e, forma) : null;
-  const suyo = c.codigo.slice(0, 2), enLista = e.doc[VISTAS[e.vista].filas].some((f) => f.codigo === c.codigo);
-  if (e.depto ? e.depto !== suyo : !enLista) {
-    await eligeDepto(e, suyo);
-    if (e.depto !== suyo) return null; // mientras llegaban los límites se eligió otro
-  }
-  return elige(e, c.codigo, true);
+  if (e.cerca) return null; // el de cerca escucha lo suyo (zoom.js)
+  const c = bajoPuntero(e, ev), { depto: forma, distrito } = ev.target.dataset;
+  if (!c) return forma && forma !== e.depto ? acercaDesdeElMapa(e, forma) : distrito ? acercaDistrito(e, distrito) : null;
+  const suyo = c.codigo.slice(0, 2);
+  if (e.depto === suyo) return acercaDistrito(e, c.codigo);
+  await acercaDesdeElMapa(e, suyo);
+  if (e.depto === suyo) marca(e, c.codigo); // mientras llegaban los límites se pudo elegir otro
+  return null;
 }
 
 function tocaTabla(e, ev) {
@@ -154,7 +192,8 @@ function tocaTabla(e, ev) {
 function escucha(e) {
   const mapas = $('.den-lienzo', e.caja);
   mapas.addEventListener('pointermove', (ev) => lee(e, ev));
-  mapas.addEventListener('click', (ev) => tocaMapa(e, ev));
+  mapas.addEventListener('click', (ev) => { const b = ev.target.closest('[data-acerca]'); return b ? acercaElElegido(e, b.dataset.acerca) : tocaMapa(e, ev); });
+  mapas.addEventListener('zoom-mapa', (ev) => sigueAlMapa(e, ev));
   $('.den-lista', e.caja).addEventListener('click', (ev) => tocaTabla(e, ev));
   $('[name=depto]', e.caja).addEventListener('change', (ev) => eligeDepto(e, ev.target.value));
   $('[name=orden]', e.caja).addEventListener('change', (ev) => { e.orden = ev.target.value; e.completa = false; repinta(e, false); });
@@ -240,7 +279,7 @@ export async function montar(caja, { resto, anota }) {
   if (vista === 'aciertos') { await montaAciertos(caja, depto); return; }
   const geo = new Geografia(), llegaElMapa = geo.abre(depto), doc = await documento();
   if (!caja.isConnected) return;
-  const e = { caja, doc, geo, vista, depto, anota, orden: 'casos', completa: false, elegido: null, mirado: null, mapas: {} };
+  const e = { caja, doc, geo, vista, depto, anota, orden: 'casos', completa: false, elegido: null, cerca: '', mirado: null, mapas: {} };
   e.departamentos = departamentos(doc[VISTAS[vista].filas]);
   caja.innerHTML = String(pagina(e));
   pintaMapas(e);

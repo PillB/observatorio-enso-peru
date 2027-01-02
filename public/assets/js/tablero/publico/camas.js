@@ -8,6 +8,9 @@ import { fmtNumber } from '../../lib/format.js';
 import { HORAS_SIN_ROBOT } from '../afuera.js';
 import { leeCapas } from '../capas.js';
 import { mapaPais, leyendaMapa } from '../mapa.js';
+import { zoom } from '../zoom.js';
+import { conNombre } from '../zoom-ventana.js';
+import { dondeDe } from '../donde.js';
 import { camasOcupadas } from '../medidas.js';
 import { afuera } from '../modelo1.js';
 import { enlace, hora } from '../piezas.js';
@@ -69,6 +72,7 @@ export function lee(doc, ahora) {
   return {
     capas: Object.fromEntries(TIPOS.map((t) => [t.id, { ...capas[t.id], viejo }])), fuente, demo: doc.demo, viejo, essalud: deEsSalud([...lista, ...antiguos]), clinicas: deClinicas([...lista, ...antiguos]),
     paginaEsSalud: pagina(doc, 'essalud-camas'), paginaClinicas: pagina(doc, 'clinicas-camas'),
+    hospitales: dondeDe({ id: 'camas-dengue' }, [{ lista }]).lugares.map(conNombre),
     tipos: Object.fromEntries(TIPOS.map((t) => [t.id, { deptos: porDepto(lista, t.familia), pais: pais(t.familia) }])),
   };
 }
@@ -109,7 +113,7 @@ const selector = (tipo) => html`<label class="cam-elige">Camas de <select name="
 const conCifras = (capa) => ({ ...capa, cifras: true, deptos: new Map([...capa.deptos].map(([c, v]) => [c, { ...v, valor: sinSubir(v.valor, 0) }])) });
 function mapa({ d, geo, tipo }) {
   const capa = d.capas[tipo], dibujo = geo.pais ? mapaPais(conCifras(capa), geo.pais) : html`<p class="tb-vacio">${geo.falla ? `No llegó el mapa (${geo.falla}). La tabla está completa.` : 'Cargando el mapa…'}</p>`;
-  return { junto: selector(tipo), cuerpo: html`<div class="tb-mapa-caja">${dibujo}</div>${leyendaMapa(capa)}`, ...masLleno(d, tipo) };
+  return { junto: selector(tipo), cuerpo: html`${zoom('camas', { capas: [{ capa: conCifras(capa), pais: dibujo, lugares: d.hospitales }] })}${leyendaMapa(capa)}`, ...masLleno(d, tipo) };
 }
 
 /** Los departamentos, del más lleno al menos; al final, los que no informaron. */
@@ -150,11 +154,10 @@ async function pideDoc() {
   if (!r.ok) throw new Error(`los datos públicos: HTTP ${r.status}`);
   return r.json();
 }
-/** Tocar un departamento lo marca en la tabla y lo pone a la vista. */
+/** Tocar un departamento lo acerca en el mapa y marca su fila en la tabla. La página no se mueve: el mapa quedaría fuera de la vista. */
 function marca(e, codigo) {
   e.marcado = codigo;
   e.vista.otraVez();
-  $(`[data-fila="${codigo}"]`, e.caja)?.scrollIntoView({ block: 'nearest' });
 }
 function escucha(e) {
   e.caja.addEventListener('click', (ev) => {

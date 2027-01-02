@@ -75,7 +75,7 @@ function franja(c, desde, ahora) {
     ${c.inicio < desde ? html`<text x="0.5%" y="14">◂</text>` : ''}${c.fin > desde + VENTANA ? html`<text x="99.5%" y="14" text-anchor="end">▸</text>` : ''}</svg>`;
 }
 
-const fila = (desde, ahora) => (c) => html`<tr data-id="${c.id}"><td>${color(c.rango)}</td><th scope="row">${c.distrito}<span class="tb-linea">${[c.dentro !== c.distrito && c.dentro, c.direccion].filter(Boolean).join(' · ')}</span></th><td>${franja(c, desde, ahora)}<span class="tb-linea">Desde ${momento(c.inicio, ahora)}${c.horas ? `; ${c.horas}${c.juntado ? conOtro(c) : ''}` : ''}</span></td><td class="${c.conexiones === null ? '' : 'tb-con'}"><b>${cifra(c.conexiones)}</b></td><td>${momento(c.fin, ahora)}</td></tr>`;
+const fila = (desde, ahora) => (c) => html`<tr data-id="${c.id}" data-cae="${c.codigo}"><td>${color(c.rango)}</td><th scope="row">${c.distrito}<span class="tb-linea">${[c.dentro !== c.distrito && c.dentro, c.direccion].filter(Boolean).join(' · ')}</span></th><td>${franja(c, desde, ahora)}<span class="tb-linea">Desde ${momento(c.inicio, ahora)}${c.horas ? `; ${c.horas}${c.juntado ? conOtro(c) : ''}` : ''}</span></td><td class="${c.conexiones === null ? '' : 'tb-con'}"><b>${cifra(c.conexiones)}</b></td><td>${momento(c.fin, ahora)}</td></tr>`;
 
 function horario(v, ahora) {
   const desde = ms(`${diaLima(ahora)}T00:00:00-05:00`);
@@ -83,7 +83,9 @@ function horario(v, ahora) {
   return html`<table class="tb-tabla tb-horario"><thead><tr><th scope="col">Nivel</th><th scope="col">Distrito</th><th scope="col"><span class="visually-hidden">Horario</span><svg class="tb-franja-hora" aria-hidden="true">${dias}</svg></th><th scope="col">Conexiones</th><th scope="col">Vuelve</th></tr></thead><tbody>${v.curso.map(fila(desde, ahora))}</tbody></table>`;
 }
 
-function conMapa(v, geo, ahora) {
+/** ``zoom``: el mapa que se acerca (zoom.js); sin él, los dos dibujos fijos. */
+function conMapa(v, geo, ahora, zoom) {
+  if (zoom) return html`${zoom}${horario(v, ahora)}`;
   const hechos = mapas(geo, v.curso, v.callan);
   return html`<div class="tb-mapa-hora"><div class="tb-mapas">${hechos.length ? hechos.map(mapa) : html`<p>${geo.falla ? 'El mapa no llegó. Se vuelve a pedir en un minuto; el horario no depende de él.' : 'Cargando el mapa…'}</p>`}
     <ul class="tb-leyenda">${LEYENDA.map(([r, texto]) => html`<li>${color(r)} ${texto}</li>`)}${v.callan.length ? html`<li><i class="tb-cuadro tb-m-sd"></i> Sin dato: la empresa no anota sus cortes</li>` : ''}</ul></div>${horario(v, ahora)}</div>`;
@@ -109,9 +111,9 @@ function notas(v) {
 /** «Sin dato de Ica y Piura»: va arriba, porque lo que no sale en la lista ni en el mapa se lee como que no hay. */
 const noSeSabe = ({ callan }) => (callan.length ? html`<p class="tb-nota" data-desde="1"><strong>Sin dato de ${joinEs(callan.map((x) => x.nombre))}.</strong> ${callan.map((x) => html`<span class="tb-linea">${x.nombre}: ${x.motivo}.</span>`)}</p>` : '');
 
-export function vistaCortes(v, ahora, { pestana = 'resumen', geo = {} } = {}) {
+export function vistaCortes(v, ahora, { pestana = 'resumen', geo = {}, zoom = '' } = {}) {
   return html`<div class="tb-agua"><div class="tb-agua-cab"><p><strong>${frase(v)}</strong>${notas(v) ? html` <span class="tb-linea">${notas(v)}.</span>` : ''}</p>
     <div class="tb-pestanas" role="group" aria-label="Vista de los cortes">${PESTANAS.map(([id, texto]) => html`<button type="button" class="tb-btn" data-agua="${id}" aria-pressed="${String(id === pestana)}">${texto}</button>`)}</div></div>
-    ${noSeSabe(v)}${pestana === 'mapa' ? conMapa(v, geo, ahora) : resumen(v, ahora)}
+    ${noSeSabe(v)}${pestana === 'mapa' ? conMapa(v, geo, ahora, zoom) : resumen(v, ahora)}
     <p class="tb-nota" data-desde="1">Fuente: registro de interrupciones de la SUNASS, ${hora(v.hora, ahora)}. Color del equipo, no oficial. <span data-desde="3">El retorno es el que anuncia la empresa.${v.curso.some((c) => c.juntado) ? ' Los registros seguidos de una misma zona se cuentan como un solo corte.' : ''} Una conexión no es una persona. El registro junta al Callao con Lima; aquí se cuentan aparte cuando ya se conoce el distrito del corte.</span></p></div>`;
 }

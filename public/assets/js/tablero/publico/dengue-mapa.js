@@ -56,10 +56,10 @@ export function nombres(lista, caja, unidad, tope = 14) {
 
 const f2 = (n) => Number(n.toFixed(2));
 
-/** El dibujo. ``formas``: [{ d, clase, depto }]; ``otros``: los distritos con casos que no están en las listas. */
+/** El dibujo. ``formas``: [{ d, clase, depto, distrito }]; ``otros``: los distritos con casos que no están en las listas. */
 export function dibujo({ id, titulo, caja, unidad, formas, otros = [], lista, rotulos = [] }) {
   return html`<svg class="den-svg" data-mapa="${id}" viewBox="${[caja.x, caja.y, caja.w, caja.h].map(f2).join(' ')}" role="img" aria-label="${titulo}">
-    ${formas.map((f) => html`<path class="${f.clase}" ${f.depto ? html`data-depto="${f.depto}"` : ''} d="${f.d}"/>`)}
+    ${formas.map((f) => html`<path class="${f.clase}" ${f.depto ? html`data-depto="${f.depto}"` : ''} ${f.distrito ? html`data-distrito="${f.distrito}"` : ''} d="${f.d}"/>`)}
     ${otros.map((c) => html`<circle class="den-otro" data-cod="${c.codigo}" cx="${c.x}" cy="${c.y}" r="${f2(1.7 * unidad)}"/>`)}
     ${lista.map((c) => html`<circle class="den-circulo" data-cod="${c.codigo}" cx="${c.x}" cy="${c.y}" r="${f2(c.r)}"/>`)}
     ${rotulos.map((n) => html`<text class="den-rotulo" x="${f2(n.x)}" y="${f2(n.y)}" text-anchor="${n.ancla}" font-size="${f2(LETRA * unidad)}">${n.nombre}</text>`)}

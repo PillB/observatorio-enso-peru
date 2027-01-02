@@ -3,13 +3,13 @@ import { DEP_NAMES } from '../../lib/departamentos.js';
 import { html } from '../../lib/dom.js';
 import { fmtNumber } from '../../lib/format.js';
 import { PROVINCIA } from '../lugares-peru.js';
-import { mapaDepto } from '../mapa.js';
 import { enlace } from '../piezas.js';
+import { zoom } from '../zoom.js';
 import { fechaConAno, fechaCorta } from '../tiempo.js';
 import { lista, precio } from './alimentos-modelo.js';
 import { PRODUCTOS } from './combustibles-documento.js';
 import { linea } from './combustibles-linea.js';
-import { baseDe, cambioDe, capaDepto, contraElPais, corteDe, DEPTOS, DICE, lapso, MIN_TITULAR, NOMBRE, precioDe, provincias, sinDato, UNIDAD } from './combustibles-modelo.js';
+import { baseDe, cambioDe, capaPais, conProvincias, contraElPais, corteDe, DEPTOS, DICE, lapso, MIN_TITULAR, NOMBRE, precioDe, provincias, sinDato, UNIDAD } from './combustibles-modelo.js';
 import { cambio, cuadro, deCuando, deptos, elige, SIN, varia } from './combustibles-piezas.js';
 import { productoDe } from './combustibles-vistas.js';
 
@@ -25,10 +25,10 @@ function susPrecios(doc, c) {
   return cuadro({ id: 'depto', nombre: `Precios de ${DEP_NAMES[c]}`, cab: [['Combustible'], ['Precio', 'soles'], ...cabeceras(doc), ['Frente al país'], ['Establecimientos', 'con precio']], filas });
 }
 function susProvincias(e) {
-  const { doc, geo, depto, pide } = e, q = productoDe(e), l = provincias(doc, q, depto, pide.periodo), bordes = geo.distritos[depto];
+  const { doc, depto, pide } = e, q = productoDe(e), l = provincias(doc, q, depto, pide.periodo);
   if (pide.periodo === 'temporada') return html`<p data-desde="1">Por provincia hay dato desde el 2 de diciembre. Elija otro periodo arriba.</p>`;
   if (!l.length) return html`<p data-desde="1">Ninguna provincia con ${doc.minimo} establecimientos o más en las dos fechas.</p>`;
-  return html`<div class="com-dos">${bordes ? html`<div class="tb-mapa-caja">${mapaDepto(capaDepto(doc, q, depto, pide.periodo), depto, bordes)}</div>` : html`<p>${geo.faltan.has(depto) ? 'No llegó el mapa de sus provincias. La tabla está completa.' : 'Cargando el mapa…'}</p>`}
+  return html`<div class="com-dos"><div>${zoom('com-provincias', { capas: [{ capa: conProvincias(doc, capaPais(doc, { q, medida: 'cambio', periodo: pide.periodo }, depto), { q, medida: 'cambio', periodo: pide.periodo }) }], propio: true })}</div>
     ${cuadro({ id: 'provincias', nombre: `Provincias de ${DEP_NAMES[depto]}`, cab: [['Provincia'], ['Cambio', DICE[pide.periodo]], ['Establecimientos']], filas: l.map((x) => ({ celdas: [PROVINCIA[x.c] ?? x.c, cambio(x.v), fmtNumber(x.n)] })) })}</div>`;
 }
 export function departamento(e) {

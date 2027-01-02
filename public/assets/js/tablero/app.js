@@ -1,4 +1,6 @@
 // El tablero: ingreso, consulta cada minuto, dos pantallas y el modo sala. Sin sesión no se dibuja ni un dato.
+import { abreEn, deCerca, dondeEsta, escuchaA, olvida, ponEstaciones, refresca } from './zoom.js';
+import { conMapa, deAvisos, deCasos, deDesvios, deLoQueViene, deNumero, deTema, deTitulares, deTodo, deVias } from './zoom-ventana.js';
 import { $, html, raw } from '../lib/dom.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { laQueToca, lasQueVe, noExiste, PANTALLAS, porQueOtra, seQuita, siguiente, sinEnlaces, susBloques, TODO } from './acceso.js';
@@ -131,7 +133,7 @@ const rutas = desvios({ avisa: () => alDia() });
 /** Los planos de los desvíos, y el que se mira en la ventana abierta. */
 const planos = cauces({ carpeta: 'desvios', avisa: () => { ponCortes(); plano.llego(); alDia(); } });
 const plano = visor({ planos, limites: bordes, sitio: () => $('#detalle[open] [data-plano]') });
-const mapa = mapaVivo({ rios, rutas, planos, raiz: () => $('#pantallas [data-aparte="mapa"]'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones, numero: (id, filas) => propia.numero(id, filas) || { id } });
+const mapa = mapaVivo({ rios, rutas, planos, raiz: () => $('#pantallas [data-aparte="mapa"]'), limites: bordes, cerca: deCerca(() => { if (mapa.acercado()) alDia(); }), avisa: () => alDia(), estaciones: () => estaciones, numero: (id, filas) => propia.numero(id, filas) || { id } });
 /** Qué capa y qué días muestra el mapa de «Lo que viene». */
 const PREVISTO = { capa: 'lluvia-viene', dia: JUNTOS };
 let previsto = PREVISTO;
@@ -346,7 +348,12 @@ function dibuja(e) {
 
 // --- Detalle, sesión y botones ------------------------------------------------------------------------------------
 
-const abre = (titulo, cuerpo, demo = vista.demo) => abrirDetalle($('#detalle'), titulo, raw(sinEnlaces(html`${cuerpo}`.toString(), acceso())), demo);
+const abre = (titulo, cuerpo, demo = vista.demo) => { abrirDetalle($('#detalle'), titulo, raw(sinEnlaces(html`${cuerpo}`.toString(), acceso())), demo); refresca(); };
+/** Una ventana con su mapa arriba: ``capas``, las que pinta; ``donde``, el lugar en que abre. Lo que se acercó la persona se olvida al cerrarla. */
+function abreConMapa(id, titulo, capas, cuerpo, demo, donde = '') {
+  if (donde) abreEn(`v:${id}`, donde);
+  abre(titulo, conMapa(`v:${id}`, capas, cuerpo), demo);
+}
 /** Solo las partes que se nombran, para rotular lo que las muestra. */
 const partes = (...ids) => Object.fromEntries(ids.map((k) => [k, vista.demo[k]]));
 const zona = (codigo) => nombreZona(vista.docs, codigo);
@@ -364,26 +371,27 @@ const LISTAS = {
 };
 
 /** El detalle de un tema, para la ventana y para su subpestaña: {titulo, cuerpo, demo}. */
-function tema(id) {
+function tema(id, mapa = `d:${id}`) {
   const afuera = vista.filas.some((x) => x.id === id);
-  return { ...cuerpoDe(id), demo: afuera ? partes('externo') : partes('externo', 'interno') };
+  return { ...cuerpoDe(id, mapa), demo: afuera ? partes('externo') : partes('externo', 'interno') };
 }
 
 /** Con qué se compara lo que anotó el equipo, y cuántos hechos no mandó el servidor. */
 const contraLoOficial = () => ({ deAfuera: vista.filas.flatMap((f) => [...f.lista, ...f.antiguos]).filter((i) => !esAnotado(i)), faltan: (vista.docs.hechos?.total ?? 0) - (vista.docs.hechos?.hechos.length ?? 0) });
 
-function cuerpoDe(id) {
+function cuerpoDe(id, mapa) {
   const f = vista.filas.find((x) => x.id === id);
-  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos, precios: sitio.doc('precios'), glp: sitio.doc('glp'), ...contraLoOficial() }) };
+  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { mapa, pestana: pestanas[id], geo: limites.datos, precios: sitio.doc('precios'), glp: sitio.doc('glp'), ...contraLoOficial() }) };
   if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>${vista.sinInterno ? 'Su cuenta no incluye la información interna. Si la necesita, pídala a quien administra el tablero.' : 'Ingrese para verlos.'}</p>` };
   if (LISTAS[id]) return LISTAS[id]();
   const b = vista.bloques.find((x) => x.id === id);
-  return { titulo: b.titulo, cuerpo: detalleBloque(id, b) };
+  return { titulo: b.titulo, cuerpo: conMapa(mapa, casos(delBloque(id)), detalleBloque(id, b)) };
 }
 
+const delBloque = (id) => todosLosCasos().filter((x) => BLOQUE[id].includes(x.regla));
 function detalleBloque(id, b) {
   if (b?.directos) return tablaDirectos(b.directos, vista.t);
-  const suyas = vista.contraste.lineas.flatMap((x) => x.incluye).filter((x) => BLOQUE[id].includes(x.regla));
+  const suyas = delBloque(id);
   return html`${b ? html`<p><b>${b.grande}</b>: ${b.texto}. ${b.extra}</p>` : ''}
     ${registros(id, vista, zona)}
     ${faltantes(id, vista, zona)}
@@ -398,7 +406,7 @@ function temaDe(id) {
 /** Uno de los cinco temas: sus números, qué significan y dónde. */
 function abreUnTema(id) {
   const t = temaDe(id);
-  abre(t.titulo, detalleTema(t, vista.mapa.capas, vista.t, vista.filas), partes('externo'));
+  abreConMapa(`tema:${id}`, t.titulo, deTema(t, vista.filas, vista.mapa.capas), detalleTema(t, vista.mapa.capas, vista.t, vista.filas), partes('externo'));
 }
 /** Un número con lo que lleva en el periodo: uno de los de siempre o el que eligió la persona. En ese orden, porque «medicinas» es a la vez un número y una medida: al revés,
  * su ventana decía el total de notas y que no se sabía en qué departamentos. */
@@ -423,7 +431,15 @@ const diceMas = (x) => Boolean(x.largo && (x.tramo || x.desdeNov || x.sinTotal |
 function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
   if (!x) return;
-  abre(`${x.hay ? `${x.columnas?.grande ?? x.grande} ` : ''}${x.que}`, html`${diceMas(x) ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : html`${detalleColumnas(x)}${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}${detalleUmbrales(x, vista.filas)}`, partes('externo'));
+  if (!depto || !dondeEsta(`v:lista:${id}`).startsWith(depto)) abreEn(`v:lista:${id}`, depto);
+  abreConMapa(`lista:${id}`, `${x.hay ? `${x.columnas?.grande ?? x.grande} ` : ''}${x.que}`, [deNumero(x, vista.filas, vista.mapa.capas)], html`${diceMas(x) ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : html`${detalleColumnas(x)}${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}${detalleUmbrales(x, vista.filas)}`, partes('externo'));
+}
+/** Al acercar el mapa de una lista a otro departamento, la ventana pasa a la lista de ese departamento, como con sus botones. */
+function sigueAlMapa({ detail: { id, donde, antes } }) {
+  const de = (x) => (x === 'pais' ? '' : x.slice(0, 2));
+  if (!id.startsWith('v:lista:') || de(donde) === de(antes)) return;
+  abreLista([id.slice('v:lista:'.length), de(donde)].filter(Boolean).join(':'));
+  $('#detalle [name=zoom-depto]')?.focus({ preventScroll: true });
 }
 /** El mapa donde van los números. El de «Lo que viene» está siempre en la página, escondido para el papel, y no es este. */
 const elMapa = () => $('#pantallas .tb-hoja:not([hidden]) [data-aparte="mapa"]');
@@ -455,13 +471,13 @@ function abrePlanoLima() {
   abre('Desvíos de Lima y Callao', html`<div class="tb-plano" data-plano="${TODAS}"></div><button type="button" class="tb-link" data-rutas="15">Ver las rutas de Lima en una lista</button>`, {});
   plano.abre(TODAS);
 }
-const abreRutas = (codigo) => abre(`Desvíos y rutas alternas${codigo ? `: ${nombreDepto(codigo.slice(0, 2))}` : ''}`, tablaRutas(lasRutas(), codigo, vista.t), partes('externo'));
-const abreCierres = (codigo) => abre(`Vías cerradas y por dónde ir${codigo ? `: ${nombreDepto(codigo.slice(0, 2))}` : ''}`, tablaCierres(lasRutas(), codigo, vista.t), partes('externo'));
-const abreTema = (id) => { const t = tema(id); abre(t.titulo, t.cuerpo, t.demo); };
+const abreRutas = (codigo) => abreConMapa(`rutas:${codigo}`, `Desvíos y rutas alternas${codigo ? `: ${nombreDepto(codigo.slice(0, 2))}` : ''}`, deDesvios('Desvíos y rutas alternas', lasRutas().todas, () => 'desvío o ruta alterna'), tablaRutas(lasRutas(), codigo, vista.t), partes('externo'), codigo);
+const abreCierres = (codigo) => abreConMapa(`cierres:${codigo}`, `Vías cerradas y por dónde ir${codigo ? `: ${nombreDepto(codigo.slice(0, 2))}` : ''}`, [{ capa: vista.mapa.capas.transporte, lugares: deVias(lasRutas().cerradas) }], tablaCierres(lasRutas(), codigo, vista.t), partes('externo'), codigo);
+const abreTema = (id) => { const t = tema(id, `v:${id}`); abre(t.titulo, t.cuerpo, t.demo); };
 
 function abreIndicador(id) {
   const f = indicadores().find((x) => x.id === id);
-  if (f) abre(f.ciudad ? `${f.ciudad} · ${f.titulo}` : f.titulo, f.cuerpo(), f.ejemplo ? vista.demo : {});
+  if (f) abreConMapa(`indicador:${id}`, f.ciudad ? `${f.ciudad} · ${f.titulo}` : f.titulo, f.mapa?.() || [], f.cuerpo(), f.ejemplo ? vista.demo : {}, f.zona);
 }
 
 /** Vuelve a dibujar un tema donde se esté mirando, la ventana o su subpestaña, sin mover el foco de su botón. */
@@ -493,13 +509,13 @@ const zonaDe = (codigo) => vista.tabla.find((z) => z.codigo === codigo || z.codi
 
 function detalleDeZona(codigo) {
   const z = zonaDe(codigo);
-  if (z) abre(z.nombre, detalleZona(z, vista.dias), partes('prospectiva'));
+  if (z) abreConMapa(`zona:${codigo}`, z.nombre, deLoQueViene(vista.viene.leido), detalleZona(z, vista.dias), partes('prospectiva'), z.codigo.length === 6 ? z.codigo : z.codigo.slice(0, 2));
   else abre('Sin proyección de lluvia', html`<p>El modelo de lluvia no trae esta zona hoy.</p>`, partes('prospectiva'));
 }
 
 /** Lo que viene en un departamento, con lo que hay expuesto y la capacidad de sus agencias. */
 function abreDepto(codigo) {
-  abre(nombreDepto(codigo), detalleDepto(codigo, delDepartamento(codigo, vista.viene.leido, previsto.dia), vista.zonas.find((z) => z.codigo === codigo), (ciudades) => detalleTabla(ciudades, vista.dias)), partes('prospectiva', 'interno'));
+  abreConMapa(`viene:${codigo}`, nombreDepto(codigo), deLoQueViene(vista.viene.leido, previsto.dia), detalleDepto(codigo, delDepartamento(codigo, vista.viene.leido, previsto.dia), vista.zonas.find((z) => z.codigo === codigo), (ciudades) => detalleTabla(ciudades, vista.dias)), partes('prospectiva', 'interno'), codigo);
 }
 
 const ACCESO = 'Acceso solo para personas autorizadas.';
@@ -531,6 +547,10 @@ function salir() {
   $('#usuario').focus();
 }
 
+/** Qué pronósticos usa un tema, para su mapa. */
+const capasDe = (t) => [...new Set(t.numeros.map((x) => x.capa))].filter(Boolean);
+const todosLosCasos = () => vista.contraste.lineas.flatMap((x) => x.incluye);
+const casos = (lineas) => deCasos(lineas, vista.docs.interno?.sedes);
 /** Cada botón de las pantallas, por su atributo data-. */
 const ACCIONES = {
   todoElTexto: () => verTodo($('#detalle')),
@@ -538,7 +558,7 @@ const ACCIONES = {
   depto: (codigo) => (pantallaActual() === 2 ? abreDepto(codigo) : mapa.acciones.depto(codigo)),
   previsto: (capa) => prevee({ capa }),
   dia: (dia) => prevee({ dia }),
-  previstos: (id) => { const t = vista.viene.temas.find((x) => x.id === id); abre(t.titulo, html`${enVentana(vista.viene.semana.get(id))}${detallePrevisto(t, vista.viene.leido)}`, partes('prospectiva')); },
+  previstos: (id) => { const t = vista.viene.temas.find((x) => x.id === id); abreConMapa(`previstos:${id}`, t.titulo, deLoQueViene(vista.viene.leido, previsto.dia, capasDe(t)), html`${enVentana(vista.viene.semana.get(id))}${detallePrevisto(t, vista.viene.leido)}`, partes('prospectiva')); },
   tema: abreUnTema,
   lista: abreLista,
   ruta: abreRuta,
@@ -547,21 +567,21 @@ const ACCIONES = {
   planolima: abrePlanoLima,
   ...plano.acciones,
   kpi: llevaAlMapa,
-  lugares: () => abre('Los departamentos, por tema', tablaLugares(vista.mapa.capas), partes('externo')),
-  lugar: (codigo) => abre(nombreDepto(codigo), detalleLugar(codigo, vista.mapa.capas), partes('externo')),
+  lugares: () => abreConMapa('lugares', 'Los departamentos, por tema', deTodo(TEMAS, vista.mapa.capas), tablaLugares(vista.mapa.capas), partes('externo')),
+  lugar: (codigo) => abreConMapa(`lugar:${codigo}`, nombreDepto(codigo), deTodo(TEMAS, vista.mapa.capas), detalleLugar(codigo, vista.mapa.capas), partes('externo'), codigo),
   dimension: abreTema,
   agua: cambia('agua'),
   transporte: cambia('transporte'),
   alerta: abreTema,
   bloque: abreTema,
-  grupo: (k) => abre('Casos iguales', detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),
-  todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.flatMap((x) => x.incluye), vista.t)),
-  dichos: () => abre('Dicho por autoridades, según la prensa', detalleDichos(vista.dichos, vista.t), partes('externo')),
+  grupo: (k) => abreConMapa(`grupo:${k}`, 'Casos iguales', casos(vista.contraste.lineas[Number(k)].incluye), detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),
+  todas: () => abreConMapa('todas', 'Todo lo que hay que verificar', casos(todosLosCasos()), detalleGrupo(todosLosCasos(), vista.t)),
+  dichos: () => abreConMapa('dichos', 'Dicho por autoridades, según la prensa', deTitulares(vista.dichos), detalleDichos(vista.dichos, vista.t), partes('externo')),
   zona: detalleDeZona,
   indicador: abreIndicador,
-  oficiales: () => abre('Avisos oficiales, todos los peligros', detalleOficiales(vista.oficiales, vista.t), {}),
-  zonas: () => abre('Todas las zonas', tablaZonas(vista.zonas, vista.modelos), partes('prospectiva', 'interno')),
-  tabla: () => abre('Probabilidad de más de 20 mm, todas las zonas', detalleTabla(vista.tabla, vista.dias), partes('prospectiva')),
+  oficiales: () => abreConMapa('oficiales', 'Avisos oficiales, todos los peligros', deAvisos(vista.oficiales?.filas || []), detalleOficiales(vista.oficiales, vista.t), {}),
+  zonas: () => abreConMapa('zonas', 'Todas las zonas', deLoQueViene(vista.viene.leido), tablaZonas(vista.zonas, vista.modelos), partes('prospectiva', 'interno')),
+  tabla: () => abreConMapa('tabla', 'Probabilidad de más de 20 mm, todas las zonas', deLoQueViene(vista.viene.leido, previsto.dia, ['lluvia-viene']), detalleTabla(vista.tabla, vista.dias), partes('prospectiva')),
   medidas: () => abre('Todas las medidas', html`<ul class="tb-medidas">${vista.medidas.map(filaMedida)}</ul>`, partes('interno')),
   verificacion: () => abre('Qué significa la probabilidad', detalleVerificacion(vista.docs.prospectiva?.verificacion || [], corregida(vista.docs.prospectiva)), partes('prospectiva')),
   fuentes: () => abre('Fuentes del frente externo', detalleFuentes(vista.docs.externo, vista.t), partes('externo')),
@@ -600,7 +620,7 @@ function pasaNovedad(paso) {
 const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
 
 function alTocar(ev) {
-  const el = ev.target.closest('button, :is(path, polygon)[data-depto], g[data-lista], .tb-desvios > g, .tb-plano-rutas > g');
+  const el = ev.target.closest('button, :is(path, polygon)[data-depto], g[data-lista], .tb-desvios > g, .tb-plano-rutas > g, path[data-distrito]');
   const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
   if (ev.composedPath().some((x) => x.id === 'publica')) return; // por dónde pasó y no dónde está: al redibujar, el botón ya salió de la página. Lo público escucha lo suyo, y varios se llaman igual: «Borrar» de Tormentas, o un departamento del mapa del dengue
   if (ACCIONES[accion]) ACCIONES[accion](valor);
@@ -700,7 +720,9 @@ function escucha() {
   alImprimir();
   document.addEventListener('click', alTocar);
   document.addEventListener('change', (ev) => { if (!ev.target.closest('#publica')) alElegir(ev, sitio.doc('precios')); });
-  $('#detalle').addEventListener('close', () => $('#detalle').replaceChildren());
+  $('#detalle').addEventListener('close', () => { $('#detalle').replaceChildren(); olvida('v:'); });
+  document.addEventListener('zoom-mapa', sigueAlMapa);
+  escuchaA('principal', mapa.va);
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => { c.vuelve(); vigia.pregunta(); });
   window.addEventListener('hashchange', alNavegar);
@@ -741,6 +763,7 @@ async function traeEstaciones() {
   try {
     const url = new URL('estaciones.json', import.meta.url);
     estaciones = (await conPlazo(async (signal) => (await fetch(url, { signal })).json())).estaciones;
+    ponEstaciones(estaciones);
     alDia();
   } catch {
     setTimeout(traeEstaciones, CADA);

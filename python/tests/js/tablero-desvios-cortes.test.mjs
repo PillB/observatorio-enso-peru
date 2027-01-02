@@ -75,7 +75,7 @@ test('una ruta vista ayer ya no va como en uso', () => {
 
 test('cada cierre lleva a la ruta que lo rodea, y el que no tiene lo dice', () => {
   const d = rutasDe({ doc: doc({ cierres: [cierre({}), cierre({ codigo: '210309', lugar: 'El que se rodea' })] }), falla: false }, filas(tramo({ nombre: 'PE-3S, km 1+000 a 2+000, cerrada por huaico. Tramo: A - B. Ruta alterna: Pueblo A - Pueblo B' })), TODOS);
-  const filasDe = tablaCierres(d, '', AHORA).toString().split('<tr>').slice(2);
+  const filasDe = tablaCierres(d, '', AHORA).toString().split(/<tr[^>]*>/).slice(2);
   assert.match(filasDe[0], /data-ruta="mtc:tramo:1"[^>]*>Ruta alterna: Pueblo A → Pueblo B/);
   assert.match(filasDe[1], /Punto Inventado.*No se encontró/s);
   assert.match(filasDe[2], /El que se rodea.*data-ruta="r"/s);

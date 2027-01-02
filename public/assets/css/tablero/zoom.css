@@ -1,0 +1,36 @@
+/* El mapa que se acerca (zoom.js): sus mandos, sus puntos y lo que se sabe del lugar. El contenedor no pone caja propia: cada pantalla ya
+   tiene la suya, y con el país entero nada cambia de sitio. */
+.tb-zoom { display: contents; }
+.tb-zoom-mandos { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-bottom: 0.3rem; }
+.tb-zoom-mandos select { font: inherit; font-size: 0.85rem; min-height: 28px; max-width: 12rem; padding: 0 0.3rem; color: var(--fg); background: var(--bg-elev); border: 1px solid var(--line); border-radius: 6px; }
+.tb-zoom-mandos .tb-btn { min-height: 28px; font-size: 0.85rem; padding: 0 0.5rem; }
+.tb-zoom-mandos .tb-btn[aria-pressed='true'] { background: var(--brand); color: var(--brand-ink); }
+.tb-mapa-pie .tb-zoom-mandos { margin: 0; }
+/* Con todo el país, la lista va sobre el mar, al suroeste, y no le quita alto al mapa. */
+.tb-zoom-m:has(> .tb-zoom-pais) { height: 0; order: 1; }
+.tb-zoom-pais { position: relative; z-index: 1; width: max-content; transform: translateY(-100%); margin: 0; }
+.tb-zoom-ficha:empty, .tb-zoom-l:empty, .tb-zoom-c:empty { display: none; }
+.tb-zoom-ficha { font-size: 0.88rem; line-height: 1.3; } .tb-zoom-ficha h4 { margin: 0.3rem 0 0.1rem; font-size: 0.98rem; } .tb-zoom-ficha p { margin: 0.15rem 0; } .tb-zoom-lista { margin: 0.2rem 0; padding-left: 1.1rem; }
+.tb-zoom-capas { margin-bottom: 0.3rem; }
+
+.tb-mapa-svg path[data-distrito] { cursor: zoom-in; } .tb-mapa-svg path[data-distrito]:hover { stroke: var(--focus); stroke-width: 2.5px; }
+.tb-mapa-svg .tb-lado { fill-opacity: 0.45; } .tb-mapa-svg path.tb-elegida { stroke: var(--fg); stroke-width: 2.5px; }
+.tb-mapa-svg .tb-vecino { font-weight: 400; fill: var(--fg-2); }
+.tb-punto { cursor: pointer; } .tb-punto circle { fill: var(--pin); stroke: var(--bg-elev); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.tb-punto-a circle { fill: var(--bg-elev); stroke: var(--pin); stroke-width: 2.5px; } .tb-punto-a polygon { fill-opacity: 0.55; }
+.tb-mapa-svg .tb-punto text { fill: var(--pin-ink); stroke: none; } .tb-mapa-svg .tb-punto-a text { fill: var(--fg); stroke: none; }
+.tb-sitio circle { fill: var(--bg-elev); stroke: var(--fg-2); stroke-width: 1px; vector-effect: non-scaling-stroke; } .tb-mapa-svg .tb-sitio text { stroke: none; }
+.tb-capital rect { fill: var(--fg); stroke: var(--bg-elev); stroke-width: 2px; vector-effect: non-scaling-stroke; } .tb-capital[data-zoom-ir] { cursor: zoom-in; }
+.tb-manzana { fill: none; stroke: var(--fg); stroke-width: 1.2px; vector-effect: non-scaling-stroke; } .tb-manzana-3 { fill: var(--fg); fill-opacity: 0.65; }
+.tb-m-manzana { display: inline-block; width: 0.6em; height: 0.6em; background: var(--fg); opacity: 0.7; }
+.tb-mapa-svg .tb-escala path { fill: none; stroke: var(--fg); stroke-width: 2px; } .tb-mapa-svg .tb-escala text { font-weight: 400; }
+
+/* En una ventana: el mapa a un lado y, al otro, la leyenda y lo que se sabe del lugar. */
+.tb-con-mapa > .tb-zoom { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, max-content) 1fr; column-gap: 0.9rem; margin-bottom: 0.5rem; }
+.tb-con-mapa .tb-zoom-c, .tb-con-mapa .tb-zoom-m { grid-column: 1 / -1; } .tb-con-mapa .tb-mapa-caja { grid-column: 1; grid-row: 3 / span 2; height: min(50vh, 27rem); min-height: 15rem; }
+.tb-con-mapa .tb-zoom-l { grid-column: 2; grid-row: 3; } .tb-con-mapa .tb-zoom-ficha { grid-column: 2; grid-row: 4; max-height: min(40vh, 20rem); overflow: auto; }
+.tb-con-mapa .tb-zoom-m:has(> .tb-zoom-pais) { height: auto; order: 0; } .tb-con-mapa .tb-zoom-pais { transform: none; margin-bottom: 0.3rem; }
+@media screen and (max-width: 719px) {
+  .tb-zoom-mandos select, .tb-zoom-mandos .tb-btn { min-height: 44px; }
+  .tb-con-mapa > .tb-zoom { display: block; } .tb-con-mapa .tb-mapa-caja { height: min(100vw, 24rem); } .tb-con-mapa .tb-zoom-ficha { max-height: none; }
+}

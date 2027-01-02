@@ -8,6 +8,7 @@ import { comprobado, corridaDe } from './modelo2.js';
 import { anchoDe, chip, luz, sinPartir } from './piezas.js';
 import { capaPrevista, enOrdenDe, PREVISTAS } from './porvenir.js';
 import { cuando } from './tiempo.js';
+import { zoom } from './zoom.js';
 
 // --- Las tarjetas ------------------------------------------------------------------------------------------------------
 
@@ -44,9 +45,10 @@ function origen(capa, doc, ahora) {
   const c = capa.fuente && corridaDe(doc, capa.fuente, ahora);
   return [capa.quien, c && `calculado: ${cuando(c.corrida, ahora)}`, capa.tarde.startsWith('modelo del') ? '' : capa.tarde, capa.id === 'lluvia-viene' && comprobado(doc) && 'ya se comparó con lo que llovió'].filter(Boolean).join(', ');
 }
-export function mapaPrevisto(capa, { pais, falla }, doc, ahora, caben = CABEN) {
+export function mapaPrevisto(capa, { pais, falla }, doc, ahora, caben = CABEN, ciudades = []) {
   const dibujo = capa.falta ? html`<p class="tb-vacio">Sin dato: no llegó este pronóstico.</p>` : pais ? mapaPais(capa, pais) : html`<p class="tb-vacio" role="status">${falla ? 'El mapa no cargó; se vuelve a pedir cada minuto. La lista dice lo mismo.' : 'Cargando el mapa…'}</p>`;
-  return html`${capas(capa)}${dias(capa)}<div class="tb-mapa-y"><div class="tb-mapa-c"><div class="tb-mapa-caja">${dibujo}</div>
+  const abre = (codigo) => html`<button type="button" class="tb-link" data-depto="${codigo}">Todo lo que viene en ${DEP_NAMES[codigo]}</button>`;
+  return html`${capas(capa)}${dias(capa)}<div class="tb-mapa-y"><div class="tb-mapa-c">${zoom('viene', { capas: [{ capa: { ...capa, falta: false }, pais: dibujo, lugares: capa.id === 'lluvia-viene' ? ciudades : [], abre }], propio: true })}
     <div class="tb-mapa-pie"><span class="tb-nota">${origen(capa, doc, ahora)}</span> <button type="button" class="tb-link" data-verificacion>Qué significa</button>${capa.id === 'lluvia-viene' && !capa.falta ? html` <button type="button" class="tb-link" data-tabla>Las 35 ciudades, día por día</button>` : ''}</div>${leyenda(capa)}${capa.falta ? '' : html`<p class="tb-nota tb-que-muestra" data-desde="4">${queEs(capa, doc)}</p>`}</div>
     <div class="tb-mapa-l">${lista(capa, caben)}</div></div>`;
 }

@@ -20,6 +20,12 @@
 [data-subpestana=tormentas] .to-mar { fill: #dbe6ef; }
 [data-subpestana=tormentas] .to-tierra { fill: #fbfcfd; }
 [data-subpestana=tormentas] .to-limite { fill: none; stroke: #5b6b7e; stroke-width: 1; vector-effect: non-scaling-stroke; }
+[data-subpestana=tormentas] .to-distrito { fill: #fff; fill-opacity: 0; stroke: #5b6b7e; stroke-width: .7; vector-effect: non-scaling-stroke; }
+[data-subpestana=tormentas] .to-este { stroke: #0d1b2a; stroke-width: 2.5; }
+[data-subpestana=tormentas] .to-capital { fill: #0d1b2a; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+[data-subpestana=tormentas] .to-cerca text { fill: #0d1b2a; text-anchor: middle; font-weight: 600; } [data-subpestana=tormentas] .to-cerca > text { stroke: #fff; stroke-width: 3; paint-order: stroke; vector-effect: non-scaling-stroke; }
+[data-subpestana=tormentas] .to-cerca .tb-cauces path { fill: none; stroke: #1d4f91; stroke-width: 1.4; vector-effect: non-scaling-stroke; } [data-subpestana=tormentas] .to-cerca .tb-cauces .tb-orilla { stroke: #fff; stroke-width: 3; } [data-subpestana=tormentas] .to-cerca .tb-cauces .tb-toca { stroke: transparent; stroke-width: 6; } [data-subpestana=tormentas] .to-cerca .tb-cauces .tb-qda { stroke-width: .8; }
+[data-subpestana=tormentas] .to-cerca .tb-sitio circle { fill: #fff; stroke: #33414f; } [data-subpestana=tormentas] .to-cerca .tb-sitio text { dominant-baseline: central; }
 [data-subpestana=tormentas] .to-borde { fill: none; stroke: #0d1b2a; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 [data-subpestana=tormentas] .to-pasado, [data-subpestana=tormentas] .to-futuro, [data-subpestana=tormentas] .to-error { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
 [data-subpestana=tormentas] .to-pasado { stroke: #1d4f91; }

@@ -11,7 +11,11 @@ import { capitales, CON_TIEMPO, decide, dice, distritosDe, dura, enPunto, espera
 import * as L from '../tormentas/lugares.js';
 import { acerca, CON_RECORRIDO, describe, deshace, leyenda, mapa, mueve, recuadro } from '../tormentas/mapa.js';
 import { aciertos, costo } from '../tormentas/aciertos.js';
+import { deptoEn, dibujaCerca, distritoEn, recuadroDe } from '../tormentas/cerca.js';
 import { porSatelite } from '../ciudades.js';
+import { almacen } from '../zoom-datos.js';
+import { aleja, distritoDe, distritosDe as losDistritos, lee as leeLugar } from '../zoom-niveles.js';
+import { deLaCiudad } from '../zoom-vista.js';
 import { Radar } from './tormentas-radar.js';
 
 const API = '/api/tablero/tormentas';
@@ -100,7 +104,9 @@ const tablaDistritos = (lista, vs, umbral) => html`<div class="to-tabla" id="to-
 class Pagina {
   constructor(caja, base, dep, anota) {
     Object.assign(this, { caja, base, doc: null, falla: '', dep, anota, k: CON_TIEMPO - 1, propio: L.lee(), leido: L.lee(), sinGuardar: false, elegido: null, lista: null, listaDe: '', busqueda: '', todos: false, avisados: new Map(), puesto: new Map(), seguidas: 0, dicho: '', quitados: [] });
-    this.vista = recuadro(base, dep);
+    this.lugar = leeLugar(dep);
+    this.geo = almacen({ avisa: () => this.llegaronLimites() });
+    this.encuadra();
     this.radar = new Radar(this.$('.ra'), base, (clave) => this.porSatelite(clave));
     this.titulo = sinPrefijo(caja.ownerDocument.title);
   }
@@ -212,16 +218,53 @@ class Pagina {
   /** Un botón que no cambiaría nada, como las flechas con todo el Perú a la vista, se ve apagado. Sigue recibiendo el foco: apagarlo de verdad lo soltaría. */
   quieto(cuanto) { return this.otraVista(cuanto).every((v, i) => Math.abs(v - this.vista[i]) < 0.01) ? html` aria-disabled="true"` : ''; }
 
+  /** Lleva el recuadro al lugar elegido. Mientras no llegan sus límites se ve el departamento, y `debe` lo deja pendiente. */
+  encuadra() {
+    if (this.lugar.depto) this.geo.pide(this.lugar);
+    this.ajusta();
+  }
+
+  ajusta() {
+    const justo = recuadroDe(this.lugar, this.geo.datos);
+    this.debe = Boolean(this.lugar.depto && !justo);
+    this.vista = justo || recuadro(this.base, this.dep);
+  }
+
+  llegaronLimites() {
+    if (!this.caja.isConnected || !this.doc) return;
+    if (this.debe) this.ajusta();
+    this.dibujaMapa();
+  }
+
+  /** Del país al departamento, a un distrito y a su ciudad, o de vuelta. */
+  va(lugar) {
+    const otro = lugar.depto !== this.dep;
+    Object.assign(this, { lugar, dep: lugar.depto });
+    if (otro) this.anota(this.dep);
+    this.encuadra();
+    this.dibujaMapa();
+    if (otro) this.dibujaDistritos();
+  }
+
+  /** Las listas y el botón que hacen lo mismo que tocar el mapa. */
+  mandosDeCerca() {
+    const { lugar, geo: { datos } } = this, d = distritoDe(datos.capitales, lugar.distrito);
+    if (!lugar.depto) return '';
+    const atras = aleja(lugar), a = atras.distrito ? d?.nombre : atras.depto ? DEP_NAMES[atras.depto] : 'todo el Perú';
+    return html`<label>Distrito <select id="to-distrito"><option value="${lugar.depto}">Todos</option>${losDistritos(datos.capitales, lugar.depto).map((x) => html`<option value="${x.codigo}" ${x.codigo === lugar.distrito ? html`selected` : ''}>${x.nombre} (${x.provincia})</option>`)}</select></label>
+      ${d ? html`<button type="button" class="tb-btn" data-ciudad aria-pressed="${String(lugar.ciudad)}">Ciudad: ${d.capital || d.nombre}</button>` : ''}<button type="button" class="tb-btn" data-atras>← Volver a ${a || 'todo el distrito'}</button>`;
+  }
+
   dibujaMapa() {
     if (!this.vale) { this.pon('.to-mapa', html`<p class="tb-vacio">Sin proyección para mostrar.</p>`); this.pon('.to-pie', ''); return; }
     const { doc } = this, { umbral } = this.propio, datos = { hora: doc.imagen.hora, lluvia: doc.lluvia, celdas: this.lluvia, ventanas: this.vs, tormentas: doc.tormentas };
-    this.pon('.to-mapa', mapa(this.caja.ownerDocument, this.base, datos, { caja: this.vista, k: this.k, px: this.pixel() }, { lugares: this.propio.lugares, elegido: this.elegido, umbral }));
+    this.pon('.to-mapa', mapa(this.caja.ownerDocument, this.base, datos, { caja: this.vista, k: this.k, px: this.pixel() }, { lugares: this.propio.lugares, elegido: this.elegido, umbral, cerca: dibujaCerca(this.lugar, this.geo.datos, this.pixel()) }));
     const hueco = (this.k < 0 ? this.lluvia : this.vs[this.k].celdas).includes(SIN_DATO);
     this.pon('.to-pie', html`${leyenda(this.k, doc.lluvia.clases, hueco, umbral)}
-      <div class="to-zoom"><label>Ver <select id="to-dep"><option value="">Todo el Perú</option>${departamentos(this.dep)}</select></label>
+      <div class="to-zoom"><label>Ver <select id="to-dep"><option value="">Todo el Perú</option>${departamentos(this.dep)}</select></label>${this.mandosDeCerca()}
         <button type="button" class="tb-btn" data-zoom="0.6" aria-label="Acercar"${this.quieto(0.6)}>+</button><button type="button" class="tb-btn" data-zoom="1.67" aria-label="Alejar"${this.quieto(1.67)}>−</button>
         ${FLECHAS.map(([hacia, flecha, cuanto]) => html`<button type="button" class="tb-btn" data-mueve="${cuanto}" aria-label="Mover al ${hacia.toLowerCase()}"${this.quieto(cuanto)}>${flecha}</button>`)}</div>
-      <p class="to-punto">${this.elegido ? this.textoElegido() : 'Toque el mapa para ver la probabilidad de un punto.'}</p>${this.k < 0 ? this.textoTormentas() : ''}`);
+      <p class="to-punto">${this.elegido ? this.textoElegido() : 'Toque el mapa para ver la probabilidad de un punto y acercarse a su departamento, y luego a su distrito.'}</p>${this.lugar.distrito ? html`<p class="tb-nota" data-desde="1">Cada cuadro de color es una celda del cálculo: acercarse no lo hace más fino.</p>` : ''}${this.lugar.ciudad ? deLaCiudad(this.lugar, this.geo.datos) : ''}${this.k < 0 ? this.textoTormentas() : ''}`);
   }
 
   textoTormentas() {
@@ -320,8 +363,10 @@ class Pagina {
     const b = e.target.closest('button'), { dataset } = b || { dataset: {} };
     const acciones = {
       k: () => { this.k = Number(dataset.k); this.dibujaPasos(); this.dibujaMapa(); this.dibujaDistritos(); },
-      zoom: () => { this.vista = this.otraVista(dataset.zoom); this.dibujaMapa(); },
-      mueve: () => { this.vista = this.otraVista(dataset.mueve); this.dibujaMapa(); },
+      zoom: () => { this.debe = false; this.vista = this.otraVista(dataset.zoom); this.dibujaMapa(); },
+      mueve: () => { this.debe = false; this.vista = this.otraVista(dataset.mueve); this.dibujaMapa(); },
+      ciudad: () => this.va({ ...this.lugar, ciudad: !this.lugar.ciudad }),
+      atras: () => this.va(aleja(this.lugar)),
       quita: () => { const l = this.propio.lugares.find((x) => L.id(x) === dataset.quita); this.quita([l], `Se quitó ${l.nombre}.`); },
       agrega: () => { const l = this.hallados[Number(dataset.agrega)]; this.suma([L.lugar({ ...l, nombre: `${l.nombre} (${l.distrito})` })]); },
       todos: () => { this.todos = !this.todos; this.dibujaDistritos(); },
@@ -339,13 +384,28 @@ class Pagina {
     const [lat, lon] = deshace(this.base, q.x, q.y);
     if (valorEn(this.vs[0].malla, this.vs[0].celdas, lat, lon) === null) return;
     this.elegido = { nombre: 'Punto elegido', lat, lon };
-    this.dibujaMapa();
+    this.va(this.pasoHacia([q.x, q.y]));
+  }
+
+  /** Un paso más cerca del punto tocado. Ya en su distrito o en la ciudad, el mapa no se mueve. */
+  pasoHacia(xy) {
+    if (this.lugar.ciudad) return this.lugar;
+    const depto = deptoEn(this.base, xy), distrito = depto === this.dep ? distritoEn(this.geo.datos, depto, xy) : '';
+    return depto ? leeLugar(distrito || depto) : this.lugar;
+  }
+
+  /** Un distrito elegido en la lista se consulta en su capital. */
+  vaADistrito(codigo) {
+    const d = distritoDe(this.geo.datos.capitales, codigo);
+    if (d) { const [lat, lon] = deshace(this.base, ...d.xy); this.elegido = { nombre: d.capital || d.nombre, lat, lon }; }
+    this.va(leeLugar(codigo));
   }
 
   cambio(e) {
     const { id, value } = e.target;
     const acciones = {
-      'to-dep': () => { this.dep = value; this.anota(value); this.vista = recuadro(this.base, value); this.dibujaMapa(); this.dibujaDistritos(); },
+      'to-dep': () => this.va(leeLugar(value)),
+      'to-distrito': () => this.vaADistrito(value),
       'to-umbral': () => this.cambia((p) => { p.umbral = Number(value); }),
       'to-minutos': () => this.cambia((p) => { p.minutos = Number(value); }),
       'to-lista-dep': () => this.buscar(this.$('#to-busca').value),

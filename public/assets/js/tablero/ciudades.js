@@ -1,13 +1,14 @@
 // Piura y Lima, las dos ciudades con radar, en su propio lugar arriba de «Indicadores». Cada una tiene la fila del radar, hasta 2 horas,
 // y la del satélite, hasta 6: son dos cálculos, y lo de uno nunca va en la fila del otro.
+import { deUnaZona } from './zoom-ventana.js';
 import { html } from '../lib/dom.js';
 import { dice, enPunto, QUE, tramo, ventanas, vigencia } from './tormentas/lectura.js';
 import { acierta, enCiudad } from './tormentas/radar.js';
 
 /** El centro de cada ciudad. */
 export const CIUDADES = [
-  { id: 'piura', clave: 'PIU', nombre: 'Piura', lat: -5.1945, lon: -80.6328 },
-  { id: 'lima', clave: 'LIM', nombre: 'Lima', lat: -12.0464, lon: -77.0428 },
+  { id: 'piura', clave: 'PIU', nombre: 'Piura', zona: '200101', lat: -5.1945, lon: -80.6328 },
+  { id: 'lima', clave: 'LIM', nombre: 'Lima', zona: '150101', lat: -12.0464, lon: -77.0428 },
 ];
 
 const PAGINA = { href: '#/publico/tormentas', texto: 'Ver el mapa' };
@@ -52,7 +53,7 @@ function radar(doc, { clave }, ahora) {
 }
 
 /** Una fila por ciudad, para «Indicadores». Que no es un aviso oficial lo dice una vez el título del panel. */
-const filas = (cual, titulo, lee) => (doc, ahora) => CIUDADES.map((c) => ({ ...lee(doc, c, ahora), id: `ciudad-${c.id}-${cual}`, titulo, origen: '', ir: PAGINA, clase: 'ciudad', ciudad: c.nombre }));
+const filas = (cual, titulo, lee) => (doc, ahora) => CIUDADES.map((c) => ({ ...lee(doc, c, ahora), id: `ciudad-${c.id}-${cual}`, titulo, origen: '', ir: PAGINA, clase: 'ciudad', ciudad: c.nombre, zona: c.zona, mapa: () => deUnaZona(titulo, c.zona, c.nombre, titulo) }));
 export const filasDeCiudades = filas('satelite', 'Satélite, próximas horas', satelite);
 /** Lo mismo en una línea, para la sección de un radar que no da predicción. */
 export const porSatelite = (doc, clave, ahora) => satelite(doc, CIUDADES.find((c) => c.clave === clave), ahora).texto.replace(/\.$/, '');

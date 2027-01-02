@@ -88,3 +88,6 @@
   [data-subpestana=dengue] .den-tabla td::before { content: attr(data-que) ': '; color: var(--fg-3); }
   [data-subpestana=dengue] .den-tabla .den-nota, [data-subpestana=dengue] .den-tabla .den-razon { display: inline; }
 }
+/* Un distrito de cerca: el mapa de las demás pantallas, en la misma columna que los círculos. */
+[data-subpestana=dengue] .den-mapas > .tb-zoom { display: block; }
+[data-subpestana=dengue] .den-cerca { height: min(70vh, 34rem); min-height: 18rem; }

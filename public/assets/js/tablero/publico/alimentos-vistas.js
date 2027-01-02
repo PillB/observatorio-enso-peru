@@ -3,6 +3,8 @@ import { DEP_NAMES } from '../../lib/departamentos.js';
 import { html } from '../../lib/dom.js';
 import { fmtNumber } from '../../lib/format.js';
 import { mapaPais } from '../mapa.js';
+import { zoom } from '../zoom.js';
+import { deVias } from '../zoom-ventana.js';
 import { enlace } from '../piezas.js';
 import { fechaConAno, fechaCorta } from '../tiempo.js';
 import { ENVASE } from './alimentos-costo.js';
@@ -107,7 +109,7 @@ function mapa(e) {
   const alto = [...c.deptos].sort((a, b) => b[1].tramo - a[1].tramo)[0];
   return {
     junto: html`<span class="ali-mandos">${selector(doc, v)}${v.tipo === 'conjunto' && !e.marcado ? '' : html`<button type="button" class="tb-btn" data-vista="${COSTO}">Costo general</button>`}</span>`,
-    cuerpo: html`<h3 class="ali-capa">${que}</h3><p class="tb-nota" data-desde="1">${unidad}</p><div class="tb-mapa-caja${deCinco(v)}">${dibujo}</div>${leyenda(v)}${leyendaSenales(e, v)}<p class="tb-nota" data-desde="2">${NOTA[v.tipo](doc, v)}</p>${porque(doc, sinColor(doc, v))}`,
+    cuerpo: html`<h3 class="ali-capa">${que}</h3><p class="tb-nota" data-desde="1">${unidad}</p>${zoom('alimentos', { clase: deCinco(v).trim(), capas: [{ capa: { ...c, niveles: 'temas' }, pais: dibujo, lugares: e.sinSenales ? [] : deVias(e.senales?.via?.cerradas) }] })}${leyenda(v)}${leyendaSenales(e, v)}<p class="tb-nota" data-desde="2">${NOTA[v.tipo](doc, v)}</p>${porque(doc, sinColor(doc, v))}`,
     resumen: () => (alto ? [[DEP_NAMES[alto[0]], alto[1].dice]] : [['Sin dato', que]]),
   };
 }

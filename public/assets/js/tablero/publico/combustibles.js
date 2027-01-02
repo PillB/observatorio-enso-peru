@@ -11,6 +11,7 @@ import { cercana, marca } from './combustibles-linea.js';
 import { direccion, pedido, tarjetas, TODOS } from './combustibles-modelo.js';
 import { nota } from './combustibles-notas.js';
 import { lineasDe, secciones, titular } from './combustibles-vistas.js';
+import { abreEn } from '../zoom.js';
 import { pide } from './dengue-geo.js';
 
 const PARTES = { '.com-titulo': titular, '.com-depto': departamento, '.com-cuadros': cuadros };
@@ -24,19 +25,8 @@ async function pideMapa(e) {
   }
   if (e.caja.isConnected) pinta(e); // las tablas no esperan al mapa
 }
-/** Los límites de un departamento, una sola vez. Si no llegan, su tabla sigue. */
-async function acerca(e, depto) {
-  if (e.geo.distritos[depto] || e.geo.pedidos.has(depto)) return;
-  e.geo.pedidos.add(depto);
-  try {
-    const { districts } = await pide(`assets/distritos/${depto}.json`);
-    if (!districts) throw new Error('llegó incompleto');
-    e.geo.distritos[depto] = districts;
-  } catch {
-    e.geo.faltan.add(depto);
-  }
-  if (e.caja.isConnected) pinta(e);
-}
+/** El mapa de provincias sigue al departamento elegido. */
+const acerca = (depto) => abreEn('com-provincias', depto);
 
 function escribe(e, cual) {
   const donde = $(cual, e.caja), nuevo = String(PARTES[cual](e));
@@ -55,8 +45,8 @@ function cambia(e, nuevo) {
   e.pide = { ...e.pide, ...suPedido };
   e.depto = depto || e.depto;
   e.anota(direccion({ ...e.pide, depto: e.depto }));
+  acerca(e.depto);
   pinta(e);
-  acerca(e, e.depto);
 }
 const filtra = (e, name, value) => { const [, id, campo] = name.split(':'); e.filtros[id] = { ...e.filtros[id], [campo]: value }; pinta(e); };
 const CAMBIA = {
@@ -117,12 +107,12 @@ export async function montar(caja, { resto, anota, vista }) {
   const doc = revisa(await pide('assets/tablero/combustibles/visor.json'));
   if (!caja.isConnected) return;
   const { depto, q, medida } = pedido(resto), periodo = vista.periodo();
-  const e = { caja, doc, anota, vista, pide: { q, medida, periodo }, depto: depto || (tarjetas(doc, periodo)[0].alto?.c ?? '15'), tramo: 'mes', filtros: {}, geo: { pais: null, falla: '', distritos: {}, pedidos: new Set(), faltan: new Set() }, ahora: Date.now(), puesto: {} };
+  const e = { caja, doc, anota, vista, pide: { q, medida, periodo }, depto: depto || (tarjetas(doc, periodo)[0].alto?.c ?? '15'), tramo: 'mes', filtros: {}, geo: { pais: null, falla: '' }, ahora: Date.now(), puesto: {} };
   caja.innerHTML = String(html`<header class="com-titulo"></header><div class="com-arriba"></div><section class="com-depto"></section><section class="com-cuadros"></section>${metodo(doc)}`);
+  acerca(e.depto);
   suma('combustibles', (id) => nota(doc, id, e.pide.periodo));
   vista.dibuja($('.com-arriba', caja), (suya) => alDia(e, suya));
   escucha(e);
   vigila(e);
   pideMapa(e);
-  acerca(e, e.depto);
 }

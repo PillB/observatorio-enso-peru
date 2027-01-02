@@ -9,7 +9,7 @@ export const RECUADRO = { ancho: 260, alto: 230 };
 const LETRA = 11;
 
 /** Los números de un trazo «M x y l dx dy … z», como puntos absolutos. */
-function puntos(d) {
+export function puntos(d) {
   const salida = [];
   let x = 0, y = 0;
   for (const [, orden, resto] of d.matchAll(/([MLl])([^MLlZz]*)/g)) {

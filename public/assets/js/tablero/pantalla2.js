@@ -1,4 +1,5 @@
 // Pantalla 2, «Lo que viene». Solo dibuja; las lecturas y el orden los decide modelo2.js.
+import { ciudades } from './zoom-ventana.js';
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { cifra } from './cifras.js';
@@ -25,10 +26,10 @@ function celda(c, d) {
   return html`<td class="tb-prob tb-b${c.banda} tb-tr-${d.tramo}${c.actua ? ' tb-actua' : ''}" title="${`${porciento(c.fuerte ?? 0)} de más de 20 mm, ${ventana}`}">${enCasilla(d)}<b>${num(c.fuerte)}</b>${c.extrema === null ? '' : html`<small><span class="visually-hidden">, más de 50 mm: </span>${num(c.extrema)}</small>`}</td>`;
 }
 
-const filaLluvia = (z, dias) => html`<tr><th scope="row"><button type="button" class="tb-link" data-zona="${z.codigo}">${z.nombre}</button></th>${dias.map((d) => celda(z.dias[d.en], d))}
+const filaLluvia = (z, dias) => html`<tr data-cae="${z.codigo}"><th scope="row"><button type="button" class="tb-link" data-zona="${z.codigo}">${z.nombre}</button></th>${dias.map((d) => celda(z.dias[d.en], d))}
   <td class="tb-semana">${z.semana ? html`<b>${z.semana.palabra}</b> <span>${z.semana.rango}</span>` : 'Sin dato'}</td></tr>`;
 
-const filaZona = (z) => html`<tr><th scope="row"><button type="button" class="tb-link" data-zona="${z.codigo}">${z.nombre}</button></th><td>${z.viene}</td><td>${z.expuesto}</td><td>${z.capacidad}</td><td>${z.recuperar}</td></tr>`;
+const filaZona = (z) => html`<tr data-cae="${z.codigo}"><th scope="row"><button type="button" class="tb-link" data-zona="${z.codigo}">${z.nombre}</button></th><td>${z.viene}</td><td>${z.expuesto}</td><td>${z.capacidad}</td><td>${z.recuperar}</td></tr>`;
 
 /** ``modelos``: el peor nivel de cada uno, y qué le falta si no llegó entero: en la fila de una zona sin nivel se leería como que no hay peligro. */
 export const tablaZonas = (zonas, modelos = []) => html`<table class="tb-tabla tb-zonas"><thead><tr><th scope="col">Zona</th><th scope="col">Qué viene</th><th scope="col">Qué está expuesto</th><th scope="col">Capacidad hoy</th><th scope="col">Falta recuperar</th></tr></thead><tbody>${zonas.map(filaZona)}</tbody></table><dl class="tb-senales tb-modelos">${modelos.map((m) => html`<div><dt>${m.titulo}</dt><dd>${m.texto}${m.falta && !m.texto.includes(m.falta.replace(' del modelo', '')) ? `. Ojo: ${m.falta}` : ''}</dd></div>`)}</dl>`;
@@ -79,7 +80,7 @@ export function pantalla2(v, ahora) {
   const modelo = { prospectiva: demo.prospectiva };
   const son = {
     previstos: { junto: html`<span class="tb-nota tb-clave" data-desde="2">Lo que puede pasar, por tema</span>`, demo: modelo, cuerpo: html`<ul class="tb-temas">${viene.temas.map((t) => tarjetaPrevista(t, viene.capa.id))}</ul>${agravantesDe(agravantes, ahora)}${sinMedidas ? suyas : ''}` },
-    'mapa-viene': { junto: html`<span class="tb-nota tb-clave">${tituloPrevisto(viene.capa)}</span>`, demo: modelo, cuerpo: mapaPrevisto(viene.capa, geo, prospectiva, ahora, caben.lugares), resumen: () => tiraPrevista(viene.capa) },
+    'mapa-viene': { junto: html`<span class="tb-nota tb-clave">${tituloPrevisto(viene.capa)}</span>`, demo: modelo, cuerpo: mapaPrevisto(viene.capa, geo, prospectiva, ahora, caben.lugares, ciudades(viene.leido)), resumen: () => tiraPrevista(viene.capa) },
     medidas: { junto: abreMedidas(medidas, caben.medidas), demo: { externo: demo.externo, interno: demo.interno }, cuerpo: html`${cuerpoMedidas(v, caben.medidas, ahora)}${suyas}`, resumen: () => tiraMedidas(v) },
   };
   return html`<div class="tb-p1 tb-p2">${paneles(son, disposicion, 'viene')}</div>`;

@@ -108,7 +108,7 @@ export function detalleRuta(r, doc, ahora) {
 }
 
 const ojo = (r) => (r.ojo ? html`<p class="tb-ruta-ojo"><strong>Antes de ir:</strong> ${r.ojo}</p>` : '');
-const filaRuta = (ahora) => (r) => html`<tr><th scope="row"><button type="button" class="tb-link" data-ruta="${r.id}">${r.lugar}</button></th><td>${NOMBRE[r.tipo]}</td><td>${ojo(r)}${cortada(r) ? corto({ cortes: r.cortes }) : ''}${sentidos(r)}</td><td>${r.vehiculos || '—'}</td><td>${estado(r, ahora)}</td><td>${quien(r)}${r.fecha ? `, ${fechaConAno(r.fecha, ahora)}` : ''}</td></tr>`;
+const filaRuta = (ahora) => (r) => html`<tr data-cae="${r.codigo || ''}"><th scope="row"><button type="button" class="tb-link" data-ruta="${r.id}">${r.lugar}</button></th><td>${NOMBRE[r.tipo]}</td><td>${ojo(r)}${cortada(r) ? corto({ cortes: r.cortes }) : ''}${sentidos(r)}</td><td>${r.vehiculos || '—'}</td><td>${estado(r, ahora)}</td><td>${quien(r)}${r.fecha ? `, ${fechaConAno(r.fecha, ahora)}` : ''}</td></tr>`;
 /** Las rutas de un lugar con sus calles. ``codigo``: un departamento, una marca del mapa o, vacío, todas. */
 export function tablaRutas(d, codigo, ahora) {
   const van = d.todas.filter((r) => d.tipos.includes(r.tipo) && esDe(r, codigo)), falta = d.doc?.faltan?.[codigo.slice(0, 2)];
@@ -117,7 +117,7 @@ export function tablaRutas(d, codigo, ahora) {
 }
 
 const irPor = (c, d) => { const van = rutasDelCierre(c, d.todas); return van.length ? van.map((r) => html`<button type="button" class="tb-link" data-ruta="${r.id}">${NOMBRE[r.tipo]}: ${r.sentidos[0].por.join(' → ')}</button>${corto(r)}`) : 'No se encontró'; };
-const filaCierre = (d, ahora) => (c) => html`<tr><th scope="row">${c.lugar}${c.punto ? '' : html`<small class="tb-linea">Sin punto exacto</small>`}</th><td>${c.via || '—'}</td><td>${estado(c, ahora)}</td><td>${irPor(c, d)}</td><td>${c.dice}</td><td>${leidoEn(c, d.doc?.fuentes || {})}</td></tr>`;
+const filaCierre = (d, ahora) => (c) => html`<tr data-cae="${c.codigo}"><th scope="row">${c.lugar}${c.punto ? '' : html`<small class="tb-linea">Sin punto exacto</small>`}</th><td>${c.via || '—'}</td><td>${estado(c, ahora)}</td><td>${irPor(c, d)}</td><td>${c.dice}</td><td>${leidoEn(c, d.doc?.fuentes || {})}</td></tr>`;
 /** Cada vía cerrada con la ruta que la rodea. Donde nadie publicó una, se dice, y no se propone nada en su lugar. */
 export function tablaCierres(d, codigo, ahora) {
   const van = d.cerradas.filter((c) => esDe(c, codigo));

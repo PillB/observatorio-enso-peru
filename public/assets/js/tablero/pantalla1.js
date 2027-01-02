@@ -1,5 +1,7 @@
 // Pantalla 1, «Cómo amaneció»: los cinco temas, el mapa y lo de adentro. Solo dibuja; qué dice cada cosa lo deciden temas.js,
 // capas.js y modelo1.js.
+import { caeEn } from './zoom-niveles.js';
+import { conMapa, deFila, SIN_LUGAR } from './zoom-ventana.js';
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
@@ -160,7 +162,7 @@ function lugar(i, ahora) {
   const nivel = etiqueta(i);
   const nivelDicho = i.nivel ? `${i.estado === 'atrasado' ? 'Lo último: ' : ''}${i.nivel.texto}` : '';
   const texto = [nivelDicho, cambioNivel([i], ahora).texto, cifra(i), esProvisional(i) && 'Corte provisional del equipo', i.motivo].filter(Boolean).join('. ');
-  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${conDepartamento(i.ambito)}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${deModelo(nombreDe(i), i.clase === 'modelo')}. ${texto}</td><td>${desde(i)}${hora(i.datosHasta, ahora, deBoletin(i) && !esEvento(i) && i.familia !== 'medicinas')}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
+  return html`<tr data-id="${i.id}" data-cae="${caeEn(i.ambito)}"><td>${nivel}</td><th scope="row">${conDepartamento(i.ambito)}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${deModelo(nombreDe(i), i.clase === 'modelo')}. ${texto}</td><td>${desde(i)}${hora(i.datosHasta, ahora, deBoletin(i) && !esEvento(i) && i.familia !== 'medicinas')}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
 }
 
 /** Cuántas filas se ven de entrada: un aviso de lluvia nacional trae más de setecientos lugares. */
@@ -232,8 +234,14 @@ const detalleCombustible = (fila, ahora, vista) => comun(fila, ahora, false, sus
 const PROPIOS = { combustible: detalleCombustible, agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz };
 /** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa. */
 const deSuVista = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](fila, ahora, vista) : comun(fila, ahora));
-/** Lo que anotó el equipo va arriba y aparte; el resto, como si no estuviera. ``deAfuera``: todo lo oficial, para decir si algo ya está ahí. */
+/** ``mapa``: con qué nombre va su mapa, que se acerca; sin él, solo el texto. Lo que anotó el equipo va arriba y aparte; el resto, como si no estuviera. ``deAfuera``: todo lo oficial, para decir si algo ya está ahí. */
 export function detalleDimension(fila, ahora, vista = {}) {
+  if (!vista.mapa) return sinSuMapa(fila, ahora, vista);
+  const son = deFila(fila), enPestana = vista.pestana === 'mapa';
+  if (!son.length) return html`${SIN_LUGAR}${sinSuMapa(fila, ahora, vista)}`;
+  return enPestana ? sinSuMapa(fila, ahora, { ...vista, zoom: conMapa(vista.mapa, son, '') }) : conMapa(vista.mapa, son, sinSuMapa(fila, ahora, vista));
+}
+function sinSuMapa(fila, ahora, vista) {
   const mios = fila.lista.filter(esAnotado), lista = fila.lista.filter((i) => !esAnotado(i));
   if (!mios.length) return deSuVista(fila, ahora, vista);
   const nada = !lista.length && !fila.antiguos?.length;
@@ -285,4 +293,4 @@ function lugares(fila, ahora) {
     ${antiguos.length ? html`<h3>Agravantes: información anterior</h3>${tablaLugares(ordena(antiguos, enElDia), ahora)}` : ''}`;
 }
 
-export const detalleGrupo = (lista, ahora) => html`<ol class="tb-tarjetas tb-suelta">${lista.map((x) => html`<li class="tb-tarjeta tb-t-${x.resultado}"><h3>${chipResultado(x.resultado)} <span>${x.titulo}</span></h3>${evidencias(x, ahora)}<p class="tb-accion">${x.accion}</p></li>`)}</ol>`;
+export const detalleGrupo = (lista, ahora) => html`<ol class="tb-tarjetas tb-suelta">${lista.map((x) => html`<li class="tb-tarjeta tb-t-${x.resultado}" data-cae="${x.lugar || ''}"><h3>${chipResultado(x.resultado)} <span>${x.titulo}</span></h3>${evidencias(x, ahora)}<p class="tb-accion">${x.accion}</p></li>`)}</ol>`;

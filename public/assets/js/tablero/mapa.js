@@ -28,6 +28,8 @@ export function dicho(nombre, v) {
   return `${nombre}: ${[v.rango === undefined || v.aMedias ? '' : dichoNivel(v).toLowerCase(), v.dice].filter(Boolean).join(', ')}`;
 }
 
+/** La trama de lo que no se sabe, para quien pinta su propio trazo. */
+export const trama = (v) => (sinSaber(v) ? TRAMA : '');
 const trazo = (d, v, mas = '') => html`<path d="${d}" class="${tinta(v)}${mas}" ${sinSaber(v) ? TRAMA : ''}/>`;
 /** El departamento encima, sin relleno si debajo va el detalle: su borde, su nombre al pasar y donde se toca para acercarse. */
 const tocable = (x, v, clase) => html`<path d="${x.d}" class="${clase}" ${sinSaber(v) && clase === tinta(v) ? TRAMA : ''} data-depto="${x.code}"><title>${dicho(DEP_NAMES[x.code], v)}</title></path>`;
@@ -47,7 +49,7 @@ export const mapaPais = (capa, pais, pines = '', agua = '') => marco(pais, capa,
 
 /** Con el departamento leído, un distrito que no figura está sin aviso; si no se leyó o le faltan nombres, no se sabe. */
 const sinNombrar = (capa, depto) => (capa.deptos.has(depto) && !capa.incompletos?.has(depto) && capa.niveles !== 'temas' ? { rango: 0 } : null);
-const enMapa = (capa, codigo) => enDistrito(capa, codigo) || sinNombrar(capa, codigo.slice(0, 2));
+export const enMapa = (capa, codigo) => enDistrito(capa, codigo) || sinNombrar(capa, codigo.slice(0, 2));
 
 /** ¿Es un río lo que da el nivel del departamento? Se mide en una estación: en el detalle no pinta ningún distrito, y se marca. */
 const porRio = (capa) => (x) => capa.id === 'grave' && capa.deptos.get(x.code)?.rango >= 2 && capa.deptos.get(x.code).por.includes('rios');
@@ -63,15 +65,20 @@ export function mapaDetalle(capa, pais, distritos, pines = '', agua = '') {
     ${pines || pais.departments.filter(porRio(capa)).map((x) => marca(x.label, capa.deptos.get(x.code), 22))}`);
 }
 
-/** Un departamento de cerca. ``distritos``: {ubigeo: trazo}. */
-export function mapaDepto(capa, depto, distritos, pines = '', agua = '') {
+/** Lo que se dice al pasar por un distrito. Si la capa solo llega al departamento, se dice: el color es el de todo él. */
+const delDistrito = (capa, v, nombre) => (capa.finos.size ? dicho(nombre, v) : `${nombre}. Dato de todo el departamento: ${dicho('', v).slice(2)}`);
+/** Un distrito que se puede tocar para acercarse a él. */
+export const tocaDistrito = (capa, codigo, d, v, nombre, mas = '') => html`<path d="${d}" class="${tinta(v)}${mas}" ${trama(v)} data-distrito="${codigo}"><title>${delDistrito(capa, v, nombre)}</title></path>`;
+
+/** Un departamento de cerca. ``distritos``: {ubigeo: trazo}. ``nombra``: el nombre de un distrito. */
+export function mapaDepto(capa, depto, distritos, pines = '', agua = '', nombra = (c) => PROVINCIA[c.slice(0, 4)] || DEP_NAMES[depto]) {
   const c = caja(Object.values(distritos)), borde = 0.06 * Math.max(c.ancho, c.alto), visto = { x: c.x - borde, y: c.y - borde, ancho: c.ancho + 2 * borde, alto: c.alto + 2 * borde };
   const letra = 0.036 * Math.max(visto.ancho, visto.alto), porProvincia = new Map();
   for (const [k, d] of Object.entries(distritos)) porProvincia.set(k.slice(0, 4), [...(porProvincia.get(k.slice(0, 4)) || []), [k, d]]);
   const fino = capa.finos.size ? enMapa : () => capa.deptos.get(depto) || null;
   const nombres = separa([...porProvincia].map(([p, l]) => { const z = caja(l.map(([, d]) => d)); return { texto: PROVINCIA[p] || p, x: z.x + z.ancho / 2, y: z.y + z.alto / 2 }; }), letra, visto);
-  return html`<svg class="tb-mapa-svg" viewBox="${visto.x} ${visto.y} ${visto.ancho} ${visto.alto}" role="img" aria-label="Mapa de ${DEP_NAMES[depto]} por ${capa.corte}. ${capa.titulo}. La lista de al lado dice lo mismo.">
-    ${[...porProvincia.values()].flat().map(([k, d]) => trazo(d, fino(capa, k)))}${agua}
+  return html`<svg class="tb-mapa-svg" viewBox="${visto.x} ${visto.y} ${visto.ancho} ${visto.alto}" role="img" aria-label="Mapa de ${DEP_NAMES[depto]} por ${capa.corte || 'departamento'}. ${capa.titulo}. La lista de al lado dice lo mismo.">
+    ${[...porProvincia.values()].flat().map(([k, d]) => tocaDistrito(capa, k, d, fino(capa, k), nombra(k)))}${agua}
     ${nombres.map((n) => html`<text x="${n.x}" y="${n.y}" font-size="${letra}" class="tb-prov">${n.texto}</text>`)}${pines}</svg>`;
 }
 

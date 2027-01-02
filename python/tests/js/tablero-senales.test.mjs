@@ -82,7 +82,7 @@ test('si el MTC no publica, su último reporte sigue en el mapa con su fecha; lo
   assert.deepEqual([coinciden.deptos.get('04').rojos, coinciden.deptos.has('20')], [1, false], 'un cero de otro día no suma como calma');
   assert.deepEqual([coinciden.finos.has('0401'), coinciden.finos.has('0402')], [true, false], 'tampoco en las provincias sin cierres');
   const capas = conReporteViejo(2), conRio = { ...capas, coinciden: { ...capas.coinciden, deptos: new Map([['20', { ...capas.coinciden.deptos.get('04') }]]) } };
-  assert.equal(String(tablaLugares(conRio)).match(/<tr><th scope="row">.*?<\/tr>/s)[0].match(/sin dato/g).length, 5, 'la tabla por tema no lo escribe como calma');
+  assert.equal(String(tablaLugares(conRio)).match(/<tr[^>]*><th scope="row">.*?<\/tr>/s)[0].match(/sin dato/g).length, 5, 'la tabla por tema no lo escribe como calma');
   assert.match(texto(detalleLugar('20', capas)), /Sin dato Vías ninguna en el reporte del 31 dic/);
   assert.match(texto(leyendaIconos(capas)), /^vía cerrada: 1, reporte del 31 dic/);
   assert.equal(texto(leyendaCierres(capas, '04')), 'vías cerradas: 1, reporte del 31 dic');

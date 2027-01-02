@@ -67,7 +67,7 @@ export class Geografia {
 
   /** Los distritos que cumplen ``prueba``, entre los que ya llegaron. */
   distritos(prueba) {
-    return Object.values(this.bordes).flatMap((x) => Object.entries(x)).filter(([c]) => prueba(c)).map(([c, d]) => ({ d, clase: 'den-distrito', depto: c.slice(0, 2) }));
+    return Object.values(this.bordes).flatMap((x) => Object.entries(x)).filter(([c]) => prueba(c)).map(([c, d]) => ({ d, clase: 'den-distrito', depto: c.slice(0, 2), distrito: c }));
   }
 
   departamentos() {

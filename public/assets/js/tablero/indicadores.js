@@ -13,6 +13,7 @@ import { deMemoria, delBoletin, deSeries } from './indicadores-sitio.js';
 import { fuentesAlDia, vencidos } from './modelo1.js';
 import { detalleOficiales, TEMA } from './oficiales.js';
 import { detalleDimension } from './pantalla1.js';
+import { deAvisos as mapaDeAvisos, deFamilias } from './zoom-ventana.js';
 import { dicePico, enSuPeriodo, picosDe } from './periodo-filas.js';
 import { esEvento, temaDe } from './reciente.js';
 import { SUBPESTANAS } from './subpestanas.js';
@@ -45,7 +46,7 @@ function deAvisos(o, t) {
   const uno = (m) => ({
     id: `aviso-${m.motivo}`, clase: 'alerta', titulo: m.motivo, chip: chipOficial(m.rango),
     texto: `${son(m.avisos, 'aviso', 'avisos')}${m.donde.length ? `: ${m.donde.join(', ')}` : ''}${o.estado === 'viejo' ? '. Lectura atrasada' : ''}`, hora: o.leido, origen: 'Aviso oficial', ir: MAPA,
-    cuerpo: () => detalleOficiales(o, t, m.motivo),
+    mapa: () => mapaDeAvisos(o.filas.filter((f) => f.motivo === m.motivo)), cuerpo: () => detalleOficiales(o, t, m.motivo),
   });
   return [todos, ...[...(o?.motivos || [])].sort((a, b) => b.rango - a.rango).map(uno)];
 }
@@ -134,7 +135,7 @@ function deFamilia(lista, grupo, { demo, t, filas, periodo }) {
   return {
     id: `familia-${i.familia}`, clase: 'metrica', grupo, titulo: `${titulo}${modelo}`, chip: chipDe(i), hora: i.datosHasta, boletin: deBoletin(i), ejemplo: demo.externo && 'externo', origen: i.institucion,
     texto: [suyo, dichoHechos(vivos) || [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.estado !== 'atrasado' && i.motivo, cuantosLugares(lista)].filter(Boolean).join('; ')].filter(Boolean).join(ultimo), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
-    cuerpo: () => html`${losPicos(picosDe(lista, periodo))}${detalleDimension({ id: 'familia', lista, texto: '' }, t)}`,
+    mapa: () => deFamilias(titulo, lista), cuerpo: () => html`${losPicos(picosDe(lista, periodo))}${detalleDimension({ id: 'familia', lista, texto: '' }, t)}`,
   };
 }
 
