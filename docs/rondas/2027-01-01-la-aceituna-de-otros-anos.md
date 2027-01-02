@@ -12,6 +12,7 @@ Una frase de lo que pasó otras veces, firmada por la validación, que no tenía
 | R5 | `reglas-aceituna.js`, con la frase escrita una sola vez (K29). En el publicador se va sola el 1 de diciembre | `test_sale_hasta_que_se_sabe_la_cosecha_de_2027` |
 | R6 | 33 cambios malos a propósito, en la regla y en el publicador. No vive ninguno | `cadenas-documento.test.mjs`, `test_cadenas_aceituna` |
 | R7 | Si no pasa la revisión, la ronda deja esa parte fuera y el resto sale | `test_la_firma_vale_solo_para_el_texto_que_se_firmo` |
+| R6 | Otra vez, con la frase nueva: 36 cambios malos a propósito y no vive ninguno | Los mismos |
 | R8 | Falta el dibujo, en «¿Qué pasó en otros años?» | Sin prueba: lo hacen otros |
 
 ### Decision red team
@@ -22,3 +23,5 @@ Una frase de lo que pasó otras veces, firmada por la validación, que no tenía
 4. **Tres casos son pocos.** `Accepted:` la frase los nombra uno por uno, y por eso se ve que son tres. Con inviernos menos cálidos no pasó lo mismo, y la frase no dice que pase.
 5. **La frase queda vieja cuando se sepa la cosecha de 2027.** `Fixed:` se va al acabar el 30 de noviembre, el día en que sale esa cifra.
 6. **Cambiar una palabra pide tocar el código y la parte.** `Trade-off T1:` son dos lugares, pero así la frase no puede cambiar sin que alguien la vuelva a leer.
+7. **«Desde 1950» ya no es cierto.** Contando el invierno de 2026, el de 2023 es el cuarto, no el tercero. `Fixed:` la frase cuenta hasta el invierno anterior al de ahora («de 1950 a 2025»), y el año sale del mismo `ahora` de la parte.
+8. **El invierno de ahora también podría estar en la cuenta, y entonces el tope de la frase sería falso.** `Fixed:` K29 rechaza una cosecha posterior al invierno de ahora, porque sale de ese mismo invierno o de uno que vino después.

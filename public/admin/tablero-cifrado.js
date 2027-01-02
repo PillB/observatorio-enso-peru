@@ -9,10 +9,10 @@ const boton = (texto, onclick, clase = '') => h('button', { type: 'button', clas
 const vs = (n) => `${n} ${n === 1 ? 'valor' : 'valores'}`;
 
 /** La parte de la consola que lo muestra. Llega después que lo demás: si falla, los indicadores se siguen cargando. */
-export function cuadroCifrado(cx) {
+export function cuadroCifrado(cx, alEmpezar) {
   const titulo = h('summary', {}, 'Cifrado'), cuerpo = h('div', { 'aria-live': 'polite' }, 'Cargando…');
   const caja = h('details', { class: 'ti-varios', id: 'ti-cifrado' }, titulo, cuerpo);
-  const dibuja = (e) => { pon(titulo, `Cifrado: ${resumen(e)}`); pon(cuerpo, estado(e, { cx, dibuja }), conexiones(e.conexiones)); caja.open = Boolean(caja.open || e.problema || e.faltan.length); };
+  const dibuja = (e) => { pon(titulo, `Cifrado: ${resumen(e)}`); pon(cuerpo, estado(e, { cx, dibuja, alEmpezar }), conexiones(e.conexiones)); caja.open = Boolean(caja.open || e.problema || e.faltan.length); };
   api('cifrado').then(dibuja).catch((e) => pon(cuerpo, h('p', { class: 'gc-error' }, `No se pudo saber cómo va el cifrado. ${e.message}`)));
   return caja;
 }
@@ -26,8 +26,8 @@ function resumen({ problema, faltan, danados, llave, sinCifrar, conOtra }) {
 function estado(e, mas) {
   if (e.problema) return h('p', { class: 'gc-error' }, e.problema, ' Corrija el secreto en ', enlace(), ' con la copia guardada.');
   if (e.faltan.length) return [h('p', { class: 'gc-error' }, `Hay valores cifrados con una llave que ya no está en Cloudflare (huella ${e.faltan.join(', ')}). No se pueden leer ni guardar otros hasta reponerla.`),
-    h('p', {}, 'Busque la copia guardada y agréguela en ', enlace(), ', en TABLERO_CIFRADO. Si ya hay otra llave, deje las dos separadas por un espacio: la primera es la que cifra.'), comprueba(e, mas, e.faltan)];
-  return [e.danados > 0 && h('p', { class: 'gc-error' }, `${vs(e.danados)} en la base ${e.danados === 1 ? 'está dañado' : 'están dañados'}. Se recuperan de un respaldo.`), e.llave ? conLlave(e, mas) : sinLlave(mas)];
+    h('p', {}, 'Busque la copia guardada y agréguela en ', enlace(), ', en TABLERO_CIFRADO. Si ya hay otra llave, deje las dos separadas por un espacio: la primera es la que cifra.'), comprueba(e, mas, e.faltan), empezar(e, mas)];
+  return [e.danados > 0 && h('p', { class: 'gc-error' }, `${vs(e.danados)} en la base ${e.danados === 1 ? 'está dañado' : 'están dañados'}. Se recuperan de un respaldo.`), empezar(e, mas), e.llave ? conLlave(e, mas) : sinLlave(mas)];
 }
 
 const enlace = () => h('a', { href: PANEL, target: '_blank', rel: 'noopener noreferrer' }, 'Cloudflare');
@@ -80,6 +80,35 @@ function comprueba(e, { cx, dibuja }, esperadas) {
   }
   return h('form', { onsubmit: envia }, h('label', { class: 'tc-etiqueta', for: 'ti-copia' }, 'Pegue la copia guardada de la llave'),
     h('p', { class: 'tc-ayuda' }, 'Se comprueba en esta computadora: no se envía.'), campo, dice, h('div', { class: 'tc-pie' }, manda));
+}
+
+// --- Empezar de nuevo ------------------------------------------------------------------------------------------------
+
+/** Cuando ya no hay ninguna copia de la llave. Con la nueva puesta, aparta lo que no se puede leer y deja guardar otra vez. */
+function empezar(e, { cx, alEmpezar }) {
+  if (!e.ilegibles) return null;
+  const titulo = h('summary', {}, 'La llave se perdió del todo: empezar de nuevo');
+  const que = h('p', {}, `Aparta lo que no se puede leer (${vs(e.ilegibles)}) y deja escribir otra vez. No lo borra: si la llave aparece, se recupera de un respaldo. Antes, busque bien la llave.`);
+  if (!e.llave) return h('details', { id: 'ti-empezar' }, titulo, que, h('p', {}, 'Primero hace falta una llave nueva.'), sinLlave({ cx }).slice(1));
+  const campo = h('input', { id: 'ti-nueva', type: 'password', autocomplete: 'off', spellcheck: 'false' }), escrito = h('input', { id: 'ti-seguro', type: 'text', autocomplete: 'off' });
+  const dice = h('p', { role: 'status' }), manda = h('button', { type: 'submit', class: 'btn' }, 'Empezar de nuevo');
+  async function envia(ev) {
+    ev.preventDefault();
+    const bytes = bytesDeLlave(campo.value), huella = bytes && await huellaDe(bytes);
+    if (huella !== e.llave) { pon(dice, `Esa no es la llave nueva que está en Cloudflare (huella ${e.llave}). No se cambió nada.`); return; }
+    if (escrito.value.trim().toUpperCase() !== 'EMPEZAR') { pon(dice, 'Escriba EMPEZAR para confirmar. No se cambió nada.'); return; }
+    manda.disabled = true;
+    try {
+      const r = await api('cifrado', { empezar: true, huella, faltan: e.faltan });
+      await alEmpezar(`Listo: ${r.apartados === 1 ? 'se apartó un valor' : `se apartaron ${r.apartados} valores`}. Ahora escriba los indicadores otra vez, o péguelos en «Pegar varios a la vez» con su fecha.`);
+    } catch (x) {
+      cx.falla(x, (texto) => pon(dice, texto));
+      manda.disabled = false;
+    }
+  }
+  return h('details', { id: 'ti-empezar' }, titulo, que, h('form', { onsubmit: envia },
+    h('label', { class: 'tc-etiqueta', for: 'ti-nueva' }, 'Pegue la copia guardada de la llave nueva'), h('p', { class: 'tc-ayuda' }, 'Se comprueba en esta computadora: no se envía.'), campo,
+    h('label', { class: 'tc-etiqueta', for: 'ti-seguro' }, 'Escriba EMPEZAR'), escrito, dice, h('div', { class: 'tc-pie' }, manda)));
 }
 
 async function cifraTodo(huella, avance) {

@@ -26,7 +26,7 @@ def test_lo_que_entrega_un_equipo_ocupa_el_lugar_de_lo_que_habia():
 
 
 #: La huella del texto que revisó la validación, sin el renglón de la firma. Sin firma, no hay huella.
-FIRMADO = "7c720043fa42a949ede05f89273bedf311594ebf7de6286bc50ecca44b73f706"
+FIRMADO = "a5fcaaffaf81fc441fa994ba820c8334c9970b5c0755932913a0ce6f6124172c"
 
 
 def _huella(parte):
