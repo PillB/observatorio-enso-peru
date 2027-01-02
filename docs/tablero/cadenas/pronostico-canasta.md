@@ -171,3 +171,16 @@ precios y aparte a propósito: si uno falla se intenta solo ese en la ronda que 
 
 Para el examen: `python -m enso.cadenas.pronostico_canasta` lleva la receta, y `corre(tabla, lunes)` recibe los lunes que toquen. Finalistas, por la regla escrita en [pronostico.md](pronostico.md):
 `arboles+propio` y, de otra familia, `junta+propio`. Pasó el primero, así que el segundo no cuenta.
+
+## Cuando el precio oficial no se actualiza
+
+**Receta, escrita el 1 de enero de 2027 antes de ver qué le hace a las notas de 2022 y 2023 o al examen.** Quien mide los efectos contó que en siete ciudades (Huaraz, Chota, Jaén, Cusco, Juliaca, Moyobamba y Tumbes) el SIEA repite el precio de la
+semana anterior entre 62 y 82 de cada 100 semanas. En Cusco, en enero de 2023, el precio oficial casi no se movió y las familias sí pagaron más. Un pronóstico de «sin cambio» acierta ahí porque nadie midió, y a quien lo lee le dice que no pasa nada.
+
+* **Áncash, Cusco, Puno, San Martín y Tumbes nunca tuvieron este pronóstico,** porque no hay sus kilos. De las siete ciudades solo entran Chota y Jaén, en Cajamarca.
+* **Qué se mide, cada lunes y por departamento:** de cada 100 soles de lo básico, cuántos van en alimentos con el mismo precio que la semana anterior, hasta el último decimal. La media de sus ciudades y de las últimas semanas terminadas.
+* **Cuántas semanas:** 4, 12 o 26, la que mejor diga, en 2022 y 2023, cuánto se repetirá en las cuatro que siguen. Eso no mira ninguna nota.
+* **El corte:** se ordena cuánto repite cada una de las 26 ciudades en 2022 y 2023, con los alimentos de este pronóstico, y se corta a la mitad del hueco más grande. A las que no tienen kilos se les ponen los de Lima.
+* **Desde ese corte, el departamento no lleva pronóstico ese lunes,** y se dice por qué.
+* **Después** se vuelven a contar las notas de 2022 y 2023 y las del examen sin esos casos, y se publican las dos cuentas. Si sin ellos el modelo gana menos de 5 %, o su rango de 80 % sale de 75 a 85, la validación decide antes del lunes.
+* **Lo que esta regla no arregla:** un precio que sí cambia puede seguir mal lo que se paga. Eso no se ve con el SIEA solo.
