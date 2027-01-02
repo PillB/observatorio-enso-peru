@@ -356,7 +356,7 @@ def _lineas_de_la_guia() -> list[str]:
 def _pega(nube: Nube, linea: str) -> list[list[str]]:
     """Corre la línea como quien la pega en la terminal, y devuelve lo que se le pidió a Google. ``git`` no baja nada: enlaza este repositorio."""
     git, paso = nube.lugar / "bin" / "git", nube.lugar / "paso"
-    git.write_text(f'#!/usr/bin/env bash\n[[ "$1" == clone ]] || exit 1\nln -s "{RAIZ}"/* "${{@: -1}}"/\n')
+    git.write_text(f'#!/usr/bin/env bash\ncase "$1" in clone) ln -s "{RAIZ}"/* "${{@: -1}}"/ ;; -C) ;; rev-parse) printf "%040d" 7 ;; *) exit 1 ;; esac\n')
     git.chmod(0o755)
     paso.mkdir(exist_ok=True)
     guion = nube.lugar / "pegado.sh"

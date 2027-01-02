@@ -8,8 +8,8 @@ Corre los mismos lectores que ``tablero.yml``, sin cambiarles nada, y guarda lo 
 servicio y no un trabajo, como el de las tormentas, por lo que cuesta: casi todo el tiempo se espera a las fuentes, y a un servicio se le puede
 pedir un cuarto de procesador.
 
-**Con qué código.** Cada pedido baja los lectores de ``main`` y corre esos: el contenedor es una foto del día en que se instaló, y un lector corregido
-después no llegaba al sitio. Si no se pueden bajar, o no arrancan, corre los de la instalación y lo dice.
+**Con qué código.** Solo con el que aprobó quien tiene la cuenta de Google: el de la instalación o, si después aprobó otro commit, ese, que se baja en
+cada pedido. Lo que entra a ``main`` no corre aquí por entrar. Si el aprobado no se puede bajar, o no arranca, corre el de la instalación y lo dice.
 
 **Cuándo no envía.** Una institución puede no atender a Google y sí a GitHub. Con más de ``CAIDAS`` de las fuentes sin responder, o si una de
 «Alimentos» rechaza el pedido, lo de esta vuelta es peor que lo que lee el otro: no se envía, se dice, y a los 45 minutos GitHub lo cubre."""
@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -46,7 +47,11 @@ ALIMENTOS_S, EXTERNO_S, CONTRATO_S = 90, 340, 30
 TOPE_S = tormentas_nube.TRABADA_S
 #: Lo que se espera a GitHub por el código, y cuánto tarda en caerse uno que no arranca. Con ``TOPE_S`` suman menos que lo que espera Google.
 CODIGO_S, ARRANCA_S = 20, 20
-REPO, RAMA = "https://github.com/PillB/observatorio-enso-peru", "main"
+REPO = "https://github.com/PillB/observatorio-enso-peru"
+#: Los dos commits, enteros, en variables del servicio: el que se instaló y el que se aprobó. Solo las cambia quien manda en el proyecto de Google; ni
+#: GitHub ni las cuentas con las que esto corre pueden. Un nombre de rama o un commit cortado no vale: los dos pueden pasar a ser otro código.
+INSTALADO, APROBADO = "ENSO_INSTALADO", "ENSO_APROBADO"
+COMMIT = re.compile(r"[0-9a-f]{40}")
 #: Lo mismo que copia el Dockerfile; de ``tools`` va la carpeta entera, que no pesa.
 CARPETAS = ("/python/enso/", "/python/tools/", "/python/requirements*.txt", "/data/tablero/", "/docs/tablero/contrato/", "/public/assets/tablero/alimentos/")
 #: Las instala el contenedor: un código que pide otras no puede correr en él.
@@ -202,7 +207,7 @@ VIEJO = "con los lectores de la instalación"
 
 
 class SinCodigo(Exception):
-    """No se pudo usar el código de ``main``. Lleva el porqué."""
+    """No se pudo usar el código aprobado. Lleva el porqué."""
 
 
 def _git(*orden: str, hasta: float) -> str:
@@ -222,27 +227,35 @@ def _piden(raiz: Path) -> list[bytes]:
     return [(raiz / "python" / n).read_bytes() for n in BIBLIOTECAS]
 
 
-def baja_codigo(a: Path) -> tuple[Path, str]:
-    """Los lectores de ``main`` en la carpeta ``a``: (el programa, qué commit es). Solo baja las carpetas que usa, unos 8 MB en 3 segundos."""
+def baja_codigo(a: Path, commit: str) -> Path:
+    """El programa de ese commit, en la carpeta ``a``. Solo baja las carpetas que usa, unos 8 MB en 3 segundos. ``git`` comprueba que cada archivo sea el
+    del commit: con el número entero, nadie puede dar otro código en su lugar."""
     hasta = time.monotonic() + CODIGO_S
-    _git("clone", "--quiet", "--depth=1", "--filter=blob:none", "--no-checkout", "--single-branch", f"--branch={RAMA}", REPO, str(a), hasta=hasta)
+    _git("init", "--quiet", str(a), hasta=hasta)
+    _git("-C", str(a), "remote", "add", "origin", REPO, hasta=hasta)
+    _git("-C", str(a), "fetch", "--quiet", "--depth=1", "--filter=blob:none", "origin", commit, hasta=hasta)
     _git("-C", str(a), "sparse-checkout", "set", "--no-cone", *CARPETAS, hasta=hasta)
-    _git("-C", str(a), "checkout", "--quiet", RAMA, hasta=hasta)
+    _git("-C", str(a), "checkout", "--quiet", "--detach", commit, hasta=hasta)
     if _piden(a) != _piden(RAIZ):
         raise SinCodigo("el código nuevo pide otras bibliotecas: hay que correr instala.sh")
-    return a / "python/tools" / "tablero_nube.py", _git("-C", str(a), "log", "-1", "--format=%h", hasta=hasta)
+    return a / "python/tools" / "tablero_nube.py"
 
 
 def aparte(que: str) -> tuple[int, dict]:
-    """La vuelta con el código de ``main``; si no se pudo bajar o no arranca, con el de la instalación."""
+    """La vuelta con el código aprobado; si no se pudo bajar o no arranca, con el de la instalación, que también lo aprobó quien instaló."""
+    instalado, commit = (os.environ.get(n, "").strip() for n in (INSTALADO, APROBADO))
+    if commit in ("", instalado):
+        return _corre_vuelta(Path(__file__), que, f"programa {instalado[:9]}, el de la instalación" if instalado else "programa de la instalación")
     with tempfile.TemporaryDirectory() as carpeta:
         try:
-            guion, commit = baja_codigo(Path(carpeta) / "main")
+            if not COMMIT.fullmatch(commit):
+                raise SinCodigo(f"{APROBADO} no es un commit entero, de 40 letras y números")
+            guion = baja_codigo(Path(carpeta) / "aprobado", commit)
             empezo = time.monotonic()
-            sale = _corre_vuelta(guion, que, f"programa {commit}")
+            sale = _corre_vuelta(guion, que, f"programa {commit[:9]}, aprobado")
             if "sin decir cómo le fue" not in sale[1]["message"] or time.monotonic() - empezo > ARRANCA_S:
                 return sale
-            por = f"el de main ({commit}) no arranca"
+            por = f"el aprobado ({commit[:9]}) no arranca"
         except (SinCodigo, OSError) as e:
             por = str(e)
     return _corre_vuelta(Path(__file__), que, f"{VIEJO}: {por}")

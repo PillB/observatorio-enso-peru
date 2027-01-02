@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -77,10 +78,17 @@ def test_desde_otra_cuenta_de_google_no_crea_un_segundo_proyecto(nube, opcion):
     assert _que_hace(nube.ordenes(), "create", "versions add", "projects link", "services enable", "deploy") == [] and _mostrada(nube.dijo) == []
 
 
+def test_la_guia_instala_un_commit_y_no_lo_ultimo():
+    """El instalador corre con los permisos de quien lo pega: tiene que ser el que se revisó."""
+    lineas = [x for x in (RAIZ / "docs/tablero/nube.md").read_text(encoding="utf-8").splitlines() if "git clone" in x]
+    assert len(lineas) == 2 and all(x.startswith("c=COMMIT; ") and 'checkout -q "$c" && bash' in x for x in lineas)
+
+
 def test_las_lineas_de_la_guia_no_borran_nada_y_una_sola_crea_el_proyecto(nube):
     guia = (RAIZ / "docs/tablero/nube.md").read_text(encoding="utf-8")
     primera, actualiza = [x for x in guia.splitlines() if "git clone" in x]
-    assert "rm -rf" not in guia and ["--nuevo" in x for x in (primera, actualiza)] == [True, False]
+    assert "rm -rf" not in guia
+    assert ["--nuevo" in x for x in (primera, actualiza)] == [True, False]
     assert _que_hace(comun._pega(nube, actualiza), "create") == [], nube.dijo
     assert len(_que_hace(comun._pega(nube, primera), "projects create")) == 1, nube.dijo
     assert _que_hace(comun._pega(nube, actualiza), "create") == [] and "Listo: lee cada 15 minutos" in nube.dijo, nube.dijo
@@ -112,8 +120,35 @@ def test_la_lectura_y_el_reloj_se_piden_como_espera_el_programa(nube):
     nube.instala()
     ordenes, proyecto = nube.ordenes(), nube.hechos()["proyecto"]
     pide, reloj = _la(ordenes, "gcloud run deploy"), _la(ordenes, "gcloud scheduler jobs create")
-    assert pide["--set-secrets"] == f"{tablero_nube.SECRETO}=clave-del-tablero:latest" and pide["--set-env-vars"] == f"ENSO_CUBETA={proyecto}-memoria"
+    assert pide["--set-secrets"] == f"{tablero_nube.SECRETO}=clave-del-tablero:latest" and pide["--set-env-vars"].split(",")[0] == f"ENSO_CUBETA={proyecto}-memoria"
     assert reloj["--uri"] == f"{DIRECCION}/vuelta" and "/vuelta" in tablero_nube.Contesta.PEDIDOS and reloj["--oidc-token-audience"] == DIRECCION
+
+
+def _commit() -> str:
+    return subprocess.run(["git", "-C", str(RAIZ), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+
+
+def test_corre_lo_que_se_instalo_y_dice_como_aprobar_otro(nube):
+    nube.instala()
+    suyas = dict(x.split("=") for x in _la(nube.ordenes(), "gcloud run deploy")["--set-env-vars"].split(","))
+    assert suyas[tablero_nube.INSTALADO] == suyas[tablero_nube.APROBADO] == _commit() and tablero_nube.COMMIT.fullmatch(_commit())
+    (linea,) = [x.strip() for x in nube.dijo.splitlines() if "services update" in x]
+    guia = next(x for x in (RAIZ / "docs/tablero/nube.md").read_text(encoding="utf-8").splitlines() if x.startswith("gcloud run services update"))
+    assert linea == guia.replace("PROYECTO", nube.hechos()["proyecto"], 1) and linea.endswith(f"{tablero_nube.APROBADO}=COMMIT")
+
+
+def test_ninguna_cuenta_del_programa_puede_aprobar(nube):
+    """Aprobar es cambiar el servicio. Las cuentas del programa solo leen la clave, usan el depósito y encienden la lectura."""
+    nube.instala()
+    roles = {x.removeprefix("--role=") for o in nube.ordenes() for x in o if x.startswith("--role=")}
+    assert roles == {"roles/secretmanager.secretAccessor", "roles/storage.objectUser", "roles/run.invoker"}
+
+
+def test_sin_saber_que_codigo_es_no_se_instala(nube):
+    git = nube.lugar / "bin/git"
+    git.write_text("#!/bin/sh\nexit 128\n")
+    git.chmod(0o755)
+    assert nube.instala().returncode == 1 and "no se sabe qué código es este" in nube.dijo and _que_hace(nube.ordenes(), "create", "deploy") == []
 
 
 def test_nadie_mas_que_el_reloj_puede_encenderla(nube):
