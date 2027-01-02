@@ -54,6 +54,16 @@ Quita lo que es de trabajo interno, rechaza rutas, correos y enlaces, y no deja 
 * Si a un visor le falta lo principal, no se dibuja: dice qué falta. Los otros nueve siguen.
 * Si el archivo no cumple, se dice con palabras y no se dibuja nada. La página y la prueba llaman a la misma función, `revisa`, en `publico/visores-documento.js`.
 
+## La primera pantalla entra entera
+
+Al abrir un visor no hay que bajar para ver su primera sección. En una laptop es el dibujo con su texto y sus botones; en un teléfono, el título, los pasos y el dibujo, y la explicación sigue debajo.
+
+* `visores-pantalla.js` mide dónde empieza el dibujo y cuánto queda hasta el borde. El dibujo toma ese alto.
+* Si el texto o el dibujo no entran, primero se aprieta lo de alrededor (`.vis-apretado`): la tira queda en sus nombres y los títulos se achican.
+* En el teléfono el dibujo se achata hasta 400 de alto por 366 de ancho, y recién después se angosta. Más bajo, los rótulos se pisan.
+* Si la sección de abajo se ve más del 80 %, el dibujo le cede lo que le falta para verse entera.
+* Un teléfono echado no alcanza: ahí el dibujo entra entero después de bajar.
+
 ## Cómo cambiarlos de lugar
 
 Una línea de `public/assets/js/tablero/subpestanas.js`:
@@ -70,5 +80,6 @@ Una línea de `public/assets/js/tablero/subpestanas.js`:
 | Los nombres, las preguntas y las notas | `publico/visores-textos.js` |
 | Las tablas | `publico/visores-tabla.js` |
 | El escenario que da a cada dibujo su tamaño y su tiempo | `publico/visores-escenario.js` |
+| Cuánto mide el dibujo para que la primera pantalla entre en la ventana | `publico/visores-cabe.js` |
 | Cada dibujo, con sus pasos | `visores/v01-motor.js` a `visores/v10-bifurcacion.js` |
 | Lo que comparten: cuentas, colores, relieve | `visores/datos.js`, `base.js`, `relieve.js`, `prismas.js`, `svg.js` |

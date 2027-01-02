@@ -82,8 +82,8 @@ export function escenario(caja, { nodoGlobo, pasa = () => false, alTocar = () =>
   }
   return {
     get api() { return api; }, corre, dice,
-    pone(visor, { tel, escena, quieto }) {
-      const m = tel ? MEDIDA.tel : MEDIDA.ancho, densidad = Math.min(2, Math.max(1, ((caja.clientWidth || m.W) / m.W) * (ventana.devicePixelRatio || 1)));
+    pone(visor, { tel, escena, quieto, medida: m }) {
+      const densidad = Math.min(2, Math.max(1, ((caja.clientWidth || m.W) / m.W) * (ventana.devicePixelRatio || 1)));
       dice(null);
       api = monta(visor, { ...m, tel, densidad, escena, quieto });
       api.nodo.setAttribute('role', 'img');

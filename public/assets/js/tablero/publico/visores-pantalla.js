@@ -2,11 +2,13 @@
 import { $, $$, html, raw } from '../../lib/dom.js';
 import { sinMovimiento } from '../efectos-vista.js';
 import { monta } from '../visores/base.js';
+import { bajo, cede, libre, medida } from './visores-cabe.js';
 import { escenario } from './visores-escenario.js';
 import { dibujaTablas, tablas } from './visores-tabla.js';
 import { AYUDA, T, VISORES, avisos, encabezado, ojo, plano, porque, revision, sello } from './visores-textos.js';
 
 const ANGOSTA = 620; // por debajo de este ancho se usa el dibujo alto, hecho para el teléfono
+const COLUMNA = '(max-width: 900px)'; // la misma medida que visores.css
 const CHICA = { W: 400, H: 230, mini: true, densidad: 0.75, quieto: true };
 const MEJOR = { motor: 2, rios: 1, capas: 3, bloques: 1, red: 4, tablero: 1, cascada: 2, quiebre: 1, loma: 2, bifurca: 2 }; // la escena que mejor lo muestra en chico
 const NO_OFICIAL = 'Análisis propio, no oficial.';
@@ -124,15 +126,62 @@ class Pantalla {
   }
   dibuja(escena) {
     const v = this.visor, { caja } = this;
-    this.escenario.pone(v, { tel: this.tel, escena, quieto: this.quieto });
-    this.ancho = $('.vis-lienzo', caja).clientWidth;
+    this.monta(escena);
     pone(caja, '.vis-ayuda', AYUDA[v.id] ?? '');
     $('.vis-sirve', caja).innerHTML = String(html`<b>Sirve para</b> ${minus(v.sirve)}`);
     pone(caja, '.vis-explica', T(v, v.debajo, this.h));
     pone(caja, '.vis-fuente', `Fuente: ${T(v, v.fuente, this.h)}`);
     this.tablas();
     this.textos();
+    this.cabe();
   }
+  monta(escena) {
+    this.medida = medida({ tel: this.tel, ancho: this.caja.clientWidth, queda: this.queda ?? Infinity });
+    this.escenario.pone(this.visor, { tel: this.tel, escena, quieto: this.quieto, medida: this.medida });
+    this.ancho = $('.vis-lienzo', this.caja).clientWidth;
+  }
+
+  // ---------- que entre en la ventana ----------
+  /** Dónde empieza un pedazo, contado desde arriba de la página y no de lo que se ve ahora. */
+  tope(cual) { return $(cual, this.caja).getBoundingClientRect().top + (this.presenta ? this.caja.scrollTop : this.ventana.scrollY); }
+  /** La primera pantalla entra entera: primero se aprieta lo que rodea al dibujo, y después el dibujo toma el alto que queda. */
+  cabe() {
+    const { caja } = this, alto = this.ventana.innerHeight;
+    caja.classList.remove('vis-apretado');
+    this.mide(alto);
+    if (this.noEntra(alto)) { caja.classList.add('vis-apretado'); this.mide(alto); }
+    const nueva = medida({ tel: this.tel, ancho: caja.clientWidth, queda: this.queda });
+    if (nueva.H !== this.medida.H) { this.monta(this.escenario.api.escena); this.textos(); this.ajusta(); } // otra forma: se vuelve a montar en la misma escena
+    const falta = this.enColumna || $('.vis-datos', caja).open ? 0 : cede({ alto, desde: this.tope('.vis-debajo'), mide: $('.vis-debajo', caja).offsetHeight });
+    if (falta) { this.queda -= falta; this.ajusta(); }
+  }
+  mide(alto) {
+    this.reserva();
+    this.desde = this.tope('.vis-escena');
+    this.queda = libre({ alto, tope: this.desde });
+    this.ajusta();
+  }
+  /** En una columna, el dibujo saldría más angosto que la pantalla. En dos, el texto y los botones pasarían del borde. */
+  noEntra(alto) {
+    if (this.enColumna) return this.queda < bajo({ tel: this.tel, ancho: this.caja.clientWidth });
+    return this.tope('.vis-manos') + $('.vis-manos', this.caja).offsetHeight > alto;
+  }
+  ajusta() {
+    this.caja.style.setProperty('--queda', `${this.queda}px`);
+    this.caja.style.setProperty('--forma', this.medida.W / this.medida.H);
+  }
+  /** En una columna, el título guarda el alto del más largo del visor: al pasar de escena, ni los números ni el dibujo se mueven. */
+  reserva() {
+    const v = this.visor, h2 = $('.vis-dice h2', this.caja), copia = h2.cloneNode();
+    h2.style.minHeight = '';
+    if (!this.enColumna) return;
+    Object.assign(copia.style, { minHeight: '', position: 'absolute', visibility: 'hidden', width: `${h2.offsetWidth}px` });
+    $('.vis-dice', this.caja).append(copia);
+    h2.style.minHeight = `${Math.max(...v.escenas.map((s) => { copia.innerHTML = T(v, s.l, this.h, s); return copia.offsetHeight; }))}px`;
+    copia.remove();
+  }
+  get ventana() { return this.caja.ownerDocument.defaultView; }
+  get enColumna() { return this.ventana.matchMedia(COLUMNA).matches; }
   vacio() {
     const { caja, visor: v } = this;
     this.escenario.quita();
@@ -176,6 +225,7 @@ class Pantalla {
     else this.textos();
     this.dura();
     this.rotulos();
+    if (this.enColumna) $('.vis-quien', this.caja).scrollIntoView({ block: 'start', behavior: this.quieto ? 'auto' : 'smooth' }); // el dibujo y lo que se cuenta, a la vez
     this.escenario.corre();
   }
   /** Cada escena queda lo que toma decir su texto en voz alta. */
@@ -259,16 +309,24 @@ class Pantalla {
       this.escucha?.abort();
       if (doc.fullscreenElement) doc.exitFullscreen().catch(() => {});
     }
+    if (this.visor.listo) this.cabe();
   }
   /** Al girar el teléfono o abrir la ventana, el dibujo pasa a su otra medida sin perder la escena. */
   alCambiarDeAncho() {
     new ResizeObserver(() => {
       const ancho = $('.vis-lienzo', this.caja).clientWidth, igual = Math.abs(ancho / (this.ancho || ancho) - 1) < 0.25;
-      if (!this.caja.isConnected || !this.visor.listo || (this.angosta === this.tel && igual)) return;
+      if (!this.caja.isConnected || !this.visor.listo) return;
+      if (this.angosta === this.tel && igual) { if (Math.abs(this.tope('.vis-escena') - this.desde) > 1) this.cabe(); return; } // cambió lo de arriba, por ejemplo «Cuánto texto»
       this.tel = this.angosta;
       this.dibuja(this.escenario.api.escena);
       if (!this.tel) tira(this.caja);
     }).observe(this.caja);
+    // La barra de un teléfono sube y baja al desplazarse: ahí el alto solo cuenta al abrir o al girarlo.
+    const { ventana } = this, alMedir = () => {
+      if (!this.caja.isConnected) ventana.removeEventListener('resize', alMedir);
+      else if (this.visor.listo && !this.enColumna) { this.cabe(); tira(this.caja); }
+    };
+    ventana.addEventListener('resize', alMedir);
   }
 }
 

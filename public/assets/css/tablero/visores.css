@@ -40,6 +40,8 @@
 /* El visor: el dibujo a la izquierda y lo que dice a la derecha */
 [data-subpestana=visores] .vis-visor { display: grid; grid-template-columns: minmax(0, 850fr) minmax(0, 420fr); grid-template-rows: auto 1fr; gap: 0.8rem 1.6rem; align-items: start; }
 [data-subpestana=visores] :is(.vis-escena, .vis-falta) { grid-row: 1 / 3; min-width: 0; }
+/* La primera pantalla entra entera en la ventana: visores-pantalla.js mide el alto que queda (--queda) y aquí el dibujo lo toma. */
+[data-subpestana=visores] .vis-escena { width: 100%; max-width: calc(var(--queda, 100dvh - 15rem) * var(--forma, 850 / 490)); }
 [data-subpestana=visores] .vis-lienzo { position: relative; overflow: hidden; border-radius: 12px; background: #0a1b2b; touch-action: pan-y; }
 [data-subpestana=visores] .vis-lienzo.vis-claro { background: var(--papel); box-shadow: inset 0 0 0 1px var(--line); }
 [data-subpestana=visores] .vis-lienzo :is(canvas, svg) { display: block; width: 100%; height: auto; }
@@ -89,25 +91,43 @@
 [data-subpestana=visores].vis-presenta :is(.vis-al, .vis-ojo, .vis-tira, .vis-salto, .vis-debajo, .vis-ayuda) { display: none; }
 
 @media screen and (min-width: 901px) {
-  /* El dibujo entero se ve sin bajar, también en una laptop de 768 de alto. */
-  [data-subpestana=visores] .vis-escena { max-width: calc((100dvh - 15rem) * 850 / 490); min-width: min(100%, 36rem); }
   [data-subpestana=visores].vis-presenta .vis-visor { grid-template-columns: minmax(0, 1fr) minmax(18rem, 27vw); min-height: 100%; }
-  [data-subpestana=visores].vis-presenta .vis-escena { align-self: center; width: 100%; max-width: calc((100dvh - 3rem) * 850 / 490); }
+  [data-subpestana=visores].vis-presenta .vis-escena { align-self: center; max-width: calc((100dvh - 3rem) * 850 / 490); }
   [data-subpestana=visores].vis-presenta .vis-dice h2 { font-size: clamp(1.75rem, 2.5vw, 3.1rem); }
   [data-subpestana=visores].vis-presenta .vis-bajada { font-size: clamp(1.05rem, 1.35vw, 1.7rem); }
 }
 @media screen and (max-width: 1180px) { [data-subpestana=visores] .vis-dice h2 { font-size: 1.5rem; } }
+/* Cuando la ventana es baja, la tira queda en sus nombres y el texto se junta. La clase la pone visores-pantalla.js. */
+@media screen and (min-width: 901px) {
+  [data-subpestana=visores].vis-apretado .vis-tira i { display: none; }
+  [data-subpestana=visores].vis-apretado .vis-tira button { min-height: 1.75rem; padding: 0 0.3rem; }
+  [data-subpestana=visores].vis-apretado .vis-visor { row-gap: 0.4rem; }
+  [data-subpestana=visores].vis-apretado .vis-dice h2 { margin: 0.25rem 0; font-size: 1.45rem; }
+  [data-subpestana=visores].vis-apretado .vis-bajada { font-size: 0.92rem; line-height: 1.35; }
+}
 @media screen and (max-width: 900px) {
   [data-subpestana=visores] .vis-tira { display: none; }
   [data-subpestana=visores] .vis-salto { display: flex; }
-  [data-subpestana=visores] .vis-visor { display: flex; flex-direction: column; align-items: stretch; gap: 0.7rem; }
-  [data-subpestana=visores] .vis-manos { display: contents; }
-  [data-subpestana=visores] .vis-dice { order: 1; }
+  /* Primero lo que entra en la ventana: el visor, su titular, sus números y el dibujo. Lo demás viene al bajar. */
+  [data-subpestana=visores] .vis-al:not(.vis-atrasado) { order: 2; }
+  [data-subpestana=visores] .vis-debajo { order: 3; }
+  [data-subpestana=visores] .vis-visor { display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem; }
+  [data-subpestana=visores] :is(.vis-manos, .vis-dice, .vis-dice > div) { display: contents; }
+  [data-subpestana=visores] .vis-quien { scroll-margin-top: 0.4rem; }
+  [data-subpestana=visores]:not(.vis-presenta) #vis-nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* lo dice la lista, justo encima */
+  [data-subpestana=visores] .vis-dice h2 { order: 1; margin: 0; font-size: 1.35rem; }
   [data-subpestana=visores] .vis-pasos { order: 2; }
-  [data-subpestana=visores] :is(.vis-escena, .vis-falta) { order: 3; }
-  [data-subpestana=visores] .vis-manos > :is(.vis-fila, .vis-llaves, .vis-ayuda) { order: 4; }
+  [data-subpestana=visores] :is(.vis-escena, .vis-falta) { order: 3; align-self: center; }
+  [data-subpestana=visores] :is(.vis-bajada, .vis-rev, .vis-tarde) { order: 4; margin: 0; }
+  [data-subpestana=visores] .vis-manos > :is(.vis-fila, .vis-llaves, .vis-ayuda) { order: 5; }
   [data-subpestana=visores] .vis-pasos button { max-width: none; }
   [data-subpestana=visores] .vis-manos > .vis-fila .vis-b { flex: 1 0 auto; min-height: 2.75rem; }
+  [data-subpestana=visores].vis-apretado, [data-subpestana=visores].vis-apretado .vis-visor { gap: 0.3rem; }
+  [data-subpestana=visores].vis-apretado .vis-dice h2 { font-size: 1.15rem; line-height: 1.15; }
+  /* Las pestañas, en un renglón que se corre a los lados: en dos o tres le quitaban al dibujo la cuarta parte de la ventana. */
+  .tb-cab:has(~ [data-subpestana=visores]) .tb-cab-2 { gap: 0 1rem; }
+  .tb-cab:has(~ [data-subpestana=visores]) .tb-nav:not(.tb-nav-pub) { flex-wrap: nowrap; overflow-x: auto; }
+  .tb-cab:has(~ [data-subpestana=visores]) .tb-nav:not(.tb-nav-pub) a { flex: none; padding-inline: 0.5rem; white-space: nowrap; overflow-wrap: normal; }
 }
 @media (forced-colors: active) { [data-subpestana=visores] :is([aria-current], [aria-pressed=true]) { outline: 3px solid Highlight; outline-offset: -3px; } }
 @media print { [data-subpestana=visores] :is(.vis-tira, .vis-salto, .vis-manos) { display: none; } [data-subpestana=visores] .vis-corre { max-height: none; } }

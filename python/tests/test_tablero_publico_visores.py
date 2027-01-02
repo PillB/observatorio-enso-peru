@@ -200,13 +200,54 @@ def test_ningun_rotulo_se_corta_ni_pisa_a_otro(pagina, ancho, alto):
     assert malo == {} and leidos > 300, leidos
 
 
+#: Dónde termina cada pedazo de la pantalla, contado desde arriba de la página, y cuánto mide.
+TERMINA = """() => Object.fromEntries(['.vis-lienzo', '.vis-visor', '.vis-debajo'].map((c) => { const r = document.querySelector(c).getBoundingClientRect();
+  return [c, { desde: Math.round(r.top + scrollY), hasta: Math.round(r.bottom + scrollY), ancho: Math.round(r.width) }]; }))"""
+VENTANAS = [(1366, 768), (1280, 600), (1440, 900), (1920, 1080), (1024, 768), (768, 1024), (390, 844), (390, 664), (360, 640)]
+
+
+def _no_entra(m, ancho, alto):
+    """Lo que se pasa de la ventana. En dos columnas cuenta el visor entero; en una, hasta el dibujo: su explicación va debajo."""
+    primero, abajo = m[".vis-visor" if ancho > 900 else ".vis-lienzo"], m[".vis-debajo"]
+    asoma = (alto - abajo["desde"]) / (abajo["hasta"] - abajo["desde"])
+    return primero["hasta"] > alto or (asoma > 0.8 and abajo["hasta"] > alto)
+
+
 @pytest.mark.browser
-def test_el_dibujo_entero_se_ve_sin_bajar_en_una_laptop(pagina):
-    page, _ = pagina("/rios", ancho=1366, alto=768)
+@pytest.mark.parametrize(("ancho", "alto"), VENTANAS)
+def test_la_primera_pantalla_entra_entera_en_la_ventana(pagina, ancho, alto):
+    page, _ = pagina(ancho=ancho, alto=alto)
     _dibujado(page)
-    caja = page.locator(f"{CAJA} .vis-lienzo").bounding_box()
-    assert caja["y"] + caja["height"] <= 768 and caja["width"] >= 560, caja
-    expect(page.locator(f"{CAJA} .vis-tira canvas, {CAJA} .vis-tira svg")).to_have_count(10)  # las miniaturas salen de a una
+    _guarda(page, f"entra-{ancho}x{alto}")
+    pasa, chico = {}, {}
+    for id_ in DIEZ:
+        _elige(page, id_, ancho)
+        m = page.evaluate(TERMINA)
+        if _no_entra(m, ancho, alto):
+            pasa[id_] = m
+        if m[".vis-lienzo"]["ancho"] < min(ancho * 0.4, 560):
+            chico[id_] = m
+    assert (pasa, chico) == ({}, {})
+
+
+@pytest.mark.browser
+def test_las_miniaturas_salen_de_a_una_y_vuelven_si_la_ventana_crece(pagina):
+    page, _ = pagina("/rios", ancho=1280, alto=520)
+    expect(page.locator(f"{CAJA} .vis-tira i").first).to_be_hidden()
+    page.set_viewport_size({"width": 1366, "height": 900})
+    expect(page.locator(f"{CAJA} .vis-tira :is(canvas, svg):visible")).to_have_count(10)
+
+
+@pytest.mark.browser
+def test_en_el_telefono_el_dibujo_no_se_mueve_al_pasar_de_escena(pagina):
+    page, _ = pagina(ancho=390, alto=844)
+    for id_ in DIEZ:
+        _elige(page, id_, 390)
+        topes = set()
+        for n in range(page.locator(f"{CAJA} .vis-pasos button").count()):
+            page.locator(f"{CAJA} .vis-pasos button").nth(n).click()
+            topes.add(page.evaluate(TERMINA)[".vis-lienzo"]["desde"])
+        assert len(topes) == 1, (id_, topes)
 
 
 @pytest.mark.browser

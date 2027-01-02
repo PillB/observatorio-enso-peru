@@ -35,8 +35,9 @@ function medidas({ W, H, tel, mini }) {
   const E = mini ? H / 490 : 1;
   const K = (tel ? 1.5 : 2.05) * (50 / MAX);
   const P = (u, v) => (tel ? [v, u] : [u * E, v * E]);
+  const falta = 470 - H; // en un teléfono bajo, la cámara se acorta para que la salida no caiga sobre la cifra
   const U = tel
-    ? { ent: 64, junta: 98, pist: 128, dobla: 168, boca: 236, cam: 268, sale: 318 }
+    ? { ent: 64, junta: 98, pist: 128, dobla: 168, boca: 236 - falta * 0.35, cam: 268 - falta * 0.5, sale: 318 - falta * 0.65 }
     : { ent: 92, junta: 158, pist: 214, dobla: 268, boca: 392, cam: 440, sale: 560 };
   return {
     W, H, tel, mini, E, U, P,

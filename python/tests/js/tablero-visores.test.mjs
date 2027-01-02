@@ -15,6 +15,7 @@ const { pon } = await import(new URL('visores/puesto.js', JS));
 pon(revisa(structuredClone(DATOS)), revisaGeografia(GEO, DATOS));
 const { lugar } = await import(new URL('publico/visores-pantalla.js', JS));
 const { lugarGlobo } = await import(new URL('publico/visores-escenario.js', JS));
+const { bajo, cede, libre, medida } = await import(new URL('publico/visores-cabe.js', JS));
 const { dibujaTablas, tablas } = await import(new URL('publico/visores-tabla.js', JS));
 const X = await import(new URL('publico/visores-textos.js', JS));
 const { SUBPESTANAS } = await import(new URL('subpestanas.js', JS));
@@ -122,4 +123,24 @@ test('el globo no se sale por los lados ni por arriba', () => {
   assert.deepEqual(lugarGlobo({ x: 200, y: 300, w: 100, h: 40, ancho: 400 }), { left: 150, top: 242 });
   assert.deepEqual(lugarGlobo({ x: 5, y: 20, w: 100, h: 40, ancho: 400 }), { left: 8, top: 42 });
   assert.equal(lugarGlobo({ x: 395, y: 300, w: 100, h: 40, ancho: 400 }).left, 292);
+});
+
+test('el dibujo toma el alto que queda hasta el borde de la ventana, y nunca menos de lo que se lee', () => {
+  assert.equal(libre({ alto: 768, tope: 180 }), 578);
+  assert.equal(libre({ alto: 390, tope: 350 }), 260); // un teléfono echado: se ve entero al bajar
+  assert.equal(libre({ alto: 240, tope: 350 }), 230); // y nunca es más alto que la ventana
+});
+
+test('en el teléfono el dibujo se achata hasta 400 antes de angostarse; en una laptop guarda su forma', () => {
+  const tel = (queda) => medida({ tel: true, ancho: 366, queda }).H;
+  assert.deepEqual([tel(Infinity), tel(470), tel(430), tel(400), tel(300)], [470, 470, 430, 400, 400]);
+  assert.equal(medida({ tel: true, ancho: 732, queda: 860 }).H, 430, 'cuenta con el ancho de la pantalla');
+  assert.deepEqual(medida({ tel: false, ancho: 800, queda: 200 }), { W: 850, H: 490 });
+  assert.deepEqual([bajo({ tel: true, ancho: 366 }), bajo({ tel: false, ancho: 850 })], [400, 490]);
+});
+
+test('la sección de abajo entra entera si se ve más del 80 %; si se ve menos, no le quita nada al dibujo', () => {
+  assert.equal(cede({ alto: 900, desde: 710, mide: 200 }), 10);
+  assert.equal(cede({ alto: 900, desde: 690, mide: 200 }), 0, 'ya entra');
+  assert.equal(cede({ alto: 900, desde: 750, mide: 200 }), 0, 'se ve el 75 %');
 });

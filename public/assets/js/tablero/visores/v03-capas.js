@@ -127,7 +127,10 @@ function costaNorte(t) {
 }
 /** Cuánto mide el mapa y dónde va su centro, según la pantalla. `ancho`: el del mapa ya girado, en celdas. */
 function encuadre({ W, H: A, tel, mini }, ancho) {
-  if (tel) return { k0: (W - 8) / ancho * 1.12, cx: W * 0.47, alto: A * 0.42, separa: 42, acerca: 1 };
+  if (tel) { // en un teléfono bajo, las hojas se juntan y se achican para no taparse con la lista de abajo
+    const f = (A - 120) / 350;
+    return { k0: (W - 8) / ancho * 1.12 * f, cx: W * 0.47, alto: 197 * f, separa: 42 * f, acerca: 1 };
+  }
   if (mini) return { k0: (W * 0.8) / ancho, cx: W * 0.5, alto: A * 0.5, separa: 21, acerca: 1 };
   return { k0: (W * 0.66) / ancho, cx: W * 0.35, alto: A * 0.5, separa: 54, acerca: 1.2 };
 }
