@@ -30,7 +30,7 @@ export const HECHOS = {
 };
 /** Cómo se llama en un periodo lo que se promedia o lo que ya no es de una semana. */
 const NOMBRE = {
-  camas: { que: 'camas libres, en promedio', corto: 'camas libres', nota: 'prom.' }, uviclin: { que: 'camas libres para dengue, en promedio', corto: 'camas libres para dengue', nota: 'prom.' }, 'camas-dengue': { que: 'camas con dengue, en promedio', corto: 'camas con dengue', nota: 'prom.' },
+  uviclin: { que: 'camas libres para dengue, en promedio', corto: 'camas libres para dengue', nota: 'prom.' }, 'camas-dengue': { que: 'camas con dengue, en promedio', corto: 'camas con dengue', nota: 'prom.' },
   medicinas: { que: 'lugares con falta de medicinas', nota: 'Contraloría' },
 };
 const nombreDe = (x) => NOMBRE[x.id] || { que: x.que.replace(/ en una semana$| en el año$| en 30 días$/, '') };
@@ -59,7 +59,7 @@ export function cambioDe(m, tramo, p, minimo) {
   return { delta, pct: enPuntos ? delta : t.valor ?? null, unidad: enPuntos ? ' puntos' : ' %', texto: `${signo(delta)}${cantidad(m, delta)}${pct} ${contraQue(tramo, p)}${tramo.sube ? `, al ${fechaCorta(tramo.completo)}` : ''}${sinEsaFalla(tramo)}` };
 }
 /** Subir es peor, salvo en las camas libres. */
-const subirEsPeor = (x, m) => !(m.mejora || ['camas', 'uviclin'].includes(x.id));
+const subirEsPeor = (x, m) => !(m.mejora || x.id === 'uviclin');
 
 /** Las muertes de una enfermedad en el periodo, si su sala las da por semana; si no, las del año, que ya dicen «en 2026». */
 function fallecidosEn(x, filas, p) {
@@ -125,10 +125,12 @@ function hastaHoy(x, m, tramo, filas, p) {
   const hoy = p.id === 'temporada' && x.boletin && !tramo.falta ? aHoyDe(m.familia.replace(/-se$/, ''), deSalud(filas)) : null;
   return hoy && hoy.hasta > tramo.hasta ? { ...tramo, valor: hoy.valor, hasta: hoy.hasta, sube: true } : tramo;
 }
+/** Las camas dicen cómo estamos hoy en cualquier periodo: un promedio de dos meses no dice si hoy hay sitio. */
+const DE_AHORA = new Set(['camas']);
 /** {medida, su cuenta en el periodo, sus nombres}, o ``null`` si el número no se suma ni se promedia. */
 function cuentaDe(x, filas, p) {
   const h = hechoDe(x), m = medidaDe(h?.medida || medidaDelNumero(x)), i = m && indicadorDe(m, m.sitio || 'PE', filas);
-  if (!i || x.formula) return null;
+  if (!i || x.formula || DE_AHORA.has(x.id)) return null;
   const cuenta = h ? deHechos(h, m, i, p) : { m: enPeriodo(m), tramo: hastaHoy(x, m, tramoEn(m, i, filas, p.id), filas, p), nombre: conMinimo(nombreDe(x), tramoEn(m, i, filas, p.id)) };
   return cuenta.tramo.falta ? null : { ...cuenta, i };
 }

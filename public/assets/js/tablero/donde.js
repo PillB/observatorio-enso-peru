@@ -3,7 +3,7 @@
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
 import { deptoDe, n, semanaDe } from './capas.js';
-import { sonPocos } from './cifras.js';
+import { camasOcupadas, sinSubir, sonPocos } from './cifras.js';
 import { PROVINCIA } from './lugares-peru.js';
 import { eventosDe } from './reciente.js';
 import { danadaPorHuaico, distritosDe } from './temas.js';
@@ -35,6 +35,9 @@ const SOLO_PAIS = 'La fuente solo da el total del país: no se sabe en qué depa
 const FALLECIDOS = 'fallecidos en el año';
 
 const SIN_ESSALUD = 'Son hospitales del MINSA y de los gobiernos regionales; EsSalud y las clínicas no informan aquí.';
+/** Los departamentos, del más lleno al menos, como en la página de camas. */
+const ocupadasPorDepto = (lista) => lista.filter((i) => i.familia === 'camas-disponibles' && i.ambito.nivel === 'departamento').map((i) => [i, camasOcupadas(i.valor, i.denominador)]).filter(([, v]) => v !== null)
+  .sort((a, b) => b[1] - a[1]).map(([i, v]) => ({ ...suelto(i), valor: Math.floor(v + 1e-9), que: `${sinSubir(v, 0)} % de camas ocupadas: ${i.valor === 1 ? 'queda' : 'quedan'} ${fmtNumber(i.valor)} de ${fmtNumber(i.denominador)}` }));
 /** Los hospitales con camas ocupadas por dengue. El distrito va en el identificador, y el nombre lo trae entre paréntesis. */
 function hospitales(lista) {
   return lista.filter((i) => i.familia === 'camas-dengue-hospital' && i.valor).map((i) => {
@@ -111,7 +114,7 @@ const DE = {
   agua: { capa: 'agua', lee: (l) => oConteo(eventosDe(l, 'corte-imprevisto', 'corte-programado').map(suelto), l, 'agua-cortes', 'cortes en curso'), nota: 'El pin va en el centro del distrito.' },
   luz: { capa: 'luz', lee: (l) => porDepto(l, 'luz-cortes', 'cortes registrados en 24 horas').map((x) => (x.valor === 1 ? { ...x, que: '1 corte registrado en 24 horas' } : x)), porValor: true, nota: 'Un corte que toca dos departamentos va en los dos. Cada corte, con su lugar y su retorno, está en «Electricidad», en Detalle.' },
   transporte: { capa: 'transporte', lee: (l) => oConteo(sueltos(l, (i) => i.familia === 'tramo' && vivo(i)), l, 'vias', 'tramos cerrados'), nota: (l) => `${seSuperponen(l.filter((i) => i.familia === 'tramo' && vivo(i)))}Son los tramos cerrados. Las de paso restringido están en «Vías», en Detalle.` },
-  camas: { capa: 'camas', lee: (l) => porDepto(l, 'camas-disponibles', 'camas libres', ['camas-uci-disponibles', 'de cuidados intensivos']), nota: SIN_ESSALUD },
+  camas: { capa: 'camas', lee: ocupadasPorDepto, porValor: true, nota: SIN_ESSALUD },
   uviclin: { capa: 'uviclin', lee: (l) => porDepto(l, 'camas-uviclin-libres', 'camas libres', ['camas-uviclin', 'en total']), nota: SIN_ESSALUD },
   'camas-dengue': { capa: 'uviclin', lee: hospitales, nota: `Un pin por hospital con 5 o más camas ocupadas por dengue: los de menos no traen el número. ${SIN_ESSALUD}` },
   medicinas: { capa: 'medicinas', lee: (l) => sueltos(l, (i) => i.familia === 'medicina-falta' && vivo(i)), nota: 'Son los lugares donde la Contraloría encontró que faltan medicinas, vacunas o insumos.' },

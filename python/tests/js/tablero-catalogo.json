@@ -42,11 +42,12 @@
    "titulo": "Sistema sanitario",
    "numeros": [
     "camas",
-    "uviclin",
-    "camas-dengue",
     "medicinas"
    ],
-   "alAbrir": []
+   "alAbrir": [
+    "uviclin",
+    "camas-dengue"
+   ]
   }
  },
  "filasDeDetalle": [

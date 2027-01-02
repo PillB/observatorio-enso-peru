@@ -234,9 +234,12 @@ test('las cuatro enfermedades llevan casos de la semana y fallecidos del año, y
   assert.deepEqual([t.numeros.map((x) => x.id), f.grande, f.resto, t.numeros[3].fallecidos.grande], [['dengue', 'leptospirosis', 'neumonias', 'diarreas'], '470', '139 por confirmar', 's/d']);
 });
 
-test('camas: cuántas quedan y de cuántas; sin el panel, sin dato y no cero', () => {
+test('camas: un solo dato de todo el país, qué parte está ocupada y cuántas quedan; sin el panel, sin dato y no cero', () => {
   const camas = (...l) => { const x = tema('sanitario', ...l).numeros[0]; return [x.grande, x.extra]; };
-  assert.deepEqual([camas(lluvia('20', 1))[0], camas(ind('camas-disponibles', 'PE', 'salud', { valor: 40, denominador: 90 }))], ['s/d', ['40', 'de 90']]);
+  assert.deepEqual([camas(lluvia('20', 1))[0], camas(ind('camas-disponibles', 'PE', 'salud', { valor: 40, denominador: 90 }))], ['s/d', ['55 %', 'quedan 40 de 90']]);
+  const t = tema('sanitario', ind('camas-disponibles', 'PE', 'salud', { valor: 40, denominador: 90 }), ind('camas-disponibles', '23', 'salud', { valor: 1, denominador: 90 }));
+  assert.deepEqual([t.numeros.map((x) => x.id), t.despues.map((x) => x.id)], [['camas', 'medicinas'], ['uviclin', 'camas-dengue']], 'las demás camas, al abrir el tema');
+  assert.doesNotMatch(texto(tarjeta(t, AHORA)), /98 %|para dengue/, 'ningún departamento en la tarjeta');
 });
 
 // --- Subió o bajó --------------------------------------------------------------------------------------------------------
@@ -258,13 +261,14 @@ test('la flecha real de agua que mejora es verde; una peor pequeña y sin cambio
 });
 
 test('las camas se comparan con el mismo día de la semana anterior, y no con ayer; sin ese día, no se comparan', () => {
-  const diaria = (valores, desde = '2026-12-28') => ({ serie: { desde, dias: 1, valores } }); // hoy es lunes 4 de enero
-  const de = (familia, id, valor, mas) => marcaDe(tema('sanitario', ind(familia, 'PE', 'salud', { valor, ...antes(50), ...mas })), id);
-  assert.deepEqual(de('camas-disponibles', 'camas', 90, diaria([95, 1, 1, 1, 1, 1, 60, 90])), ['peor', '▼', 'Bajó 5 frente al mismo día de la semana anterior: empeoró; cambio medio (medio desde 5 %, alto desde 10 %); cuenta como 5,26 %'], 'contra el domingo habría subido 30');
+  const diaria = (valores, desde = '2026-12-28') => ({ denominador: 100, serie: { desde, dias: 1, valores, totales: valores.map(() => 100) } }); // hoy es lunes 4 de enero
+  const de = (familia, id, valor, mas) => { const t = tema('sanitario', ind(familia, 'PE', 'salud', { valor, ...antes(50), ...mas })); return marcaDe({ ...t, numeros: [...t.numeros, ...t.despues] }, id); };
+  const SUBIO = 'Subió 5 puntos, de 5 % a 10 %, frente al mismo día de la semana anterior: empeoró; cambio alto (medio desde 0,5 puntos, alto desde 2 puntos); cuenta como 5 puntos';
+  assert.deepEqual(de('camas-disponibles', 'camas', 90, diaria([95, 1, 1, 1, 1, 1, 60, 90])), ['peor', '▲', SUBIO], 'contra el domingo habría bajado 30');
   assert.deepEqual(de('camas-dengue-ocupadas', 'camas-dengue', 12, diaria([10, 1, 1, 1, 1, 1, 60, 12])).slice(0, 2), ['peor', '▲']);
-  assert.deepEqual(de('camas-disponibles', 'camas', 90, diaria([95, 1, 1, 1, 1, 1, 60])).slice(0, 2), ['peor', '▼'], 'la historia llega solo hasta ayer, y las camas ya son de hoy');
-  assert.equal(de('camas-disponibles', 'camas', 90, diaria([7, 95, 1, 1, 1, 1, 1, 60], '2026-12-27'))[2], 'Bajó 5 frente al mismo día de la semana anterior: empeoró; cambio medio (medio desde 5 %, alto desde 10 %); cuenta como 5,26 %', 'el día se busca por su fecha, no por su lugar');
-  for (const [caso, mas] of Object.entries({ 'falta ese día': diaria([null, 1, 1, 1, 1, 1, 60, 90]), 'historia corta': diaria([95, 60, 90], '2027-01-02'), 'por semanas': { serie: { desde: '2026-11-16', dias: 7, valores: [95, 1, 1, 1, 1, 1, 60, 90] } }, 'sin historia': {} })) {
+  assert.deepEqual(de('camas-disponibles', 'camas', 90, diaria([95, 1, 1, 1, 1, 1, 60])).slice(0, 2), ['peor', '▲'], 'la historia llega solo hasta ayer, y las camas ya son de hoy');
+  assert.equal(de('camas-disponibles', 'camas', 90, diaria([7, 95, 1, 1, 1, 1, 1, 60], '2026-12-27'))[2], SUBIO, 'el día se busca por su fecha, no por su lugar');
+  for (const [caso, mas] of Object.entries({ 'falta cuántas había ese día': { denominador: 100, serie: { ...diaria([95, 1, 1, 1, 1, 1, 60, 90]).serie, totales: undefined } }, 'falta ese día': diaria([null, 1, 1, 1, 1, 1, 60, 90]), 'historia corta': diaria([95, 60, 90], '2027-01-02'), 'por semanas': { serie: { desde: '2026-11-16', dias: 7, valores: [95, 1, 1, 1, 1, 1, 60, 90] } }, 'sin historia': {} })) {
     assert.equal(de('camas-disponibles', 'camas', 90, mas), null, caso);
   }
 });
@@ -890,7 +894,7 @@ test('que no lleguen los alimentos no deja incompletos los servicios, y que falt
 
 // --- Lo que halló la auditoría de los indicadores del 29 de diciembre ---------------------------------------------------------
 
-const numeroDe = (id, x, ...l) => tema(id, ...l).numeros.find((y) => y.id === x);
+const numeroDe = (id, x, ...l) => [tema(id, ...l)].flatMap((t) => [...t.numeros, ...t.despues]).find((y) => y.id === x);
 
 test('una semana que todavía recibe casos no dice que mejoró; completa, lo dice de la semana y no de la suma', () => {
   const de = (id, incompletos) => numeroDe('enfermedades', id, ind(`${id}-se`, 'PE', 'enfermedades', { valor: 31205, nombre: 'Episodios de la SE 49, del 06/12 al 12/12', serie: { desde: '2026-10-18', dias: 7, valores: [1, 1, 1, 1, 1, 1, 33525, 31205], incompletos } }), ind(`${id}-se-cambio`, 'PE', 'enfermedades', { valor: -7, unidad: '%' }));
