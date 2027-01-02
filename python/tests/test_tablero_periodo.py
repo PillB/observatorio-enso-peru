@@ -418,7 +418,7 @@ def test_los_rios_y_los_avisos_de_huaico_del_periodo_caben_y_van_al_mapa(abre, r
     page, _ = abre(_con_altos(dia_29), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     expect(_numero(page, "rios")).to_contain_text("12 llegaron a rojo y 13, a naranja; desde 18 dic")
     expect(_numero(page, "quebradas")).to_contain_text("12 rojo, 785 naranja; desde 18 dic")
-    expect(page.locator(".tb-de-hoy")).to_have_count(0)
+    assert page.locator("[data-kpi]:has(.tb-de-hoy)").evaluate_all("(x) => x.map((e) => e.dataset.kpi)") == ["camas"], "solo las camas son de hoy en cualquier periodo"
     assert page.evaluate(ENCIMADOS) == [] and [x for x in _se_salen(page, ancho, False) if x[0] != "ventana"] == []
     assert ancho < 640 or page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
     _numero(page, "quebradas").click()

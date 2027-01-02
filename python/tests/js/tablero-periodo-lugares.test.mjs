@@ -44,13 +44,21 @@ test('el mapa de los cortes de agua reparte los del periodo, y no los de hoy', (
 
 test('sin el reparto del periodo, la lista y el mapa dicen que son los de hoy', () => {
   const dias = { desde: '2026-11-01', dias: 1, valores: uno(58, 100), incompletos: 0 };
-  const filas = lee(fila('camas-disponibles:PE', 'salud', 40, { denominador: 50, serie: dias }), fila('camas-disponibles:15', 'salud', 40, { denominador: 50 }));
-  const { mes, hoy } = enCada('camas', filas);
+  const filas = lee(fila('camas-uviclin-libres:PE', 'salud', 40, { denominador: 50, serie: dias }), fila('camas-uviclin-libres:15', 'salud', 40, { denominador: 50 }));
+  const { mes, hoy } = enCada('uviclin', filas);
   assert.equal(mes.grande, '100');
   assert.deepEqual(deptos(mes, filas), { Lima: 40 });
-  assert.equal(loDelMapa(mes), 'camas libres, hoy');
+  assert.equal(loDelMapa(mes), 'camas libres para dengue, hoy');
   assert.match(String(listaDe(mes, filas, AHORA)), /La lista es la de hoy/);
-  assert.equal(loDelMapa(hoy), 'camas libres');
+  assert.equal(loDelMapa(hoy), 'camas libres para dengue');
+});
+
+test('las camas del país son las de hoy en cualquier periodo, y su lista va del departamento más lleno al menos', () => {
+  const dias = { desde: '2026-11-01', dias: 1, valores: uno(58, 30), totales: uno(58, 50), incompletos: 0 }, cama = (codigo, libres, mas) => fila(`camas-disponibles:${codigo}`, 'salud', libres, { denominador: 50, ...mas });
+  const filas = lee(cama('PE', 40, { serie: dias }), cama('15', 40), cama('20', 1), cama('21', 60)), { mes, hoy } = enCada('camas', filas), { lugares, porValor } = dondeDe(mes, filas);
+  assert.deepEqual([mes.grande, hoy.grande], ['20 %', '20 %'], 'el promedio del mes sería 40 %');
+  assert.deepEqual([loDelMapa(mes), loDelMapa(hoy)], ['camas de hospital ocupadas en el país, hoy', 'camas de hospital ocupadas en el país']);
+  assert.deepEqual([porValor, lugares.map((x) => [x.valor, x.que])], [true, [[98, '98 % de camas ocupadas: queda 1 de 50'], [20, '20 % de camas ocupadas: quedan 40 de 50']]], 'más libres que camas no es un dato');
 });
 
 const coen = (id, son) => fila(id, 'impacto', son.temporada, { nombre: 'Al menos: x, en reportes del COEN desde el 01/11', periodos: Object.fromEntries(Object.entries({ temporada: '2026-11-01', mes: '2026-12-02', semana: '2026-12-23' }).map(([p, desde]) => [p, { valor: son[p], desde, hasta: '2026-12-29', minimo: true }])) });
