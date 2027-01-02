@@ -11,7 +11,7 @@ const entero = (v, tope = TODO) => Number.isInteger(v) && v >= 0 && v <= tope;
 const deAlguien = (f) => Boolean(f?.institucion) && enlaceWeb(f.url);
 const meses = (a, b) => 12 * (b.slice(0, 4) - a.slice(0, 4)) + Number(b.slice(5, 7)) - a.slice(5, 7);
 
-const esCuenta = (x) => x.evidencia === 'cuenta' && firmado(x) && deAlguien(x.fuente) && deAlguien(x.estimada) && Boolean(x.riesgo) && ['siembra', 'flor'].includes(x.de);
+const esCuenta = (x) => x.evidencia === 'cuenta' && firmado(x) && deAlguien(x.fuente) && deAlguien(x.estimada) && Boolean(x.riesgo);
 /** El del año que viene se ve desde diciembre; el 1 de enero que sigue ya no sirve. */
 const deEsteAno = (ano, hoy) => ano === Number(hoy.slice(0, 4)) || (ano === Number(hoy.slice(0, 4)) + 1 && hoy.slice(5, 7) === '12');
 const esDeHoy = (x, doc) => esFecha(x.hasta) && x.hasta <= enLima(doc.generado) && dias(x.hasta, doc.datosHasta) <= VIEJO && deEsteAno(x.ano, enLima(doc.generado));
@@ -24,11 +24,9 @@ const esSobre = (s) => deTres(s, (c) => c.length === DOCE.length && c.every((v) 
 const esLugar = (l) => /^\d{4}$/.test(l.lugar) && Boolean(l.nombre) && l.manda >= 0 && l.pasa.every((c) => CAMINOS.includes(c)) && unicos(l.pasa);
 const suman = ({ lugares, otros }) => otros >= 0 && Math.abs(lugares.reduce((s, l) => s + l.manda, otros) - TODO) <= MEDIA * (lugares.length + 1);
 
-/** Lo que pasa su límite sale de esa siembra: no puede ser más de lo que ella manda ese mes. */
+/** Lo que pasa su límite sale de esa siembra: no puede ser más de lo que ella manda ese mes. Cuánto se perdería no se dice: un documento de antes del 2 de enero de 2027 lo trae, y nadie lo lee. */
 const cabe = (v, s) => entero(v) && v <= (TODO * (s.parte + MEDIA)) / (s.mes - MEDIA) + UNO;
-/** Solo lo que tiene una pérdida probada dice cuánto se pierde, y el rango va de menos a más. Es lo que pierden los que pasan: si no pasa nadie, no hay nada que decir. */
-const esPerdida = (d, conPerdida) => (conPerdida && d.pasa > 0 ? ordenados([d.mas, d.menos, 0]) && d.mas >= -TODO : d.menos === undefined && d.mas === undefined);
-const sonDa = (s, conPerdida) => deTres(s.da, (d) => d === null) || deTres(s.da, (d) => d !== null && cabe(d.pasa, s) && esPerdida(d, conPerdida));
+const sonDa = (s) => deTres(s.da, (d) => d === null) || deTres(s.da, (d) => d !== null && cabe(d.pasa, s));
 const enOrden = (s) => [s.siembra, s.cosecha, ...(s.riesgo ?? [])].every((m) => MES.test(m)) && s.riesgo.length === 2 && ordenados([0, meses(s.siembra, s.riesgo[0]), meses(s.siembra, s.riesgo[1]), meses(s.siembra, s.cosecha)]);
 /** Lo que ya pasó es igual en los tres caminos, y no se cuenta como algo que se espera. */
 const iguales = (da) => da.every((d) => JSON.stringify(d) === JSON.stringify(da[0]));
@@ -41,18 +39,6 @@ const CASI_NADA = 2, pasaAlgo = (x) => x.siembras.some((s) => s.da.some((d) => d
 /** De enero a marzo los tres años se quedan cortos, y se dice; desde abril, ya no. */
 const esPiso = (x, hoy) => (hoy <= `${x.ano}-03-31` ? /^Hasta marzo, .*1983.*1998/u.test(x.piso ?? '') : x.piso === undefined);
 
-/** ``lima``: lo que esos lugares dejarían de mandar; ``null`` si ninguno pierde nada. El tope no es un camino: se dice aparte, y diciendo que ningún pronóstico lo da. */
-const esRango = (v) => v?.length === 2 && v.every((n) => entero(n)) && ordenados(v);
-const esTope = ({ tope, da }) => tope === undefined || (esRango(tope.da) && da.every((v) => v === null || v[1] <= tope.da[1]) && /ningún pronóstico/u.test(tope.frase ?? '') && tope.frase.includes(`de ${tope.da[0]} a ${tope.da[1]} de cada 100 kg`));
-const esLima = (l, x) => l === undefined || (l.meses?.every((m) => MES.test(m) && m.startsWith(`${x.ano}`)) && deTres(l.da, (v) => v === null || esRango(v)) && esTope(l));
-const suLimite = (x, doc) => (doc.limites ?? []).find((l) => l.regla === x.regla);
-/** Solo dice cuánto se pierde lo que en su límite trae una pérdida que se sostiene. */
-const dicePerdida = (x) => x.siembras.some((s) => s.da.some((d) => d?.mas !== undefined)), puedeDecirla = (x, suyo) => !dicePerdida(x) || !suyo || Boolean(suyo.pierde);
-/** La misma suma está en ``casos``: si es de los mismos meses, dice lo mismo en las dos pantallas. */
-const dicenLoMismo = (x, otra) => !x.lima || !otra || otra.meses.join() !== x.lima.meses.join() || [0, 1].every((i) => JSON.stringify(x.lima.da[i]) === JSON.stringify(otra.da[i + 1]));
-/** La de un mes que ya pasó va en ``null``: lo que llovió entonces ya no es un camino. */
-const llueve = (x) => (c) => c.length === DOCE.length && c.every((v, m) => (yaFue(delMes(x, m), x.hasta) ? v === null : entero(v)));
-const esLluvia = (l, x) => l === undefined || (deAlguien(l.fuente) && l.mm > 0 && deTres(l.caminos, llueve(x)) && l.usual?.length === DOCE.length && l.usual.every((v) => entero(v)));
 /** ``entonces``: la cosecha del país en esos dos años contra el anterior, y las hectáreas; en ``null`` si nadie las publicó. Son dos casos: no dice por qué. */
 const esCambio = (v) => Number.isInteger(v) && v >= -TODO;
 const esAno = (a) => (a.ha === null || esCambio(a.ha)) && CAMINOS.slice(0, 2).includes(a.ano) && [1, 2].includes(a.pct?.length) && a.pct.every(esCambio) && ordenados(a.pct);
@@ -70,12 +56,6 @@ function cuadraMes(s, origen, suyos) {
 }
 const cuadraOrigen = (x, origen) => !origen || x.siembras.every((s) => cuadraMes(s, origen, new Set(x.lugares.map((l) => l.lugar))));
 
-function alLado(x, suyo, donde) {
-  exige(esLima(x.lima, x) && dicenLoMismo(x, suyo?.casos?.lima), 'K24', `${donde}: lo que faltaría en Lima no va de menos a más, pasa del tope o dice otra cosa que los tres casos`);
-  exige(esEntonces(x.entonces), 'K24', `${donde}: no dice qué pasó con la cosecha de aquellos años, o de dónde sale`);
-  exige(esLluvia(x.lluvia, x), 'K24', `${donde}: a la lluvia de aquellos años le falta un mes o un camino, trae uno que ya pasó, o no dice desde cuántos milímetros cuenta o de quién es`);
-}
-
 function conLoDemas(x, doc, donde) {
   exige(hablaDeCasiTodo(x), 'K24', `${donde}: dice que nada pasa su límite, y más de la mitad viene de donde no se mira`);
   exige(cuadraOrigen(x, doc.origenes.find((o) => o.nodo === `abasto-${x.alimento}`)), 'K24', `${donde}: lo que mandan esos lugares no cuadra con «De dónde llega»`);
@@ -89,17 +69,21 @@ const conSuTabla = (x, tablas = []) => tablas.some((t) => t.meses.some((m) => m.
 function susCaminos(x, doc, donde) {
   exige(esDeHoy(x, doc), 'K24', `${donde} no es de este año, o es de hace más de dos semanas`);
   exige(x.caminos?.join() === CAMINOS.join() && JSON.stringify(x.anos) === FIRMADOS, 'K24', `${donde}: los caminos no son los tres, con el que se espera primero, o no son de los años firmados`);
-  exige(conSuTabla(x, doc.duracion), 'K24', `${donde} viene sin una tabla del ENFEN que hable de su año y de los mismos caminos: el peor caso quedaría sin su número`);
+  exige(conSuTabla(x, doc.duracion), 'K24', `${donde} viene sin una tabla del ENFEN que hable de su año y de los mismos caminos: el más largo quedaría sin su número`);
   exige(esSobre(x.sobre) && sinCaminosAtras(x), 'K24', `${donde}: a un mes le falta su calor en un camino y en otro no, o uno que ya pasó sale distinto en cada uno`);
 }
 
+/** El limón trae solo lo que se cosechó en aquellos años: ni su calor ni su lluvia dijeron lo que pasó en 2023. Nada a medias: si trae algo más, va entero. */
+const SOLO_ENTONCES = ['alimento', 'entonces', 'firma', 'fuente'], soloEntonces = (x) => Object.keys(x).sort().join() === SOLO_ENTONCES.join();
+
 export function calendario(x, doc) {
   const donde = `el calendario de «${x.alimento}»`;
+  exige(esEntonces(x.entonces), 'K24', `${donde}: no dice qué pasó con la cosecha de aquellos años, o de dónde sale`);
+  if (soloEntonces(x)) { exige(firmado(x) && deAlguien(x.fuente), 'K24', `${donde} no dice quién lo revisó aparte`); return; }
   exige(esCuenta(x), 'K24', `${donde} no dice que es una cuenta, de quién es la temperatura, qué calor mira o quién lo revisó aparte`);
   susCaminos(x, doc, donde);
   exige(x.lugares.every(esLugar) && unicos(x.lugares.map((l) => l.lugar)) && suman(x), 'K24', `${donde}: lo que manda cada lugar no suma 100, o un lugar se repite`);
   exige(x.siembras.length > 0 && x.siembras.every((s) => esSiembra(s, x)) && mismaEspera(x.siembras) && unicos(x.siembras.map((s) => s.siembra)), 'K24', `${donde}: una siembra está repetida, sus meses no van en orden o da por pasado lo que falta`);
-  exige(x.siembras.every((s) => sonDa(s, dicePerdida(x))) && puedeDecirla(x, suLimite(x, doc)), 'K24', `${donde}: una siembra dice que pasa más de lo que manda, o cuánto se pierde sin una pérdida probada`);
-  alLado(x, suLimite(x, doc), donde);
+  exige(x.siembras.every(sonDa), 'K24', `${donde}: una siembra dice que pasa más de lo que manda`);
   conLoDemas(x, doc, donde);
 }

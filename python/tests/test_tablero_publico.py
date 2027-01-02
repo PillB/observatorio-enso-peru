@@ -81,12 +81,12 @@ def rama_con_limites(route):
     d = la_copia()
     estudio, fuente = {"cita": "Ejemplo 2020", "lugar": "Lima", "url": "https://ejemplo.pe/1"}, {"institucion": "Estimación de ejemplo", "url": "https://ejemplo.pe"}
     sitio = lambda valor, limite: {"lugar": "1502", "nombre": "Barranca", "valor": valor, "usual": 14, "sobre": valor - limite, "estado": "pasa", "usualPasa": False, "seguidas": 9, "enEtapa": 12, "cuenta": True}  # noqa: E731
-    cosecha = lambda siembra, mes: {"lugar": "1502", "nombre": "Barranca", "siembra": siembra, "cosecha": mes, "parte": 30, "valor": 19, "usual": 14, "sobre": 4, "completa": True, "desde": "2026-09-14", "hasta": "2026-10-18", "pct": -28, "menos": -16, "mas": -52, "alMenos": False}  # noqa: E731
+    cosecha = lambda siembra, mes: {"lugar": "1502", "nombre": "Barranca", "siembra": siembra, "cosecha": mes, "parte": 30, "valor": 19, "usual": 14, "sobre": 4, "completa": True, "desde": "2026-09-14", "hasta": "2026-10-18"}  # noqa: E731
     base = {"unidad": "°C", "quePasa": "Ejemplo.", "enElPeru": "Ejemplo.", "estudio": estudio, "fuente": fuente, "hasta": d["datosHasta"]}
     d["limites"] = [
-        {**base, "regla": "papa", "alimento": "papa", "etapa": "de noche", "variable": "minima", "limite": 15, "probadoHasta": 21.7, "pierde": {"pct": -7, "menos": -4, "mas": -13, "por": "°C"},
+        {**base, "regla": "papa", "alimento": "papa", "etapa": "de noche", "variable": "minima", "limite": 15,
          "lugares": [sitio(19, 15)], "cosechas": [cosecha("2026-08", "2027-01"), cosecha("2026-09", "2027-02")]},
-        {**base, "regla": "tomate", "alimento": "tomate", "etapa": "cuando florece", "variable": "media", "limite": 25, "pierde": None, "lugares": [sitio(28, 25)], "cosechas": []}]
+        {**base, "regla": "tomate", "alimento": "tomate", "etapa": "cuando florece", "variable": "media", "limite": 25, "lugares": [sitio(28, 25)], "cosechas": []}]
     return route.fulfill(json=d)
 
 
@@ -154,28 +154,12 @@ def _mes(dia, n):
     return f"{k // 12}-{k % 12 + 1:02d}"
 
 
-def _siembra(lugar, limite, hasta, n, parte):
-    """Una que todavía no pasa por sus noches. Con 2 °C sobre el límite, a 4, 7 y 13 % por grado."""
-    empieza = hasta + timedelta(days=1 + 7 * (14 + 4 * n))
-    nada, pierde = {"pct": 0, "menos": 0, "mas": 0, "alMenos": False}, {"pct": -14, "menos": -8, "mas": -26, "alMenos": False}
-    return {"lugar": lugar["lugar"], "nombre": lugar["nombre"], "parte": parte, "siembra": _mes(empieza, -1), "cosecha": _mes(empieza, 4), "desde": f"{empieza}", "hasta": f"{empieza + timedelta(days=34)}",
-            "usual": limite - 1, "da": [{"valor": limite + g, "sobre": g, **p} for g, p in ((-1, nada), (0, nada), (2, pierde))]}
-
-
-def _junta(c):
-    """Las dos siembras de una provincia pierden lo mismo: juntas, también."""
-    return {"lugar": c["lugar"], "nombre": c["nombre"], "parte": 2 * c["parte"], "da": [{k: x[k] for k in ("pct", "menos", "mas", "alMenos")} for x in c["da"]]}
-
-
 def _con_tres(l):
-    """``casos`` de un límite: dos siembras por provincia si se sabe cuánto se pierde; si no, tres meses, ninguno de verano."""
-    hasta, comun = date.fromisoformat(l["hasta"]), {"nombres": ["usual", "1998", "1983"], "evidencia": "cuenta", "firma": "Ejemplo", "fuente": l["fuente"]}
-    if l["pierde"] is None:
-        meses = [m for m in (_mes(hasta, n) for n in range(1, 13)) if m[5:] >= "04"][:3]
-        suyo = {"valores": [{"mes": m, "da": [l["limite"] - 2, l["limite"] + 1.5, l["limite"] + 3]} for m in meses], "pasa": [[], meses, meses]}
-        return {**comun, "meses": [{"lugar": x["lugar"], "nombre": x["nombre"], **suyo} for x in l["lugares"]]}
-    todas = [_siembra(x, l["limite"], hasta, n, 20) for x in l["lugares"] for n in (0, 1)]
-    return {**comun, "cosechas": todas, "juntas": [_junta(c) for c in todas[::2]]}
+    """``casos`` de un límite: los tres meses que vienen, ninguno de verano."""
+    hasta = date.fromisoformat(l["hasta"])
+    meses = [m for m in (_mes(hasta, n) for n in range(1, 13)) if m[5:] >= "04"][:3]
+    suyo = {"valores": [{"mes": m, "da": [l["limite"] - 2, l["limite"] + 1.5, l["limite"] + 3]} for m in meses], "pasa": [[], meses, meses]}
+    return {"nombres": ["usual", "1998", "1983"], "evidencia": "cuenta", "firma": "Ejemplo", "fuente": l["fuente"], "meses": [{"lugar": x["lugar"], "nombre": x["nombre"], **suyo} for x in l["lugares"]]}
 
 
 def rama_con_casos(route):
@@ -358,7 +342,7 @@ def test_la_otra_vista_de_la_ruta_de_los_alimentos_cumple_la_misma_vara(abre):
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("alimento, dice", [("papa", "la hectárea rendiría de 16 a 52"), ("tomate", "28 °C de promedio en Barranca")])
+@pytest.mark.parametrize("alimento, dice", [("papa", "19 °C en Barranca"), ("tomate", "28 °C de promedio en Barranca")])
 def test_la_vista_de_la_chacra_cumple_la_misma_vara(abre, alimento, dice):
     assert revisa(abre, f"cadenas/{alimento}/chacra", ids=None, rama=rama_con_limites) == []
     page, _, _ = abre(f"#/publico/cadenas/{alimento}/chacra", ids=None, rama=rama_con_limites)
@@ -850,13 +834,11 @@ def test_los_proximos_meses_cumplen_la_misma_vara(abre):
 
 
 @pytest.mark.browser
-def test_los_proximos_meses_de_la_papa_van_con_los_dos_anos_y_ninguno_marcado(abre):
-    """Los otros alimentos van con un calor a la vez, y se abren en la misma vista."""
+def test_los_proximos_meses_van_con_un_calor_a_la_vez_y_al_cambiar_de_alimento_se_queda_la_vista(abre):
     page, _, _ = abre("#/publico/cadenas/papa/chacra", ids=None, rama=rama_con_casos)
     page.get_by_role("button", name="Próximos meses").click()
-    assert "como cada año con noches como las de El Niño de 1998, y de 8 a 26 % menos con las de El Niño de 1983" in page.locator(".cad-respuesta").inner_text().replace("\u00a0", " ")
-    assert page.locator("[data-caso]").count() == 0
-    assert [x.split("\n")[0] for x in page.locator(".cas-anos p").all_inner_texts()][1:] == ["Con noches como las de 1998", "Con noches como las de 1983"]
+    assert "3 de 3 meses, tanto con noches como las de 1998 como con las de 1983" in page.locator(".cad-respuesta").inner_text().replace("\u00a0", " ")
+    assert page.locator("[data-caso]").count() == 3
     assert page.get_by_role("button", name="En la chacra").get_attribute("aria-pressed") == "true"
     page.get_by_role("button", name="Tomate").click()
     page.get_by_role("button", name="Como en El Niño de 1998").click()

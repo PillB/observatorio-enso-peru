@@ -1,7 +1,8 @@
 """Cuánto se pasa cada cultivo de lo que aguanta, provincia por provincia, y cuándo se vería en la cosecha.
 
 Las reglas están en ``cultivos_limites.csv`` y salen de estudios (``cultivos_limites_estudios.csv``), no de nuestras toneladas. Cada una dice el
-límite, en qué etapa cuenta, cuánto se pierde y dónde se probó. Una regla sin cifra de pérdida dice si se pasó, nunca cuánto cuesta.
+límite, en qué etapa cuenta y dónde se probó. Dicen si se pasó, nunca cuánto cuesta: lo que se pierde por grado está en la tabla, con sus estudios, y nada lo lee. Con 2023
+escondido, esa cuenta no acertó ni los meses ni los kilos (``docs/tablero/cadenas/cultivos-2023.md``; el programa que la hizo corre en ese cambio).
 
 La temperatura es una estimación: en una semana falla unos 0,9 °C. A menos de eso del límite, el estado es «en el límite» y no «pasa».
 """
@@ -44,10 +45,6 @@ class Regla(NamedTuple):
     alimento: str
     variable: str
     limite: float | None
-    pierde: tuple[float, float, float] | None
-    """% por cada grado: lo central, lo menos y lo más."""
-    probado: float | None
-    """Hasta qué temperatura llegan los estudios. Más arriba la pérdida no se estira: es «al menos» la de ahí."""
     desde: int
     hasta: int
     """Semanas después de sembrar entre las que cuenta."""
@@ -73,15 +70,10 @@ def _enteros(texto: str) -> tuple[int, ...]:
     return tuple(map(int, texto.split()))
 
 
-def _pierde(f: Mapping[str, str]) -> tuple[float, float, float] | None:
-    centro = _numero(f["pierde_pct"])
-    return None if centro is None else (centro, _numero(f["pierde_menos"]) or centro, _numero(f["pierde_mas"]) or centro)
-
-
 def _regla(x: Mapping[str, str]) -> Regla:
     cosecha = _numero(x["cosecha_meses"])
     lugares = {p: altura for altura, columna in ALTURAS.items() for p in x[columna].split()}
-    return Regla(x["regla"], x["alimento"], x["variable"], _numero(x["limite"]), _pierde(x), _numero(x["probado_hasta"]), int(x["desde_sem"] or 0),
+    return Regla(x["regla"], x["alimento"], x["variable"], _numero(x["limite"]), int(x["desde_sem"] or 0),
                  int(x["hasta_sem"] or 0), _enteros(x["siembra"]), _enteros(x["meses"]), cosecha and int(cosecha), lugares)
 
 
@@ -138,24 +130,6 @@ def estado(sobre: float) -> str:
     return "pasa" if sobre > ERROR else "dentro" if sobre < -ERROR else "en el límite"
 
 
-def perdida(r: Regla, sobre: float) -> tuple[float, float, float] | None:
-    """% de la cosecha de lo que está en esa etapa: central, lo menos y lo más. Debajo del límite es 0. No baja de -100."""
-    tope = sobre if r.probado is None else min(sobre, r.probado - r.limite)
-    return r.pierde and tuple(max(-100.0, p * tope) if tope > 0 else 0.0 for p in r.pierde)
-
-
-def contra_lo_usual(r: Regla, valor: float, lo_usual: float) -> tuple[float, float, float] | None:
-    """Lo mismo, en % de la cosecha de un año normal. Donde lo usual ya pasa el límite, esa parte no es nueva y se descuenta.
-    Con noches más frescas que lo usual es 0: la regla dice cuánto quita el calor, y nadie probó que un año fresco dé más."""
-    if not (hoy := perdida(r, valor - r.limite)):
-        return None
-    return tuple(min(0.0, 100 * (100 + h) / (100 + u) - 100) for h, u in zip(hoy, perdida(r, lo_usual - r.limite)))
-
-
-def _al_menos(r: Regla, valor: float) -> bool:
-    return r.probado is not None and valor > r.probado
-
-
 def sembrado_en(r: Regla, siembra: Siembras, lugar: str) -> dict[int, float]:
     """mes → hectáreas en la región de esa provincia, solo de los meses en que siembra donde vale la regla."""
     return {m: ha for m, ha in siembra.get((r.alimento, lugar[:2]), {}).items() if not r.siembra or m in r.siembra}
@@ -203,14 +177,6 @@ class Ahora(NamedTuple):
     en_etapa_pct: float | None
     cuenta: bool
     """Se pasa el límite y hay campos en esa etapa. Pasarlo fuera de etapa no daña nada: no va a la pantalla."""
-    pierde_pct: float | None
-    pierde_menos: float | None
-    pierde_mas: float | None
-    al_menos: bool
-
-
-def _redondea(x: Sequence[float] | None, cuantos: int) -> tuple[float | None, ...]:
-    return tuple(round(v, 1) for v in x) if x else (None,) * cuantos
 
 
 def _cuatro(ultima: date) -> list[date]:
@@ -255,7 +221,7 @@ def _ahora(t: Semanal, normales: Usuales, siembra: Siembras, r: Regla, lugar: st
     sobre, [cuantos] = valor - r.limite, etapas(r, siembra, lugar, [ultima])
     return Ahora(r.regla, r.alimento, lugar, r.lugares[lugar], campos, ultima.isoformat(), round(valor, 1), round(lo_usual, 1), r.limite, round(sobre, 1),
                  estado(sobre), lo_usual > r.limite, racha(x, r.limite, ultima), cuantos,
-                 estado(sobre) == "pasa" and (cuantos or 0) >= POCOS, *_redondea(contra_lo_usual(r, valor, lo_usual), 3), _al_menos(r, valor))
+                 estado(sobre) == "pasa" and (cuantos or 0) >= POCOS)
 
 
 def ahora(t: Semanal, normales: Usuales, siembra: Siembras, rs: Iterable[Regla]) -> list[Ahora]:
@@ -286,10 +252,6 @@ class Cosecha(NamedTuple):
     limite: float
     sobre: float
     completa: bool
-    pierde_pct: float
-    pierde_menos: float
-    pierde_mas: float
-    al_menos: bool
     vista_desde: str
     """Primer y último día de las semanas que entran en ``valor``. La etapa puede ser más larga: lo que falta no pasó todavía, o no se leyó."""
     vista_hasta: str
@@ -319,7 +281,7 @@ def _siembra(t: Semanal, normales: Usuales, siembra: Mapping[int, float], r: Reg
     valor, lo_usual = fmean(x[d] for d in vistas), fmean(normal[d.month] for d in vistas)
     return Cosecha(r.regla, r.alimento, lugar, r.lugares[lugar], mes, desde.isoformat(), hasta.isoformat(), siguiente(mes, r.cosecha),
                    round(100 * siembra[m] / sum(siembra.values()), 1), round(valor, 1), round(lo_usual, 1), r.limite, round(valor - r.limite, 1),
-                   len(vistas) == len(lunes), *_redondea(contra_lo_usual(r, valor, lo_usual), 3), _al_menos(r, valor),
+                   len(vistas) == len(lunes),
                    vistas[0].isoformat(), (vistas[-1] + timedelta(days=6)).isoformat())
 
 
@@ -327,7 +289,7 @@ def cosechas(t: Semanal, normales: Usuales, siembra: Siembras, rs: Iterable[Regl
     """Por mes de siembra, desde ``desde``: qué temperatura le tocó en su etapa y en qué mes se cosecharía. Un mes sin una sola semana vista no sale."""
     sale = []
     for r in rs:
-        if r.se_calcula and r.pierde and r.cosecha:
+        if r.se_calcula and r.cosecha:
             for lugar in r.lugares:
                 meses = (siguiente(desde, i) for i in range(12))
                 sale += [c for m in meses if (c := _siembra(t, normales, sembrado_en(r, siembra, lugar), r, lugar, m))]

@@ -464,7 +464,7 @@ def _por_venir(doc: dict) -> dict:
 
 
 def _con_su_tabla(doc: dict) -> dict:
-    """El calendario de siembras, solo al lado de una tabla del ENFEN que hable de ese año: sin ella, el peor caso quedaría sin su número. El 1 de enero que sigue la tabla ya no trae meses de ese año (``_por_venir``), y se calla.
+    """El calendario de siembras, solo al lado de una tabla del ENFEN que hable de ese año: sin ella, el camino más largo quedaría sin su número. El 1 de enero que sigue la tabla ya no trae meses de ese año (``_por_venir``), y se calla.
     ``piso`` habla de enero a marzo: desde abril sobra."""
     de_que_ano = {m["mes"][:4] for tabla in doc.get("duracion", []) for m in tabla["meses"]}
 
