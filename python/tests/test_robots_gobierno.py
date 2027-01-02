@@ -452,7 +452,7 @@ LEEN_ROBOTS = {
                                 "check_sources.one:1",
     "tools/cosecha_historico.py": "host:1",
     "tools/godas_d20_climatology.py": "-:1 _refused:3 fetch_month:7 main:6",
-    "tools/peru_collector.py": "-:1 Session.__init__:4 _baja_glp.baja:2 carry_forward:1 collect:8 fetch:12 robots_disallowed:2 "
+    "tools/peru_collector.py": "-:1 Session.__init__:4 _baja_glp.baja:3 carry_forward:1 collect:8 fetch:12 robots_disallowed:2 "
                                "senamhi_con_clave:1 url_info:1",
     "tools/prepare_site.py": "-:1",
     "tools/probe_feeds.py": "-:1 Probe.__init__:2 Probe.get:2",

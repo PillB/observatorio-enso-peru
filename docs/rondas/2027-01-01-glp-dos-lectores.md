@@ -46,6 +46,10 @@ ellas y pide la lista solo si no llegaron. La pantalla dice quién leyó. La reg
     descansa si tuvo los 600 segundos. `test_un_intento_corto_o_que_no_bajo_nada_no_descansa`.
 13. En diciembre la casa bajaría hasta 1,2 GB cada noche. Fixed: pide solo los días que le faltan y nunca pasa de 300 MB.
     `test_con_memoria_pide_solo_los_ultimos_dias_y_cuenta_lo_mismo`, `test_lo_que_pesa_mas_de_lo_que_se_puede_bajar_se_corta_antes`.
+14. OSINERGMIN pide en su robots.txt una pausa de más de 10 segundos y la lista no la hace, porque su pausa era fija (lo encontró la revisión
+    automática del pull request). Fixed: los dos lectores esperan 30 segundos entre pedidos, la pausa más larga que el proyecto le respeta
+    a una entidad pública, y el equipo cuenta también la que corre desde lo último que le pidió a ese servidor. Cuesta hasta un minuto más por noche.
+    `test_la_pausa_que_pide_osinergmin_cuenta_desde_el_pedido_anterior_de_la_noche`.
 
 | N.º | Fecha | Qué se acepta | Qué cuesta | Por qué | Cuándo se revisa |
 |---|---|---|---|---|---|

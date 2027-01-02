@@ -724,9 +724,11 @@ def con_desvios(session: Session, keep: Callable, meta: dict, published: list[di
 def _baja_glp(session: Session) -> Callable[[dict, bool, glp_red.Medida], glp_red.Lectura]:
     """El pedido de la nube (``glp_red``), sin pasar una verificación antirobots."""
     def baja(marca: dict, quieta: bool, medida: glp_red.Medida) -> glp_red.Lectura:
-        if session.robots and session.robots.allowed(glp_red.ARCHIVO) is not True:
+        if not session.robots:
+            return glp_red.descarga(marca, quieta, medida=medida)
+        if session.robots.allowed(glp_red.ARCHIVO) is not True:
             raise glp_red.NoLlego("negado", "en lugar de robots.txt hay una verificación antirobots")
-        return glp_red.descarga(marca, quieta, medida=medida)
+        return glp_red.descarga(marca, quieta, medida=medida, turno=session.robots.pace)
     return baja
 
 

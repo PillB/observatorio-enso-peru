@@ -10,9 +10,11 @@ import re
 import stat
 from datetime import date, datetime, timedelta
 
+import httpx
 import pytest
 
 import glp_muestra as m
+from enso import reach
 from enso.tablero import glp, glp_cuenta, glp_equipo, glp_orden, glp_red
 from enso.tablero.ext_base import LIMA, iso
 from enso.tablero.glp_red import Lectura, MuyPesada, NoLlego, SinTiempo
@@ -566,7 +568,7 @@ def equipo(monkeypatch, tmp_path):
     monkeypatch.setattr(pc, "_published", lambda token, ruta, rama=None: argparse.Namespace(json=lambda: _trae()(rama, ruta)))
     pedidos = []
 
-    def descarga(marca, quieta, medida):
+    def descarga(marca, quieta, medida, turno):
         pedidos.append(medida.plazo)
         return Servidor(m.lista(callan=SECA))(marca, quieta)
     monkeypatch.setattr(glp_red, "descarga", descarga)
@@ -575,7 +577,7 @@ def equipo(monkeypatch, tmp_path):
 
 class _Robots:
     def __init__(self, deja):
-        self.allowed = lambda url: deja
+        self.allowed, self.pace = (lambda url: deja), (lambda url: 0.0)
 
 
 def _sesion(queda: float = 1500, deja=True):
@@ -596,6 +598,34 @@ def test_el_recolector_sube_solo_las_cuentas(equipo, tmp_path, capsys):
 def test_una_verificacion_antirobots_es_una_negativa(equipo):
     [e] = pc.glp(_sesion(deja=None), "token")
     assert equipo == [] and e["class"] == "empty" and glp_equipo.motivo_de(e) == "negado"
+
+
+@pytest.mark.parametrize("pide_el_servidor, cada", [(30, 30), (12, 12), (None, 1), (600, 30)])
+def test_la_pausa_que_pide_osinergmin_cuenta_desde_el_pedido_anterior_de_la_noche(monkeypatch, pide_el_servidor, cada):
+    """El recolector ya le pidió otra cosa a ese servidor: la lista y su página esperan su turno en la misma cuenta. Aquí la pausa propia de
+    la lista vale cero, para ver solo la otra."""
+    hora, salidas = [1000.0], []
+    monkeypatch.setattr(reach, "time", argparse.Namespace(monotonic=lambda: hora[0], sleep=lambda s: hora.__setitem__(0, hora[0] + s)))
+    monkeypatch.setattr(glp_red, "PAUSA", 0)
+
+    def contesta(pedido):
+        if pedido.url.path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nDisallow:\n" + (f"Crawl-delay: {pide_el_servidor}\n" if pide_el_servidor else ""))
+        salidas.append((hora[0] - 1000, pedido.url.path.rsplit("/", 1)[-1]))
+        return httpx.Response(404)
+
+    def cliente():
+        return httpx.Client(transport=httpx.MockTransport(contesta))
+    monkeypatch.setattr(glp_red, "cliente", cliente)
+    sesion = pc.Session(cliente())
+    sesion.robots.pace("https://www.osinergmin.gob.pe/otra-cosa")
+    with pytest.raises(NoLlego):
+        pc._baja_glp(sesion)({}, False, glp_red.Medida())
+    assert salidas == [(cada, "GLP-Registro-precios-PIC-PE-V.csv"), (2 * cada, "documentos-scop")]
+
+
+def test_github_no_lee_robots_y_por_eso_hace_siempre_la_pausa_mas_larga():
+    assert glp_red.PAUSA == max(reach.PUBLIC_PERU_GAP_S) == 30
 
 
 def test_deja_tiempo_para_medir_las_fuentes(equipo):

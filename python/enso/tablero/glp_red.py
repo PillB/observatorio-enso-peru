@@ -18,6 +18,7 @@ import httpx
 
 from ..fetch import ssl_context
 from ..nombre import UA
+from ..reach import PUBLIC_PERU_GAP_S
 from ..red_publica import only_public
 from .glp_cuenta import ArchivoVacio, Lector, lee
 
@@ -32,7 +33,9 @@ VECES = 2  # una lista que no pesa el doble de su final se pide entera
 #: Quien recuerda los días de antes (``glp_equipo``) pide menos días. En diciembre de 2026 cada uno pesaba entre 3 y 5 MB.
 POR_DIA, DE_MAS = 6_000_000, 2
 PLAZO = 25 * 60.0  # segundos para todo el archivo
-PAUSA = 10.0  # entre un pedido y otro
+#: Entre un pedido y otro. Es la pausa más larga que este proyecto le respeta a una entidad pública del Perú, así que vale
+#: pida lo que pida su ``Crawl-delay``, también para quien no lo lee (la corrida de GitHub).
+PAUSA = PUBLIC_PERU_GAP_S[1]
 NEGATIVAS = (401, 403, 429)
 
 
@@ -86,14 +89,16 @@ def _que_contesto(r: httpx.Response) -> str:
 
 
 class _Pedidor:
-    def __init__(self, cliente: httpx.Client, espera: Callable[[float], None], reloj: Callable[[], float], medida: Medida):
-        self.cliente, self.espera, self.reloj, self.medida = cliente, espera, reloj, medida
+    def __init__(self, cliente: httpx.Client, espera: Callable[[float], None], reloj: Callable[[], float], medida: Medida,
+                 turno: Callable[[str], object]):
+        self.cliente, self.espera, self.reloj, self.medida, self.turno = cliente, espera, reloj, medida, turno
         self.hasta, self.bytes, self.bajados, self.pedidos, self.contesto = reloj() + medida.plazo, 0, 0, 0, ""
 
     @contextmanager
     def pide(self, direccion: str, **cabeceras: str) -> Iterator[httpx.Response]:
         if self.pedidos:
             self.espera(PAUSA)
+        self.turno(direccion)
         self.pedidos += 1
         try:
             with self.cliente.stream("GET", direccion, headers={k.replace("_", "-"): v for k, v in cabeceras.items()}) as r:
@@ -200,15 +205,16 @@ def cliente() -> httpx.Client:
 
 def descarga(marca: dict | None = None, quieta: bool = False, *, con: httpx.Client | None = None, archivo: str = ARCHIVO,
              pagina: str = PAGINA, espera: Callable[[float], None] = time.sleep, reloj: Callable[[], float] = time.monotonic,
-             medida: Medida = Medida()) -> Lectura:
+             medida: Medida = Medida(), turno: Callable[[str], object] = lambda direccion: None) -> Lectura:
     """Lee la lista. ``marca``: la de la última lectura, para no bajar otra vez lo mismo. ``quieta``: hace días que no trae nada nuevo; se
-    mira antes en la página si la de este año tiene otro nombre."""
+    mira antes en la página si la de este año tiene otro nombre. ``turno``: se llama antes de cada pedido; quien pide otras cosas al mismo
+    servidor pasa ``Robots.pace``, para que la pausa cuente también desde aquellas."""
     marca = marca or {}
     direccion = marca.get("archivo") or archivo
     if urlsplit(direccion)[:2] != urlsplit(archivo)[:2]:
         raise NoLlego("mudado", "la dirección guardada no es del servidor de siempre")
     with con or cliente() as c:
-        p = _Pedidor(c, espera, reloj, medida)
+        p = _Pedidor(c, espera, reloj, medida, turno)
         otra = _enlace(p, pagina, direccion) if quieta else None
         return _archivo(p, otra, {}) if otra else _o_la_mudada(p, direccion, marca, None if quieta else pagina)
 
