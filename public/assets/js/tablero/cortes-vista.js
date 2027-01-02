@@ -59,7 +59,7 @@ function resumen(v, ahora) {
 const TRAMA = html`class="tb-zsd" fill="url(#tb-trama-m) #c3ccd6"`;
 const mapa = (m) => html`<figure class="${m.titulo ? 'tb-recuadro' : 'tb-pais'}">${m.titulo ? html`<figcaption>${m.titulo}</figcaption>` : ''}
   <svg viewBox="${m.marco.x} ${m.marco.y} ${m.marco.ancho} ${m.marco.alto}" role="img" aria-label="${m.titulo || 'Departamentos'}: ${m.nombres.map((x) => x.texto).join(', ')}">
-  ${m.zonas.map((z) => html`<path d="${z.d}" ${z.calla ? TRAMA : html`class="${z.rango === undefined ? 'tb-z' : relleno(z.rango)}"`}/>`)}
+  ${m.zonas.map((z) => html`<path data-${z.toca[0]}="${z.toca[1]}" d="${z.d}" ${z.calla ? TRAMA : html`class="${z.rango === undefined ? 'tb-z' : relleno(z.rango)}"`}/>`)}
   ${m.nombres.map((x) => html`<text x="${x.x}" y="${x.y}" font-size="${m.letra}" stroke-width="${m.letra / 5}">${x.texto}</text>`)}</svg></figure>`;
 
 const LEYENDA = [[3, 'más de 8 horas, o imprevisto sin horas conocidas'], [2, '6 a 8 horas, distrito denso'], [1, '6 a 8 horas, o 4 a 6 en uno denso'], [0, 'menos que eso'], [SIN_COLOR, 'hay corte, pero falta un dato para el color']];
@@ -83,10 +83,10 @@ function horario(v, ahora) {
   return html`<table class="tb-tabla tb-horario"><thead><tr><th scope="col">Nivel</th><th scope="col">Distrito</th><th scope="col"><span class="visually-hidden">Horario</span><svg class="tb-franja-hora" aria-hidden="true">${dias}</svg></th><th scope="col">Conexiones</th><th scope="col">Vuelve</th></tr></thead><tbody>${v.curso.map(fila(desde, ahora))}</tbody></table>`;
 }
 
-/** ``zoom``: el mapa que se acerca (zoom.js); sin él, los dos dibujos fijos. */
+/** ``zoom``: pone estos dos dibujos como el paso del país de un mapa que se acerca (zoom.js); sin él, van fijos. */
 function conMapa(v, geo, ahora, zoom) {
-  if (zoom) return html`${zoom}${horario(v, ahora)}`;
   const hechos = mapas(geo, v.curso, v.callan);
+  if (zoom) return zoom(hechos.length ? html`<div class="tb-mapas${hechos.length > 1 ? '' : ' tb-uno'}">${hechos.map(mapa)}</div>` : null, horario(v, ahora));
   return html`<div class="tb-mapa-hora"><div class="tb-mapas">${hechos.length ? hechos.map(mapa) : html`<p>${geo.falla ? 'El mapa no llegó. Se vuelve a pedir en un minuto; el horario no depende de él.' : 'Cargando el mapa…'}</p>`}
     <ul class="tb-leyenda">${LEYENDA.map(([r, texto]) => html`<li>${color(r)} ${texto}</li>`)}${v.callan.length ? html`<li><i class="tb-cuadro tb-m-sd"></i> Sin dato: la empresa no anota sus cortes</li>` : ''}</ul></div>${horario(v, ahora)}</div>`;
 }
@@ -111,7 +111,7 @@ function notas(v) {
 /** «Sin dato de Ica y Piura»: va arriba, porque lo que no sale en la lista ni en el mapa se lee como que no hay. */
 const noSeSabe = ({ callan }) => (callan.length ? html`<p class="tb-nota" data-desde="1"><strong>Sin dato de ${joinEs(callan.map((x) => x.nombre))}.</strong> ${callan.map((x) => html`<span class="tb-linea">${x.nombre}: ${x.motivo}.</span>`)}</p>` : '');
 
-export function vistaCortes(v, ahora, { pestana = 'resumen', geo = {}, zoom = '' } = {}) {
+export function vistaCortes(v, ahora, { pestana = 'resumen', geo = {}, zoom = null } = {}) {
   return html`<div class="tb-agua"><div class="tb-agua-cab"><p><strong>${frase(v)}</strong>${notas(v) ? html` <span class="tb-linea">${notas(v)}.</span>` : ''}</p>
     <div class="tb-pestanas" role="group" aria-label="Vista de los cortes">${PESTANAS.map(([id, texto]) => html`<button type="button" class="tb-btn" data-agua="${id}" aria-pressed="${String(id === pestana)}">${texto}</button>`)}</div></div>
     ${noSeSabe(v)}${pestana === 'mapa' ? conMapa(v, geo, ahora, zoom) : resumen(v, ahora)}

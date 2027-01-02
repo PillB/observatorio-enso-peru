@@ -176,7 +176,7 @@ def test_en_el_mapa_de_tormentas_cada_boton_hace_algo_o_se_ve_apagado(abre):  # 
     vista = "document.querySelector('.to-mapa svg').getAttribute('viewBox')"
     apagados = "() => [...document.querySelectorAll('.to-zoom button[aria-disabled=\"true\"]')].map((b) => b.getAttribute('aria-label'))"
     assert page.evaluate(apagados) == ["Alejar", "Mover al oeste", "Mover al norte", "Mover al sur", "Mover al este"]
-    page.get_by_label("Acercar").click()
+    page.get_by_label("Acercar", exact=True).click()
     assert page.evaluate(apagados) == []
     for _ in range(12):  # hasta los bordes, y de vuelta
         for b in botones.all():

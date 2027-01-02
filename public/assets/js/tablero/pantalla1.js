@@ -238,7 +238,7 @@ const deSuVista = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](f
 export function detalleDimension(fila, ahora, vista = {}) {
   if (!vista.mapa) return sinSuMapa(fila, ahora, vista);
   const son = deFila(fila), enPestana = vista.pestana === 'mapa';
-  return enPestana ? sinSuMapa(fila, ahora, { ...vista, zoom: conMapa(vista.mapa, son, '') }) : conMapa(vista.mapa, son, sinSuMapa(fila, ahora, vista));
+  return enPestana ? sinSuMapa(fila, ahora, { ...vista, zoom: (pais, cuerpo) => conMapa(vista.mapa, son.map((x, k) => (k ? x : { ...x, pais })), cuerpo) }) : conMapa(vista.mapa, son, sinSuMapa(fila, ahora, vista));
 }
 function sinSuMapa(fila, ahora, vista) {
   const mios = fila.lista.filter(esAnotado), lista = fila.lista.filter((i) => !esAnotado(i));

@@ -59,7 +59,7 @@ function mapa(pais, v) {
   const nombres = separa(rojos.map((p) => ({ texto: p.cuantos > 1 ? `${p.lugar} (${p.cuantos})` : p.lugar, x: p.x, y: p.y })).map((t) => ({ ...t, x: t.x - RADIO[3] - 4 - t.texto.length * LETRA * 0.29 })), LETRA, marco);
   const con = new Set(v.cerrados.map((x) => x.codigo.slice(0, 2)));
   return html`<figure class="tb-pais"><svg viewBox="${marco.x} 0 ${marco.ancho} ${marco.alto}" role="img" aria-label="Vías cerradas en ${rojos.map((p) => p.lugar).join(', ') || 'ningún distrito'}">
-    ${pais.departments.map((d) => html`<path d="${d.d}" class="${con.has(d.code) ? 'tb-z tb-con-cierre' : 'tb-z'}"/>`)}
+    ${pais.departments.map((d) => html`<path data-depto="${d.code}" d="${d.d}" class="${con.has(d.code) ? 'tb-z tb-con-cierre' : 'tb-z'}"/>`)}
     ${todos.map((p) => html`<circle class="tb-z${p.rango}" cx="${p.x}" cy="${p.y}" r="${RADIO[p.rango]}"/>`)}
     ${nombres.map((x) => html`<text x="${x.x}" y="${x.y}" font-size="${LETRA}" stroke-width="${LETRA / 5}">${x.texto}</text>`)}</svg></figure>`;
 }
@@ -76,8 +76,8 @@ function cuantosMas(l) {
 }
 
 const tablas = (v, ahora) => html`<div>${tabla(v.tramos.slice(0, PRIMEROS), ahora)}${v.tramos.length > PRIMEROS ? html`<details class="tb-resto"><summary>${cuantosMas(v.tramos.slice(PRIMEROS))}</summary>${tabla(v.tramos.slice(PRIMEROS), ahora)}</details>` : ''}</div>`;
-/** ``zoom``: el mapa que se acerca (zoom.js), con su leyenda; sin él, el dibujo fijo. */
-const conMapa = (v, geo, ahora, zoom) => (zoom ? html`${zoom}${tablas(v, ahora)}` : html`<div class="tb-mapa-hora"><div class="tb-mapas tb-uno">${geo.pais ? mapa(geo.pais, v) : html`<p>${geo.falla ? 'El mapa no llegó. Se vuelve a pedir en un minuto; la lista no depende de él.' : 'Cargando el mapa…'}</p>`}
+/** ``zoom``: pone este dibujo como el paso del país de un mapa que se acerca (zoom.js); sin él, va fijo. */
+const conMapa = (v, geo, ahora, zoom) => (zoom ? zoom(geo.pais ? html`<div class="tb-mapas tb-uno">${mapa(geo.pais, v)}</div>` : null, tablas(v, ahora)) : html`<div class="tb-mapa-hora"><div class="tb-mapas tb-uno">${geo.pais ? mapa(geo.pais, v) : html`<p>${geo.falla ? 'El mapa no llegó. Se vuelve a pedir en un minuto; la lista no depende de él.' : 'Cargando el mapa…'}</p>`}
   <ul class="tb-leyenda"><li>${paso(3)} no hay paso; su departamento va sombreado</li><li>${paso(2)} un carril, por horas o puente dañado</li><li>${paso(1)} restringida en los últimos 7 días</li></ul></div>
   ${tablas(v, ahora)}</div>`);
 
@@ -90,7 +90,7 @@ const frase = (v) => `${v.cerrados.length ? n(v.cerrados.length, 'tramo cerrado'
 /** También para las notas que no nombran el tramo y para el día en que no se pudo leer la lista. */
 const pieDeNotas = (v) => (v.cerrados.length ? html` El plazo y la ruta alterna suelen salir en las ${enlace('https://www.gob.pe/institucion/mtc/noticias', 'notas del MTC')}${v.notas?.length ? '; las de estos cierres están en «Resumen»' : ''}.` : '');
 
-export function vistaVias(v, ahora, { pestana = 'resumen', geo = {}, zoom = '' } = {}) {
+export function vistaVias(v, ahora, { pestana = 'resumen', geo = {}, zoom = null } = {}) {
   return html`<div class="tb-agua tb-vias"><div class="tb-agua-cab"><p><strong>${frase(v)}</strong>${v.tarde ? html` <span class="tb-linea tb-tarde">${v.tarde}: el paso pudo cambiar desde entonces.</span>` : ''}</p>
     <div class="tb-pestanas" role="group" aria-label="Vista de las vías">${PESTANAS.map(([id, texto]) => html`<button type="button" class="tb-btn" data-transporte="${id}" aria-pressed="${String(id === pestana)}">${texto}</button>`)}</div></div>
     ${pestana === 'mapa' ? conMapa(v, geo, ahora, zoom) : resumen(v, ahora)}

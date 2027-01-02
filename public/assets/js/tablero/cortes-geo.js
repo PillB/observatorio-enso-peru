@@ -49,7 +49,7 @@ function nacional({ departments, width, height }, cortes, callan) {
   const color = peorPor(cortes, (c) => c.codigo.slice(0, 2)), marco = { x: 0, y: 0, ancho: width, alto: height }, letra = 21;
   const cuenta = (code) => cortes.filter((c) => c.codigo.startsWith(code)).length;
   const calla = new Set(callan.map((x) => x.codigo).filter((c) => !color.has(c)));
-  const zonas = departments.map(({ code, d }) => ({ d, rango: color.get(code), calla: calla.has(code) }));
+  const zonas = departments.map(({ code, d }) => ({ d, toca: ['depto', code], rango: color.get(code), calla: calla.has(code) }));
   const nombres = departments.filter((x) => color.has(x.code) || calla.has(x.code)).map((x) => centro(`${DEP_NAMES[x.code]}: ${calla.has(x.code) ? 'sin dato' : cuenta(x.code)}`, x.d));
   return { marco, letra, zonas, nombres: separa(nombres, letra, marco) };
 }
@@ -70,7 +70,7 @@ function recuadro(distritos, [codigo, cortes]) {
   const visto = { x: marco.x - (ancho - marco.ancho) / 2, y: marco.y - (alto - marco.alto) / 2, ancho, alto }, letra = LETRA * porPx;
   const nombre = (k) => cortes.find((x) => x.codigo === k).distrito;
   const provincia = codigo === '1501' ? 'Lima Metropolitana' : cortes[0].dentro;
-  return { titulo: provincia, marco: visto, letra, zonas: Object.entries(distritos).map(([k, d]) => ({ d, rango: color.get(k) })), nombres: separa(con.map((k) => centro(nombre(k), distritos[k])), letra, visto) };
+  return { titulo: provincia, marco: visto, letra, zonas: Object.entries(distritos).map(([k, d]) => ({ d, toca: ['distrito', k], rango: color.get(k) })), nombres: separa(con.map((k) => centro(nombre(k), distritos[k])), letra, visto) };
 }
 
 /** Los mapas que se dibujan con lo que ya llegó. */

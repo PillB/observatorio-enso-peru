@@ -25,6 +25,12 @@
 .tb-m-manzana { display: inline-block; width: 0.6em; height: 0.6em; background: var(--fg); opacity: 0.7; }
 .tb-mapa-svg .tb-escala path { fill: none; stroke: var(--fg); stroke-width: 2px; } .tb-mapa-svg .tb-escala text { font-weight: 400; }
 
+/* En una ventana el mapa es más chico: la cifra de un pin y su borde crecen para que se lean. */
+.tb-zoom .tb-mapa-svg .tb-pin-v { font-size: 24px; stroke-width: 5px; }
+/* El país de «Agua» y «Transporte», con el recuadro de Lima al lado, entra en la misma caja. */
+.tb-zoom .tb-mapas { height: 100%; } .tb-zoom .tb-mapas figure { min-height: 0; display: flex; flex-direction: column; } .tb-zoom .tb-mapas svg { flex: 1; min-height: 0; }
+.tb-zoom .tb-mapas path[data-depto], .tb-zoom .tb-mapas path[data-distrito] { cursor: zoom-in; }
+
 /* En una ventana: el mapa a un lado y, al otro, la leyenda y lo que se sabe del lugar. */
 .tb-con-mapa > .tb-zoom { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, max-content) 1fr; column-gap: 0.9rem; margin-bottom: 0.5rem; }
 .tb-con-mapa .tb-zoom-c, .tb-con-mapa .tb-zoom-m { grid-column: 1 / -1; } .tb-con-mapa .tb-mapa-caja { grid-column: 1; grid-row: 3 / span 2; height: min(50vh, 27rem); min-height: 15rem; }
@@ -33,4 +39,10 @@
 @media screen and (max-width: 719px) {
   .tb-zoom-mandos select, .tb-zoom-mandos .tb-btn { min-height: 44px; }
   .tb-con-mapa > .tb-zoom { display: block; } .tb-con-mapa .tb-mapa-caja { height: min(100vw, 24rem); } .tb-con-mapa .tb-zoom-ficha { max-height: none; }
+}
+/* Fuera de una ventana y con ancho, el mapa va a la izquierda y se queda a la vista mientras se lee su lista, a la derecha. */
+@media screen and (min-width: 1100px) {
+  [data-zoom-lista]:not(.tb-dialogo *) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 1rem; align-items: start; }
+  [data-zoom-lista]:not(.tb-dialogo *) > .tb-con-mapa { position: sticky; top: 0.5rem; }
+  [data-zoom-lista]:not(.tb-dialogo *) > .tb-con-mapa > .tb-zoom { display: block; }
 }

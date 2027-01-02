@@ -29,7 +29,7 @@ export const sinLugar = (capa) => ({ id: 'sin-lugar', titulo: capa?.titulo || 'S
 /** El mapa con su lista debajo: al acercarse, la lista deja solo lo de ese lugar. ``capas``: [{capa, lugares, porValor, pais}]. */
 export function conMapa(id, capas, cuerpo) {
   const hay = capas.filter((x) => x && !x.capa.falta), van = hay.length ? hay : [{ capa: sinLugar(capas.find((x) => x)?.capa) }];
-  return html`<div data-zoom-lista="${id}"><div class="tb-con-mapa">${zoom(id, { capas: van, leyenda: true, propio: true })}</div><p class="tb-nota" role="status" data-zoom-cuenta></p>${cuerpo}</div>`;
+  return html`<div data-zoom-lista="${id}"><div class="tb-con-mapa">${zoom(id, { capas: van, leyenda: true, propio: true })}</div><div><p class="tb-nota" role="status" data-zoom-cuenta></p>${cuerpo}</div></div>`;
 }
 /** El de un número: su capa y los lugares que cuenta. */
 export function deNumero(numero, filas, capas) {
