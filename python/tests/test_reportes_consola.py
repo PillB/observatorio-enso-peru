@@ -300,6 +300,9 @@ def test_sin_entrar_lo_dice_y_al_volver_de_entrar_se_puede_enviar_sin_recargar(r
         c.locator("#t-clave").fill(CLAVE)
         c.keyboard.press("Enter")
         expect(c.locator("#t-app")).to_be_visible()
+        p.route("**/api/qa/estado", lambda r: r.abort(), times=1)
+        p.evaluate("window.dispatchEvent(new Event('focus'))")  # al volver no hay conexión: no se sabe, y no se queda así
+        expect(aviso).to_be_hidden()
         p.evaluate("window.dispatchEvent(new Event('focus'))")
         expect(p.get_by_role("button", name="Enviar el reporte")).to_be_visible()
         expect(aviso).to_be_hidden()
