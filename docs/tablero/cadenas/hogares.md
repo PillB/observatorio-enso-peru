@@ -10,7 +10,7 @@ Si la papa sube, ¿cuánta menos compra una familia, qué lleva en su lugar y qu
 
 | Dato | Fuente | Años |
 |---|---|---|
-| Kilos que compró cada hogar y lo que pagó | INEI, Enaho, módulos 07 (601) y 34 (sumaria) | 2019, 2022, 2023 y 2024 |
+| Kilos que compró cada hogar y lo que pagó | INEI, Enaho, módulos 07 (601) y 34 (sumaria) | 2022, 2023 y 2024. La de 2019 visitó otros barrios: va en una versión aparte |
 | Precio al consumidor por departamento y día | MIDAGRI, SIEA | Los mismos |
 | **Examen, cerrado** | Enaho 2025, y enero a septiembre de 2026 | Lo abre Validación, una sola vez |
 
@@ -24,13 +24,14 @@ la familia elige. La corrección de [Deaton (1988)](https://www.princeton.edu/~d
 
 ## La cuenta
 
-Para cada alimento, kilos comprados por persona en cada departamento y mes, con los hogares que no compraron contados como cero:
+Hogares de ciudad. Para cada alimento, kilos comprados por persona en cada departamento y mes, con los que no compraron contados como cero. Los ocho alimentos a la vez:
 
-`log(kilos) = departamento + mes + b · log(precio)`, pesado por hogares.
+`log(kilos) = departamento y mes del año + mes + lo común a los ocho en esa ciudad y mes + b · log(precio)`, pesado por hogares.
 
-`b` es cuánto cambian los kilos, en %, por cada 1 % más de precio. Lo que pasa a la vez en todo el país sale con el mes.
+`b` es cuánto cambian los kilos, en %, por cada 1 % más de precio. Cada ciudad se compara consigo misma en el mismo mes de otros años, así que la cosecha no cuenta. Lo que pasa a la vez en todo el país sale con el mes.
+Un bloqueo o un mes sin trabajo mueve los ocho alimentos de esa ciudad, y sale con lo común. Lo pidió Métodos antes de estimar.
 
-**Azar:** a cada departamento se le da la historia entera de precios de otro, 999 veces. **Rango:** error agrupado por departamento. **Varios alimentos:** Holm sobre los ocho.
+**Azar, dos pruebas y hacen falta las dos:** a cada departamento, la historia entera de precios de otro, 999 veces; y a cada año, el mapa entero de precios de otro. **Rango:** error agrupado por departamento. **Varios alimentos:** Holm sobre los ocho.
 
 ## Qué alcanza a ver, medido sin mirar la respuesta
 
@@ -38,13 +39,12 @@ El menor cambio en los kilos, en %, por cada 1 % de precio, que se vería 80 de 
 
 | Alcanza | | No alcanza | |
 |---|---|---|---|
-| Cebolla | 0,06 | Aceite | 0,31 |
-| Tomate | 0,09 | Azúcar | 0,39 |
-| Limón | 0,12 | Arroz | 0,42 |
-| Huevos | 0,15 | Leche | 0,57 |
-| Papa | 0,16 | | |
-| Plátano, pollo | 0,17 | | |
-| Fideos | 0,20 | | |
+| Cebolla | 0,08 | Aceite | 0,30 |
+| Limón, tomate | 0,12 | Arroz | 0,33 |
+| Papa | 0,17 | Azúcar | 0,38 |
+| Huevos | 0,18 | Leche | 0,71 |
+| Pollo | 0,19 | | |
+| Plátano, fideos | 0,24 | | |
 
 El arroz, la leche, el azúcar y el aceite cambian casi igual en todas las ciudades. De ellos se dirá «estos datos no alcanzan».
 
@@ -67,14 +67,14 @@ Es una cuenta, no un efecto. Enaho 2024, comida en casa y fuera, sin la de masco
 1. El precio de tres meses después «mueve» los kilos de hoy.
 2. Un solo año o un solo departamento cambia el signo, o lleva la mitad.
 3. Con una segunda medida del precio, los rangos no se cruzan.
-4. **En 2025, lo que pasó no sigue a lo que se calculó:** la pendiente incluye el 0, o deja fuera el 1.
+4. **En 2025, lo que pasó no sigue a lo que se calculó:** el rango de la pendiente deja fuera el 1. Si incluye el 0 y el 1, el examen no dice nada.
 
 ## Cinco formas en que puede estar mal
 
 1. Cada hogar se visita una vez. `Trade-off:` se comparan ciudades, no la misma familia.
 2. Hay un precio por departamento, el de su ciudad. `Gap:` el campo paga otro; lo urbano solo va al lado.
-3. Si muchos quieren pollo, el pollo sube. `Trade-off:` hace ver la respuesta más chica de lo que es; se repite con el precio de las otras ciudades de la región.
-4. En la cosecha hay más papa, más barata, y se come más. `Gap:` se repite con el calendario de cada región.
+3. Si muchos quieren pollo, el pollo sube. `Trade-off:` hace ver la respuesta más chica de lo que es. El tamaño de ese sesgo va al lado. Por eso la palabra es «suele ir con», nunca «efecto».
+4. Se comparan ciudades. `Trade-off:` dice qué pasa si un alimento sube en un lugar más que en el resto, no si todo sube en todas partes, como ahora.
 5. En diciembre de 2026, en 10 de 20 ciudades la papa pasó casi todo lo visto en estos años. `Trade-off:` más allá de eso no se calcula.
 
 ## Cómo se repite

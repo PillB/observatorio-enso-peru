@@ -13,13 +13,14 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from enso.cadenas import hogares as h
 
 URL = "https://proyectos.inei.gob.pe/iinei/srienaho/descarga/STATA/{codigo}-Modulo{modulo}.zip"
 CODIGO = {2019: 687, 2022: 784, 2023: 906, 2024: 966, 2025: 1031}
-ANOS = (2019, 2022, 2023, 2024)
+ANOS = (2022, 2023, 2024)  # La muestra de 2019 tiene otros conglomerados: va en una versión aparte
 EN_CASA = ["GRU11HD", "GRU14HD", "SG23", "SG27"]
 AFUERA = ["G05HD", "G05HD1", "G05HD2", "G05HD3", "G05HD4", "G05HD5", "G05HD6", "SG25"]
 NACIO_DESPUES = {"SG27"}  # ollas comunes: la Enaho 2019 no lo preguntaba
@@ -62,7 +63,7 @@ def lee(crudo: Path, ano: int, validacion: bool = False) -> pd.DataFrame:
     """Un hogar por fila: kilos comprados de cada alimento, lo que paga por comida, su gasto y su peso."""
     h.exige_abierto(ano, validacion)
     s = _tabla(_zip(crudo, ano, "34"), f"sumaria-{ano}.dta",
-               [*CLAVE, "MES", "UBIGEO", "MIEPERHO", "FACTOR07", "GASHOG1D", "GASHOG2D", *EN_CASA, *AFUERA]).set_index(CLAVE)
+               [*CLAVE, "MES", "UBIGEO", "DOMINIO", "ESTRATO", "MIEPERHO", "FACTOR07", "GASHOG1D", "GASHOG2D", *EN_CASA, *AFUERA]).set_index(CLAVE)
     todos = {**h.ALIMENTOS, **h.SIN_ALCANCE}
     # El módulo trae cada alimento dos veces: la fila del grupo (código …00) y las de sus variedades.
     a = _tabla(_zip(crudo, ano, "07"), ".dta", [*CLAVE, "P601A", "I601B2", "I601C"],
@@ -74,7 +75,8 @@ def lee(crudo: Path, ano: int, validacion: bool = False) -> pd.DataFrame:
     mascotas = a[a["P601A"] == h.MASCOTAS].groupby(CLAVE)["I601C"].sum().reindex(s.index).fillna(0)
     pagada = s.reindex(columns=[*EN_CASA, *AFUERA]).fillna(0).sum(axis=1) - mascotas
     fila = pd.DataFrame({"dep": s["UBIGEO"].str[:2], "mes": f"{ano}-" + s["MES"].astype(str).str.zfill(2), "factor": s["FACTOR07"],
-                         "personas": s["MIEPERHO"], "gasto": s["GASHOG2D"], "pagado": s["GASHOG1D"], "comida": pagada, "ano": ano})
+                         "personas": s["MIEPERHO"], "gasto": s["GASHOG2D"], "pagado": s["GASHOG1D"], "comida": pagada, "ano": ano,
+                         "urbano": (s["ESTRATO"] <= 5) | (s["DOMINIO"] == 8)})
     return fila.join(kilos[list(todos)]).reset_index()
 
 
@@ -92,10 +94,19 @@ def _numero(a: argparse.Namespace) -> str:
     return f"{p.round(1).to_string()}\nEn total, S/ {p['total'].sum() / 1e9:.2f} mil millones al año con 10 % más."
 
 
-def _potencia(a: argparse.Namespace) -> str:
+def _todo(a: argparse.Namespace) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Hogares de ciudad de los años abiertos, y los precios de todos los años."""
     f = pd.concat([lee(a.crudo, ano) for ano in ANOS], ignore_index=True)
-    ve = h.potencia(f, lambda x: precios(a.precios, x))
-    return "\n".join(f"{k:8} {v:.2f}" for k, v in sorted(ve.items(), key=lambda kv: kv[1]))
+    p = pd.concat([precios(a.precios, x).assign(alimento=x) for x in {**h.ALIMENTOS, **h.SIN_ALCANCE}], ignore_index=True)
+    return f[f["urbano"]], p.assign(x=np.log(p["precio"]))
+
+
+def _potencia(a: argparse.Namespace) -> str:
+    """No calcula la respuesta verdadera: solo la dispersión con los precios de otro departamento."""
+    f, p = _todo(a)
+    t = h.panel(f, lambda x: p.loc[p["alimento"] == x, ["dep", "mes", "precio"]], tuple({**h.ALIMENTOS, **h.SIN_ALCANCE}))
+    repartos = h.cambia_departamentos(sorted(t["dep"].unique()), 400)
+    return h.alcance(h.por_azar(t, p[["alimento", "dep", "mes", "x"]], repartos, "dep")).round(2).sort_values().to_string()
 
 
 def main(argv: list[str] | None = None) -> int:

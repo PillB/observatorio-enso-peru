@@ -5,7 +5,8 @@ mismo departamento y mes. Aquí solo hay cuentas sobre tablas ya leídas: no baj
 """
 from __future__ import annotations
 
-from typing import Callable, NamedTuple
+from itertools import permutations
+from typing import Callable
 
 import numpy as np
 import pandas as pd
@@ -16,16 +17,7 @@ SIN_ALCANCE = {"arroz": "0300", "leche": "0400", "azucar": "0600", "aceite": "23
 MASCOTAS = "4900"
 EXAMEN = 2025
 HOGAR = ["ano", "CONGLOME", "VIVIENDA", "HOGAR"]
-MINIMO_HOGARES = 10
-
-
-class Pendiente(NamedTuple):
-    """Cambio en % de lo de la izquierda por cada 1 % más de precio."""
-    b: float
-    p: float
-    li95: float
-    ls95: float
-    celdas: int
+MINIMO_HOGARES = 30
 
 
 class ExamenCerrado(RuntimeError):
@@ -48,75 +40,130 @@ def con_precio(celda: pd.DataFrame, precio: pd.DataFrame) -> pd.DataFrame:
     """Une el precio (`dep`, `mes`, `precio`). Sin precio, o sin un solo kilo comprado, la celda sale: no se inventa."""
     t = celda.merge(precio, on=["dep", "mes"], how="inner", validate="one_to_one")
     t = t[(t["kilos"] > 0) & (t["precio"] > 0)]
-    return t.assign(y=np.log(t["kilos"]), x=np.log(t["precio"])).reset_index(drop=True)
+    return t.assign(y=np.log(t["kilos"]), x=np.log(t["precio"])).drop(columns=["kilos", "precio"]).reset_index(drop=True)
 
 
-def _fijos(t: pd.DataFrame, extra: tuple[str, ...]) -> np.ndarray:
-    d = pd.get_dummies(t[["dep", "mes", *extra]].astype(str), drop_first=True).to_numpy(float)
-    return np.column_stack([np.ones(len(t)), d])
+def panel(hogares: pd.DataFrame, precio_de: Callable[[str], pd.DataFrame], alimentos=tuple(ALIMENTOS)) -> pd.DataFrame:
+    """Una fila por alimento, departamento y mes: `y`, log de los kilos por persona; `x`, log del precio; `n`, hogares."""
+    return pd.concat([con_precio(celdas(hogares, a), precio_de(a)).assign(alimento=a) for a in alimentos], ignore_index=True)
 
 
-def residuos(t: pd.DataFrame, columnas: list[str], extra: tuple[str, ...] = ()) -> np.ndarray:
-    """Quita departamento y mes (y `extra`) a cada columna, pesando por hogares."""
-    r = np.sqrt(t["n"].to_numpy(float))[:, None]
-    f, v = _fijos(t, extra) * r, t[columnas].to_numpy(float) * r
-    return v - f @ np.linalg.lstsq(f, v, rcond=None)[0]
+def _efectos(t: pd.DataFrame, juntos: bool) -> list[np.ndarray]:
+    """Cada ciudad se compara consigo misma en el mismo mes de otros años, y con el resto del país en ese mes.
+
+    `juntos` quita además lo que mueve a la vez a todos los alimentos de una ciudad en un mes: un bloqueo, un feriado, otros hogares.
+    """
+    del_ano = t["mes"].str[5:]
+    llaves = [t["alimento"] + t["dep"] + del_ano, t["alimento"] + t["mes"]] + ([t["dep"] + t["mes"]] if juntos else [])
+    return [pd.factorize(k)[0] for k in llaves]
 
 
-def pendiente(t: pd.DataFrame, extra: tuple[str, ...] = ()) -> float:
-    y, x = residuos(t, ["y", "x"], extra).T
-    return float(x @ y / (x @ x))
+def _quita(v: np.ndarray, n: np.ndarray, grupos: list[np.ndarray], vueltas: int = 500) -> np.ndarray:
+    """Resta a cada columna el promedio de cada grupo, uno tras otro, hasta que ya no cambia."""
+    pesos = [np.bincount(g, n) for g in grupos]
+    for _ in range(vueltas):
+        antes = v
+        for g, w in zip(grupos, pesos):
+            medias = np.column_stack([np.bincount(g, n * c) for c in v.T]) / w[:, None]
+            v = v - medias[g]
+        if np.abs(v - antes).max() < 1e-7:
+            return v
+    raise RuntimeError("los promedios no se asientan: revise si hay grupos sin unir")
 
 
-def _cambia_historias(t: pd.DataFrame, orden: np.ndarray, deps: np.ndarray) -> pd.DataFrame:
-    """A cada departamento, la historia entera de precios de otro."""
-    de = dict(zip(deps, deps[orden]))
-    otro = t[["dep", "mes", "x"]].rename(columns={"dep": "_de", "x": "_x"})
-    u = t.assign(_de=t["dep"].map(de)).merge(otro, on=["_de", "mes"], how="inner")
-    return u.assign(x=u["_x"])
+def _ajusta(t: pd.DataFrame, y: np.ndarray, x: np.ndarray, grupos: list[np.ndarray]) -> pd.DataFrame:
+    """Una pendiente por alimento, todas a la vez, pesadas por hogares y con el error agrupado por departamento."""
+    alimentos = sorted(t["alimento"].unique())
+    suyo = (t["alimento"].to_numpy()[:, None] == np.array(alimentos)).astype(float)
+    n = t["n"].to_numpy(float)
+    r = _quita(np.column_stack([y, suyo * x[:, None]]), n, grupos)
+    ry, rx = r[:, 0], r[:, 1:]
+    inversa = np.linalg.inv(rx.T @ (rx * n[:, None]))
+    b = inversa @ (rx.T @ (n * ry))
+    notas = pd.DataFrame(rx * (n * (ry - rx @ b))[:, None]).groupby(t["dep"].to_numpy()).sum().to_numpy()
+    g = len(notas)
+    ee = np.sqrt(np.diag(inversa @ (notas.T @ notas) @ inversa) * g / (g - 1))
+    return pd.DataFrame({"b": b, "ee": ee, "t": b / ee}, index=alimentos)
 
 
-def _sin_repetir(azar: np.random.Generator, n: int) -> np.ndarray:
-    while True:
-        orden = azar.permutation(n)
-        if not (orden == np.arange(n)).any():
-            return orden
+def pendientes(t: pd.DataFrame, juntos: bool = True) -> pd.DataFrame:
+    """Por alimento: `b`, % que cambian los kilos por cada 1 % más de precio; su error; y `b` entre su error."""
+    return _ajusta(t, t["y"].to_numpy(), t["x"].to_numpy(), _efectos(t, juntos))
 
 
-def por_azar(t: pd.DataFrame, veces: int = 999, semilla: int = 20270102) -> np.ndarray:
-    """La misma cuenta con los precios cambiados de departamento. Es lo que sale cuando no hay nada que ver."""
-    azar, deps = np.random.default_rng(semilla), np.sort(t["dep"].unique())
-    return np.array([pendiente(_cambia_historias(t, _sin_repetir(azar, len(deps)), deps)) for _ in range(veces)])
-
-
-def alcance(azar: np.ndarray) -> float:
-    """El menor cambio que se vería 80 de cada 100 veces, con 5 de falsa alarma."""
-    return float(2.8 * np.std(azar, ddof=1))
-
-
-def _ee_por_departamento(t: pd.DataFrame, b: float) -> float:
-    y, x = residuos(t, ["y", "x"]).T
-    suma = pd.Series(x * (y - b * x)).groupby(t["dep"].to_numpy()).sum()
-    g = len(suma)
-    return float(np.sqrt(g / (g - 1) * (suma**2).sum()) / (x @ x))
-
-
-def mide(t: pd.DataFrame, azar: np.ndarray) -> Pendiente:
-    """`p` sale del azar; el rango, del error agrupado por departamento (t con tantos grados como departamentos menos uno)."""
+def rango(r: pd.DataFrame, departamentos: int) -> pd.DataFrame:
+    """Añade el rango de 95 %: t de Student con un grado menos que departamentos."""
     from scipy.stats import t as student
 
-    b = pendiente(t)
-    medio = student.ppf(0.975, t["dep"].nunique() - 1) * _ee_por_departamento(t, b)
-    p = (1 + int((np.abs(azar) >= abs(b)).sum())) / (1 + len(azar))
-    return Pendiente(b, p, b - medio, b + medio, len(t))
+    medio = student.ppf(0.975, departamentos - 1) * r["ee"]
+    return r.assign(li95=r["b"] - medio, ls95=r["b"] + medio)
 
 
-def holm(ps: dict[str, float]) -> dict[str, float]:
-    sale, tope = {}, 0.0
-    for i, (k, p) in enumerate(sorted(ps.items(), key=lambda kv: kv[1])):
-        tope = max(tope, min(1.0, p * (len(ps) - i)))
-        sale[k] = tope
+def examen(antes: pd.DataFrame, nuevo: pd.DataFrame, fijo: pd.DataFrame) -> pd.DataFrame:
+    """¿Lo que pasó sigue a lo calculado? `fijo` es lo que dio `pendientes`, sin tocar. La pendiente es 1 si acierta y 0 si el precio no dice nada.
+
+    Cada celda nueva se mide contra el promedio del mismo departamento y mes de los años de antes. El rango junta el error del año
+    nuevo con el de `b`: sin el segundo, una respuesta cierta «falla» 18 de cada 100 veces.
+    """
+    llave = ["alimento", "dep", "del_ano"]
+    con = [x.assign(del_ano=x["mes"].str[5:]) for x in (antes, nuevo)]
+    base = con[0].groupby(llave)[["y", "x"]].mean().add_prefix("usual_").reset_index()
+    t = con[1].merge(base, on=llave, how="inner")
+    calculado = (t["x"] - t["usual_x"]) * t["alimento"].map(fijo["b"])
+    grupos = [pd.factorize(t["alimento"] + t["mes"])[0], pd.factorize(t["dep"] + t["mes"])[0]]
+    r = _ajusta(t, (t["y"] - t["usual_y"]).to_numpy(), calculado.to_numpy(), grupos)
+    return rango(r.assign(ee=np.hypot(r["ee"], fijo["ee"] / fijo["b"])), t["dep"].nunique())
+
+
+def veredicto(li95: float, ls95: float) -> str:
+    """Tres respuestas, como E8 del protocolo."""
+    if not li95 <= 1 <= ls95:
+        return "falla"
+    return "no dice nada" if li95 <= 0 else "pasa"
+
+
+def _con_otro_precio(t: pd.DataFrame, precio: pd.DataFrame, dep: dict[str, str], ano: dict[str, str]) -> pd.DataFrame:
+    """La misma tabla, con el precio de otro departamento o de otro año. `precio`: `alimento`, `dep`, `mes`, `x`."""
+    de = t.assign(_d=t["dep"].map(lambda d: dep.get(d, d)), _m=t["mes"].map(lambda m: ano.get(m[:4], m[:4]) + m[4:]))
+    otro = precio.rename(columns={"dep": "_d", "mes": "_m", "x": "_x"})
+    u = de.merge(otro, on=["alimento", "_d", "_m"], how="inner")
+    return u.assign(x=u["_x"]).drop(columns=["_d", "_m", "_x"])
+
+
+def cambia_departamentos(deps: list[str], veces: int, semilla: int = 20270102) -> list[dict[str, str]]:
+    """Repartos en que ningún departamento se queda con sus precios."""
+    azar, sale = np.random.default_rng(semilla), []
+    while len(sale) < veces:
+        orden = azar.permutation(len(deps))
+        if not (orden == np.arange(len(deps))).any():
+            sale.append({d: deps[i] for d, i in zip(deps, orden)})
     return sale
+
+
+def cambia_anos(suyos: list[str], todos: list[str]) -> list[dict[str, str]]:
+    """Todas las maneras de dar a cada año los precios de otro. El mapa entero viaja junto: los vecinos siguen siendo vecinos."""
+    return [dict(zip(suyos, p)) for p in permutations(todos, len(suyos)) if all(a != b for a, b in zip(suyos, p))]
+
+
+def por_azar(t: pd.DataFrame, precio: pd.DataFrame, repartos: list[dict[str, str]], que: str, juntos: bool = True) -> list[pd.DataFrame]:
+    """Lo que sale con precios que no son los suyos. `que`: «dep» o «ano»."""
+    return [pendientes(_con_otro_precio(t, precio, **{"dep": {}, "ano": {}, que: r}), juntos) for r in repartos]
+
+
+def p_de(verdad: pd.Series, azar: list[pd.DataFrame]) -> pd.Series:
+    """Cuántas veces el azar da un `b` entre su error tan lejos de cero como el verdadero."""
+    lejos = pd.DataFrame([a["t"].abs() for a in azar])[verdad.index]
+    return (1 + (lejos >= verdad.abs()).sum()) / (1 + len(azar))
+
+
+def alcance(azar: list[pd.DataFrame]) -> pd.Series:
+    """El menor cambio que se vería 80 de cada 100 veces, con 5 de falsa alarma."""
+    return 2.8 * pd.DataFrame([a["b"] for a in azar]).std(ddof=1)
+
+
+def holm(ps: pd.Series) -> pd.Series:
+    orden = ps.sort_values()
+    return (orden * np.arange(len(ps), 0, -1)).clip(upper=1).cummax().reindex(ps.index)
 
 
 def quintos(hogares: pd.DataFrame, partes: int = 5) -> pd.Series:
@@ -134,8 +181,3 @@ def perdida(hogares: pd.DataFrame, sube: float = 0.10) -> pd.DataFrame:
     g = t.groupby("quinto").sum()
     return pd.DataFrame({"soles_hogar": sube * g["comida"] / g["hogares"], "de_cada_100": 100 * sube * g["comida"] / g["pagado"],
                          "total": sube * g["comida"]})
-
-
-def potencia(hogares: pd.DataFrame, precio_de: Callable[[str], pd.DataFrame], veces: int = 400) -> dict[str, float]:
-    """Lo que alcanza a ver cada alimento. No calcula ni muestra la respuesta verdadera."""
-    return {a: alcance(por_azar(con_precio(celdas(hogares, a), precio_de(a)), veces)) for a in {**ALIMENTOS, **SIN_ALCANCE}}
