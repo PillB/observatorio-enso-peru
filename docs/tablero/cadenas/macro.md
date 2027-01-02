@@ -71,7 +71,7 @@ Ese rango deja fuera de marzo de 2020 a diciembre de 2021. Sirve para medir El N
 | Manufactura primaria | −1,6 [−5,9 a 2,7] | −0,1 [−5,5 a 5,4] |
 | Comida, sobre lo que no es comida | 0,3 [−2,4 a 2,9] | −1,1 [−4,6 a 2,4] |
 
-El rango crece mucho en el PBI y en la comida. En los otros tres casi no cambia, o se angosta un poco. El PBI y la comida se citan con los dos rangos.
+El rango crece mucho en el PBI y en la comida. En los otros tres casi no cambia, o se angosta un poco. El PBI y la comida se citan con los dos rangos. Este segundo la validación no lo ha repetido.
 
 * **Ninguna se ve,** en la cuenta principal ni en ninguna de las doce que van a su lado. La más cerca es el campo, contando solo el calor: p de 0,14.
 * **El primer año todos los signos son los que se esperan:** menos producción y comida más cara. Con estos rangos, el signo solo no prueba nada.
