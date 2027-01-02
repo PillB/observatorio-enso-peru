@@ -70,7 +70,9 @@ No se pudo compartir la bajada, así que se pide lo menos posible:
 La lista trae RUC, razón social y dirección de cada grifo. **Nada de eso se guarda.** El programa la lee al vuelo y se queda con la
 provincia y el día; el código del grifo solo vive en la memoria mientras cuenta. A la rama `data-glp` y al sitio llega un documento de
 cuentas ([esquema](contrato/glp-senal.schema.json), [ejemplo](contrato/ejemplos/glp-senal.json)) que rechaza cualquier campo de más.
-`test_glp_privacidad.py` lo prueba con filas inventadas: busca cada dato personal en los archivos, en lo que se imprime y en los errores.
+Desde febrero de 2027 esa rama guarda además `cuentas.json` ([Año nuevo](#año-nuevo)), que no se publica en el sitio: fechas, provincias
+y cuentas, nada más. Una provincia que nunca llega a 12 grifos solo entra en el total del país.
+`test_glp_privacidad.py` y `test_glp_diario.py` lo prueban con filas inventadas: busca cada dato personal en los archivos, en lo que se imprime y en los errores.
 
 Las cuentas de septiembre a diciembre de 2026 (`python/enso/tablero/datos/glp_semilla.csv`) las hizo el propietario en su computadora:
 son grifos por provincia y día. Con ellas la señal sale desde el primer día.
@@ -84,6 +86,23 @@ La lista empieza de nuevo el 1 de enero y la del año anterior no queda en líne
 * Mientras lo último que se juzgó tenga cuatro días o menos, se muestra eso, con su fecha.
 * Después dice «Aún faltan datos de GLP vehicular» y desde qué día sale la señal: el 29 de enero. **Nunca** «Ninguna provincia revisada se aparta…».
 * Si la lista del año nuevo tiene otro nombre, el programa lo busca en la página de OSINERGMIN, en el mismo servidor.
+
+### Para enero de 2028
+
+La regla necesita saber qué días registró **cada grifo**. Las cuentas por provincia no lo dicen: con las mismas cuentas de diciembre y
+la misma lista de enero, la respuesta puede ser la contraria. Por eso este enero queda sin señal, y para el siguiente hay dos caminos:
+
+1. **Si OSINERGMIN deja en línea la lista del año anterior,** leer el final de las dos. La regla es la misma. No se cuenta con eso: el 1 de enero de
+   2027, a las 7:25 de la mañana, la dirección de siempre quedó vacía.
+2. **Si no la deja,** una regla distinta, que solo use cuentas: cuántos grifos registraron en dos días seguidos frente a la mediana de los
+   28 días anteriores, menos lo que bajó el resto del país. **No está probada** y el programa no la aplica.
+
+Para poder probar la segunda durante 2027, al lado de la que se usa, cada lectura anota en `cuentas.json` cuántos grifos registraron ese
+día o el anterior, por provincia. Empieza el 1 de febrero de 2027, para no mostrar enero antes de juzgarlo, y guarda 400 días. Un día que
+no está es un día sin dato, no un cero. Si ese archivo no se puede guardar, la corrida sale en rojo y la señal sigue igual.
+Estas cuentas tienen su propio interruptor y siguen aunque se apague la señal ([Apagarla](#apagarla)).
+
+### Con las dos listas en una computadora
 
 Para juzgar enero antes, con la lista de 2026 guardada en una computadora:
 
@@ -110,8 +129,17 @@ grifos. No se insiste esa noche; se pide otra vez en la siguiente.
 
 ## Apagarla
 
-Ponga `"encendida": false` en `config/senal-glp.json`. Desde esa publicación no se pide la lista y el bloque desaparece; el resto del
-detalle de combustible queda igual. Si el archivo falta o no se entiende, también queda apagada.
+`config/senal-glp.json` tiene dos interruptores. Solo `true` enciende: si el archivo falta o no se entiende, quedan apagados los dos.
+
+| `encendida` (la señal) | `cuentas` (para enero de 2028) | Qué pasa |
+|---|---|---|
+| `true` | `true` | Se ve la señal y se guardan las cuentas. Es lo de hoy |
+| `false` | `true` | El bloque desaparece del Tablero. La lista se sigue pidiendo una vez al día, solo para guardar las cuentas en `data-glp` |
+| `true` | `false` | Se ve la señal y no se anotan más cuentas |
+| `false` | `false` | El bloque desaparece y no se le pide nada a OSINERGMIN |
+
+El bloque desaparece desde la publicación siguiente, y el resto del detalle de combustible queda igual. Con la señal apagada, la corrida
+sale en rojo por lo mismo que antes: ese día tampoco hubo cuentas que guardar.
 
 Para quitarla del todo: el flujo `glp-senal.yml`, el paso «Fetch the vehicle gas signal» de `observatory.yml`, los archivos `glp*` y
 `senal-glp*`, y las menciones de `senalGlp` y `LECTURA_GLP` en `pantalla1.js`, `lecturas.js` y `publico/temas.js`.
@@ -127,4 +155,5 @@ El flujo sale en rojo si no pudo leer la lista o si la señal quedó escondida, 
 | `red` | Esperar a la corrida siguiente |
 | `formato` | Comparar los encabezados con los de `glp_cuenta.py`. No aflojar la revisión sin ver qué cambió |
 | `cortado`, `atras` | Esperar un día. Si sigue, mirar la fecha del archivo en la página |
+| `las cuentas para enero no se guardaron` | Ver qué tiene `cuentas.json` en la rama `data-glp` y volver a la última versión buena. La señal no depende de él, pero cada lectura recupera solo los últimos días |
 | `pocos`, `pais` | Mirar la prensa antes que el programa: puede ser un desabastecimiento nacional |
