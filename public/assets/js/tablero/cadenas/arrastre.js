@@ -43,10 +43,13 @@ const suUnidad = (c, tomas) => [enQue(c), tomas ? `según ${quienEs((c.esperado 
 const nota = (dice) => (dice ? html`<p class="tb-nota" data-desde="1">${dice}.</p>` : '');
 /** La de la economía lleva varias en una sola barra, y los años de atrás ya dicen de quién son. */
 const suyas = (c, tomas) => (!tomas ? html`Las cifras: ${deQuienEs(c)}` : c.esperado ? quienesLoCalculan(c) : '');
+/** Lo que dice de sí misma, en dos: si empieza por lo que pesa en la economía, eso va antes de las barras. «−62 %» solo se leía como el tamaño de la pérdida del país. Las palabras no cambian. */
+const LO_QUE_PESA = /^[^.]*\d+ de cada 100 soles[^.]*(?:\.|$)/u;
+const suDicho = (c) => { const t = c.dice && c.id !== 'pbi' ? entera(c.dice) : '', pesa = t.match(LO_QUE_PESA)?.[0] ?? ''; return [pesa, t.slice(pesa.length).trim()].map((x) => (x ? html`<p data-desde="2">${x}</p>` : '')); };
 /** Una caja de cerca: lo que pasó otras veces, de dónde le llega, a dónde lleva y cuándo se recuperaría. */
 function deCerca(m, c, mide) {
-  const tomas = c.partes?.length > 1, dibujo = tomas ? html`${entradas(c.partes, mide)}<p class="cad-clave" data-desde="1">${claveDeTomas()}</p>` : historia(c);
-  return html`<div class="arr-cerca" role="status"><div class="arr-otras"><h3>${c.nombre}${dosPuntos(c)} <small>${suUnidad(c, tomas)}</small></h3>${dibujo}${nota(suyas(c, tomas))}${c.dice && c.id !== 'pbi' ? html`<p data-desde="2">${entera(c.dice)}</p>` : ''}${suTajada(m, c)}${siDurara(c)}${loUltimoDe(c)}${creceMenos(c)}${suVuelta(c)}</div>
+  const [pesa, dicho] = suDicho(c), tomas = c.partes?.length > 1, dibujo = tomas ? html`${entradas(c.partes, mide)}<p class="cad-clave" data-desde="1">${claveDeTomas()}</p>` : historia(c);
+  return html`<div class="arr-cerca" role="status"><div class="arr-otras"><h3>${c.nombre}${dosPuntos(c)} <small>${suUnidad(c, tomas)}</small></h3>${pesa}${dibujo}${nota(suyas(c, tomas))}${dicho}${suTajada(m, c)}${siDurara(c)}${loUltimoDe(c)}${creceMenos(c)}${suVuelta(c)}</div>
     ${flechas(m, m.flechas.filter((f) => f.a === c.id), 'de', 'De dónde le llega')}${flechas(m, m.flechas.filter((f) => f.de === c.id), 'a', 'A dónde lleva')}${lasOtrasVeces(c)}</div>`;
 }
 /** Solo las clases que el dibujo trae hoy. Lo medido y lo que sale de una cuenta publicada se dibujan igual; lo que entra a la economía va a su medida, y tiene su renglón. */

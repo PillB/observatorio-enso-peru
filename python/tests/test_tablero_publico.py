@@ -565,7 +565,7 @@ ENCIMADOS = """() => {
 def test_lo_basico_en_un_telefono_con_la_letra_al_doble_no_encima_sus_cifras(abre):
     page, _, _ = abre("#/publico/cadenas/basico", ids=None, rama=rama_con_basicos, ancho=390, alto=844)
     page.locator(".bas-fila", has_text="Piura").click()
-    assert "demasiado" in page.locator(".bas-tubo").text_content()
+    assert "pronóstico" in page.locator(".bas-tubo").text_content()
     assert page.evaluate(ENCIMADOS) == [0, 0, []]
     page.evaluate("document.documentElement.style.setProperty('font-size', '200%', 'important'); dispatchEvent(new Event('resize'))")
     page.locator("[data-subpestana=cadenas][data-angosta]").wait_for()

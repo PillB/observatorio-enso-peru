@@ -28,7 +28,7 @@ export function aQuieto(e) { para(e); e.dura = { ...QUIETO, camino: e.dura.camin
 
 /** Si alguna cosecha del dibujo viene, como todos los años, de donde hace calor de más. */
 const algoDeSiempre = (m, c) => m.l.some((f) => f.cosechas.some((s) => { const x = s && suParte(f, s, c); return x?.pasa > 0 && !deMas(s, x); }));
-const CLAVE = [['hay', 'viene de otros lugares'], ['pasa', 'viene de donde haría más calor del que le conviene'], ['siempre', 'igual que en un año usual', (f, m, c) => algoDeSiempre(m, c)], ['dura', 'lo que duraría El Niño']];
+const CLAVE = [['hay', 'viene de otros lugares'], ['pasa', 'viene de donde haría más calor del que le conviene'], ['siempre', 'como siempre', (f, m, c) => algoDeSiempre(m, c)], ['dura', 'lo que duraría El Niño']];
 /** Al lado de los tubos y de las casillas, que es donde se busca. */
 const clave = (f, m, c) => html`<p class="cad-clave dur-clave" data-desde="1">${CLAVE.filter(([, , si = () => true]) => si(f, m, c)).map(([id, dice]) => html`<span><i class="dur-c-${id}"></i>${dice}</span>`)}</p>`;
 /** Todo lo dibujado, en números. */
@@ -44,9 +44,9 @@ const suCamino = (m, f, c, va, mide) => html`<p class="dur-que-es" data-desde="1
       <div class="dur-tramo"><div class="dur-quien dur-suyo"><h3>${f.nombre}</h3></div>${tubos(m, f, va, mide)}</div>${clave(f, m, c)}`;
 /** Los alimentos, uno bajo otro, con cada cosecha en su mes. El que se toca es el que se dibuja de la siembra a la cosecha. */
 const losAlimentos = (m, f, c, va, mide) => html`${suCamino(m, f, c, va, mide)}
-      <div class="dur-tramo"><span class="dur-quien">Se cosecha</span>${meses(m, va, mide)}</div><p class="dur-que-es" data-desde="1">Cuánto de lo que llega a Lima ese mes vendría de donde haría más calor del que le conviene${mide.ancha || c.base ? '' : `; arriba, ${siDurara(m, m.base).toLowerCase()}, y abajo, ${siDurara(m, c).toLowerCase()}`}:</p><ul class="dur-alimentos">${m.l.map((x) => cosechas(m, x, c, va, mide, f))}${m.sinMeses.map(sinSusMeses)}${suRenglon(m)}</ul>`;
+      <div class="dur-tramo"><span class="dur-quien">Se cosecha</span>${meses(m, va, mide)}</div><p class="dur-que-es dur-se-lee" data-desde="1">Lo que llega a Lima ese mes: cuánto vendría de donde haría calor de más${mide.ancha || c.base ? '' : `; arriba, ${siDurara(m, m.base).toLowerCase()}, y abajo, ${siDurara(m, c).toLowerCase()}`}. No es cuánto se pierde.</p><ul class="dur-alimentos">${suRenglon(m)}${m.l.map((x) => cosechas(m, x, c, va, mide, f))}${m.sinMeses.map(sinSusMeses)}</ul>`;
 /** En un teléfono la lista está a tres pantallas, y quien leía «de papa» primero cerraba la página. Cada nombre trae lo suyo ahí mismo; la aceituna, que no tiene dibujo, su cuadro. Bajar hasta él dejaba el título a media pantalla, debajo de la papa. */
-const cuales = (m, cual) => html`<div class="tb-periodo dur-cuales" role="group" aria-label="Alimento">${[...m.l, ...m.sinMeses, ...(m.aceituna ? [{ alimento: 'aceituna', nombre: 'Aceituna' }] : [])].map((x) => html`<button type="button" data-cosecha="${x.alimento}" aria-pressed="${String(x.alimento === cual)}">${x.nombre}</button>`)}</div>`;
+const cuales = (m, cual) => html`<div class="tb-periodo dur-cuales" role="group" aria-label="Alimento">${[...(m.aceituna ? [{ alimento: 'aceituna', nombre: 'Aceituna' }] : []), ...m.l, ...m.sinMeses].map((x) => html`<button type="button" data-cosecha="${x.alimento}" aria-pressed="${String(x.alimento === cual)}">${x.nombre}</button>`)}</div>`;
 /** Lo primero que se lee del que se mira: de dónde vendría con más calor del que le conviene, y en qué meses. En un teléfono queda debajo de los botones: junto a su dibujo caía fuera de la pantalla, y «el toque casi no hizo nada». Cuántos kilos faltarían no se dice: probado con 2023, no alcanzó. */
 function loPrimero(m, f, c) {
   const dice = f.siembras ? donde(m, f, c) : entonces(f);

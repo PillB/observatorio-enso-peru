@@ -30,12 +30,12 @@ export function titular(m, x) {
 export function segunda({ con }) {
   const suben = con.filter(subio), fuera = con.filter(({ ya }) => deMas(ya)).length;
   if (!suben.length) return '';
-  return `Subió en ${suben.length === con.length ? `${lugares(con)}, ${con.length > 1 ? 'todos los que tienen' : 'el único con'} precio` : `${suben.length} de los ${con.length} lugares con precio`}${fuera ? `; en ${fuera === con.length ? 'todos' : fuera}, más de lo ordinario` : ''}.`;
+  return `Subió en ${suben.length === con.length ? `${lugares(con)}, ${con.length > 1 ? 'todos los que tienen' : 'el único con'} precio` : `${suben.length} de los ${con.length} lugares con precio`}${fuera ? `; en ${fuera === con.length ? 'todos' : suben.length === con.length ? `${fuera} de los ${con.length}` : fuera}, más de lo ordinario` : ''}.`;
 }
 /** Por qué un departamento no dice lo que viene, si es algo que le pasa a sus precios: en su renglón y, entero, al mirarlo. «s/d» en el que más subió se leía como un descuido. Lo que empieza de otra manera es del trabajo, y no sale. */
 const PORQUES = [
   [/último precio es del (\d{4}-\d{2}-\d{2})/, ([, f]) => [`último precio, ${fechaCorta(f)}`, `Su último precio es del ${fechaCorta(f)}.`]],
-  [/^su rango mide/, () => ['cambia demasiado', 'Sus precios cambian demasiado para decir cuánto costaría.']],
+  [/^su rango mide/, () => ['sin pronóstico', 'Sus precios cambian demasiado para decir cuánto costaría.']],
   [REPITE, () => ['precio repetido', 'Su precio oficial se repite de una semana a otra: puede haber subido o bajado sin que se vea ahí.']],
   [/^menos de cuatro de cada cinco alimentos/, () => ['pocos precios', 'En el último mes, menos de cuatro de cada cinco de sus alimentos básicos tuvieron precio.']],
   [/^en el último mes no hay precio (.+), que es (\d+) de cada 100/, ([, de, n]) => ['pocos precios', `En el último mes no hay precio ${de}, que es ${n} de cada 100 soles de lo básico.`]],
@@ -65,4 +65,4 @@ export function enSoles(x) {
 /** Va pegada a los soles, firmada: un locutor dijo «lo que antes le costaba cien soles, ahora le cuesta ciento dieciocho». */
 export const LAS_FAMILIAS = 'Lo que pagan las familias suele cambiar menos que los precios de los mercados.';
 /** Lo que se oye de un renglón. */
-export const enVozAlta = (x) => [x.ya && `costó ${cuanto(x.ya.pct)}${deMas(x.ya) ? ', más de lo ordinario' : ''}`, x.rango ? `cambiaría ${deAa(x.rango)}` : 'lo que viene, sin dato'].filter(Boolean).join('; ');
+export const enVozAlta = (x) => [x.ya && `costó ${cuanto(x.ya.pct)}${deMas(x.ya) ? ', más de lo ordinario' : ''}`, x.rango ? `cambiaría ${deAa(x.rango)}` : 'lo que viene, sin pronóstico'].filter(Boolean).join('; ');

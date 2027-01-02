@@ -3,15 +3,21 @@ import { html } from '../../lib/dom.js';
 import { mesDe } from './chacra-dice.js';
 import { deMesAMes } from './casos-dice.js';
 import { lista } from '../publico/alimentos-modelo.js';
-import { deMas, loDeEntonces, quePasan, seSabe, suParte, seguidos, susMeses } from './dura-modelo.js';
+import { conArticulo } from './origen-nombres.js';
+import { deMas, loDeEntonces, quePasan, seSabe, seSabePoco, suParte, seguidos, susMeses } from './dura-modelo.js';
 
 const entre = ([a, b]) => (a === b ? `en ${mesDe(a)}` : `entre ${mesDe(a)} y ${mesDe(b)}`);
 export const pregunta = () => '¿Hasta cuándo dura El Niño y a qué siembras alcanza?';
 const loQueSeEspera = ({ termina, fin }) => (termina ? html`Se espera que El Niño termine <strong>${entre(fin)}</strong>, según el ENFEN.` : html`Lo más probable es que El Niño siga <strong>hasta ${mesDe(fin[1])}</strong>, según el ENFEN.`);
+/** Con la fecha sola, tres de cuatro lectores se iban tranquilos. Nombra los alimentos, porque es la cuenta de esos y de ninguno más. Firmada así por Validación. */
+function deSusCosechas({ l }) {
+  const son = lista(l.map((f) => conArticulo(f.nombre)));
+  return html`<span class="dur-posible" data-desde="1">${`De ${son}`.replace(/^De el /u, 'Del ')} que se cosecha${l.length > 1 ? 'n' : ''} hasta entonces, <strong>se sabe poco todavía</strong>.</span>`;
+}
 /** Lo mismo con cualquier camino: son las posibilidades de El Niño y no las del botón. Van las dos, la de que siga y la de que siga fuerte: con la segunda sola, parece que pasar de agosto fuera casi imposible. */
 export function titular(m) {
-  const { mes, calida, fuerte } = m.tabla.at(-1);
-  return html`${loQueSeEspera(m)} <span class="dur-posible" data-desde="1">En ${mesDe(mes)}, <strong>${calida} posibilidades de 100</strong> de que siga y <strong>${fuerte}</strong> de que siga fuerte.</span>`;
+  const { mes, calida, fuerte } = m.tabla.at(-1), poco = seSabePoco(m);
+  return html`${loQueSeEspera(m)} ${poco ? html`${deSusCosechas(m)} ` : ''}<span class="dur-posible${poco ? ' dur-debajo' : ''}" data-desde="1">En ${mesDe(mes)}, <strong>${calida} posibilidades de 100</strong> de que siga y <strong>${fuerte}</strong> de que siga fuerte.</span>`;
 }
 /** «hasta noviembre», «todo 2027». */
 export const suLargo = (m, c) => (c.termina ? `hasta ${mesDe(c.termina)}` : `todo ${m.ano}`);
@@ -46,10 +52,10 @@ function cambio(l) {
   if (l.length > 1 && mucho < ALGO) return `algo ${masOMenos(a)}`;
   return `${poco === mucho ? poco : `de ${poco} a ${mucho}`}\u00a0% ${masOMenos(a)}`;
 }
-/** Lo que se cosechó de verdad esos años, en todo el país: «El país cosechó 21 % menos en 1998.» */
+/** Lo que se cosechó de verdad esos años, en todo el país: «En 1998 el país cosechó 21 % menos.» El año va primero: debajo de los meses de 2027, «36 % menos en 1998» se leía como lo que viene. */
 export function entonces(f) {
   const l = loDeEntonces(f);
-  return l.length ? `El país cosechó ${lista(l.map((x) => `${cambio(x.pct)} en ${x.ano}${x.hectareas ? `, cuando se cosecharon ${pct(x.hectareas)}\u00a0% menos hectáreas` : ''}`))}.` : '';
+  return l.length ? `${l.map((x, i) => `${i ? 'en' : 'En'} ${x.ano}${i ? ',' : ' el país cosechó'} ${cambio(x.pct)}${x.hectareas ? `, cuando se cosecharon ${pct(x.hectareas)}\u00a0% menos hectáreas` : ''}`).join('; ')}.` : '';
 }
 /** Hasta cuándo este verano le gana a los dos años de los caminos: por eso esos meses del mar van sin cifra. */
 export const piso = (m) => m.l.map((f) => f.piso).find(Boolean) ?? '';
@@ -59,7 +65,7 @@ const cuanto = (x) => CUANTO.find(([desde]) => x.pasa >= desde)[1];
 /** De lo más claro a lo más corto, en renglones: «casi todo» solo, sobre una casilla naranja, se leía como que se perdía casi todo. */
 const EN = 'calor en';
 export function enPalabras(s, x) {
-  if (!x.pasa) return [[SIN], ['nada de más']];
+  if (!x.pasa) return [[SIN], ['sin calor', 'de más']];
   return deMas(s, x) ? [[`${EN} ${cuanto(x)}`], [EN, cuanto(x)], [cuanto(x)]] : [['como siempre']];
 }
 /** Lo mismo en una línea, para un teléfono: ahí las casillas no llevan palabras. */

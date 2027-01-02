@@ -44,7 +44,7 @@ export function prepara({ duracion: [d] = [], calendario = [], siembra = [], ace
   const ano = d.meses[0].mes.slice(0, 4), tabla = d.meses.filter((m) => m.mes.startsWith(ano)).map((m) => ({ mes: m.mes, calida: suma(m, CALIDA), fuerte: suma(m, FUERTE) })), fin = suFin(d, tabla);
   if (!fin) return null;
   const caminos = losCaminos(d, tabla, fin), eje = doce(ano), los = calendario.filter((f) => nombres.has(f.alimento)), sinMeses = los.filter((f) => !conMeses(f) && f.entonces).map((f) => ({ ...f, nombre: nombres.get(f.alimento) })), l = los.filter(conMeses).map((f) => suyo(f, { caminos, eje, nombres })).sort((p, q) => suPeso(q, caminos.at(-1)) - suPeso(p, caminos.at(-1)));
-  return { ...d, ano, eje, tabla, fin, caminos, sembrado: vigente(siembra, hoy), aceituna: vigente(aceituna, hoy), base: caminos.find((c) => c.base), caro: d.caminos.find((c) => c.caro)?.caro ?? null, l, sinMeses };
+  return { ...d, ano, eje, hoy: hoy.slice(0, 7), tabla, fin, caminos, sembrado: vigente(siembra, hoy), aceituna: vigente(aceituna, hoy), base: caminos.find((c) => c.base), caro: d.caminos.find((c) => c.caro)?.caro ?? null, l, sinMeses };
 }
 export const elegido = (m, id) => m.caminos.find((c) => c.id === id) ?? m.base;
 /** Lo que costó ese alimento en el año que ya pasó o, si el cuadro no lo trae, lo de todos juntos. ``suyo``: es de él. */
@@ -75,6 +75,12 @@ const cosechasCon = (f, si) => seguidos(f.cosechas, (s) => s && !s.decidida && s
 export const susMeses = (f, c) => cosechasCon(f, (s) => deMas(s, suParte(f, s, c)));
 /** De qué cosechas se sabe cuánto calor harían: ni las que ya se decidieron ni las que dependen de este verano. */
 export const seSabe = (f, c) => cosechasCon(f, (s) => suParte(f, s, c));
+/** Si de la mayoría de lo que se cosecha, desde este mes hasta que se espera que termine, no se sabe cuánto calor haría: dos de cada tres casillas. Cuándo se dice lo firmó Validación, con la frase. */
+const LA_MAYORIA = 2 / 3;
+export function seSabePoco(m) {
+  const [desde, hasta] = [Math.max(0, enElEje(m, m.hoy)), enElEje(m, m.fin[1]) + 1], l = m.l.flatMap((f) => f.cosechas.slice(desde, hasta).map((s) => Boolean(s && suParte(f, s, m.base))));
+  return l.length > 0 && l.filter((si) => !si).length >= l.length * LA_MAYORIA;
+}
 /** Lo que cosechó el país en un año como esos. ``hectareas``: cuando se cosechó menos tierra y eso da cuenta de más de la mitad de la baja. Sin decirlo, al lado del calor se lee al revés. */
 export const loDeEntonces = ({ entonces }) => (entonces?.anos ?? []).map((x) => ({ ...x, hectareas: x.ha < 0 && x.ha <= Math.min(...x.pct) / 2 ? x.ha : null }));
 /** En qué parte del año cae un mes: su comienzo, de 0 a 12. Los del año anterior dan menos de 0. */
