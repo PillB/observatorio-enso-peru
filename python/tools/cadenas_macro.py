@@ -4,6 +4,7 @@
     python -m tools.cadenas_macro potencia CARPETA           # macro-potencia.csv: de cada 100 veces, en cuántas se vería un efecto de cada tamaño
     python -m tools.cadenas_macro vecino CARPETA             # macro-vecino.csv: lo que creció Chile cada año
     python -m tools.cadenas_macro efecto CARPETA             # macro-efecto.csv: lo que sale de verdad, con todas las versiones
+    python -m tools.cadenas_macro elige CARPETA              # macro-elige.csv: cada modelo de pronóstico en los orígenes de 2005 a 2016
 
 El diseño y la regla, escrita antes de mirar, están en ``docs/tablero/cadenas/macro.md``.
 """
@@ -23,14 +24,17 @@ import numpy as np
 
 from enso.cadenas import macro_datos as d
 from enso.cadenas import macro_efecto as e
+from enso.cadenas import macro_pronostico as pr
 from enso.cadenas import macro_versiones as ve
 
 MENSUAL, POTENCIA, VECINO, EFECTO = "macro-mensual.csv", "macro-potencia.csv", "macro-vecino.csv", "macro-efecto.csv"
+ELIGE = "macro-elige.csv"
 #: Chile: cobre, como el Perú, y las mismas crisis de afuera en 1998. Escogido antes de bajarlo.
 BANCO_MUNDIAL = "https://api.worldbank.org/v2/country/CHL/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=200&date=1990:{}"
 #: De qué mes a qué mes se borra cada El Niño: desde que empieza hasta que se va.
 NINOS = {"1997-98": (d.mes(1997, 3), d.mes(1998, 9)), "2015-16": (d.mes(2015, 4), d.mes(2016, 7)), "2017": (d.mes(2017, 1), d.mes(2017, 5)),
          "2023-24": (d.mes(2023, 2), d.mes(2024, 2)), "2026": (d.mes(2026, 2), d.mes(2026, 12))}
+PREGUNTAS = {0: "pbi", 1: "campo", 2: "pesca", 4: "comida"}
 COLUMNAS_VAR = ("pbi", "campo", "pesca", "industria")
 DESDE, ENCIERRO = d.mes(1994, 1), (d.mes(2020, 3), d.mes(2021, 12))
 #: Dos años antes, para el calor de los años anteriores.
@@ -175,8 +179,44 @@ def efecto(carpeta: Path) -> None:
         csv.writer(f).writerows([("version", "resultado", "lectura", "puntos_por_grado", "desde", "hasta", "p", "filas"), *filas])
 
 
+# --- El pronóstico, solo para elegir -------------------------------------------------------------------------------------------
+
+def mundo(series: dict[str, d.Serie]) -> pr.Mundo:
+    a, b = DESDE, series["ipc-todo"].hasta
+    precios = [d.nivel(series[k]).tramo(a, b) for k in ("ipc-alimentos", "ipc-todo")]
+    return pr.Mundo(a, np.log(np.column_stack([*(series[k].tramo(a, b) for k in COLUMNAS_VAR), *precios])), series["icen"].valor, series["icen"].desde)
+
+
+def _un_origen(m: pr.Mundo, origen: int) -> dict:
+    return pr.centros(m, [origen], tuple(PREGUNTAS))
+
+
+def _contra(notas: list[pr.Nota], serie: int, modelo: str, rival: str) -> list:
+    return ["", "", ""] if rival == modelo else [round(x, 1) for x in pr.compara(notas, serie, modelo, rival)]
+
+
+def _resume(notas: list[pr.Nota], serie: int, modelo: str) -> list:
+    suyas = [n for n in notas if (n.serie, n.modelo) == (serie, modelo)]
+    dentro = [100 * np.mean([n.cuantiles[i] <= n.real <= n.cuantiles[-1 - i] for n in suyas]) for i in (1, 2)]
+    return [PREGUNTAS[serie], modelo, len(suyas), round(float(np.mean([n.perdida for n in suyas])), 4), *(round(float(x)) for x in dentro),
+            *_contra(notas, serie, modelo, "autorregresion"), *_contra(notas, serie, modelo, "var")]
+
+
+def elige(carpeta: Path) -> None:
+    """Solo resultados anteriores a 2017: lo demás es del examen."""
+    m = mundo(lee(carpeta))
+    with ProcessPoolExecutor() as varios:
+        hechos = {o: c for x in varios.map(partial(_un_origen, m), range(pr.CALIENTA, pr.EXAMEN), chunksize=6) for o, c in x.items()}
+    notas = [n for n in pr.notas(m, hechos, pr.ELEGIR) if n.origen + n.distancia < pr.EXAMEN]
+    with (carpeta / ELIGE).open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["pregunta", "modelo", "casos", "perdida", "cubre80", "cubre50", "gana_ar", "gana_ar_desde", "gana_ar_hasta", "gana_var", "gana_var_desde", "gana_var_hasta"])
+        w.writerows(_resume(notas, s, modelo) for s in PREGUNTAS for modelo in (*pr.REGLAS, "var", "var-nino"))
+
+
 def main(args: list[str]) -> int:
-    hace = {("baja", 2): baja, ("potencia", 1): potencia, ("vecino", 1): vecino, ("efecto", 1): efecto}.get((args[0] if args else "", len(args) - 1))
+    hace = {("baja", 2): baja, ("potencia", 1): potencia, ("vecino", 1): vecino, ("efecto", 1): efecto,
+            ("elige", 1): elige}.get((args[0] if args else "", len(args) - 1))
     if hace is None:
         print(__doc__, file=sys.stderr)
         return 2

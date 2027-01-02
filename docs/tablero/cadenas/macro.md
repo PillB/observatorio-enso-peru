@@ -1,0 +1,115 @@
+# El Niño y la economía del país
+
+**No se ve.** Con los datos del país desde 1994, ni el PBI, ni el campo, ni la pesca, ni la industria que procesa lo de los dos, ni el precio de la comida se apartan de lo que daría el azar cuando la costa se
+calienta. Eso no dice que El Niño no haga daño: una pérdida de PBI del tamaño que cuenta el Banco Central no la vería esta prueba. Una de cerca de 5 %, como la de un estudio del BIS, la vería 87 de cada 100 veces, y no aparece.
+Pero sin 1997-98 tampoco se puede descartar.
+
+**Falta que la validación lo repita.** Hasta entonces, nada de esto se cita como firmado.
+
+Código: `python/enso/cadenas/macro_*.py` y `python/tools/cadenas_macro.py`. Nada de esto está en la pantalla.
+
+## Qué se pregunta
+
+Dos cosas que no se mezclan:
+
+* **Efecto.** Con un grado más en la costa, sostenido un año, ¿cuánto menos se produce y cuánto más cuesta la comida, ese año y el siguiente?
+* **Pronóstico.** ¿Conocer el índice de la costa ayuda a decir cuánto crecerá el PBI o el campo, o cuánto subirá la comida, a 3, 6 y 12 meses? Tiene su propio examen, que sigue cerrado.
+
+## Con qué
+
+Producción de cada mes desde 1994 (PBI, agropecuario, pesca, manufactura primaria) y precios de Lima, del [Banco Central](https://estadisticas.bcrp.gob.pe/estadisticas/series/); el índice de la costa (ICEN), del IGP, desde 1950.
+**Son las cifras de hoy:** el PBI se corrige y el banco no guarda lo que dijo antes.
+
+## Cómo se mide el efecto
+
+Lo producido en doce meses contra los doce anteriores. Así se cancela la estación y no estorban los meses de veda, que en la pesca dejan la cifra casi en cero. Se explica con el promedio del índice en esos doce meses, en los doce
+anteriores y en los doce de más atrás. Los precios de la comida van sobre los de lo que no es comida. Se leen dos cifras: lo que falta ese año y lo que falta al terminar el segundo, porque hay daños que llegan tarde.
+
+Se descuentan cuatro ondas lentas, de 15 a 62 años. El país creció más de 2003 a 2013, cuando casi no hubo calor en la costa: sin descontarlo, esa década sola inventa un El Niño que daña.
+
+Hay 326 filas, pero se enciman, y desde 1994 solo hubo cuatro El Niño fuertes o más, contando este: 1997-98, 2015-16, 2023-24 y 2026. Por eso no decide el error usual. Decide repetir la cuenta 71 veces **con el índice de otros
+años**, para los cinco resultados y las dos cifras a la vez. Algo «se ve» si su distancia del cero supera a la mayor de las diez en 97 de cada 100 historias.
+
+Quedan fuera las filas que tocan de marzo de 2020 a diciembre de 2021.
+
+## Qué se alcanzaría a ver
+
+Se corre en el tiempo la producción de verdad, para que pierda su lazo con el mar y conserve sus vaivenes, y se le pone encima un daño conocido. De cada 100 veces, en cuántas lo ve la prueba. El daño va en puntos por cada grado sostenido un año.
+
+| PBI | | Campo | | Pesca | | Manufactura primaria | | Comida | |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 12 | 2 | 38 | 10 | 17 | 3 | 17 | 2 | 38 |
+| 1,5 | 42 | 3 | 72 | 20 | 65 | 5 | 43 | 3 | 83 |
+| 2 | 72 | 5 | 95 | 30 | 93 | 8 | 82 | 4 | 93 |
+
+La tabla es de un daño que llega ese año y vuelve. Sin ningún daño, la prueba «ve» algo de 0 a 2 veces de 100. Dos tamaños publicados, los dos del PBI:
+
+* **El del Banco Central,** 2,3 puntos entre 2026 y 2027, cerca de medio punto por grado: **0 de 100.**
+* **El del [estudio BIS 1276](https://www.bis.org/publications/working-paper-1276-economic-activity-inflation-and-monetary-policy-after-extreme-weather-events-enso-and-its-economic.pdf),** cerca de 5 % al segundo año, unos 3,9 puntos por grado: **87 de 100.**
+
+## Lo que salió
+
+Puntos por cada grado de más sostenido un año. Entre corchetes, lo que no se puede descartar, contando que se miran diez cifras.
+
+| | Ese año | Al terminar el segundo | p |
+|---|---|---|---|
+| PBI | −0,2 [−1,9 a 1,4] | −0,7 [−2,8 a 1,3] | 0,82 |
+| Campo | −0,8 [−2,5 a 0,9] | −0,6 [−3,1 a 2,0] | 0,67 |
+| Pesca | −6 [−21 a 9] | 4 [−17 a 25] | 0,78 |
+| Manufactura primaria | −2,2 [−6,5 a 2,2] | −0,6 [−6,2 a 5,0] | 0,61 |
+| Comida, sobre lo que no es comida | 0,7 [−1,2 a 2,6] | −0,2 [−2,6 a 2,1] | 0,79 |
+
+* **Ninguna se ve,** en la cuenta principal ni en ninguna de las doce que van a su lado. La más cerca es el campo, contando solo el calor: p de 0,14.
+* **El primer año todos los signos son los que se esperan:** menos producción y comida más cara. Con estos rangos, el signo solo no prueba nada.
+* **El calor del año que viene** no puede mover lo de este, y tenía que dar menos de un tercio de cada cifra. Pasan el PBI y la comida. No pasan el campo, la manufactura ni la pesca, donde da 6 [−2 a 15], tan grande como su cifra.
+  Aunque alguna de esas tres se hubiera visto, se habría retirado.
+
+### ¿Cabe una pérdida de 5 % del PBI?
+
+En la cuenta principal, no: al segundo año el rango llega a −2,8 y el estudio pide −3,9. Pero **esa respuesta depende de 1997-98:** sin ese El Niño el rango llega a −4,7. También cabe sin las ondas lentas (−4,6), desde 2002 (−5,3) y con la pandemia
+adentro (−4,2). Lo que se puede decir: con toda la historia, la pérdida parece menor que la de ese estudio; sin 1998, no se sabe. Con Chile o los términos de intercambio al lado, la cifra del PBI baja a casi cero.
+
+[El FMI](https://www.imf.org/-/media/files/publications/wp/2025/english/wpiea2025144.pdf.md) da cerca de 5 % en el primer año. En grados son de 1,5 a 2,7, según el El Niño que se tome, y nuestro rango llega a −1,9: no alcanza para decidir.
+
+### Por otros dos caminos
+
+| Ese año | Cuenta principal | Mes por mes | VAR bayesiano |
+|---|---|---|---|
+| PBI | −0,2 | −0,3 | −0,1 |
+| Campo | −0,8 | −1,4 | −0,2 |
+| Pesca | −6 | −14 | −2 |
+| Manufactura primaria | −2,2 | −3,7 | −0,8 |
+
+El mismo signo y tamaños distintos. El VAR siempre da lo menor: con tan pocos casos, su punto de partida, que nada cambia, pesa más que los datos. En la pesca los caminos van de −2 a −14: otra razón para no dar una cifra.
+
+## El pronóstico, hasta donde se ha abierto
+
+Orígenes de 2005 a 2016, 144 meses. Cuánto menos falla el VAR con el índice de la costa, en %:
+
+| | Que la mejor regla simple | Que el mismo VAR sin el índice |
+|---|---|---|
+| PBI | −8 [−25 a 9] | 2,7 [−1,3 a 5,4] |
+| Campo | −11 [−30 a 3] | −0,1 [−0,9 a 0,9] |
+| Comida | 8 [−0,4 a 14] | −1,0 [−3,7 a 2,5] |
+
+**Conocer el mar no mejoró ningún pronóstico en esos años.** El VAR promete algo en el precio de la comida, con índice o sin él, y el intervalo toca el cero. El examen, de 2017 en adelante, está cerrado y lo abre la validación. Fallarlo no querrá decir
+que el mar no importa: hasta un modelo perfecto, con un daño del tamaño oficial, lo pasaría 15 veces de 100.
+
+## Lo que se cede
+
+* Son cuatro casos. Lo más que se podrá decir es «suele ir con», nunca «efecto».
+* Se supone que cuatro grados dañan el doble que dos. No hay casos para comprobarlo, y octubre de 2026 (5,08) pasa todo lo visto desde 1994.
+* El mar caliente no es toda la lluvia ni toda la sequía: la de la Sierra en 2022 queda fuera.
+* En 1998 también golpearon las crisis de Asia y Rusia, y en 2023, las protestas. Se repite la cuenta sin cada uno.
+* Las veces de 100 salen de 60 corridas de una misma historia, que se parecen entre sí: valen como orden de tamaño.
+
+## Cómo repetirlo
+
+```
+cd python
+python -m tools.cadenas_macro baja CARPETA icen.txt
+python -m tools.cadenas_macro potencia CARPETA
+python -m tools.cadenas_macro vecino CARPETA
+python -m tools.cadenas_macro efecto CARPETA
+python -m tools.cadenas_macro elige CARPETA
+```
