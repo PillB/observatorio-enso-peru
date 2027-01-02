@@ -265,6 +265,28 @@ Un archivo por lunes, con el pronóstico que habría salido ese día: las mismas
 * **Para qué no sirve:** decir si el método es bueno. Las reglas de hoy se eligieron después de muchos de esos lunes; eso lo dice el examen.
 * **En qué no es igual a lo que se habría visto:** antes de 2027 el día de publicación es un atraso supuesto, y los valores traen las correcciones que la fuente hizo después.
 
+### Los que todavía no salen
+
+```
+python -m tools.cadenas_aspirantes --rama CARPETA_DE_LA_RAMA
+```
+
+Los modelos que aprobaron y esperan su firma, y los que solo pueden entrar por las semanas selladas, dicen lo suyo cada lunes y queda en `sellos-aspirantes/<lunes>.json`. No va a la pantalla. Lo corre
+`.github/workflows/cadenas-aspirantes.yml`, el lunes a las 05:40 de Lima, y si no pudo, tres veces más hasta el martes. Está en `pronostico_aspirantes.py`.
+
+| Pregunta | Quién | Contra quién | Qué mira |
+|---|---|---|---|
+| Toneladas | `chronos-2-synth-P+propio`, que pasó el examen | `arima+propio` | Las toneladas de los cinco y los feriados |
+| Precio mayorista | `chronos-2-synth-PIC+corrige`, que no lo pasó por dos centésimas | `ultimo-dia+corrige` | Los cinco precios, y toneladas, lluvia, cierres de vías y diésel |
+| Precio mayorista | `chronos-2-synth-P+corrige`, el mismo modelo sin lo demás | `ultimo-dia+corrige` | Los cinco precios |
+
+* **Con qué se hace:** los pesos de `autogluon/chronos-2-synth`, versión `3607918a`, huella `920a3344…`; `chronos-forecasting` 3.0.0 y `torch` 2.16.0, sin tarjeta gráfica. Con otra huella se niega. Todo eso queda dentro del sello.
+* **Cuánto cuesta:** 225 segundos en cuatro procesos y cerca de 1 GB de memoria en cada uno, más la descarga de 476 MB. En el ensayo del 4 de enero de 2027, con los datos del 1, respondieron los tres.
+* **El ancho de cada rango aprende desde el 24 de julio de 2023,** el mismo lunes que en el examen. Así lo sellado es lo que se examinó.
+* **Va aparte de los otros sellos,** en otro trabajo. Si falla la biblioteca o la descarga, lo que sí se publica no se entera. Comparten el turno, porque guardan en la misma rama.
+* **El que mira cuatro cosas más calla en la corrida sola:** la ronda no guarda la lluvia, los cierres ni el diésel con la forma que él pide. Mientras, sale cuando se corre a mano con esos archivos. En el examen, mirarlas no se notó: 0,6 % menos, de −1,6 a 2,8.
+* **Lo que se paga:** los pesos viven en una página ajena. Si la página cae un lunes y un martes, esa semana no cuenta para nadie. Antes de que las toneladas salgan en la pantalla hace falta una copia guardada y la regla simple de reemplazo.
+
 ## La competencia de cada semana
 
 ```
