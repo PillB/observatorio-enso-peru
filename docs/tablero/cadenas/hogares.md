@@ -1,6 +1,16 @@
 # Cuánto menos compran las familias cuando un alimento sube
 
-Diseño del 2 de enero de 2027, escrito **antes de estimar nada**. Todavía no hay ninguna respuesta a un precio, y nada de aquí está en la pantalla.
+Diseño del 2 de enero de 2027, escrito antes de estimar. **El primer modelo se estimó y se descartó** ese mismo día. Nada de aquí está en la pantalla.
+
+## Lo que pasó
+
+Los ocho alimentos dieron cero: con el precio de cada ciudad y mes, los kilos no cambian (cebolla, de −0,04 a 0,05; papa, de −0,20 a 0,29). **Eso no dice que las familias no reaccionen.** Ese precio no es el que pagan:
+cuando el SIEA dice que en una ciudad un alimento se aparta 1 % del resto del país, ahí las familias pagan entre 0,04 y 0,29 % más por kilo. Con el precio de todo el país, entre 0,5 y 1,0.
+
+La comprobación debió ser una condición antes de estimar. El segundo modelo la lleva: compara un alimento con los otros, por región y mes, y solo entra el alimento cuyo precio de mercado sea el que se paga.
+Falta que Métodos lo lea. La Enaho 2025 sigue cerrada.
+
+Lo que sigue es el diseño del primer modelo, tal como estaba.
 
 ## La pregunta
 
@@ -33,7 +43,9 @@ Un bloqueo o un mes sin trabajo mueve los ocho alimentos de esa ciudad, y sale c
 
 **Azar, dos pruebas y hacen falta las dos:** a cada departamento, la historia entera de precios de otro, 999 veces; y a cada año, el mapa entero de precios de otro. **Rango:** error agrupado por departamento. **Varios alimentos:** Holm sobre los ocho.
 
-## Qué alcanza a ver, medido sin mirar la respuesta
+## Qué alcanzaría a ver, si el precio de la ciudad fuera el que se paga
+
+No lo es (arriba). La tabla queda como se escribió.
 
 El menor cambio en los kilos, en %, por cada 1 % de precio, que se vería 80 de cada 100 veces:
 
