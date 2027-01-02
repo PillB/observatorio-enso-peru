@@ -13,6 +13,7 @@ import re
 from datetime import date
 from typing import Callable, Optional
 
+from .. import limites
 from ..textnorm import fold
 from .ext_base import FuenteCaida, ambito, codigo_dep, codigo_provincia, distritos, provincias
 
@@ -141,6 +142,17 @@ def _via(ruta: str, departamento: str) -> str:
     return NOMBRES.get(ruta, ruta) or "Vía nacional"
 
 
+def _punto(fila: dict) -> Optional[list[float]]:
+    """[latitud, longitud] del tramo, solo si cae en el distrito que dice su fila o en su borde. Uno que no es un número no cae en ninguno. El 31 de diciembre de 2026, 4 de 161
+    caían en otro distrito: no se sabe cuál de los dos está mal, y la vía queda sin punto."""
+    try:
+        lat, lon = float(fila.get("latitud") or "nan"), float(fila.get("longitud") or "nan")
+    except ValueError:
+        return None
+    bien = len(fila["ubigeo"]) >= 4 and limites.limits().touches(fila["ubigeo"], lat, lon)
+    return [round(lat, 4), round(lon, 4)] if bien else None
+
+
 def _hecho(fila: dict, clasifica: Callable, limpia: Callable, del_texto: Callable) -> dict:
     """La misma forma que ``ext_mtc._hecho``. Si el tramo cambió de estado, rige el reporte en que cambió; si no, la fecha del daño."""
     libro = _fecha(fila["fecha_evento"])
@@ -151,7 +163,7 @@ def _hecho(fila: dict, clasifica: Callable, limpia: Callable, del_texto: Callabl
     lugar = fila["distrito"] or fila["provincia"] or "lugar sin precisar"
     return {"id": fila["codigo"], "codigo": codigo, "provincia": _provincia(fila), "lugar": f"{lugar} ({ambito(codigo[:2])['nombre']})", "dia": dia, "libro": libro, "familia": familia,
             "limite": limite, "via": _via(fila["ruta"], codigo[:2]), "km": _kilometros(fila, del_texto), "que": con_huaicos(limpia(fila["evento"])[:80] or "causa no dicha", relato),
-            "tramo": limpia(fila["tramo"]), "alterna": limpia(fila["ruta_alterna"])}
+            "tramo": limpia(fila["tramo"]), "alterna": limpia(fila["ruta_alterna"]), "punto": _punto(fila)}
 
 
 def _cuenta(suyas: list[dict]) -> dict[str, list[int]]:

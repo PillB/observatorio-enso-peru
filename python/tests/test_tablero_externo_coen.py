@@ -81,7 +81,7 @@ def test_viviendas_destruidas_por_lugar_con_el_dia_de_su_reporte():
                    "huaicos:21": (19, "del 28/12"), "huaicos:210309": (19, "del 28/12"),  # dos reportes de San Gabán, una vez
                    "lluvias:PE": (3, "desde el 24/12"), "lluvias:24": (3, "del 26/12"), "lluvias:240101": (1, "del 26/12"),
                    "lluvias:240301": (2, "del 26/12")}
-    assert {i["unidad"] for i in lectura.indicadores if not i["id"].startswith("viviendas")} == {"personas"}
+    assert {i["unidad"] for i in lectura.indicadores if not i["id"].startswith(("viviendas", "emergencias"))} == {"personas"}
 
 
 def test_dos_emergencias_de_un_distrito_dicen_los_dos_dias_y_sin_distrito_vale_el_departamento():
@@ -416,3 +416,20 @@ def test_los_bordes_del_periodo_y_un_reporte_que_no_dice_que_dia_fue(ocurrio, se
     filas = ext_coen._filas([uno], desde_iso("2026-11-01T05:00:00Z"), desde_iso("2026-12-28T22:00:00Z"), "Al menos")
     pais = next(i for i in filas if i["id"] == "fallecidos-huaicos:PE")
     assert [pais["periodos"][p]["valor"] for p in ("temporada", "mes", "semana")] == [1, mes, semana]
+
+
+def test_cuantas_emergencias_hubo_y_en_que_dia_ocurrio_cada_una():
+    """Dos huaicos del 1 de noviembre, uno del 27 de diciembre y uno del 29 de octubre con reporte de noviembre, que no es de la temporada."""
+    de = [r(ocurrio=d) for d in ("2026-11-01", "2026-11-01", "2026-12-27", "2026-10-29")] + [{**r(ocurrio="2026-11-03"), "grupo": "lluvias"}]
+    huaicos, lluvias = sorted(ext_coen._cuantas(de, desde_iso("2026-11-01T05:00:00Z"), desde_iso("2026-12-29T02:00:00Z"), "Al menos"), key=lambda i: i["id"])
+    dias = huaicos["acumula"]["nuevos"]
+    assert [huaicos["id"], huaicos["valor"], lluvias["id"], lluvias["valor"]] == ["emergencias-huaicos:PE", 3, "emergencias-lluvias:PE", 1]
+    assert (dias["desde"], len(dias["valores"])) == ("2026-11-01", 58), "en Lima todavía es 28 de diciembre"
+    assert {k: v for k, v in enumerate(dias["valores"]) if v} == {0: 2, 56: 1}
+    assert huaicos["nombre"].startswith("Al menos: emergencias por") and huaicos["unidad"] == "emergencias"
+
+
+def test_la_lectura_lleva_la_cuenta_de_emergencias_y_sus_dias_suman_el_total():
+    son = [i for i in lee()[1].indicadores if i["id"].startswith("emergencias-")]
+    assert len(son) == 2
+    assert all(i["valor"] == sum(i["acumula"]["nuevos"]["valores"]) > 0 for i in son)

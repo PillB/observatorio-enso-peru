@@ -73,9 +73,10 @@ test('la afectación va junto a los fallecidos: damnificados y afectados, por ll
   for (const t of [lluvias, huaicos]) assert.match(seVe(tarjeta(t, AHORA)), /3 fallecidos, 672 damnificados, 7361 afectados, al menos; COEN, desde el 24\/12/);
 });
 
-test('servicios junta agua, vías, alimentos y energía, y un rojo de energía se nombra', () => {
+test('servicios junta agua, vías y energía, sin alimentos, y un rojo de energía se nombra', () => {
   const sale = seVe(tarjeta(temasDe(...DIA)[3], AHORA));
-  for (const que of [/15 cortes de agua/, /15 tramos de vía cerrados/, /Alimentos : −25 % al mercado mayorista de Lima frente a los cuatro lunes anteriores/, /Energía : .*electricidad/]) assert.match(sale, que);
+  for (const que of [/15 cortes de agua/, /15 tramos de vía cerrados/, /Energía : .*electricidad/]) assert.match(sale, que);
+  assert.doesNotMatch(sale, /alimento|papa/i);
 });
 
 test('los semáforos van sin palabra a la vista, cada uno con su lectura para quien no los ve', () => {

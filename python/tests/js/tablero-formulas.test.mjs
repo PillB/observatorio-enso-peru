@@ -677,7 +677,7 @@ test('un corte mal escrito no pinta, y los que se publican están bien escritos,
 const SEM = [CORTE, { medida: 'vias', estado: 'acordado', porque: 'x', rojo: [[{ mira: 'valor', desde: 10 }]], ambar: [[{ mira: 'valor', desde: 5 }]] }];
 test('cada número de siempre toma el color de su medida; una fórmula propia, uno atrasado y los demás no llevan', () => {
   const con = filas(PE('vias', 'transporte', { valor: 6 }), PE('agua-cortes', 'agua', { valor: 9 }), PE('protestas', 'social', { valor: 3 })), servicios = conSemaforo(cincoTemas(con), con, SEM).find((t) => t.id === 'servicios');
-  assert.deepEqual(servicios.numeros.map((x) => [x.id, x.semaforo?.color ?? null]), [['agua', null], ['transporte', 'ambar'], ['alimentos', null], ['papa', null]]);
+  assert.deepEqual(servicios.numeros.map((x) => [x.id, x.semaforo?.color ?? null]), [['agua', null], ['transporte', 'ambar']]);
   assert.equal(semaforoDe(calcula(F('proporcion', 'vias'), con), con, SEM), null);
   assert.equal(semaforoDe({ id: 'transporte', hay: true, viejo: true }, con, SEM), null);
   assert.deepEqual([servicios.nivel, servicios.chip], [cincoTemas(con).find((t) => t.id === 'servicios').nivel, cincoTemas(con).find((t) => t.id === 'servicios').chip], 'no mueve el nivel oficial del tema');
@@ -883,12 +883,12 @@ test('un 1 va con su nombre en singular, en cada número de siempre', () => {
   assert.doesNotMatch(dice('servicios'), / 1 (cortes|tramos|vías)/);
 });
 
-test('los botones de color se distinguen por su tema, y seis precios que faltan se dicen de una vez', () => {
+test('los botones de color se distinguen por su tema, y los precios de alimentos que faltan no se nombran', () => {
   const temas = conSemaforo(cincoTemas(filas()), filas()), nombre = (t) => /data-explica="tema:.*?<\/button>/.exec(String(tarjeta(t, AHORA)))[0].replace(/^[^>]*>|<[^>]+>/g, '');
   assert.equal(new Set(temas.map(nombre)).size, 5);
   const falta = Object.fromEntries(explicaTema(temas.find((t) => t.id === 'servicios'), AHORA).lineas)['Falta el dato, y no cuenta como verde'];
-  assert.match(falta, /precios al por mayor de 6 alimentos en Lima/);
-  assert.doesNotMatch(falta, /cebolla|limón/);
+  assert.match(falta, /cortes de agua; tramos de vía/);
+  assert.doesNotMatch(falta, /alimento|precio|papa/i);
 });
 
 test('con departamentos: lo que ya los cuenta no se reparte, y lo que no se publica por lugar no dice «ninguno»', () => {
@@ -903,14 +903,14 @@ test('con departamentos: lo que ya los cuenta no se reparte, y lo que no se publ
   assert.doesNotMatch(ve, /Ningún departamento/);
 });
 
-test('los precios en rojo que nadie eligió se nombran todos, en un solo renglón', () => {
+test('seis precios de alimentos en rojo no se nombran en «Servicios esenciales» ni le dan color: tienen su ventana', () => {
   const serie = (n) => ({ desde: '2026-11-09', dias: 1, valores: [...Array(28).fill(1), ...Array(28).fill(n)], incompletos: 0, haceUnAno: Array(56).fill(1) });
-  const con = filas(...['papa', 'cebolla', 'limon', 'tomate', 'zanahoria', 'pollo'].map((id) => ind(`precio-${id}`, '15', 'alimentos', { valor: 2, serie: serie(2) }))), t = temaCon(con, 'servicios', ['transporte']);
-  assert.equal(t.color.mandan.length, 6);
-  const ve = (x) => String(tarjeta(x, AHORA)).replace(/<[^>]+>/g, ' ');
-  assert.match(ve(t), /En rojo:\s+precios de papa, cebolla, limón, tomate, zanahoria y pollo\s/);
-  const otros = ['a', 'b', 'c'].map((que) => ({ ...t.despues.find((x) => x.semaforo?.color === 'rojo'), que }));
-  assert.match(ve({ ...t, despues: [...otros, ...t.despues] }), /En rojo:\s+precios de papa, .* y pollo; a; b y 1 más/, 'con otros tres en rojo, el grupo no se esconde');
+  const con = filas(...['papa', 'cebolla', 'limon', 'tomate', 'zanahoria', 'pollo'].map((id) => ind(`precio-${id}`, '15', 'alimentos', { valor: 2, serie: serie(2) })));
+  assert.equal(semaforoDe({ id: 'precio-papa', hay: true }, con).color, 'rojo', 'el caso sí trae un rojo que callar');
+  for (const t of [conSemaforo(cincoTemas(con), con).find((x) => x.id === 'servicios'), temaCon(con, 'servicios', ['transporte'])]) {
+    assert.deepEqual(t.color.mandan, []);
+    assert.doesNotMatch(String(tarjeta(t, AHORA)), /precio|papa|alimento/i);
+  }
 });
 
 test('sin dato no se responde si ya pasa', () => {

@@ -726,7 +726,7 @@ def _con_luz_y_rojos(*rojos: str) -> dict:
 def test_la_luz_y_los_rojos_que_ningun_numero_explica_caben_a_la_vez(abre, request, letra, rojos, ancho, alto):
     page, _ = abre(_con_luz_y_rojos(*rojos), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]"))
-    assert tarjeta.locator(".tb-kpi [data-kpi=luz]").is_visible() and tarjeta.locator(".tb-tema-mas:not(.tb-en-linea) > span").count() == len(rojos) + 1
+    assert tarjeta.locator(".tb-kpi [data-kpi=luz]").is_visible() and tarjeta.locator(".tb-tema-mas:not(.tb-en-linea) > span").count() == len({*rojos} - {"alimentos"}) + 1, "los alimentos tienen su ventana"
     assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
 
 
@@ -806,7 +806,8 @@ def test_un_dia_real_cabe_en_una_vista_sin_texto_cortado(abre, request, monkeypa
 @pytest.mark.browser
 def test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle(abre):
     """Las quince filas están una vez cada una: en el detalle de su tema o, si no es de ninguno de los cinco, al pie. Y la tarjeta nombra
-    la fila que la pone en rojo, aunque ninguno de sus dos números la cuente o ese número hoy falte."""
+    la fila que la pone en rojo, aunque ninguno de sus dos números la cuente o ese número hoy falte. Solo los alimentos no se nombran:
+    no dan color a la tarjeta y tienen su propia ventana."""
     page, _ = abre(_lleno())
     vistas, sin_nombrar = page.locator("[data-seccion=afuera] [data-dimension]").evaluate_all("l => l.map(e => e.dataset.dimension)"), []
     for tema in page.locator("[data-tema]").evaluate_all("l => l.map(e => e.dataset.tema)"):
@@ -819,7 +820,7 @@ def test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle
                 sin_nombrar.append(titulo)
         page.locator("#detalle [data-cerrar]").click()
     assert sorted(vistas) == sorted({*DIMENSIONES, "combustible", "luz", "lagunas", "medicinas", "enfermedades"})
-    assert sin_nombrar == []
+    assert sin_nombrar == ["Alimentos"]
 
 
 @pytest.mark.browser

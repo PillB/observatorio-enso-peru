@@ -1578,6 +1578,7 @@ _In English: [anexos/a17-en.svg](anexos/a17-en.svg)._
 | `boletin_img.py` | La imagen del boletín para compartir (`boletin.png`, 1200 × 630: mosaico, contadores, ENFEN y qué cambió), dibujada sin dependencias, y su página con Open Graph (`boletin-compartir.html`) para la vista previa en WhatsApp, Slack o Teams ([boletin](boletin.md#imagen-para-compartir-y-vista-previa)) |
 | `nombre.py` | El nombre con que cada programa se presenta a las fuentes, uno solo para todos y sin datos de nadie: `proyecto-datos-abiertos/1.0 (programa automatico)`; también los nombres con que se busca nuestro grupo en `robots.txt` (el de hoy y el anterior). `n8n/nombre.mjs` lo lee de aquí |
 | `vias_puntos.py` | Dónde está cortada una vía nacional, según las listas que cargan los mapas de Provías Nacional y del MTC. Las baja el recolector del Perú. Una lista vacía, corta o que cambió de forma es «no se sabe» (`NoSeSabe`), nunca cero cortes. Aún no se muestra en el tablero |
+| `desvios_escritos.py` | El desvío que Provías Nacional escribe para cada vía cortada, con su fecha y sin datos de contacto. Lo lee el recolector del Perú, que sube solo un resumen. Lo que no se entiende queda «dudoso», y ninguna clase dice que una ruta esté abierta. Aún no se muestra en el tablero |
 | `error_con_200.py` | Reconoce un error que llega con código 200: un cuerpo que es el objeto de error de su servidor (JSON o XML), cortado o ilegible. Lo usan `reach.judge` y el recolector del Perú para no guardarlo encima de la última copia buena; su gemelo está en `n8n/lib/classify.js` |
 | `reach.py` | `robots.txt` según RFC 9309 (la regla más larga gana), que leen el sondeo semanal y, antes de pedir directo lo que el sondeo no cubrió, la corrida diaria; y clases de alcance por red (Actions, n8n, Perú): `judge` sigue a `n8n/lib/classify.js` y `tests/fixtures/reach-parity.json` lo comprueba en los dos |
 | `causas.py` | Por qué no nos responde una fuente, con una causa de una lista corta, a quién le toca y qué hacer. Compara lo que respondió fuera del Perú con lo que respondió en el Perú; con una sola medición, un rechazo queda sin diagnóstico ([operaciones](operaciones.md#cuando-una-fuente-no-responde)) |
@@ -1611,6 +1612,7 @@ _In English: [anexos/a17-en.svg](anexos/a17-en.svg)._
 | `avisos_cerrados.py` | Los días de un aviso que el SENAMHI canceló o reemplazó por los de otro (`pub` de cada mapa): los quita de sus zonas y de su vigencia, los reemplazados solo cuando ya se ve el aviso nuevo, y marca como cerrado el que no tiene ninguno |
 | `plazos.py` | El nivel de un aviso en un departamento y en un momento: parte cada aviso en tramos (desde, hasta, nivel) por departamento. De ahí lee el Boletín el nivel de hoy, hasta cuándo sigue allí, los cuatro plazos y los cambios de las 72 horas siguientes (`moments`) |
 | `pronosticos.py` | Los pronósticos de 24 horas del SENAMHI (lluvia y quebradas): qué avisos son de cada uno, contando los boletines del COEN que lo repiten, cuáles terminaron hace poco, y qué cambió en un departamento desde el último nivel que dijo el Boletín, mientras falta el siguiente (`Step`). Lo usan el Boletín, para no decir que el peligro bajó, y `sourcefeed.py`, para no sacarlos de la lista |
+| `huella.py` | Huellas de contenido: la de un programa cambia con lo que hace y no con sus comentarios (el lector del ENFEN, el del COEN y la cuenta del SINADEF vuelven a leer cuando cambia), y la de un ZIP cambia con los archivos que trae y no con sus fechas (`tools/build_historico.py`) |
 | `partes.py` | Archivos que crecen cada día (`news/items.jsonl`, `items.csv`, `eventos-noticias.csv`) publicados en partes de hasta 10 MiB con un índice (`news/partes.json`, sha256 por parte), bajo el límite de 25 MiB por archivo de Cloudflare Pages; la publicación anterior se reúne y comprueba parte por parte, y `functions/data/news/*.js` las une en la URL de siempre |
 | `red_publica.py` | Lo que el recolector pide desde la red de una persona va solo a direcciones de internet: consulta cada nombre una vez, mira sus direcciones y abre la conexión con una de las que miró. Si el equipo sale por un proxy, el nombre lo resuelve el proxy: ahí solo se rechaza lo que ya se ve en la URL |
 | `registry.py` | Registro único de fuentes (`registry/sources.json`): junta los catálogos del código con las mediciones de `registry/reachability.json` y da a cada URL su estado, sus canales (`actions`, `n8n`, `peru-server`) y lo que se sabe de su `robots.txt` (`allowed`, `disallowed` o `unknown`); ver «Canales por URL» |
@@ -1919,8 +1921,8 @@ Playwright), repartido en tres equipos: cada prueba corre en uno solo
 (`tests/partes.py`). El check `test` exige todos. Dentro de cada equipo las pruebas
 se reparten entre los procesadores (`pytest -n auto`). Antes de publicar,
 `observatory.yml` corre las marcadas `nucleo`; la suite completa corre sobre lo ya
-publicado en `despues-de-publicar.yml`, sin las marcadas `proceso` (documentos de
-trabajo como `AGENT.md`) y con el navegador solo en Chromium.
+publicado en `pruebas-del-sitio.yml`, que llama `despues-de-publicar.yml`, en cuatro
+equipos, sin las marcadas `proceso` (documentos de trabajo como `AGENT.md`) y con el navegador solo en Chromium.
 
 - `test_feeds_backtest.py`: cada lector contra respuestas reales actuales
   y contra versiones históricas del Internet Archive (2009–2026), para

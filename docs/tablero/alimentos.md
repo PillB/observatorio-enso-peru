@@ -21,6 +21,9 @@ alimento y el detalle de un departamento. Entre las secciones y esta semana va l
 | Carne | La mayor alza del mes | 20 %, con 5 días o más en cada mes |
 | Ingreso a Lima | El alimento de 10 000 toneladas o más que más cayó en un año | 15 % |
 
+La del costo lleva solo su titular y su cifra. Cuáles son los críticos, con cuánto subió cada uno y de qué alimento dependen, está en su «i»; los que están en
+vigilancia se ven en el mapa, y los que no tienen dato, arriba de la página y en el mapa.
+
 Cada tarjeta tiene una «i» que abre su nota. Empieza por cómo leer la cifra, sigue con qué la explica y qué conviene revisar, y termina con el
 sustento. Una línea que no ayuda a leer o a decidir no va. Es el mismo globo de los números de «Cómo amaneció»; los textos están en
 `publico/alimentos-notas.js`.
@@ -42,7 +45,7 @@ Un alimento que se dispara no vuelve crítico a un departamento si ahí se come 
 * **Al 30 de diciembre de 2026** hay ocho críticos: Junín (+16,6 %), Apurímac (+16,4 %), Piura (+16,3 %), Huancavelica, La Libertad, Pasco, Lambayeque y Tacna.
 * **La papa decide casi todo** (cuentas al 28 de diciembre). Con su precio quieto, solo Piura seguiría crítico. El precio de la papa junta variedades baratas
   y caras: si la que se come costara 40 % menos que ese promedio, Tacna quedaría en vigilancia (+9,4 %) y los otros siete seguirían críticos.
-* **La pantalla dice cuánto depende de un alimento.** Es la incidencia de los índices de precios: se deja quieto el precio del que más empuja y se vuelve a
+* **La «i» de la tarjeta dice cuánto depende de un alimento.** Es la incidencia de los índices de precios: se deja quieto el precio del que más empuja y se vuelve a
   sumar. Sin el alza en papa, Apurímac pasa de +17,0 % a +2,5 % y solo Piura (+13,1 %) seguiría en nivel crítico. `alimentos-costo.js` hace la cuenta.
 * **Un mes contra el anterior no quita la estación.** El PMA (ALPS) y la FAO (IFPA) comparan con lo usual de ese mes en 3 a 5 años, y esa historia no está
   en el archivo. Como contraste, con los mismos kilos, comer lo básico cuesta entre 26 % y 43 % más que hace un año en los ocho críticos (al 28 de diciembre, sin contar las carnes ni la leche): no es solo la estación.
