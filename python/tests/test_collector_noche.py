@@ -71,7 +71,8 @@ def casa(tmp_path, monkeypatch):
 
 @pytest.fixture
 def red(tmp_path):
-    """La rama, con lo que dejó el lector de precios. El Excel se cuenta con el reloj de verdad: por eso es de hace un rato."""
+    """La rama, con lo que dejó el lector de precios. El Excel se cuenta con el reloj de verdad: por eso es de hace un rato, o de anoche si
+    todavía no es mediodía, porque un registro de la mañana cuenta como posterior a la noche."""
     remoto = tmp_path / "remoto"
     git(tmp_path, "init", "-q", "--bare", str(remoto))
     semilla = tmp_path / "semilla"
@@ -81,6 +82,8 @@ def red(tmp_path):
     git(semilla, "-c", "user.name=p", "-c", "user.email=p@example.org", "commit", "-qm", "precios")
     git(semilla, "push", "-q", f"file://{remoto}", "data-combustibles")
     hace_poco = datetime.now(LIMA).replace(tzinfo=None, microsecond=0) - timedelta(minutes=20)
+    if hace_poco.hour < 12:
+        hace_poco = (hace_poco - timedelta(days=1)).replace(hour=23, minute=40)
     return Red(remoto, excel(tmp_path / "e.xlsx", filas(hace_poco, {"0401": 19})).read_bytes())
 
 
