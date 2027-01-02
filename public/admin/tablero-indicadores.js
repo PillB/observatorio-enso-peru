@@ -119,7 +119,7 @@ function alFallar(e, form, alerta, cx) {
 
 // --- Varios a la vez ------------------------------------------------------------------------------------------------
 
-const FORMATO = 'Tema; Indicador; Valor; Unidad; Fecha y hora; Comentario';
+const FORMATO = 'Tema; Indicador; Valor; Unidad; Fecha y hora; Comentario; Si sube';
 /** Pegar varias filas, ver qué se va a guardar y guardarlas juntas. */
 function pegarVarios(cx, registros, { alGuardar }) {
   const area = h('textarea', { id: 'ti-pegar', class: 'tc-pegar', spellcheck: 'false', autocomplete: 'off', oninput: () => mira(), 'aria-describedby': 'ti-pegar-a' });
@@ -166,7 +166,7 @@ function pegarVarios(cx, registros, { alGuardar }) {
   }
   return h('details', { class: 'ti-varios' }, h('summary', {}, 'Pegar varios a la vez'), h('form', { onsubmit: guarda },
     h('label', { class: 'tc-etiqueta', for: 'ti-pegar' }, 'Una fila por valor'),
-    h('p', { class: 'tc-ayuda', id: 'ti-pegar-a' }, `${FORMATO}. También sirve pegar desde Excel, con las columnas en ese orden. Sin fecha, vale la hora de ahora; con fecha, así: 31/12/2026 14:30.`), area, previa, alerta, h('div', { class: 'tc-pie' }, guardar)));
+    h('p', { class: 'tc-ayuda', id: 'ti-pegar-a' }, `${FORMATO}. También sirve pegar desde Excel, con las columnas en ese orden. Sin fecha, vale la hora de ahora; con fecha, así: 31/12/2026 14:30. «Si sube» dice si empeora o mejora la situación; vacía, queda como estaba, y en uno nuevo es «empeora».`), area, previa, alerta, h('div', { class: 'tc-pie' }, guardar)));
 }
 
 // --- Los que ya tienen valor ------------------------------------------------------------------------------------------
@@ -210,7 +210,7 @@ export async function vistaIndicadores(raiz, cx, mensaje = '', elegido = null) {
   pon(raiz, h('div', { class: 'tc-cab' }, h('h1', { tabindex: '-1' }, 'Indicadores del frente interno'), h('p', { class: 'muted' }, 'El último valor queda en el tablero hasta que se escriba otro, con su fecha.')),
     ilegibles.length > 0 && h('div', { class: 'tc-aviso', role: 'alert' }, h('h2', {}, `No se pueden leer ${ilegibles.length === 1 ? 'un indicador' : `${ilegibles.length} indicadores`}`), [...new Set(ilegibles.map((x) => x.dice))].map((x) => h('p', {}, x))),
     f.form, pegarVarios(cx, registros, { alGuardar }), registros.length ? TEMAS_INTERNOS.map(deTema) : !ilegibles.length && h('p', { class: 'muted' }, 'Todavía no hay ningún valor guardado.'),
-    cx.me.roles.includes('admin') && cuadroCifrado(cx));
+    cx.me.roles.includes('admin') && cuadroCifrado(cx, (texto) => alGuardar(texto)));
   if (elegido) f.elige(elegido);
   else raiz.querySelector('h1').focus();
   cx.di(mensaje);
