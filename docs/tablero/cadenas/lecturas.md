@@ -382,6 +382,8 @@ Sale de `duracion` (la tabla mes a mes del ENFEN y los tres caminos) y de `calen
   en 1998; de julio a setiembre, 274 y 201; en el año, 2397 y 2589. Es un solo año, y otro mercado que el de hoy. K22 vuelve a sacar los dos porcentajes y el mes desde el que ya estaba cara.
   En la fila de su cosecha 1998 dice «algo más», sin cifra: el INEI y el ministerio dan 8 y 1 %, y «de 1 a 8 %» se leía como el rango de un pronóstico.
 - **Lo que se sembró en otros años** (`siembra`) son tres frases que van siempre juntas, cada una con lo que cambió delante (lluvia, calor, precio). Sus cuatro varas están en la tabla: al lado de las frases nadie sabía por qué una iba llena y tres huecas. La llena no toca el cero.
+- **La campaña más seca va pegada a la frase de la lluvia** (`siembra.seca`, firmada): sola, «suele ser 4 % menor» se lee como lo que cae en una sequía. Su vara, bajo la de la lluvia, lleva dos marcas: lo que fue (lleno) y
+  lo que suele ser con esa lluvia (una raya). Lo que va de una a otra va punteado y sin nombre: la lluvia sola no lo explica, y qué fue no se sabe.
 - **«Ver el año mes a mes»** tapa lo que no ha llegado y lo descubre en 4,8 segundos; no está si la persona pidió menos movimiento. Las cifras no ruedan: aparecen.
 - Con la letra al doble, en un teléfono, las cifras no caben en su mes: salen del dibujo y van escritas debajo, las del alimento que se mira.
 - **No hay precio ni cosecha de 2027**, y la pantalla no lo explica. Los modelos lo intentaron con la historia entera y no salió. Las dos frases firmadas, siempre juntas: «Seis o nueve meses antes, ni
