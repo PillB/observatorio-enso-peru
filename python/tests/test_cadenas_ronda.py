@@ -500,6 +500,15 @@ def test_el_calendario_firmado_llega_al_documento_y_sin_firma_o_sin_la_tabla_del
     assert mundo.doc()["calendario"] == [DEL_ANO] and estado["calendario"] | {"hasta": "2026-12-27", "falla": None} == estado["calendario"] and estado["documento"]["falla"] is None and {*pedidos} == {date(2026, 12, 30)}
 
 
+def test_el_limon_sin_ano_ni_fecha_pasa_la_ronda_entera_con_los_demas_y_no_dice_hasta_cuando_se_leyo(mundo, monkeypatch):
+    """El 2 de enero de 2027 la ronda de verdad se cayó ahí dos veces, al armar el documento y al escribir el estado: cada parte pasaba sola."""
+    _con_la_tabla_del_enfen(mundo)
+    limon = {"alimento": "limon", **{k: DEL_ANO[k] for k in ("firma", "fuente", "entonces")}}
+    monkeypatch.setattr(r.cultivos_calendario, "arma", lambda datos, corte: ([DEL_ANO, limon], []))
+    estado = mundo.corre()
+    assert mundo.doc()["calendario"] == [DEL_ANO, limon] and (estado["calendario"]["hasta"], estado["calendario"]["falla"], estado["documento"]["falla"]) == ("2026-12-27", None, None)
+
+
 def test_un_alimento_del_calendario_al_que_le_falta_un_lugar_se_dice_y_los_otros_siguen(mundo, monkeypatch):
     _con_la_tabla_del_enfen(mundo)
     monkeypatch.setattr(r.cultivos_calendario, "arma", lambda datos, corte: ([DEL_ANO], ["papa: sin Huaral"]))
