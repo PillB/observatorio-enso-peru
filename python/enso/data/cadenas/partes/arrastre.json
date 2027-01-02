@@ -176,7 +176,7 @@
      "columna": 2,
      "nombre": "Pesca",
      "unidad": "puntos del PBI",
-     "dice": "En 2026 la pesca caería 35,7 %, según el Banco Central. En 2027 subiría 14,9 %, y con eso quedaría 26 % por debajo de 2025.",
+     "dice": "La pesca es menos de 1 de cada 100 soles de lo que produce el país: por eso le quita solo 0,1 puntos. En 2026 habría caído 35,7 %, según calculó el Banco Central en diciembre. En 2027 subiría 14,9 %, y con eso quedaría 26 % por debajo de 2025.",
      "diceAntes": "En 1998 la caída de la pesca le quitó 0,2 puntos al crecimiento del país.",
      "esperado": {
       "valor": -0.1,
@@ -267,6 +267,11 @@
        "quien": "BCRP, en BBVA Research, «El Niño: impactos en Perú»",
        "fecha": "2026-10-12",
        "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/10/El_Nino_Impactos-en-Peru.pdf"
+      },
+      {
+       "quien": "INEI, «Producción Nacional», octubre de 2026",
+       "fecha": "2026-12",
+       "url": "https://www.inei.gob.pe/media/MenuRecursivo/boletines/produccion_dic_2026.pdf"
       }
      ],
      "otrasVeces": {
@@ -422,7 +427,7 @@
      "columna": 2,
      "nombre": "Producción del campo",
      "unidad": "% contra el año anterior",
-     "dice": "El Banco Central espera que el campo baje 1,5 % en 2026 y 3,1 % en 2027. En 2023, con El Niño costero, bajó 2,0 %.",
+     "dice": "El campo habría bajado 1,5 % en 2026 y bajaría 3,1 % en 2027, según calculó el Banco Central en diciembre. En 2023, con El Niño costero, bajó 2,0 %.",
      "diceAntes": "En 2023, con El Niño costero, el campo bajó 2,0 %.",
      "esperado": {
       "valor": -3.1,

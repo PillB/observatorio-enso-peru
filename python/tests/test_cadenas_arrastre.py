@@ -145,7 +145,7 @@ def test_la_parte_de_verdad_trae_su_frase_sin_2027_o_dice_que_no_tiene():
 
 #: La huella de lo que la validación firmó, palabra por palabra y cifra por cifra: la parte con ``firma`` vacía, las claves en orden y sin espacios. Si cambia algo, se borra la firma, se
 #: vuelve a pedir y la huella nueva la da quien firma.
-FIRMADO = "c9a0628ebf063ddaed327486ca7d1cc18f8e0c8ba9d39924359810059bc9c758"
+FIRMADO = "59fe918cdb99890c4b17285c8a680872ca852d9903cf4eee5e81be6271683516"
 
 
 def _huella(parte):
