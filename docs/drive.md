@@ -87,6 +87,8 @@ Se midió un mes simulado, igual para todos: 360 paquetes, un día sin red, dos 
 | Tormentas (`tormentas_equipo.py`), de respaldo de Google Cloud | Cada 15 minutos, unos 330 MB al día | Unos 40 MB, y los días viejos hasta 500 MB | No: la copia principal está en Google Cloud. Con `--disco` pasan a un disco externo |
 | Recolector de cada noche (`peru_collector.py`) | 21:00 | Nada: trabaja en una carpeta de paso, unos 0,5 GB mientras corre (estimado), y sube a `data-peru` | No: ya va directo a GitHub. Parte trae datos de personas, y por Drive sería una copia más |
 | Defunciones del SINADEF, dentro del recolector | Con el recolector, unos 690 MB | Nada: se cuenta al pasar y no toca el disco | No, por lo mismo |
+| Lista de precios del GLP, dentro del recolector ([cuánto baja](tablero/glp-senal.md#cuánto-baja-el-equipo-del-perú)) | Con el recolector; 300 MB por noche como mucho | Una memoria de 45 días, `.glp-memoria.json`, que se va reemplazando. La lista se cuenta al pasar | No: es por grifo, y solo suben cuentas |
+| Cuenta de grifos de la noche (`collector_noche.py`) | 0:20, un Excel de unos 2 MB | Nada: carpeta de paso | No: el Excel trae RUC y direcciones |
 | Radar a 2 horas (`radar_vivo.py`) | Cada 5 minutos | Nada: lee lo que bajó el primero | No baja nada |
 | Precios de combustibles (`scripts/combustibles-precios.sh`) | A mano o programado, 2 MB | Nada: carpeta de paso | No: el Excel trae RUC y direcciones |
 | Comandos sueltos que no están en este repositorio, como el de rutas alternas | A mano, una vez | El de rutas alternas, una carpeta y un `.zip` en `~/Downloads`, con archivos de hasta 60 MB: se pueden borrar después de mandarlos | No: no se repiten |
