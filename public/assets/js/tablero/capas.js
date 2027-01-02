@@ -237,8 +237,8 @@ const DE_SALUD = ['salud', 'enfermedades'], FILAS = { 'lluvia-gente': ['lluvia']
 /** De qué indicadores es cada capa de salud: el motivo de una que falta sale de los suyos, y no del dengue atrasado de su misma fila. */
 const SUYOS = { camas: 'camas-', uviclin: 'camas-', uci: 'camas-', dengue: 'dengue-', 'dengue-pico': 'dengue-', muertes: 'dengue-', leptospirosis: 'leptospirosis-', respiratorias: 'respiratorias-', diarreas: 'diarreas-' };
 function lee(id, filas) {
-  const { lee: lector, ...capa } = CAPAS[id], lista = filas.filter((f) => (FILAS[id] || [id]).includes(f.id)).flatMap((f) => f.lista);
-  const { de, ...dado } = lector(lista);
+  const { lee: lector, ...capa } = CAPAS[id], suyas = filas.filter((f) => (FILAS[id] || [id]).includes(f.id)), lista = suyas.flatMap((f) => f.lista);
+  const { de, ...dado } = lector(lista, { conUltimo: suyas.some((f) => f.conUltimo) });
   const falta = !dado.deptos.size;
   return { id, ...capa, ...dado, falta, atrasada: de.length > 0 && de.every((i) => !vivo(i)), hora: masViejo(de), quien: de[0]?.institucion || '',
     motivo: falta ? lista.find((i) => !vivo(i) && i.motivo && i.familia.startsWith(SUYOS[id] || ''))?.motivo || 'No llegó su fuente' : '' };
@@ -286,7 +286,7 @@ const CUENTAN = [
 /** Por provincia: el peor valor de sus distritos o, si la capa no es más fina, el de su departamento. */
 function porProvincia(capa) {
   if (!capa.finos.size) return new Map(Object.keys(PROVINCIA).filter((p) => capa.deptos.has(p.slice(0, 2))).map((p) => [p, capa.deptos.get(p.slice(0, 2))]));
-  const m = new Map(Object.keys(PROVINCIA).filter((p) => capa.deptos.has(p.slice(0, 2))).map((p) => [p, { rango: 0 }]));
+  const m = new Map(Object.keys(PROVINCIA).filter((p) => capa.deptos.has(p.slice(0, 2))).map((p) => [p, { rango: 0, ...(capa.atrasada && { aMedias: true }) }]));
   for (const [codigo, v] of capa.finos) { const p = codigo.slice(0, 4); if ((v.rango ?? 0) >= (m.get(p)?.rango ?? 0)) m.set(p, v); }
   return m;
 }
@@ -309,7 +309,8 @@ function juntaTemas(codigo, cuentan, mira, de) {
   return { tramo: quinto(puntos, de), valor: puntos, de, rojos, temas, faltan, dice: `Intensidad ${fmtNumber(puntos)} de ${fmtNumber(de)}: ${n(temas.length, 'tema', 'temas')} en alerta${rojos ? `, ${fmtNumber(rojos)} en rojo` : ''}${faltan.length ? `, ${fmtNumber(faltan.length)} sin dato` : ''}` };
 }
 
-const enGrados = (m, grado) => new Map([...m].map(([codigo, v]) => [codigo, grado(v)]));
+/** Un cero que no se sabe (``aMedias``) no suma ni dice que ese lugar esté bien. */
+const enGrados = (m, grado) => new Map([...m].filter(([, v]) => !v.aMedias).map(([codigo, v]) => [codigo, grado(v)]));
 /** Un departamento sin color queda fuera, como sin dato: no se sabe si está bien. */
 const deBanderas = (medida, bandera) => new Map(TODOS.map((c) => [c, BANDERA[bandera(medida, c)]]).filter(([, v]) => v !== undefined));
 /** Cuánto pesan juntos los cinco temas en cada lugar: la suma de la intensidad de cada uno, de 0 a 3. Contar solo temas dejaba igual a un

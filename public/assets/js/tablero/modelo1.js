@@ -1,4 +1,5 @@
 // Pantalla 1, «Cómo amaneció»: qué dice cada fila. Funciones puras, sin HTML.
+import { valeElUltimo } from './capa-vias.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
 import { daNivel, indicadores, internoQueCuenta, termino } from './afuera.js';
@@ -569,7 +570,7 @@ export function afuera(docs, ahora) {
     const dicho = filaDe(id, { lista, antiguos, sueltos: completa }, ahora);
     const antes = cambioNivel(dicho.peores || [], ahora, (l) => lugares(l, lista));
     const { da, ...num } = numero(dicho, lista, ahora);
-    const fila = { id, titulo, lista: completa, antiguos, faltan: completa.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), nuevo: antes.nuevo, nivelAntes: antes.texto, ...dicho, ...num, dichos: dicho.dichos || (da ? [da] : []), ...(id === 'transporte' ? { notas: notasMtcDe(docs) } : {}) };
+    const fila = { id, titulo, lista: completa, antiguos, faltan: completa.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), nuevo: antes.nuevo, nivelAntes: antes.texto, ...dicho, ...num, dichos: dicho.dichos || (da ? [da] : []), ...(id === 'transporte' ? { notas: notasMtcDe(docs), conUltimo: valeElUltimo(completa, ahora) } : {}) };
     return { ...fila, grupo: grupoDe(fila) };
   });
 }

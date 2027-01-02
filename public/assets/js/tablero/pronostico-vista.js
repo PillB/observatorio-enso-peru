@@ -21,9 +21,11 @@ const quePronostica = (p) => (p.foto ? `el promedio por día de los que hay «${
 const queMide = (p) => (p.foto ? ` ${p.foto}` : p.nuevos ? ' más' : '');
 /** «(81,9–86,9 %)»: la unidad va una vez. Sin error conocido no hay rango que dar. */
 const enRango = (p) => { const [a, b] = p.rango.map((v) => enCifra(p, v)); return a === b ? '' : ` (${a.replace(/ %$/, '')}–${b.replace(/^S\/ /, '')})`; };
+/** «≈ 25.833 (21.000–30.000)»: cuánto se espera, sin decir de qué. */
+export const cifraPronostico = (p) => `≈ ${enCifra(p, p.valor)}${enRango(p)}`;
 function conValor(p) {
   return {
-    breve: `Próx. sem. ≈ ${enCifra(p, p.valor)}${enRango(p)}${queMide(p)}`,
+    breve: `Próx. sem. ${cifraPronostico(p)}${queMide(p)}`,
     detalle: `${quePronostica(p)} de la semana del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}, con datos hasta el ${fechaCorta(p.corte)}. ${porQue(p)} ${enRango(p) && 'Entre paréntesis va un rango orientativo: al probarlo en 13 indicadores, unas 3 de cada 4 semanas cayeron dentro; según el indicador, de 6 a 9 de cada 10. '}Es una estimación estadística, no un aviso oficial.`, propio: ', no oficial',
   };
 }

@@ -9,6 +9,9 @@ const ESPERA = 8e3;
 const CERRADA = { tablero: 'Sesión cerrada. Nada de lo que cargó queda en este equipo.', lugares: 'Sesión cerrada.' };
 const NO_CERRO = 'No se pudo cerrar la sesión en el servidor. Sus datos ya no se ven, pero quien use este equipo podría volver a entrar. No lo deje hasta cerrarla. ';
 
+/** El servidor no cierra la sesión de otra cuenta que entró en este navegador: decir «cerrada» a secas la dejaría abierta sin que nadie lo sepa. */
+const DE_OTRA = 'Su sesión está cerrada, pero en este navegador sigue abierta la de otra cuenta. Si nadie más la usa, recargue la página y ciérrela.';
+
 /** El almacén puede estar bloqueado en el navegador: la salida funciona igual, sin el recuerdo al recargar. */
 function almacen(f) {
   try { return f(localStorage); } catch { return null; }
@@ -37,14 +40,15 @@ export function salida({ sesion, pide, tapa }) {
     return { donde, libre: !foco };
   }
 
-  /** ¿Quedó cerrada? Un 401 también lo es: ya no había sesión. */
+  /** Qué decir si quedó cerrada, o '' si no se sabe. Un 401 también lo es: ya no había sesión. */
   async function cierra(control) {
     const reloj = setTimeout(() => control.abort(), ESPERA);
     try {
       await pide(control.signal);
-      return true;
+      return CERRADA[sesion];
     } catch (e) {
-      return e.status === 401;
+      if (e.status !== 401) return '';
+      return e.data?.otraCuenta ? DE_OTRA : CERRADA[sesion];
     } finally {
       clearTimeout(reloj);
     }
@@ -60,7 +64,7 @@ export function salida({ sesion, pide, tapa }) {
     enCurso = null;
     if (cerrada) {
       almacen((a) => a.removeItem(marca));
-      dice(CERRADA[sesion]);
+      dice(cerrada);
       return;
     }
     const boton = document.createElement('button');

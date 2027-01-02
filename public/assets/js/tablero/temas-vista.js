@@ -17,7 +17,7 @@ import { explicaCifra, seExplica } from './niveles.js';
 import { cuantosMandan, explicaNivel, loTapado, rumboDelTema, sonVarios } from './nivel-tema.js';
 import { anchoDe, chip, enlace, hora, luz, sinPartir } from './piezas.js';
 import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
-import { botonIconos, leyendaIconos } from './senales.js';
+import { botonIconos, cierresDe, leyendaCierres, leyendaIconos } from './senales.js';
 import { COMPLETO, conTexto } from './texto-nivel.js';
 import { cuandoFue, diaLima, esDe, fechaCorta, sumaDias, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, seEspera, TEMAS } from './temas.js';
@@ -99,7 +99,7 @@ const claseKpi = (x) => (x.columnas ? ['tb-kpi', 'tb-kpi-dos', x.boletin && 'tb-
 const PROYECTA = { lluvia: 'aviso del SENAMHI', quebradas: 'aviso del SENAMHI' };
 const proyeccion = (x) => (x.certeza === 'ocurre' ? '' : `Proyección: ${PROYECTA[x.id] || { aviso: 'un aviso, todavía no pasa', modelo: 'la calcula un modelo' }[x.certeza]}`);
 /** «Hoy» delante de lo que no cambia con el periodo elegido: sin decirlo, parecía el total de ese periodo. Va con el nombre corto, para que la tarjeta no pase a otro renglón. */
-const NO_CAMBIA = 'Es lo de ahora: no cambia con el periodo, porque su fuente no da cuánto hubo antes';
+const NO_CAMBIA = 'Es lo de ahora: no cambia con el periodo';
 function rotuloDe(x) {
   const proyecta = x.certeza !== 'ocurre', dice = [CERTEZA[x.certeza], x.deAhora && (proyecta ? 'hoy' : 'Hoy')].filter(Boolean).join(' ');
   return dice && html`<abbr class="tb-certeza tb-c-${x.certeza}${x.deAhora ? ' tb-de-hoy' : ''}" title="${[proyeccion(x), x.deAhora && NO_CAMBIA].filter(Boolean).join('. ')}">${dice}</abbr> `;
@@ -324,7 +324,9 @@ const POSICION = { temas: (x) => html`<b class="tb-cuenta tb-m-t${x.tramo}">${x.
 /** Sin número no es «pocos»: lleva la trama, como en el mapa. */
 const enTramo = (x) => html`<i class="tb-cuadro tb-m-${x.aMedias ? 'sd' : `t${x.tramo}`}"></i>`;
 const enCasos = (x) => html`<b class="tb-cuenta tb-m-t${x.tramo}">${fmtNumber(x.casos)}</b>`;
-const nivel = (capa, x) => (x.casos !== undefined ? enCasos(x) : x.rango === undefined ? (POSICION[capa.niveles] || enTramo)(x) : chip(`r${x.rango}`, x.rango ? PALABRA[x.rango] : 'Sin aviso'));
+/** Un color que no se puede afirmar: el de un reporte de otro día, o el de un pronóstico a medias. */
+const noSeSabe = (x) => Boolean(x.aMedias) && x.rango !== undefined;
+const nivel = (capa, x) => (noSeSabe(x) ? chip('sin_dato', 'Sin dato') : x.casos !== undefined ? enCasos(x) : x.rango === undefined ? (POSICION[capa.niveles] || enTramo)(x) : chip(`r${x.rango}`, x.rango ? PALABRA[x.rango] : 'Sin aviso'));
 /** Al lado del mapa, el color solo; en las ventanas, con su palabra. */
 const tono = (capa, x) => (x.rango === undefined ? nivel(capa, x) : luz(x.rango, x.rango ? PALABRA[x.rango] : 'Sin aviso'));
 /** «Inundación pluvial, Movimiento en masa»: cuáles son, porque el número solo no dice qué hacer. */
@@ -395,13 +397,14 @@ const botonesMapa = (m) => [
 const queMuestra = (id) => (seExplica(id) ? html`<p class="tb-nota tb-que-muestra" data-desde="4">${explicaCifra(id).lineas.map(([que, dice]) => html`<b>${que}</b> ${dice} `)}</p>` : '');
 /** ``nota``: lo que falta, lo atrasado o lo que no tiene lugar; se lee en todos los niveles de texto. ``explica``: desde «Breve». */
 const notaMapa = (m, ahora) => html`<span class="tb-nota">${[m.capa.quien, m.capa.atrasada && 'dato atrasado'].filter(Boolean).join(', ')} ${deCuandoCapa(m.capa, ahora)} ${m.falta || ''} ${m.capa.explica ? html`<span data-desde="2">${m.capa.explica}</span> ` : ''}${m.capa.nota || ''}</span>${queMuestra(m.capa.id)}`;
-/** Los íconos solo van en el país entero y por departamento (mapa-vivo.js). */
-const hayIconos = (m) => !m.depto && !m.kpi && !m.desvios && !m.capa.falta && (m.porDepto || !m.capa.finos.size);
+/** Los íconos van en el país por departamento; de cerca y por distrito, solo las vías cerradas, cada una en su lugar (mapa-vivo.js). */
+const enElPaisEntero = (m) => !m.depto && (m.porDepto || !m.capa.finos.size);
+const hayIconos = (m) => !m.kpi && !m.desvios && !m.capa.falta && (enElPaisEntero(m) || cierresDe(m.capas, m.depto).length > 0);
 /** El panel del mapa. El dibujo entra aparte (mapa-vivo.js). ``leyenda``: la de mapa.js. */
 export const panelMapa = (m, leyenda, ahora, { caben = CABEN_LUGARES, lista = 'peores' } = {}) => html`${temasDelMapa(m)}${segundoRenglon(m)}
   <div class="tb-mapa-y${m.capa.niveles === 'temas' ? ' tb-de-5' : ''}"><div class="tb-mapa-c"><div class="tb-mapa-caja" data-aparte="mapa"></div>
     <div class="tb-mapa-pie">${botonesMapa(m)}${botonDesvios(m)}${botonCauces(m)}${hayIconos(m) ? botonIconos(m) : ''}${notaMapa(m, ahora)}</div>
-    ${pieDesvios(m)}${pieCauces(m)}${leyenda}${hayIconos(m) && m.iconos ? leyendaIconos(m.capas) : ''}</div>
+    ${pieDesvios(m)}${pieCauces(m)}${leyenda}${hayIconos(m) && m.iconos ? (enElPaisEntero(m) ? leyendaIconos(m.capas) : leyendaCierres(m.capas, m.depto)) : ''}</div>
     ${alLado(m, caben, lista, ahora)}</div>`;
 
 /** Lo que dice el mapa plegado. */
@@ -483,6 +486,7 @@ const peorCapa = (t, capas, codigo) => t.capas.filter((c) => !CAPAS[c].aparte).m
 function celda(t, capas, codigo) {
   const x = peorCapa(t, capas, codigo);
   if (!x) return html`<td class="tb-sin_dato">sin dato</td>`;
+  if (noSeSabe(x.v)) return html`<td class="tb-sin_dato">sin dato</td>`;
   if (x.v.rango === undefined) return html`<td class="${x.v.aMedias ? 'tb-sin_dato' : `tb-m-t${x.v.tramo}`}">${x.capa.niveles === 'nota' ? x.v.dice : html`${x.capa.titulo} ${x.v.pocos ? x.v.dice : sinSubir(x.v.valor)}`}<span class="visually-hidden"> ${x.capa.unidad || ''}</span></td>`;
   return x.v.rango ? html`<td class="tb-r${x.v.rango}">${PALABRA[x.v.rango]}</td>` : html`<td>—</td>`;
 }

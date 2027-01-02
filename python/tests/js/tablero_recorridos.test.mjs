@@ -431,7 +431,7 @@ describe('salir', () => {
     const r = await pedir(env, 'login', { method: 'POST', body: { username: 'canales2', password: 'clave-1' } });
     jarra.cookie = r.headers.get('Set-Cookie').split(';')[0];
     boton('Salir').click();
-    await hastaVer('Sesión cerrada.');
+    await hastaVer('sigue abierta la de otra cuenta'); // «Sesión cerrada», a secas, dejaba creer que nadie podía entrar
     const sigue = async () => (await (await pedir(env, 'me', { cookie: jarra.cookie.split('=')[1] })).json()).usuario;
     assert.equal(await sigue(), 'canales2');
     await carga(env, { jarra, guardado });

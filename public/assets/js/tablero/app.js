@@ -1,7 +1,7 @@
 // El tablero: ingreso, consulta cada minuto, dos pantallas y el modo sala. Sin sesión no se dibuja ni un dato.
 import { $, html, raw } from '../lib/dom.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
-import { laQueToca, lasQueVe, PANTALLAS, porQueOtra, seQuita, siguiente, sinEnlaces, susBloques, TODO } from './acceso.js';
+import { laQueToca, lasQueVe, noExiste, PANTALLAS, porQueOtra, seQuita, siguiente, sinEnlaces, susBloques, TODO } from './acceso.js';
 import { avances } from './avances.js';
 import { avisos } from './avisos.js';
 import { internoQueCuenta, sinInventado } from './afuera.js';
@@ -44,7 +44,7 @@ import { mapaVivo } from './mapa-vivo.js';
 import { menu } from './menu.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
-import { pantalla3, subpestana } from './pantalla3.js';
+import { IDS, pantalla3, subpestana } from './pantalla3.js';
 import { pantalla4 } from './pantalla4.js';
 import { personal } from './personalizar.js';
 import { capaPrevista, delDepartamento, JUNTOS, leeLoQueViene, temasPrevistos } from './porvenir.js';
@@ -57,6 +57,7 @@ import { pedido } from './pedido.js';
 import { regreso } from './regreso.js';
 import { paraSala, sala } from './sala.js';
 import { periodoDe } from './periodo.js';
+import { enTarjeta, enVentana, proximaSemana } from './proxima-semana.js';
 import { conColorEn, conPeriodo } from './periodo-temas.js';
 import { conSemaforo } from './semaforo.js';
 import { salida } from './salida.js';
@@ -70,6 +71,7 @@ import { detalleTipos } from './a-hoy.js';
 import { detalleColumnas } from './dos-columnas.js';
 import { detalleUmbrales } from './umbrales-vista.js';
 import { detalleVariacion } from './variacion-vista.js';
+import { volver } from './volver.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
 import { conLoUltimo } from './ultimo.js';
 
@@ -87,10 +89,12 @@ let enPapel = false; // la hoja lleva todas las filas aunque se imprima desde la
 const pedida = () => (subpestana(location.hash) ? 3 : RUTAS[location.hash] || 1);
 const acceso = () => c.estado().acceso;
 const pantallaActual = () => laQueToca(acceso(), pedida());
+/** De quién es lo que se ve: si en otra pestaña entró otra cuenta, el servidor lo dice en vez de mezclarlas. */
+const deCuenta = () => (cuenta ? { 'X-Tablero-Usuario': cuenta } : {});
 const pideJson = (ruta, cuerpo, signal, mas = {}) => fetch(API + ruta, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', ...mas }, credentials: 'same-origin', body: JSON.stringify(cuerpo) });
 
 const c = consultor({
-  pide: (etag, signal) => fetch(`${API}estado`, { signal, headers: etag ? { 'If-None-Match': etag } : {}, credentials: 'same-origin', cache: 'no-store' }),
+  pide: (etag, signal) => fetch(`${API}estado`, { signal, headers: { ...(etag ? { 'If-None-Match': etag } : {}), ...deCuenta() }, credentials: 'same-origin', cache: 'no-store' }),
   visible: () => !document.hidden,
   expira: () => expira,
   avisa: (e) => { vigia.sigue(e); dibuja(e); pideMapa(); if (vista) mapa.pide(); },
@@ -110,7 +114,7 @@ const sitio = lecturas({
 });
 /** «Pedir datos»: solo sale si la cuenta lo tiene. La cuenta va con el pedido, para no gastar el turno de otra que entró en otra pestaña. */
 const datos = pedido({
-  pide: (method, signal) => fetch(`${API}actualizacion`, { method, signal, cache: 'no-store', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(cuenta ? { 'X-Tablero-Usuario': cuenta } : {}) }, ...(method === 'POST' ? { body: '{}' } : {}) }),
+  pide: (method, signal) => fetch(`${API}actualizacion`, { method, signal, cache: 'no-store', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...deCuenta() }, ...(method === 'POST' ? { body: '{}' } : {}) }),
   dialogo: $('#detalle'), abre: (titulo, cuerpo) => abre(titulo, cuerpo, {}), hora: () => ahora(), avisa: () => alDia(), enPantalla: () => c.estado().docs.externo?.generadoEn,
 });
 let lector = null; // avisos-oficiales.js, que llega aparte: trae consigo el mapa de alertas del sitio
@@ -129,8 +133,10 @@ const planos = cauces({ carpeta: 'desvios', avisa: () => { ponCortes(); plano.ll
 const plano = visor({ planos, limites: bordes, sitio: () => $('#detalle[open] [data-plano]') });
 const mapa = mapaVivo({ rios, rutas, planos, raiz: () => $('#pantallas [data-aparte="mapa"]'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones, numero: (id, filas) => propia.numero(id, filas) || { id } });
 /** Qué capa y qué días muestra el mapa de «Lo que viene». */
-let previsto = { capa: 'lluvia-viene', dia: JUNTOS };
+const PREVISTO = { capa: 'lluvia-viene', dia: JUNTOS };
+let previsto = PREVISTO;
 const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };
+const lugares = volver($('#tablero'));
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS, pantallas: () => (c.estado().sesion ? lasQueVe(acceso()) : [1, 2]), empieza: (sub, caja) => propia.empiezaOtra(sub, caja), termina: () => propia.terminaOtra(), texto: () => propia.texto() });
 const textos = textoEnPagina({ cambia: (nivel) => propia.ponTexto(nivel) });
 const pantallas = pintor($('#pantallas')), temasLejos = fueraDeVista({ raiz: $('#pantallas') });
@@ -167,7 +173,7 @@ function calcula(e) {
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   const temas = conPeriodo(conSemaforo(losTemas(docs, filas), filas), filas, propia.periodo()), delMapa = mapa.sigue(filas, propia.periodo(), (id) => numeroEntre(id, filas, temas));
   return {
-    viene: loQueViene(docs, filas, delMapa.capas, t), geo: bordes.datos,
+    viene: loQueViene(docs, filas, delMapa.capas, t, temas), geo: bordes.datos,
     t, docs, contraste, filas, periodo: propia.periodo(), temas, sueltas: contexto(filas), mapa: delMapa, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
     graves: hechosGraves(filas, t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), dichos: declaracionesDe(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), sinInterno: !e.acceso.interno, sinProyeccion: !lasQueVe(e.acceso).includes(2), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
@@ -175,9 +181,9 @@ function calcula(e) {
 }
 
 /** «Lo que viene»: sus temas, la capa y el día que se miran. */
-function loQueViene(docs, filas, capas, t) {
-  const leido = leeLoQueViene(docs, propios.doc('dengue'), t);
-  return { leido, temas: temasPrevistos(leido, { camas: capas?.uviclin, filas }), capa: capaPrevista(previsto.capa, previsto.dia, leido) };
+function loQueViene(docs, filas, capas, t, temas) {
+  const leido = leeLoQueViene(docs, propios.doc('dengue'), t), semana = proximaSemana(temas, filas, t);
+  return { leido, semana, temas: temasPrevistos(leido, { camas: capas?.uviclin, filas }).map((x) => ({ ...x, mas: [...enTarjeta(semana.get(x.id)), ...x.mas] })), capa: capaPrevista(previsto.capa, previsto.dia, leido) };
 }
 
 /** Los avisos de todos los peligros. Null mientras no llegan el lector y el documento. */
@@ -227,11 +233,16 @@ const enSuPanel = (v) => pantallaActual() === 1 && !modo.activo() && !v.disposic
 const elPeriodo = (enPanel) => (modo.activo() ? propia.periodoDicho() : elSelector(enPanel));
 const deSala = () => (modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>${pantallaActual() === 1 ? propia.otroPeriodo() : ''}` : '');
 const elSelector = (va) => (va ? propia.periodos() : '');
+/** Por qué se ve esta pantalla y no la que pide la dirección. */
+function porQueEsta(e) {
+  const mala = noExiste(location.hash, IDS, pantallaActual());
+  return mala.length ? mala : porQueOtra(e.acceso, pedida(), location.hash);
+}
 function cabecera(v, e, enPanel) {
   return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${NOMBRE}</h1>${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
     <div class="tb-cab-2">${elSelector([1, 4].includes(pantallaActual()) && !enPanel && !modo.activo())}<ul class="tb-franja">${[...sinCinta(v), ...franja(v)].map(datoFranja)}</ul>${menu(lasQueVe(e.acceso), SUBPESTANAS, pantallaActual())}
     <div class="tb-botones">${modo.activo() ? '' : html`${propia.boton()}${datos.boton(e)}`}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${deSala()}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
-    <div class="tb-avisos" role="status">${[...porQueOtra(e.acceso, pedida(), location.hash), ...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : [...propia.avisos(), ...datos.avisos(e)])].map((a) => html`<p>${a}</p>`)}</div></header>`;
+    <div class="tb-avisos" role="status">${[...porQueEsta(e), ...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : [...propia.avisos(), ...datos.avisos(e)])].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
 
 /** La subpestaña de detalle que pide la dirección. Se arma solo si se mira. */
@@ -243,13 +254,22 @@ function hojaDetalle(e) {
 /** «Indicadores» también se arma solo si se mira. */
 const hojaIndicadores = (e) => (pantallaActual() === 4 ? hoja(4, pantalla4(indicadores(), vista.t), e) : '');
 
+let caido = null, reintento = ''; // `caido`: no se sabe si hay sesión porque el servidor no contesta. `reintento`: lo último que se dijo de volver a intentar
+/** «Se vuelve a intentar», mientras sea cierto: en cuanto el servidor contesta se quita, sin tocar lo que respondió a quien ingresa. */
+function diceReintento(fallo) {
+  const en = $('#ingreso-error'), que = fallo || caido;
+  if (!que && en.textContent !== reintento) return;
+  reintento = que ? `${que}. Se vuelve a intentar cada minuto.` : '';
+  en.textContent = reintento;
+}
+
 /** Nada que mostrar todavía: solo el ingreso, con lo que falló si algo falló. */
 function dibujaIngreso(e) {
   pantallas.borra();
-  atencion.borra();
+  if (vista) atencion.borra(); // sin nada dibujado no hay qué borrar, y se llevaría lo que una página pública ya anunció
   propia.cierra(); // sus listas también son datos
   vista = null;
-  if (e.fallo) $('#ingreso-error').textContent = `${e.fallo}. Se vuelve a intentar cada minuto.`;
+  diceReintento(e.fallo);
 }
 
 const SIN_PERMISO = html`Su cuenta carga datos, pero no ve el tablero. Para cargar, abra <a href="../admin/tablero.html">la consola de carga</a>.`;
@@ -293,6 +313,11 @@ function cierraLoQuitado(e) {
   conAcceso = e.acceso;
 }
 
+/** El mapa deja el número que la persona quitó. En el papel y en la sala van los de siempre, y lo elegido espera: imprimir no puede cambiar lo que se mira. */
+function sueltaElNumero(temas) {
+  if (!enPapel && !modo.activo()) mapa.deja(temas.flatMap((x) => [...x.numeros, ...x.despues].map((y) => y.id)));
+}
+
 function dibuja(e) {
   ayer.sigue(e.sesion && e.acceso.interno);
   propios.sigue(e.sesion);
@@ -308,7 +333,7 @@ function dibuja(e) {
   const v = paraDibujar(), enPanel = enSuPanel(v); // el detalle siempre sale de la vista entera
   atencion.sigue({ ...vista, bloques: estaciones && vista.bloques }, v.temas); // sin saber dónde queda cada agencia, sus cuentas todavía cambian solas
   const novedades = enPapel ? '' : atencion.barra(vista, modo.activo());
-  mapa.deja(v.temas.flatMap((x) => [...x.numeros, ...x.despues].map((y) => y.id)));
+  sueltaElNumero(v.temas);
   // Las dos primeras van siempre, para el papel; solo las que la cuenta incluye.
   const siempre = { 1: () => pantalla1({ ...v, selector: elPeriodo(enPanel), novedades }, v.t), 2: () => pantalla2(v, v.t) };
   pantallas.pinta(sinEnlaces(html`${cabecera(vista, e, enPanel)}
@@ -400,12 +425,14 @@ function abreLista(clave) {
   if (!x) return;
   abre(`${x.hay ? `${x.columnas?.grande ?? x.grande} ` : ''}${x.que}`, html`${diceMas(x) ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${depto ? '' : html`${detalleColumnas(x)}${detalleTipos(x, vista.filas)}${detalleVariacion(x, vista.filas)}`}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}${deLaLista(id, depto)}${detalleUmbrales(x, vista.filas)}`, partes('externo'));
 }
+/** El mapa donde van los números. El de «Lo que viene» está siempre en la página, escondido para el papel, y no es este. */
+const elMapa = () => $('#pantallas .tb-hoja:not([hidden]) [data-aparte="mapa"]');
 /** El número elegido va al mapa. Si no tiene lugares, o la persona quitó o plegó el mapa, se abre su lista. */
 function llevaAlMapa(id) {
-  if (!dondeDe(numeroDe(id), vista.filas).lugares.length || !$('#pantallas .tb-mapa-caja')) { abreLista(id); return; }
+  if (!dondeDe(numeroDe(id), vista.filas).lugares.length || !elMapa()) { abreLista(id); return; }
   if ($('#detalle').open) cierraDetalle($('#detalle'));
   mapa.acciones.kpi(id);
-  const caja = $('#pantallas .tb-mapa-caja'), { top, bottom } = caja.getBoundingClientRect();
+  const caja = elMapa(), { top, bottom } = caja.getBoundingClientRect();
   if (top < 0 || bottom > window.innerHeight) caja.scrollIntoView({ block: 'center' }); // en un teléfono el mapa queda más abajo
 }
 /** Las rutas que muestra el mapa, o las de todo el país si la ventana queda abierta y la capa se apagó. */
@@ -481,11 +508,12 @@ const motivo = (texto) => { $('#ingreso-motivo').textContent = texto; };
 const DICE_SALIDA = {
   cerrando: 'Cerrando la sesión…',
   cerrada: `Sesión cerrada. ${ACCESO}`,
+  otra: 'Su sesión está cerrada, pero en este navegador sigue abierta la de otra cuenta. Si nadie más la usa, recargue la página y ciérrela.',
   pendiente: 'No se pudo cerrar la sesión en el servidor: aquí ya no se ve nada, pero quien use este equipo podría volver a entrar. Se vuelve a intentar cada minuto. No lo deje hasta leer «Sesión cerrada».',
 };
 const cierre = salida({
   // La cuenta va con el pedido: si en este navegador ya entró otra, esa sesión no se cierra.
-  pide: (signal) => pideJson('logout', {}, signal, cuenta ? { 'X-Tablero-Usuario': cuenta } : {}),
+  pide: (signal) => pideJson('logout', {}, signal, deCuenta()),
   dice: (como) => motivo(DICE_SALIDA[como]),
   ocupado: () => ingresando,
 });
@@ -510,7 +538,7 @@ const ACCIONES = {
   depto: (codigo) => (pantallaActual() === 2 ? abreDepto(codigo) : mapa.acciones.depto(codigo)),
   previsto: (capa) => prevee({ capa }),
   dia: (dia) => prevee({ dia }),
-  previstos: (id) => { const t = vista.viene.temas.find((x) => x.id === id); abre(t.titulo, detallePrevisto(t, vista.viene.leido), partes('prospectiva')); },
+  previstos: (id) => { const t = vista.viene.temas.find((x) => x.id === id); abre(t.titulo, html`${enVentana(vista.viene.semana.get(id))}${detallePrevisto(t, vista.viene.leido)}`, partes('prospectiva')); },
   tema: abreUnTema,
   lista: abreLista,
   ruta: abreRuta,
@@ -572,15 +600,25 @@ function pasaNovedad(paso) {
 const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
 
 function alTocar(ev) {
-  const el = ev.target.closest('button, path[data-depto], g[data-lista], .tb-desvios > g, .tb-plano-rutas > g');
+  const el = ev.target.closest('button, :is(path, polygon)[data-depto], g[data-lista], .tb-desvios > g, .tb-plano-rutas > g');
   const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
   if (ev.composedPath().some((x) => x.id === 'publica')) return; // por dónde pasó y no dónde está: al redibujar, el botón ya salió de la página. Lo público escucha lo suyo, y varios se llaman igual: «Borrar» de Tormentas, o un departamento del mapa del dengue
   if (ACCIONES[accion]) ACCIONES[accion](valor);
 }
 
+/** Entró otra persona sin recargar la página: lo que miraba la anterior no es su punto de partida. */
+function desdeCero() {
+  mapa.olvida();
+  previsto = PREVISTO;
+  for (const id of Object.keys(pestanas)) pestanas[id] = 'resumen';
+  datos.olvida();
+}
 /** Con la cuenta ya reconocida: a los datos, o por qué no los ve. */
 async function entra(perfil) {
+  const era = cuenta;
+  caido = null;
   cuenta = perfil.usuario || null;
+  if (era && era !== cuenta) desdeCero();
   if (perfil.veTablero === false) { $('#ingreso-error').innerHTML = SIN_PERMISO.toString(); return; }
   expira = Date.parse(perfil.expiresAt || '') || null;
   await c.consulta();
@@ -641,9 +679,19 @@ function muestraTema() {
   if ($('#t-detalle').getBoundingClientRect().bottom > window.innerHeight / 2) menu.scrollIntoView();
 }
 
+/** A donde estaba, si volvió con Atrás, Adelante o al recargar. En la sala no: cada pantalla empieza arriba. */
+function vuelveA(lugar) {
+  if (!lugar || modo.activo()) return false;
+  lugares.a(lugar, publico.listo(), !$('#publica').hidden);
+  return true;
+}
+
 function alNavegar() {
   cierraDetalle($('#detalle')); // un enlace del detalle lleva a otra página
+  const lugar = lugares.llega(); // antes de dibujar: después ya no está lo que se veía
   dibuja(c.estado());
+  if (vuelveA(lugar)) return;
+  lugares.suelta();
   window.scrollTo(0, 0);
   muestraTema();
 }
@@ -674,13 +722,16 @@ async function retoma() {
   if (sobra()) return;
   try {
     const perfil = await pideCuenta();
+    caido = null;
     if (sobra()) return;
+    diceReintento();
     motivo(ACCESO);
     if (perfil) await entra(perfil);
   } catch {
     if (sobra()) return;
     motivo(ACCESO);
-    $('#ingreso-error').textContent = 'El servidor del tablero no responde. Se vuelve a intentar cada minuto.';
+    caido = 'El servidor del tablero no responde';
+    diceReintento();
     setTimeout(retoma, CADA); // un televisor que arranca durante un corte tiene que volver solo
   }
 }
@@ -723,7 +774,9 @@ async function empieza() {
   noche.addEventListener('change', () => propia.aspecto());
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;
-  $('#publica').hidden = !publico.abre(location.hash); // lo público no espera a la sesión ni a la API
+  const estaba = lugares.empieza(), esPublica = publico.abre(location.hash);
+  $('#publica').hidden = !esPublica; // lo público no espera a la sesión ni a la API
+  if (esPublica) vuelveA(estaba);
   if (cierre.pendiente()) dibuja(c.estado());
   c.empieza();
   traeEstaciones();
@@ -731,8 +784,8 @@ async function empieza() {
   const lento = setTimeout(siTarda, LENTO);
   await primero();
   clearTimeout(lento);
-  if (vista) muestraTema();
-  else dibuja(c.estado());
+  if (!vista) dibuja(c.estado());
+  else if (!esPublica && !vuelveA(estaba)) muestraTema();
 }
 
 empieza();

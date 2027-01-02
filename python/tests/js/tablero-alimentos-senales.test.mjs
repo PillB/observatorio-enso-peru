@@ -76,3 +76,59 @@ test('sin ningún cultivo en riesgo se da el más alto, y se dice que es solo un
   assert.match(cosechaDe(c, '03').dice, /^papa, 60.*; arroz, 55/);
   assert.match(cosechaDe({ Papa: c.Papa }, '20').dice, /^papa, 12/);
 });
+
+// --- El reporte que no llega y las vías cerradas de la ficha ------------------------------------------------------------------------
+
+/** El robot siguió leyendo, pero el último reporte del MTC es de hace ``horas``. */
+function sinReporteNuevo(horas, mas = []) {
+  const doc = robot(), hasta = HACE(horas), tarde = { estado: 'atrasado', motivo: 'El último reporte es el del 29/12', datosHasta: hasta };
+  doc.indicadores = doc.indicadores.map((i) => (i.familia === 'vias' ? { ...i, ...tarde } : i));
+  const tramo = (codigo, nombre, texto, punto) => ({ ...ind('tramo', { nivel: 'distrito', codigo, nombre, ...(punto && { punto }) }, null, { nombre: texto }), ...tarde, id: `tramo:${codigo}` });
+  doc.indicadores.push(tramo('040206', 'Ocoña (Arequipa)', 'Panamericana Sur, km 736+000 a 782+000, cerrada por huaico. Tramo: Atico - Ocoña', [-16.4, -73.1]), ...mas.map((x) => tramo(...x)));
+  return doc;
+}
+test('si el último reporte no traía ninguna vía cerrada, hoy no se sabe, y no se compara el costo con «los demás»', () => {
+  const doc = sinReporteNuevo(48);
+  doc.indicadores = doc.indicadores.filter((i) => i.familia !== 'tramo').map((i) => (i.familia === 'vias' ? { ...i, valor: 0 } : i));
+  const senales = leeSenales({ doc, feed: null }, AHORA);
+  assert.match(plano(leyendaSenales({ doc: {}, senales }, { tipo: 'conjunto' })), /Sin dato ahora: vía cerrada/);
+  const seis = ['01', '02', '03', '04', '05', '20'].map((codigo) => ({ codigo, conjunto: { cambio: 5, costo: 100, mas: 1, empuja: [], kilos: {} } }));
+  assert.equal(frenteAlResto({ cosechas: { Arroz: { '01': 80, '02': 80, '03': 80 } }, departamentos: seis }, { ...NADA, via: { de: () => ({ hay: false, duda: true }) } }), null);
+});
+const ficha = (depto, doc, rutas = null) => plano(enSuDepto({ doc: {}, depto, senales: { ...leeSenales({ doc, feed: null }, AHORA), rutas }, ahora: AHORA }));
+
+test('sin reporte nuevo del MTC, el mapa muestra las vías del último y dice de qué día es', () => {
+  const senales = leeSenales({ doc: sinReporteNuevo(48), feed: null }, AHORA), leyenda = plano(leyendaSenales({ doc: {}, senales }, { tipo: 'conjunto' }));
+  assert.match(leyenda, /Vía nacional cerrada: 1, reporte del 29 dic/);
+  assert.doesNotMatch(leyenda, /Sin dato ahora: vía cerrada/);
+  const pais = { width: 500, height: 740, lonLat: { lon0: -81.45, lat1: 0.05, k: 40, cos: 0.986286 }, departments: [{ code: '04', label: [358, 634] }] }, svg = String(enMapa(pais, senales, {}, { tipo: 'conjunto' }));
+  assert.match(svg, /translate\(329\.4 658\.0\).*Panamericana Sur, km 736\+000 a 782\+000, Ocoña: huaico/);
+  assert.equal(svg.match(/tb-senal-via/g).length, 1, 'no se repite debajo del número del departamento');
+});
+
+test('lo que el último reporte no traía cerrado va «s/d» en la ficha, y no cuenta entre los que no tienen nada', () => {
+  assert.match(ficha('20', sinReporteNuevo(48)), /Vía nacional cerrada: s\/d; el reporte del 29 dic no traía ninguna MTC/);
+  assert.match(ficha('04', sinReporteNuevo(48)), /Vía nacional cerrada: sí; 2 interrumpidos y 1 restringido, por huaico/);
+});
+
+test('cuando el último reporte ya no vale, la leyenda dice cuál fue', () => {
+  assert.match(plano(leyendaSenales({ doc: {}, senales: leeSenales({ doc: sinReporteNuevo(121), feed: null }, AHORA) }, { tipo: 'conjunto' })), /Sin dato ahora: vía cerrada \(el último reporte es el del 29\/12\)/);
+});
+
+const RUTA = { id: 'r', tipo: 'alterna', estado: 'indicada', codigo: '040303', rodea: ['040206'], sentidos: [{ hacia: 'De Lima a Arequipa', por: ['Lima', 'Cusco', 'Arequipa'] }], emisor: 'MTC', fecha: '2026-12-27', confirmada: '2026-12-30' };
+test('la ficha dice qué cerró cada vía, lo cerrado entre Lima y el departamento, y por dónde ir', () => {
+  const rutas = { rutas: [RUTA, { ...RUTA, id: 'p', estado: 'abriendo', emisor: 'Plan sin abrir' }, { ...RUTA, id: 'o', codigo: '200101', rodea: undefined, emisor: 'De otro lugar' }] };
+  const arequipa = ficha('04', sinReporteNuevo(48), rutas), moquegua = ficha('18', sinReporteNuevo(48), rutas), ica = ficha('11', sinReporteNuevo(48), rutas);
+  assert.match(arequipa, /Panamericana Sur, km 736\+000 a 782\+000 , Ocoña\. Huaico, desde/);
+  assert.match(moquegua, /Entre Lima y Moquegua: Panamericana Sur cerrada en Ocoña\. Por dónde ir: De Lima a Arequipa: Lima → Cusco → Arequipa\. MTC\. Indicada el 30 dic; falta confirmar hoy/);
+  assert.doesNotMatch(arequipa + moquegua, /Plan sin abrir|De otro lugar/);
+  assert.doesNotMatch(arequipa, /Entre Lima/);
+  const otra = [['040208', 'Otro (Arequipa)', 'PE-34A, km 20+000, cerrada por derrumbe. Tramo: Uno - Dos']];
+  assert.doesNotMatch(ficha('18', sinReporteNuevo(48, otra)), /PE-34A|en Ocoña, Otro/, 'una vía que no viene de Lima no está en el camino');
+  assert.doesNotMatch(ica, /Panamericana|Por dónde ir/, 'un corte más allá de Ica no está en su camino');
+});
+
+test('con muchas vías cerradas, tres a la vista y las demás plegadas', () => {
+  const mas = ['040207', '040208', '040209'].map((c, k) => [c, 'Camaná (Arequipa)', `Panamericana Sur, km ${800 + k}+000, cerrada por derrumbe. Tramo: Uno - Dos`]);
+  assert.match(ficha('04', sinReporteNuevo(48, mas)), /Ver la otra/);
+});

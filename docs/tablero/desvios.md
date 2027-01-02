@@ -132,8 +132,9 @@ La lista entera dice cuándo se revisó. Si pasan más de tres días sin que nad
 - **Toda restricción va junto a la ruta.** `aviso` la dice en 60 letras o menos y sale en la lista, al lado del nombre, y al pasar por la marca. `ojo` la explica y sale antes que el recorrido, en la ventana y en la tabla. Una ruta con uno lleva el otro. Ejemplo: en Piura se mandó a la gente al puente Bolognesi, pero el plan de la ciudad lo cierra desde 1900 m³/s y el río pasó esa medida. La página no lo presenta como paso seguro.
 - **Si la misma entidad dice dos cosas, van las dos.** En el bypass de Gambetta con la Panamericana Norte, el mapa de la ATU da un sentido y el texto de su nota, el contrario. La página lo dice y pide confirmarlo.
 - **Una ruta puede pasar por donde otra pide no ir.** De Ilo a El Fiscal, el mapa solo muestra la Costanera Norte, que la Policía recomendó evitar el 30 de diciembre. La ruta de Ilo a Tacna lo advierte.
-- **Lo que dedujimos se dice.** Que las rocas de Cocachacra o las obras de Santa Rosa estén en una ruta sale de su kilómetro, no de una nota. Que la ruta de Ilo a Tacna use la Costanera Norte sale del mapa.
-- **Una ruta del reporte del MTC va como la escribió el MTC.** La ventana dice que no se revisó si en ella hay otro cierre.
+- **Lo deducido se escribe como posible.** La página dice que un punto «puede estar en esta ruta» y pide preguntar. De dónde sale, va aquí: que las rocas de Cocachacra o las obras de Santa Rosa estén en una ruta sale de su kilómetro, no de una nota; que la ruta de Ilo a Tacna use la Costanera Norte sale del mapa.
+- **La página no cuenta lo que falta averiguar.** Dice qué se sabe, de qué día es y qué preguntar. Sin dato quedan: qué vehículos pasan por Chiple, el río Zaña e Inkawasi; los límites de peso de la ruta a Arequipa; quién indicó el desvío de San Isidro; la carretera de Huambos a Chiclayo; dónde queda Plazapata; y si siguen cerrados Juana Ríos, Yonán, Huandoval y los cuatro puentes de Piura.
+- **Una ruta del reporte del MTC va como la escribió el MTC.** La ventana avisa que puede haber otro cierre, porque esas rutas no se comparan con los demás.
 - **Un departamento sin rutas dice cuándo se buscó.** Que no salga ninguna no prueba que no exista.
 
 ## Qué pasa cuando algo llega mal
@@ -145,7 +146,7 @@ La lista entera dice cuándo se revisó. Si pasan más de tres días sin que nad
 | Una ruta o un cierre tiene un campo que no se entiende | Sale todo lo demás, y la lista nombra lo que se apartó | Cada campo malo, qué tenía que ser y qué trajo |
 | Falta una parte de la lista, no trae ninguna ruta o no se entiende ninguna | «La lista de desvíos no cargó» | Todas las partes que faltan |
 | La red falla o no contesta en un minuto | Queda la última copia, con la hora en que se leyó | El motivo, una vez mientras no cambie |
-| Una hora del reporte del MTC no se entiende | Sus vías siguen en el mapa, con «Puede haber cambiado» y «La fuente no dice el día» | Nada |
+| Una hora del reporte del MTC no se entiende | Sus vías siguen en el mapa, con «Puede haber cambiado» y «Sin fecha» | Nada |
 | A un plano le falta una parte | «El plano no cargó», con un botón para volver a pedirlo. El recorrido escrito sigue debajo | Nada |
 | El color del mapa no tiene dato | El mapa sigue, sin color y con sus desvíos, y lo dice | Nada: lo dice esa capa |
 | Llega un campo nuevo que la página no conoce | Nada cambia | Nada |

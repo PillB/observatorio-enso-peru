@@ -68,14 +68,14 @@ test('en el país va una marca por departamento; de cerca, una por lugar, y las 
 test('sin rutas se dice por qué: no se buscó, se buscó y no hay, no cargó o está cargando', () => {
   const dice = (almacen, donde, tipos = TODOS) => texto(listaDesvios({ desvios: rutasDe(almacen, [], tipos, donde) }, AHORA));
   assert.match(dice(LISTO, '21'), /Sin datos de desvíos en este departamento\./);
-  assert.match(dice(LISTO, '15', ['alterna']), /No se encontró ninguna de los tipos elegidos\. Última búsqueda: 29 dic\./);
+  assert.match(dice(LISTO, '15', ['alterna']), /Ninguna ruta de los tipos elegidos al 29 dic\. Puede haber otras: pregunte antes de viajar/);
   assert.match(dice({ doc: null, falla: true }, ''), /no cargó; se vuelve a pedir/);
   assert.match(dice({ doc: null, falla: false }, ''), /Cargando las rutas/);
 });
 
 test('si se buscó y no hay, se dice qué quedó sin leer y se ofrecen las vías cerradas', () => {
   const d = rutasDe(LISTO, [], TODOS, '20'), h = listaDesvios({ desvios: d }, AHORA);
-  assert.match(texto(h), /Última búsqueda: 29 dic\. Falta un plano inventado\. Ver 1 vía cerrada/);
+  assert.match(texto(h), /al 29 dic\. Puede haber otras: pregunte antes de viajar\. Falta un plano inventado\. Ver 1 vía cerrada/);
   assert.match(h.toString(), /data-cierres="20"/);
   assert.deepEqual(['24', '15'].map((x) => rutasDe(LISTO, [], TODOS, x).cierres.length), [1, 0], 'el que deja aislado a otro departamento también sale ahí');
   const t = texto(tablaCierres(d, '20', AHORA));
@@ -113,9 +113,9 @@ test('si la lista no cargó, las del MTC se ven igual y se avisa que faltan las 
 
 test('la ventana de una ruta dice todo lo que se sabe y lo que falta, con el sitio de su plano', () => {
   const r = inventada({ vehiculos: '', sentidos: [{ hacia: 'Al sur', por: ['Calle Falsa Uno'], parcial: true }] }), t = texto(detalleRuta(r, DOC, AHORA));
-  for (const trozo of ['Puente Inventado', 'Al sur: Calle Falsa Uno y otras que la fuente no nombra', 'La fuente no dice qué vehículos', 'Entidad de ejemplo', '28 dic', 'Diario de ejemplo, 28/12/2026', 'Solo si se cierra']) assert.ok(t.includes(trozo), trozo);
+  for (const trozo of ['Puente Inventado', 'Al sur: Calle Falsa Uno y otras', 'Pregunte si su vehículo puede pasar', 'Entidad de ejemplo', '28 dic', 'Diario de ejemplo, 28/12/2026', 'Solo si se cierra']) assert.ok(t.includes(trozo), trozo);
   assert.match(detalleRuta(r, DOC, AHORA).toString(), /data-plano="x"/);
-  assert.match(texto(detalleRuta(delMtc(filas(tramo({})))[0], null, AHORA)), /Reporte del MTC .*No se revisó si en esa ruta hay otro cierre/);
+  assert.match(texto(detalleRuta(delMtc(filas(tramo({})))[0], null, AHORA)), /Reporte del MTC .*Puede haber otro cierre en esta ruta: pregunte antes de ir/);
 });
 
 test('lo que viene de un documento no entra como HTML ni como un enlace raro', () => {
@@ -247,7 +247,7 @@ test('un día que no llegó o no se entiende, o un estado nuevo, no cuentan como
 test('la lista dice cuándo se revisó, y a los cuatro días sin nadie que la revise pide preguntar antes', () => {
   const dice = (revisado) => texto(listaDesvios({ desvios: rutasDe({ doc: { ...DOC, revisado }, falla: false }, [], TODOS) }, AHORA));
   assert.match(dice('2026-12-27'), /Rutas inventadas, de ejemplo\. Lista revisada el 27 dic\./);
-  assert.match(dice('2026-12-26'), /Nadie revisa esta lista desde el 26 dic\. Pregunte antes de salir\./);
+  assert.match(dice('2026-12-26'), /Esta lista es del 26 dic y puede haber cambiado\. Pregunte antes de salir\./);
   assert.equal(sinRevisar({ revisado: '2027-06-01' }, AHORA), true, 'una revisión del futuro no se cree');
 });
 
@@ -321,10 +321,10 @@ test('lo publicado: fechas que existen y no pasan de la última revisión, y fue
 });
 
 test('lo publicado: ningún texto cuenta qué no pudo leer el proyecto', () => {
-  const { faltan, rutas, cierres } = publicada();
-  const textos = [...Object.values(faltan), ...[...rutas, ...cierres].flatMap((x) => [x.lugar, x.porque, x.vehiculos, x.aviso, x.ojo, x.nota, x.dice])].filter(Boolean);
+  const { faltan, rutas, cierres } = publicada(), notas = Object.values(lee('public/assets/capas/desvios/trazos.json').carretera).map((t) => t.nota);
+  const textos = [...Object.values(faltan), ...notas, ...[...rutas, ...cierres].flatMap((x) => [x.lugar, x.porque, x.vehiculos, x.emisor, x.aviso, x.ojo, x.nota, x.dice])].filter(Boolean);
   assert.ok(textos.length > 100);
-  assert.deepEqual(textos.filter((x) => /no se pud[oi]|No encontramos|pendiente|por revisar/i.test(x)), []);
+  assert.deepEqual(textos.filter((x) => /no se (pud[oi]|encontr|ubic|sabe|public)|no encontramos|deducción|deduj|(fuente|nota|prensa) no |no lo dice|nadie confirm|listas? de Sutran|según Sutran|pendiente|por revisar/i.test(x)), []);
 });
 
 test('lo publicado no presenta como abierto lo que nadie confirmó', () => {
@@ -333,7 +333,11 @@ test('lo publicado no presenta como abierto lo que nadie confirmó', () => {
   for (const id of ['pun-01', 'pun-02', 'tac-02', 'lam-01']) assert.equal(de(id).estado, 'limitada', `${id}: no es un paso libre`);
   for (const id of ['caj-01', 'caj-02', 'huc-01', 'sma-01', 'lam-02', 'lib-01']) assert.equal(de(id).estado, 'duda', `${id}: nadie lo confirmó estos días`);
   assert.match(de('pun-02').aviso, /Cortada/);
-  for (const id of ['moq-01', 'tac-01']) assert.match(de(id).ojo, /deducción nuestra/, id);
+  for (const id of ['moq-01', 'tac-01', 'pun-02']) assert.match(de(id).ojo, /puede (estar|pasar)/, `${id}: que el punto está en la ruta es probable, no seguro`);
+  assert.match(de('aqp-01').ojo, /km 440\+600.*Nasca.*Toraya.*Lucanas.*pueden seguir: pregunte antes de ir/);
+  assert.match(de('aqp-01').aviso, /^Puede tener/, 'nadie dijo que se levantaron');
+  for (const id of ['cen-01', 'cen-02']) assert.match(de(id).ojo, /Huayllay.*Puede seguir así: pregunte antes de ir/, id);
+  for (const id of ['piu-01', 'piu-02']) assert.match(de(id).ojo, /pueden? estar cerrados?\. Confirme antes de ir/, id);
   for (const id of ['piu-01', 'aqp-01', 'aqp-02', 'pun-02', 'moq-01', 'tac-01', 'cen-01', 'cen-02', 'cen-05', 'atu-gambetta-panamericana']) assert.ok(de(id).ojo, `${id}: sin su advertencia`);
   for (const id of ['cen-01', 'cen-02', 'cen-03', 'cen-04', 'cen-05']) assert.equal(de(id).estado, 'previsto', `${id}: la vía principal reabrió`);
   assert.match(de('cen-05').ojo, /PE-28A.*emergencia.*paso restringido.*antes de ir/, 'la vía de la que depende, y qué hacer');
@@ -347,7 +351,6 @@ test('lo publicado: los 20 puntos que la ATU dibujó están, cada uno con su map
   assert.match(doc.fuentes['atu-mapas'].url, /^https:\/\/x\.com\/ATU_GobPeru\//);
   assert.equal(atu.length, 19, 'Castilla y Dos de Mayo van juntas: 19 rutas, 20 puntos');
   assert.deepEqual(de('atu-pesquero').sentidos, [{ hacia: 'De sur a norte', por: ['Av. Pachacútec', 'Av. Unión', 'Av. Salvador Allende'] }]);
-  assert.match(doc.faltan['15'], /21 puntos.*20/);
 });
 
 test('si la lista nueva corrige una ruta, el mapa se vuelve a dibujar aunque sean las mismas rutas', () => {
