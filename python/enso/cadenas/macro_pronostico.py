@@ -86,14 +86,17 @@ def autorregresion(m: Mundo, serie: int, destino: int) -> float:
 REGLAS: Mapping[str, Callable[[Mundo, int, int], float]] = {"repite": repite, "promedio": promedio, "autorregresion": autorregresion}
 
 
-def arrastre(y: np.ndarray, desde: int, destino: int) -> float:
+def arrastre(y: np.ndarray, desde: int, destino: int, *, toda: bool = False) -> float:
     """Lo que ya pasó, más lo que falta: cada mes, lo de ese mes del año en los últimos cinco, y el desvío del último mes, que se apaga.
 
     ``y``: logaritmos hasta lo último conocido; ``desde``: el mes de su primera fila; ``destino``: el mes que se pronostica. Da el cambio de un año, en %.
+    ``toda``: la forma del año sale de toda la historia y solo su altura de los últimos cinco: cinco casos por mes son pocos.
     """
     cambios, u = np.diff(y), desde + len(y) - 1
     cual = (desde + 1 + np.arange(len(cambios))) % 12
-    estacion = np.array([cambios[-60:][cual[-60:] == k].mean() for k in range(12)])
+    usa = len(cambios) if toda else 60
+    estacion = np.array([cambios[-usa:][cual[-usa:] == k].mean() for k in range(12)])
+    estacion += cambios[-60:].mean() - estacion.mean() if toda else 0.0
     e = (cambios - estacion[cual])[-120:]
     se_apaga = float(np.clip(e[1:] @ e[:-1] / max(float(e[:-1] @ e[:-1]), 1e-12), 0, 0.9))
     faltan = np.arange(u + 1, destino + 1)

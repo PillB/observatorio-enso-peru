@@ -85,7 +85,7 @@ def baja(carpeta: Path, libro: Path) -> None:
 
 def _revuelve(p: sm.Panel) -> sm.Panel:
     """Otro mundo, hasta 2016: los cambios de cada mes, sorteados por años enteros."""
-    largo = (pr.EXAMEN - p.desde) // 12 * 12
+    largo = min(pr.EXAMEN - p.desde, len(p.y) - 1) // 12 * 12
     c = np.diff(p.y[:largo + 1], axis=0).reshape(-1, 12, p.y.shape[1])[np.random.default_rng(11).permutation(largo // 12)].reshape(largo, -1)
     return sm.Panel(p.desde, np.vstack([p.y[:1], p.y[0] + np.cumsum(c, axis=0)]), np.roll(p.mar[:largo + 1], 108))
 

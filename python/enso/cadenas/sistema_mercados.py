@@ -30,7 +30,10 @@ DEBE = 3
 
 
 class Panel(NamedTuple):
-    """``y``: logaritmos, un mes por fila y una columna por cada uno de ``NOMBRES``. ``mar``: las mismas filas."""
+    """``y``: logaritmos, un mes por fila y una columna por cada uno de ``NOMBRES``. ``mar``: las mismas filas.
+
+    Una columna que nunca se mueve es una serie que ese país no tiene: no se aprende su ecuación, no entra al VECM y a las demás no les dice nada.
+    """
 
     desde: int
     y: np.ndarray
@@ -44,6 +47,11 @@ class Panel(NamedTuple):
             y[largo - n + 1:, NOMBRES.index(k)] = np.nan
         mar[largo - TARDA_MAR + 1:] = np.nan
         return Panel(self.desde, y, mar)
+
+
+def tiene(y: np.ndarray, cual: str) -> bool:
+    v = y[:, NOMBRES.index(cual)]
+    return float(np.nanmax(v) - np.nanmin(v)) > 0
 
 
 class Termino(NamedTuple):
@@ -165,7 +173,7 @@ def aprende(p: Panel, enlazado: bool = True, ancho: float = 1.0) -> Sistema:
     completo = int(np.flatnonzero(np.isfinite(p.y).all(axis=1) & np.isfinite(p.mar))[-1]) + 1
     meses, pesos = np.arange(PRIMERO, completo), {}
     visto = limpio.copy()
-    for nombre in ECUACIONES:
+    for nombre in (k for k in ECUACIONES if tiene(p.y, k)):
         i, v = NOMBRES.index(nombre), Vista(visto if nombre == "comida" else limpio, p.mar)
         x, d = _filas(v, nombre, enlazado, meses), limpio[meses, i] - limpio[meses - 1, i]
         pesos[nombre] = _hacia_la_teoria(x, d, _usados(nombre, enlazado), ancho)
@@ -211,7 +219,8 @@ def _un_mes(s: Sistema, limpio: np.ndarray, mar: np.ndarray, t: int, empuje: Map
     for nombre in ECUACIONES:
         i = NOMBRES.index(nombre)
         if not np.isfinite(limpio[t, i]):
-            limpio[t, i] = limpio[t - 1, i] + float(_filas(v, nombre, s.enlazado, [t])[0] @ s.pesos[nombre]) + empuje.get(nombre, 0.0)
+            cambio = float(_filas(v, nombre, s.enlazado, [t])[0] @ s.pesos[nombre]) if nombre in s.pesos else 0.0
+            limpio[t, i] = limpio[t - 1, i] + cambio + empuje.get(nombre, 0.0)
 
 
 def camino(s: Sistema, p: Panel, hasta: int, *, sabiendo: Optional[Panel] = None, corrige: bool = False) -> np.ndarray:
@@ -230,7 +239,7 @@ def camino(s: Sistema, p: Panel, hasta: int, *, sabiendo: Optional[Panel] = None
 def _falla(s: Sistema, limpio: np.ndarray, mar: np.ndarray, completo: int) -> dict[str, tuple[float, float]]:
     """Por ecuación: su promedio de error de los últimos tres meses, y cuánto se parece cada error al anterior."""
     v, meses, sale = Vista(limpio, mar), np.arange(PRIMERO, completo), {}
-    for nombre in ECUACIONES:
+    for nombre in s.pesos:
         i = NOMBRES.index(nombre)
         e = limpio[meses, i] - limpio[meses - 1, i] - _filas(v, nombre, s.enlazado, meses) @ s.pesos[nombre]
         sale[nombre] = (float(e[-3:].mean()), float(np.clip(e[1:] @ e[:-1] / (e[:-1] @ e[:-1]), 0, 0.95)))
@@ -265,10 +274,14 @@ def _vuelve_juntas(d: np.ndarray, antes: np.ndarray, corto: np.ndarray) -> tuple
     return raiz.T @ vector[:, orden], np.log(1 - np.clip(valor[orden], 0, 1 - 1e-9))
 
 
-def camino_vecm(p: Panel, hasta: int, rezagos: int = 2) -> np.ndarray:
-    """Corrección de errores: cuántas combinaciones vuelven juntas lo escoge el criterio de Schwarz. Petróleo y granos van en soles."""
-    i, dolar = [NOMBRES.index(k) for k in DEL_VECM], p.y[:, [NOMBRES.index("dolar")]]
-    y = p.y[:, i] + np.where(np.isin(DEL_VECM, AFUERA), dolar, 0)
+def camino_vecm(p: Panel, hasta: int, rezagos: int = 2, *, de: Sequence[str] = DEL_VECM, cuerdas: bool = True) -> np.ndarray:
+    """Corrección de errores: cuántas combinaciones vuelven juntas lo escoge el criterio de Schwarz. Petróleo y granos van en soles.
+
+    ``cuerdas=False``: ninguna. Con una sola serie en ``de`` queda su estación y sus dos últimos cambios, el gemelo más simple del VECM.
+    """
+    estas = [k for k in de if tiene(p.y, k)]
+    i, dolar = [NOMBRES.index(k) for k in estas], p.y[:, [NOMBRES.index("dolar")]]
+    y = p.y[:, i] + np.where(np.isin(estas, AFUERA), dolar, 0)
     completo = int(np.flatnonzero(np.isfinite(y).all(axis=1))[-1]) + 1
     meses = np.arange(rezagos + 1, completo)
     def corto(z: np.ndarray, t: int) -> np.ndarray:
@@ -277,7 +290,7 @@ def camino_vecm(p: Panel, hasta: int, rezagos: int = 2) -> np.ndarray:
     x, d, antes = np.array([corto(y, t) for t in meses]), y[meses] - y[meses - 1], y[meses - 1]
     vectores, deja = _vuelve_juntas(d, antes, x)
     n, k = len(meses), y.shape[1]
-    rango = min(range(k + 1), key=lambda r: n * deja[:r].sum() + r * (2 * k - r) * np.log(n))
+    rango = min(range(k + 1 if cuerdas else 1), key=lambda r: n * deja[:r].sum() + r * (2 * k - r) * np.log(n))
     beta = vectores[:, :rango]
     b = np.linalg.lstsq(np.column_stack([x, antes @ beta]), d, rcond=None)[0]
     todo = np.vstack([y[:completo], np.full((hasta + 1 - completo, k), np.nan)])
