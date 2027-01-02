@@ -97,8 +97,14 @@ def test_cada_via_cortada_dice_cual_donde_y_desde_cuando():
     assert not any("@" in t["nombre"] or "Ing." in t["nombre"] for t in tramos)
 
 
-@pytest.mark.parametrize("dias, hechos", [(1, 0), (2, 7), (3, None)])
-def test_un_reporte_atrasado_sigue_listando_sus_vias_hasta_tres_dias(dias, hechos):
+def test_el_robot_lista_las_vias_los_mismos_dias_que_la_pagina_las_muestra():
+    """Con plazos distintos, el mapa contaría cierres que ya no puede ubicar, o callaría los que llegan."""
+    codigo = (Path(__file__).resolve().parents[2] / "public/assets/js/tablero/capa-vias.js").read_text(encoding="utf-8")
+    assert f"export const HORAS_ULTIMO = {ext_mtc.HORAS_LISTA};" in codigo
+
+
+@pytest.mark.parametrize("dias, hechos", [(1, 0), (2, 7), (4, 7), (5, None)])
+def test_un_reporte_atrasado_sigue_listando_sus_vias_hasta_cinco_dias(dias, hechos):
     """El 27 de diciembre el MTC no publicó: la lista entera desaparecía. Se cuentan las que llevan la advertencia."""
     ctx = contexto(AHORA)
     ctx.ahora = datetime(2026, 12, 24, 12, tzinfo=timezone.utc) + timedelta(days=dias)

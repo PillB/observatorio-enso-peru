@@ -4,9 +4,14 @@
 import { fmtNumber } from '../lib/format.js';
 import { PROVINCIA } from './lugares-peru.js';
 import { colorPropio, eventosDe } from './reciente.js';
+import { diaLima, fechaCorta, horasDesde, ms } from './tiempo.js';
 import { tramoDe } from './vias.js';
 
 const vivo = (i) => i.estado === 'vigente' && i.valor !== null;
+/** Cuánto se sigue mostrando el último reporte del MTC si no publica otro, con su fecha a la vista: una vía cerrada no se abre porque falte un reporte. Es lo que
+ * cubre un feriado largo, y lo mismo que lista el robot (``HORAS_LISTA``, en ext_mtc.py). */
+export const HORAS_ULTIMO = 120;
+export const valeElUltimo = (lista, ahora) => lista.some((i) => i.familia === 'vias' && i.datosHasta && horasDesde(i.datosHasta, ahora) <= HORAS_ULTIMO);
 const NADA = Object.freeze({ cerrados: 0, restringidos: 0 });
 const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
 const suma = (l) => l.reduce((a, x) => ({ cerrados: a.cerrados + x.cerrados, restringidos: a.restringidos + x.restringidos }), NADA);
@@ -45,12 +50,24 @@ const provinciasDe = (deptos, provincias) => (depto) => {
 /** Cada vía cerrada con su lugar. Un texto que no se entiende no saca a la vía de la lista: va tal cual. */
 const cerrada = (i) => ({ ...(tramoDe(i) || { id: i.id, codigo: i.ambito.codigo, lugar: i.ambito.nombre, texto: i.nombre }), depto: i.ambito.codigo.slice(0, 2), provincia: PROVINCIA[i.ambito.codigo.slice(0, 4)] || '' });
 
-export function leeVias(lista) {
-  const conteos = lista.filter((i) => i.familia === 'vias' && vivo(i)), pais = conteos.find((i) => i.ambito.codigo === 'PE'), leidos = conteos.filter((i) => i.ambito.nivel === 'departamento');
-  const hechos = eventosDe(lista, 'tramo', 'via-limitada', 'via-demora').filter((i) => i.ambito.codigo !== 'PE');
-  const deptos = cuentas(leidos, hechos, 2), provincias = cuentas(lista.filter((i) => i.familia === 'vias-provincia' && vivo(i)), hechos, 4);
+const HECHOS = ['tramo', 'via-limitada', 'via-demora'];
+const seLeyo = (i) => i.estado !== 'sin_dato';
+/** Lo que se cerró lo sigue diciendo un reporte atrasado; que no se haya cerrado nada más, ya no: ese cero va como lo que no se sabe. */
+const sinCeros = (cuentas, dia) => new Map([...cuentas].map(([c, v]) => [c, totalDe(v) ? v : { ...v, aMedias: true, dice: `ninguna en el reporte del ${dia}` }]));
+
+/** Los conteos y los hechos que valen. ``conUltimo``: si no llegó un reporte nuevo, los del último (``valeElUltimo``). ``tarde`` dice entonces de qué día es. */
+function loLeido(lista, conUltimo) {
+  const conteos = lista.filter((i) => ['vias', 'vias-provincia'].includes(i.familia) && i.valor !== null && seLeyo(i)), delPais = conteos.filter((i) => i.familia === 'vias');
+  if (!conUltimo || !delPais.length || delPais.some(vivo)) return { conteos: conteos.filter(vivo), hechos: eventosDe(lista, ...HECHOS), tarde: '' };
+  return { conteos, hechos: lista.filter((i) => HECHOS.includes(i.familia) && seLeyo(i)), tarde: fechaCorta(diaLima(ms(delPais[0].datosHasta))) };
+}
+
+export function leeVias(lista, { conUltimo = false } = {}) {
+  const { conteos, hechos: todos, tarde } = loLeido(lista, conUltimo), hechos = todos.filter((i) => i.ambito.codigo !== 'PE');
+  const pais = conteos.find((i) => i.ambito.codigo === 'PE'), leidos = conteos.filter((i) => i.familia === 'vias' && i.ambito.nivel === 'departamento');
+  const segunSuLista = cuentas(leidos, hechos, 2), deptos = tarde ? sinCeros(segunSuLista, tarde) : segunSuLista, provincias = cuentas(conteos.filter((i) => i.familia === 'vias-provincia'), hechos, 4);
   return {
     deptos, finos: new Map([...cuentas([], hechos, 6)].map(([c, { rango, dice: dicho }]) => [c, { rango, dice: dicho }])), corte: 'distrito', de: leidos.length ? leidos : hechos,
-    provincias: provinciasDe(deptos, provincias), pais: pais ? deConteo(pais) : suma([...deptos.values()]), cerradas: hechos.filter((i) => i.familia === 'tramo').map(cerrada),
+    tarde, ...(tarde && { incompletos: new Set(deptos.keys()) }), provincias: provinciasDe(deptos, provincias), pais: pais ? deConteo(pais) : suma([...deptos.values()]), cerradas: hechos.filter((i) => i.familia === 'tramo').map(cerrada),
   };
 }

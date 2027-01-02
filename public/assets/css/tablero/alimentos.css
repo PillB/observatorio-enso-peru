@@ -91,3 +91,7 @@
 
 [data-subpestana=alimentos] .ali-ver { flex: none; font-size: 0.88rem; }
 [data-subpestana=alimentos] .ali-que-mas li { display: flex; align-items: baseline; gap: 0.2rem; }
+[data-subpestana=alimentos] .ali-que-mas li > span { min-width: 0; overflow-wrap: anywhere; }
+[data-subpestana=alimentos] .ali-que-mas .ali-cierres { margin: 0.2rem 0; padding-left: 1rem; font-size: 0.88rem; }
+[data-subpestana=alimentos] .ali-que-mas .ali-cierres li { display: list-item; list-style: disc; margin-block: 0.15rem; }
+[data-subpestana=alimentos] .ali-que-mas :is(p, details) { margin: 0.2rem 0; font-size: 0.88rem; }

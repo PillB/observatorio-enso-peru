@@ -20,6 +20,12 @@ function desdeDe(nota, i) {
 /** Las rutas que unen regiones van con su nombre y lo que unen; el libro escribe «Interoceánico» de dos maneras. */
 const RUTAS = [[/^Panamericana Sur$/, 'Panamericana Sur', 'Une Lima con Arequipa, Moquegua y Tacna'], [/^Panamericana Norte$/, 'Panamericana Norte', 'Une Lima con la costa norte, hasta Tumbes'],
   [/^Carretera Central$/, 'Carretera Central', 'Une Lima con Junín y la selva central'], [/interoce[aá]nico sur/i, 'Interoceánica Sur', 'Une Madre de Dios con Cusco, Puno y Apurímac']];
+/** Los departamentos de cada ruta que sale de Lima, en el orden en que se llega. */
+const DESDE_LIMA = { 'Panamericana Sur': ['15', '11', '04', '18', '23'], 'Panamericana Norte': ['15', '02', '13', '14', '20', '24'], 'Carretera Central': ['15', '12'] };
+/** Lo cerrado entre Lima y un departamento, por su ruta principal y fuera de él: lo que falta ahí puede estar detenido más atrás. ``{via, son}`` por ruta. */
+export function enElCamino(cerradas, depto) {
+  return Object.entries(DESDE_LIMA).map(([via, orden]) => ({ via, son: cerradas.filter((c) => c.via === via && orden.slice(0, Math.max(0, orden.indexOf(depto))).includes(c.codigo.slice(0, 2))) })).filter((x) => x.son.length);
+}
 const rutaDe = (via) => RUTAS.find(([regla]) => regla.test(via));
 
 /** Un indicador del robot como tramo, o ``null`` si su texto no se entiende. */
