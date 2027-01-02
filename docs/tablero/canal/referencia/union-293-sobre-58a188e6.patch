@@ -1,0 +1,1858 @@
+diff --git a/public/assets/css/tablero.css b/public/assets/css/tablero.css
+index 6a945d3c..a77c00c4 100644
+--- a/public/assets/css/tablero.css
++++ b/public/assets/css/tablero.css
+@@ -18,7 +18,7 @@
+ @media (min-width: 1100px) and (min-height: 640px) { html { font-size: clamp(13px, min(1.02vw, 1.82vh), 40px); } }
+ 
+ .tb { font-size: 1rem; line-height: 1.32; }
+-.tb-main { max-width: none; min-height: 100dvh; padding: 0.7rem 1rem; display: flex; flex-direction: column; }
++.tb-main { max-width: none; min-height: 100dvh; padding: 0.4rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+ .tb-main h1, .tb-main h2, .tb-main h3, .tb-main p { margin: 0; }
+ #pantallas { flex: 1; display: flex; flex-direction: column; gap: 0.6rem; min-height: 0; }
+ .tb-hoja { flex: 1; display: flex; min-height: 0; }
+@@ -51,6 +51,22 @@
+ .tb-ejemplo { font-size: 0.8rem; font-weight: 700; color: var(--tb-ejemplo); border: 1px dashed var(--tb-ejemplo); border-radius: 6px; padding: 0.05rem 0.45rem; white-space: nowrap; }
+ .tb-ejemplo-g { font-size: 0.95rem; padding: 0.2rem 0.7rem; }
+ 
++/* La cinta de alertas rojas. Una sola línea: lo que no cabe, corre. */
++.tb-main > .tb-cinta { display: flex; align-items: center; gap: 0.7rem; margin: 0; padding: 0.1rem 0.4rem; background: var(--bg-elev); border: 1px solid var(--amap-r3-chip); border-radius: 8px; font-size: 0.92rem; }
++.tb-cinta-rotulo { flex: none; padding: 0.18rem 0.6rem; border-radius: 6px; background: var(--amap-r3-chip); color: #fff; }
++.tb-cinta-nada { background: none; color: var(--fg); }
++.tb-cinta-via { flex: 1; min-width: 0; overflow: hidden; }
++.tb-cinta-via[tabindex] { overflow-x: auto; }
++.tb-cinta-tren { display: flex; width: max-content; }
++.tb-cinta ul { list-style: none; display: flex; margin: 0; padding: 0; }
++.tb-cinta li button { font: inherit; color: var(--fg); background: none; border: 0; border-right: 1px solid var(--line); min-height: 24px; padding: 0 1.1rem; white-space: nowrap; cursor: pointer; }
++.tb-cinta li small { font-size: 0.8rem; padding: 0.05rem 0.4rem; border: 1px solid var(--line); border-radius: 5px; }
++.tb-cinta li button:hover span { text-decoration: underline; }
++.tb-cinta li button:focus-visible { outline-offset: -2px; }
++.tb-cinta .tb-btn { flex: none; min-height: 24px; padding-block: 0; }
++.tb-cinta .tb-btn[aria-pressed=true] { background: var(--brand); color: var(--brand-ink); }
++.tb-main .tb-agrava { font-size: 0.95rem; margin: 0.45rem 0 0; padding-top: 0.35rem; border-top: 1px solid var(--line); }
++
+ /* Subpestañas públicas: cada una trae su hoja de estilo en css/tablero/. */
+ #publica { flex: 1; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+ .tb-nav-pub { margin-left: 0; flex-wrap: wrap; }
+@@ -83,17 +99,29 @@
+ .tb-nocuadra, .tb-vencida { background: var(--fg); color: var(--bg-elev); }
+ 
+ /* Pantalla 1 */
+-.tb-p1 { display: grid; grid-template: 1fr auto / 1.12fr 1.05fr 1fr; gap: 0.6rem; }
++.tb-p1 { display: grid; grid-template: 1fr auto / 1.16fr 1.03fr 1fr; gap: 0.6rem; }
+ .tb-filas, .tb-bloques, .tb-medidas, .tb-tarjetas { list-style: none; margin: 0; padding: 0; }
+ .tb-filas, .tb-bloques { flex: 1; display: flex; flex-direction: column; }
+ .tb-filas > li, .tb-bloques > li { flex: 1; display: flex; border-bottom: 1px solid var(--line-2); }
+ .tb-filas > li:last-child, .tb-bloques > li:last-child { border-bottom: 0; }
+ .tb-fila, .tb-bloque { width: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 6px; padding: 0.22rem 0.2rem; cursor: pointer; }
+ .tb-fila:hover, .tb-bloque:hover { background: var(--bg-sunk); }
+-.tb-fila { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.75rem; }
+-.tb-fila-txt { min-width: 0; line-height: 1.25; }
++.tb-fila { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.5rem; }
++.tb-fila-txt { min-width: 0; line-height: 1.2; }
+ .tb-fila-txt .tb-linea:not(.tb-cifra) { display: inline; }
+ .tb-fila-txt strong::after { content: ' ·'; color: var(--fg-3); }
++.tb-propio { font-weight: 500; color: var(--fg-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 0.25rem; white-space: nowrap; }
++.tb-main .tb-grupo { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.3rem 0 0.1rem; line-height: 1.25; font-size: 0.92rem; }
++/* El alto que sobra se reparte por fila, no por grupo. */
++.tb-filas[data-filas] { flex: 1 0 auto; }
++.tb-filas[data-filas] .tb-fila { padding-block: 0.12rem; }
++.tb-filas[data-filas="2"] { flex-grow: 2; } .tb-filas[data-filas="3"] { flex-grow: 3; } .tb-filas[data-filas="4"] { flex-grow: 4; } .tb-filas[data-filas="5"] { flex-grow: 5; } .tb-filas[data-filas="6"] { flex-grow: 6; } .tb-filas[data-filas="7"] { flex-grow: 7; } .tb-filas[data-filas="8"] { flex-grow: 8; } .tb-filas[data-filas="9"] { flex-grow: 9; }
++.tb-g-crisis { color: var(--amap-r3-ink); }
++.tb-cortas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 0.7rem; }
++.tb-corta { font: inherit; font-size: 0.86rem; color: inherit; background: none; border: 0; border-radius: 6px; padding: 0.15rem 0.1rem; min-height: 24px; cursor: pointer; }
++.tb-corta:hover { background: var(--bg-sunk); }
++.tb-corta .tb-chip { min-width: 0; font-size: 0.76rem; padding: 0.08rem 0.35rem; }
++.tb-agravan { margin: 0.3rem 0 0; font-size: 0.86rem; }
+ .tb-tarjetas { display: flex; flex-direction: column; gap: 0.45rem; padding-top: 0.45rem; }
+ .tb-tarjeta { background: var(--bg-sunk); border: 1px solid var(--line-2); border-radius: 8px; padding: 0.4rem 0.6rem; }
+ .tb-tarjeta h3 { display: flex; align-items: center; gap: 0.6rem; font-size: 1rem; }
+@@ -114,7 +142,7 @@
+ /* Pantalla 2 */
+ .tb-p2 { display: grid; grid-template: auto 1fr / 1.75fr 1fr; gap: 0.6rem; }
+ .tb-ancho { grid-column: 1 / -1; }
+-.tb-lluvia { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; font-size: 0.95rem; }
++.tb-lluvia { width: 100%; border-collapse: separate; border-spacing: 3px 2px; table-layout: fixed; font-size: 0.95rem; }
+ .tb-lluvia th, .tb-tabla th { background: none; }
+ .tb-lluvia th { font-weight: 600; padding: 0.1rem 0.2rem; font-size: 0.88rem; }
+ .tb-lluvia tr > :first-child { width: 11%; text-align: left; }
+@@ -157,6 +185,60 @@
+ .tb-mirar { margin-top: 1rem; font-size: 0.92rem; }
+ .tb-mirar ul { margin: 0.3rem 0 0; padding-left: 1.1rem; }
+ 
++/* Cortes de agua: resumen por zonas, y mapa con horario */
++.tb-agua-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; }
++.tb-agua-cab p { margin: 0; font-size: 1.05rem; }
++.tb-pestanas { display: flex; gap: 0.4rem; }
++.tb-pestanas .tb-btn[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
++.tb-datos { list-style: none; margin: 0.6rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.6rem; }
++.tb-dato { padding: 0.4rem 0.8rem; background: var(--bg-sunk); border: 1px solid var(--line-2); border-radius: 8px; line-height: 1.25; }
++.tb-dato b { font-size: 1.6rem; margin-right: 0.2rem; }
++.tb-dato span { display: block; color: var(--fg-2); font-size: 0.86rem; }
++.tb-zonas-agua { columns: 22rem 3; column-gap: 0.6rem; }
++.tb-zona { break-inside: avoid; margin: 0 0 0.6rem; padding: 0.4rem 0.8rem; background: var(--bg-sunk); border: 1px solid var(--line-2); border-radius: 8px; }
++.tb-zona h3 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 0.6rem; margin: 0 0 0.2rem; font-size: 1rem; }
++.tb-zona ul { list-style: none; margin: 0; padding: 0; }
++.tb-zona li { display: grid; grid-template-columns: auto 1fr 3.5rem 4.2rem; gap: 0.6rem; align-items: center; padding: 0.22rem 0; border-top: 1px solid var(--line-2); line-height: 1.2; }
++.tb-vienen li { grid-template-columns: auto 1fr 4.2rem; }
++.tb-zona li > b { text-align: right; }
++.tb-zona .tb-chip, .tb-leyenda .tb-chip, .tb-horario .tb-chip { min-width: 6em; }
++.tb-junto { white-space: nowrap; }
++.tb-horario th .tb-linea { font-weight: 400; }
++.tb-dialogo:has(.tb-agua) { width: min(84rem, calc(100vw - 2rem)); }
++.tb-barra { width: 100%; height: 8px; }
++.tb-z { fill: var(--amap-base); } .tb-zn { fill: var(--na); } .tb-z0 { fill: var(--ok); } .tb-z1 { fill: var(--amap-r1); } .tb-z2 { fill: var(--amap-r2); } .tb-z3 { fill: var(--amap-r3); }
++.tb-mapa-hora { display: grid; grid-template-columns: minmax(0, 32rem) minmax(0, 1fr); gap: 1rem; margin-top: 0.6rem; align-items: start; }
++.tb-mapas { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
++.tb-mapas figure { margin: 0; }
++.tb-mapas figcaption { font-weight: 600; font-size: 0.92rem; }
++.tb-mapas svg { display: block; width: 100%; }
++.tb-pais { grid-row: span 2; }
++.tb-recuadro svg { border: 1px solid var(--line); border-radius: 6px; }
++.tb-mapas path { stroke: var(--amap-un); stroke-width: 1px; vector-effect: non-scaling-stroke; }
++.tb-mapas text { fill: var(--fg); stroke: var(--bg-elev); paint-order: stroke; stroke-linejoin: round; font-weight: 700; text-anchor: middle; dominant-baseline: middle; }
++.tb-leyenda { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; font-size: 0.88rem; }
++.tb-leyenda li { padding: 0.1rem 0; }
++.tb-horario th, .tb-horario td { padding-block: 0.2rem; }
++.tb-horario th:nth-child(3), .tb-horario td:nth-child(3) { width: 40%; }
++.tb-horario th:nth-child(4), .tb-horario td:nth-child(4) { text-align: right; padding-right: 0.8rem; }
++.tb-horario td:last-child { white-space: nowrap; }
++.tb-franja-hora { display: block; width: 100%; height: 20px; font-size: 0.82rem; fill: var(--fg-2); }
++.tb-franja-hora line { stroke: var(--fg); stroke-dasharray: 2 2; }
++.tb-horario tbody .tb-franja-hora text { fill: var(--bg-elev); stroke: var(--fg); stroke-width: 1px; font-size: 14px; }
++
++/* Vías: comparte las tarjetas y el mapa de los cortes */
++.tb-vias .tb-zona li { grid-template-columns: auto 1fr; align-items: start; }
++.tb-vias .tb-zona p { margin: 0 0 0.2rem; }
++.tb-vias-tabla .tb-chip { min-width: 6.5em; }
++.tb-vias-tabla th .tb-linea { font-weight: 400; }
++.tb-vias-tabla td:last-child { white-space: nowrap; }
++.tb-vias-tabla th, .tb-vias-tabla td { padding-block: 0.2rem; }
++.tb-tarde { color: var(--fg); }
++.tb-agua + h3 { margin-top: 0.8rem; }
++.tb-uno { grid-template-columns: 1fr; }
++.tb-mapas path.tb-con-cierre { fill: color-mix(in srgb, var(--amap-r3) 30%, var(--amap-base)); }
++.tb-mapas circle { stroke: var(--bg-elev); stroke-width: 2px; }
++
+ /* Detalle */
+ .tb-dialogo { width: min(60rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-elev); color: var(--fg); }
+ .tb-dialogo[open] { display: flex; flex-direction: column; }
+@@ -174,7 +256,9 @@
+   .tb-cab-1, .tb-cab-2 { flex-wrap: wrap; }
+   .tb-nav { margin-left: 0; width: 100%; }
+   .tb-nav a { flex: 1; text-align: center; min-height: 44px; display: grid; place-items: center; }
+-  .tb-btn, .tb-sub a { min-height: 44px; }
++  .tb-btn, .tb-cinta .tb-btn, .tb-cinta li button, .tb-sub a { min-height: 44px; }
++  .tb-main > .tb-cinta { flex-wrap: wrap; justify-content: space-between; row-gap: 0; }
++  .tb-cinta-via { order: 1; flex-basis: 100%; }
+   .tb-sub a { display: grid; place-items: center; }
+   /* Un renglón por grupo, que se desplaza a los lados: apilados, los dieciocho temas tapaban el que se eligió. */
+   .tb-sub { flex-direction: column; flex-wrap: nowrap; gap: 0.3rem; }
+@@ -182,6 +266,8 @@
+   .tb-subgrupo > div { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; }
+   .tb-sub a { flex: none; white-space: nowrap; }
+   .tb-p1, .tb-p2 { display: flex; flex-direction: column; }
++  .tb-mapa-hora { grid-template-columns: minmax(0, 1fr); }
++  .tb-mapas { max-width: 34rem; }
+   .tb-centro { order: -1; }
+   .tb-panel > header { flex-wrap: wrap; }
+   .tb-fila { min-height: 56px; gap: 0.6rem; }
+@@ -189,6 +275,20 @@
+ }
+ @media screen and (max-width: 719px) {
+   .tb-panel h2 { white-space: normal; }
++  .tb-zonas-agua { columns: auto; }
++  .tb-zona li { grid-template-columns: auto minmax(0, 1fr) auto; }
++  .tb-barra { display: none; }
++  .tb-horario thead { display: none; }
++  .tb-horario tr { display: grid; grid-template-columns: auto 1fr auto; gap: 0.1rem 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
++  .tb-horario th, .tb-horario td, .tb-horario td:nth-child(3) { display: block; width: auto; border: 0; padding: 0; }
++  .tb-horario td:nth-child(3) { grid-column: 1 / -1; order: 1; }
++  .tb-horario td:nth-child(4)::after { content: ' conexiones'; color: var(--fg-3); }
++  .tb-horario td:last-child { grid-column: 1 / -1; order: 1; }
++  .tb-horario td:last-child::before { content: 'Vuelve '; color: var(--fg-3); }
++  .tb-vias-tabla thead { display: none; }
++  .tb-vias-tabla tr { display: grid; grid-template-columns: auto 1fr auto; gap: 0.1rem 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
++  .tb-vias-tabla th, .tb-vias-tabla td { display: block; border: 0; padding: 0; }
++  .tb-vias-tabla td:nth-child(3) { grid-column: 1 / -1; order: 1; }
+   .tb-zonas thead { display: none; }
+   .tb-zonas tr, .tb-zonas th, .tb-zonas td { display: block; border: 0; padding: 0.1rem 0; }
+   .tb-zonas tr { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+@@ -237,7 +337,7 @@
+   html { font-size: 11.5px; }
+   .tb-main { display: block; min-height: 0; padding: 0; }
+   #pantallas { display: block; }
+-  .tb-cab, .tb-botones, .tb-sub, .tb-mirar, .tb-dialogo, .tb-banda span:last-child { display: none !important; }
++  .tb-cab, .tb-cinta, .tb-botones, .tb-sub, .tb-mirar, .tb-dialogo, .tb-banda span:last-child { display: none !important; }
+   .tb-hoja, .tb-hoja[hidden] { display: flex !important; flex-direction: column; height: 194mm; break-after: page; break-inside: avoid; }
+   .tb-hoja[data-pantalla='2'] { break-after: auto; }
+   #pantallas:has([data-pantalla='3']:not([hidden])) .tb-hoja[hidden], .tb-hoja[data-pantalla='3'][hidden] { display: none !important; }
+diff --git a/public/assets/js/tablero/afuera.js b/public/assets/js/tablero/afuera.js
+index 299d202e..070bde9a 100644
+--- a/public/assets/js/tablero/afuera.js
++++ b/public/assets/js/tablero/afuera.js
+@@ -2,6 +2,7 @@
+ //
+ // La vigencia se calcula aquí, con la hora de la consulta y el atraso máximo de cada fuente: «vigente» en el documento
+ // quiere decir vigente cuando se armó, y un robot detenido lo dejaría «vigente» para siempre.
++import { esEvento } from './reciente.js';
+ import { horasDesde, ms } from './tiempo.js';
+ 
+ /** Dimensiones cuyo nivel puede cerrar una agencia o su acceso. ENFEN es un estado del clima del país, no del lugar. */
+@@ -19,17 +20,20 @@ export function distanciaKm(a, b) {
+   return 2 * 6371 * Math.asin(Math.sqrt(h));
+ }
+ 
+-function estadoAhora(i, fuente, ahora) {
++/** Un hecho sigue en curso mientras el robot lo siga listando: su plazo corre desde el documento, no desde el hecho. */
++const HORAS_SIN_ROBOT = 24;
++function estadoAhora(i, fuente, ahora, generadoEn) {
+   if (i.estado !== 'vigente') return i.estado;
++  if (esEvento(i)) return horasDesde(generadoEn, ahora) <= HORAS_SIN_ROBOT ? 'vigente' : 'atrasado';
+   return fuente && horasDesde(i.datosHasta, ahora) <= fuente.maxAtrasoHoras ? 'vigente' : 'atrasado';
+ }
+ 
+-function delRobot(i, fuentes, ahora) {
+-  const fuente = fuentes.get(i.fuente);
+-  const estado = estadoAhora(i, fuente, ahora);
++function delRobot(i, fuentes, ahora, generadoEn) {
++  const fuente = fuentes.get(i.fuente), familia = i.id.split(':')[0];
++  const estado = estadoAhora({ ...i, familia }, fuente, ahora, generadoEn);
+   const motivo = i.motivo || (estado === 'atrasado' ? 'No llegó un dato más nuevo' : null);
+   return {
+-    ...i, estado, motivo, familia: i.id.split(':')[0], rango: i.nivel ? i.nivel.rango : null,
++    ...i, estado, motivo, familia, rango: i.nivel ? i.nivel.rango : null,
+     institucion: fuente ? fuente.institucion : i.fuente, producto: fuente ? fuente.producto : '',
+     clase: fuente ? fuente.clase : 'reporte', enlace: i.enlace || (fuente ? fuente.url : null),
+   };
+@@ -57,7 +61,7 @@ export function indicadores(docs, ahora) {
+   const { externo } = docs;
+   const fuentes = new Map((externo?.fuentes || []).map((f) => [f.id, f]));
+   const manuales = (internoQueCuenta(docs)?.registros || []).filter((r) => r.tipo === 'registro_externo');
+-  return [...(externo?.indicadores || []).map((i) => delRobot(i, fuentes, ahora)), ...manuales.map((r) => aMano(r, ahora))];
++  return [...(externo?.indicadores || []).map((i) => delRobot(i, fuentes, ahora, externo.generadoEn)), ...manuales.map((r) => aMano(r, ahora))];
+ }
+ 
+ // --- Qué toca a una sede ------------------------------------------------------------------------------------------
+diff --git a/public/assets/js/tablero/app.js b/public/assets/js/tablero/app.js
+index 329e485d..cba5aa5e 100644
+--- a/public/assets/js/tablero/app.js
++++ b/public/assets/js/tablero/app.js
+@@ -5,27 +5,31 @@ import { avances } from './avances.js';
+ import { avisos } from './avisos.js';
+ import { internoQueCuenta } from './afuera.js';
+ import { deAyer } from './ayer.js';
++import { cinta } from './cinta.js';
+ import { CADA, consultor } from './consulta.js';
+ import { contrastar } from './contraste.js';
++import { cortesDeAgua } from './cortes.js';
++import { geografia } from './cortes-geo.js';
+ import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
+ import { conPlazo, Tarda } from './espera.js';
+ import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
+ import { reune } from './indicadores.js';
+ import { lecturas } from './lecturas.js';
+-import { adentro, afuera, conAyer, titular } from './modelo1.js';
++import { adentro, afuera, alertasRojas, conAyer, sinRojos, titular } from './modelo1.js';
+ import { comprobado, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
+ import { agencias, peligros } from './modelo3.js';
+ import { detalleOficiales, SIN_LEER } from './oficiales.js';
+ import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
+-import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
++import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
+ import { pantalla3, subpestana } from './pantalla3.js';
+ import { pantalla4 } from './pantalla4.js';
+ import { abrirDetalle, cierraDetalle, dichoEjemplo, ejemplo } from './piezas.js';
+ import { anfitrion } from './publico.js';
++import { agravantes } from './reciente.js';
+ import { pintor } from './redibujo.js';
+ import { paraSala, sala } from './sala.js';
+ import { salida } from './salida.js';
+-import { SUBPESTANAS } from './subpestanas.js';
++import { PAGINA_DE, SUBPESTANAS } from './subpestanas.js';
+ import { TARJETAS } from './tarjetas.js';
+ import { diaLima, fechaCorta, reloj } from './tiempo.js';
+ 
+@@ -47,7 +51,7 @@ const c = consultor({
+   pide: (etag, signal) => fetch(`${API}estado`, { signal, headers: etag ? { 'If-None-Match': etag } : {}, credentials: 'same-origin', cache: 'no-store' }),
+   visible: () => !document.hidden,
+   expira: () => expira,
+-  avisa: dibuja,
++  avisa: (e) => { dibuja(e); pideMapa(); },
+ });
+ const ayer = deAyer({
+   pide: (signal) => fetch(`${API}ayer`, { signal, credentials: 'same-origin' }),
+@@ -63,6 +67,10 @@ const sitio = lecturas({
+   avisa: () => dibuja(c.estado()),
+ });
+ let lector = null; // avisos-oficiales.js, que llega aparte: trae consigo el mapa de alertas del sitio
++const banda = cinta({ raiz: $('#cinta') });
++/** Los temas con dos pestañas: cuál se mira en cada uno y los límites de sus mapas. */
++const pestanas = { agua: 'resumen', transporte: 'resumen' };
++const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pestanas[id] === 'mapa').forEach(repinta) });
+ const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
+ const pantallas = pintor($('#pantallas'));
+ const ahora = () => Date.now() + c.estado().desfase;
+@@ -79,7 +87,7 @@ function calcula(e) {
+   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
+   return {
+     t, docs, contraste, filas, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
+-    zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
++    zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
+     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
+   };
+ }
+@@ -167,8 +175,9 @@ function dibuja(e) {
+   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
+   reparte(nadie);
+   if (!e.sesion && vista?.hayInterno) cierraDetalle($('#detalle')); // el detalle también es interno
+-  if (nadie) { dibujaIngreso(e); return; }
++  if (nadie) { dibujaIngreso(e); banda.pone(null); return; }
+   vista = calcula(e);
++  banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
+   const v = modo.activo() && !enPapel ? paraSala(vista) : vista; // el detalle siempre sale de la vista entera
+   pantallas.pinta(html`${cabecera(vista, e)}
+     ${hoja(1, pantalla1(v, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
+@@ -201,7 +210,7 @@ function tema(id) {
+ 
+ function cuerpoDe(id) {
+   const f = vista.filas.find((x) => x.id === id);
+-  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t) };
++  if (f) return { titulo: f.titulo, cuerpo: html`${PAGINA_DE[id] ? html`<p><a href="#/publico/${PAGINA_DE[id]}">Abrir la página completa en «Datos públicos»</a></p>` : ''}${detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos })}` };
+   if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>Ingrese para verlos.</p>` };
+   if (LISTAS[id]) return LISTAS[id]();
+   const b = vista.bloques.find((x) => x.id === id);
+@@ -223,6 +232,31 @@ function abreIndicador(id) {
+   if (f) abre(f.ciudad ? `${f.ciudad} · ${f.titulo}` : f.titulo, f.cuerpo(), f.ejemplo ? vista.demo : {});
+ }
+ 
++/** Vuelve a dibujar un tema donde se esté mirando, la ventana o su subpestaña, sin mover el foco de su botón. */
++function repinta(id) {
++  if (!vista) return;
++  const ventana = $('#detalle');
++  if (!ventana.open) { dibuja(c.estado()); return; }
++  if (!ventana.querySelector(`[data-${id}]`)) return;
++  const marca = document.activeElement?.dataset[id];
++  abreTema(id);
++  if (marca) ventana.querySelector(`[data-${id}="${marca}"]`)?.focus();
++}
++
++/** Los límites del mapa se piden al abrir su pestaña y, si no llegaron, otra vez en cada vuelta. */
++function pideMapa() {
++  if (!vista) return;
++  const cortes = pestanas.agua === 'mapa' && cortesDeAgua(vista.filas.find((f) => f.id === 'agua').lista, vista.t);
++  if (cortes) limites.para(cortes.curso);
++  if (pestanas.transporte === 'mapa') limites.para([]);
++}
++
++const cambia = (id) => (pestana) => {
++  pestanas[id] = pestana;
++  repinta(id);
++  pideMapa();
++};
++
+ const zonaDe = (codigo) => vista.tabla.find((z) => z.codigo === codigo || z.codigo.slice(0, 2) === codigo);
+ 
+ function detalleDeZona(codigo) {
+@@ -260,6 +294,9 @@ function salir() {
+ /** Cada botón de las pantallas, por su atributo data-. */
+ const ACCIONES = {
+   dimension: abreTema,
++  agua: cambia('agua'),
++  transporte: cambia('transporte'),
++  alerta: abreTema,
+   bloque: abreTema,
+   grupo: (k) => abre('Casos iguales', detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),
+   todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.flatMap((x) => x.incluye), vista.t)),
+@@ -274,6 +311,7 @@ const ACCIONES = {
+   vencidos: () => abre('Datos internos vencidos', detalleVencidos(vista.bloques, vista.t, (tipo, ambito) => nombreAmbito(tipo, ambito, vista.docs.interno, zona)), partes('interno')),
+   sala: () => modo.cambia(),
+   pausa: () => modo.pausa(),
++  detiene: () => banda.pausa(),
+   imprimir: () => window.print(),
+   salir,
+   cerrar: () => cierraDetalle($('#detalle')),
+@@ -357,6 +395,7 @@ function muestraTema() {
+ }
+ 
+ function alNavegar() {
++  cierraDetalle($('#detalle')); // un enlace del detalle lleva a otra página
+   dibuja(c.estado());
+   window.scrollTo(0, 0);
+   muestraTema();
+diff --git a/public/assets/js/tablero/cinta.js b/public/assets/js/tablero/cinta.js
+new file mode 100644
+index 00000000..aa3fb64a
+--- /dev/null
++++ b/public/assets/js/tablero/cinta.js
+@@ -0,0 +1,96 @@
++// La cinta de avisos y eventos en rojo: una línea que corre arriba de las pantallas, como la de una bolsa. Va fuera de #pantallas,
++// que se redibuja cada minuto: así no vuelve a empezar mientras las alertas sean las mismas. Se detiene con su botón, al
++// pasar el puntero o al enfocarla (WCAG 2.2.2); con «reducir movimiento», también si se activa después, no corre y se
++// desplaza a mano. Cada rojo dice quién lo puso: una fuente oficial, un modelo, una persona o el criterio del tablero.
++import { html } from '../lib/dom.js';
++import { hora } from './piezas.js';
++import { diaLima } from './tiempo.js';
++
++const PX_POR_SEGUNDO = 60;
++
++const ORIGEN = { oficial: 'Oficial', modelo: 'Modelo', manual: 'Registro manual', propio: 'Criterio operativo del tablero' };
++const origen = (a) => html`<small>${[ORIGEN[a.tipoOrigen], a.emisor].filter(Boolean).join(' · ')}</small>`;
++
++const item = (copia, ahora) => (a) => html`<li><button type="button" data-alerta="${a.tema}" ${copia ? html`tabindex="-1"` : ''}><b>${a.titulo}</b> ${origen(a)} <span>${a.texto}</span> ${hora(a.hora, ahora)}</button></li>`;
++const lista = (alertas, copia, ahora) => html`<ul ${copia ? html`aria-hidden="true"` : ''}>${alertas.map(item(copia, ahora))}</ul>`;
++
++const cuerpo = (alertas, corre, ahora) => html`<strong class="tb-cinta-rotulo">Avisos y eventos en rojo</strong>
++  <div class="tb-cinta-via" ${corre ? '' : html`tabindex="0" role="region" aria-label="Lista de avisos y eventos en rojo"`}><div class="tb-cinta-tren">${lista(alertas, false, ahora)}${corre ? lista(alertas, true, ahora) : ''}</div></div>
++  ${corre ? html`<button type="button" class="tb-btn" data-detiene aria-pressed="false">Detener</button>` : ''}`;
++
++const nada = ({ rotulo, texto }) => html`<strong class="tb-cinta-rotulo tb-cinta-nada">${rotulo}</strong><span>${texto}</span>`;
++
++/** En qué lugar de la lista ``despues`` está la alerta ``a`` de la lista ``antes``, o -1. Si no está idéntica, la de su tema y
++ * origen, pero solo cuando es la única en las dos listas: entre varias no se puede saber cuál es. */
++export function lugarDe(a, antes, despues) {
++  const igual = despues.findIndex((b) => JSON.stringify(b) === JSON.stringify(a));
++  const pareja = (b) => ['tema', 'tipoOrigen', 'emisor'].every((c) => b[c] === a[c]);
++  const unica = [antes, despues].every((l) => l.filter(pareja).length === 1);
++  return igual < 0 && unica ? despues.findIndex(pareja) : igual;
++}
++
++export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: reduce)') }) {
++  let clave = null, marcha = null, detenida = false, puesto = null;
++
++  function arranca() {
++    const tren = raiz.querySelector('.tb-cinta-tren'), largo = tren.firstElementChild.getBoundingClientRect().width;
++    marcha = tren.animate([{ transform: 'translateX(0)' }, { transform: `translateX(-${largo}px)` }], { duration: largo / PX_POR_SEGUNDO * 1000, iterations: Infinity });
++    ajusta();
++  }
++
++  function ajusta() {
++    const encima = raiz.querySelector('.tb-cinta-via')?.matches(':hover, :focus-within');
++    if (marcha) marcha[detenida || encima ? 'pause' : 'play']();
++  }
++
++  function dibuja({ alertas, ahora, vacia }) {
++    marcha?.cancel();
++    marcha = null;
++    raiz.innerHTML = (alertas.length ? cuerpo(alertas, !quieto.matches, ahora) : nada(vacia)).toString();
++    if (alertas.length && !quieto.matches) arranca();
++    rotula();
++  }
++
++  function rotula() {
++    const b = raiz.querySelector('[data-detiene]');
++    if (!b) return;
++    b.setAttribute('aria-pressed', String(detenida));
++  }
++
++  /** Qué tenía el foco, para devolverlo después de redibujar: la misma alerta en la lista ``siguientes`` o, si solo cambió su
++   * texto o su hora, la única de su tema y origen; si ya no está, si hay varias o no era una alerta, el botón o la región de la cinta. */
++  function enfocado(siguientes = puesto.alertas) {
++    const e = document.activeElement;
++    if (!raiz.contains(e)) return () => {};
++    const k = [...raiz.querySelectorAll('[data-alerta]')].indexOf(e), n = k < 0 ? -1 : lugarDe(puesto.alertas[k % puesto.alertas.length], puesto.alertas, siguientes);
++    return () => (raiz.querySelectorAll('[data-alerta]')[n] || raiz.querySelector('[data-detiene]') || raiz.querySelector('.tb-cinta-via'))?.focus();
++  }
++
++  quieto.addEventListener('change', () => {
++    if (!puesto) return;
++    const devuelve = enfocado();
++    dibuja(puesto);
++    devuelve();
++    ajusta();
++  });
++
++  for (const suceso of ['mouseover', 'mouseout', 'focusin', 'focusout']) raiz.addEventListener(suceso, () => queueMicrotask(ajusta));
++
++  return {
++    /** ``null`` la esconde y la vacía: sin sesión no queda nada de lo que mostró. ``vacia`` es lo que dice si no hay ningún rojo.
++     * Se redibuja también al cambiar el día: «20:00» pasa a ser «ayer 20:00». */
++    pone(alertas, ahora, vacia) {
++      const nueva = alertas && JSON.stringify([alertas, diaLima(ahora), alertas.length ? null : vacia]);
++      raiz.hidden = !alertas;
++      const devuelve = alertas && puesto && nueva !== clave ? enfocado(alertas) : () => {};
++      puesto = alertas && { alertas, ahora, vacia };
++      if (nueva === clave) return;
++      clave = nueva;
++      if (!alertas) { raiz.replaceChildren(); return; }
++      dibuja(puesto);
++      devuelve();
++      ajusta();
++    },
++    pausa() { detenida = !detenida; rotula(); ajusta(); },
++  };
++}
+diff --git a/public/assets/js/tablero/cortes-geo.js b/public/assets/js/tablero/cortes-geo.js
+new file mode 100644
+index 00000000..eea1549c
+--- /dev/null
++++ b/public/assets/js/tablero/cortes-geo.js
+@@ -0,0 +1,103 @@
++// El mapa de los cortes de agua: el contorno del país y, en recuadro, las provincias con más cortes, por distrito. Usa los
++// mismos límites que los demás mapas del sitio y los pide solo al abrir la pestaña del mapa.
++import { DEP_NAMES } from '../lib/departamentos.js';
++
++const SITIO = new URL('../../../', import.meta.url);
++const RECUADROS = 2;
++/** Tamaño de cada recuadro en la página, en px: con él se calcula la letra. */
++export const RECUADRO = { ancho: 260, alto: 230 };
++const LETRA = 11;
++
++/** Los números de un trazo «M x y l dx dy … z», como puntos absolutos. */
++function puntos(d) {
++  const salida = [];
++  let x = 0, y = 0;
++  for (const [, orden, resto] of d.matchAll(/([MLl])([^MLlZz]*)/g)) {
++    const n = (resto.match(/-?\d*\.?\d+/g) || []).map(Number);
++    for (let k = 0; k + 1 < n.length; k += 2) {
++      [x, y] = orden === 'l' ? [x + n[k], y + n[k + 1]] : [n[k], n[k + 1]];
++      salida.push([x, y]);
++    }
++  }
++  return salida;
++}
++
++/** La caja que encierra unos trazos: {x, y, ancho, alto}. */
++export function caja(trazos) {
++  const p = trazos.flatMap(puntos), xs = p.map(([x]) => x), ys = p.map(([, y]) => y);
++  const x = Math.min(...xs), y = Math.min(...ys);
++  return { x, y, ancho: Math.max(...xs) - x, alto: Math.max(...ys) - y };
++}
++
++const peorPor = (cortes, clave) => cortes.reduce((m, c) => m.set(clave(c), Math.max(m.get(clave(c)) ?? c.rango, c.rango)), new Map());
++const entre = (v, min, max) => Math.max(min, Math.min(max, v));
++
++/** Ningún nombre tapa a otro ni se sale: de arriba abajo, cada uno al menos una línea después del anterior. */
++export function separa(nombres, letra, { x, ancho }) {
++  let antes = -Infinity;
++  return [...nombres].sort((a, b) => a.y - b.y).map((n) => {
++    const medio = n.texto.length * letra * 0.29, y = Math.max(n.y, antes + letra * 1.15);
++    antes = y;
++    return { ...n, y, x: entre(n.x, x + medio, x + ancho - medio) };
++  });
++}
++
++const centro = (texto, trazo) => { const c = caja([trazo]); return { texto, x: c.x + c.ancho / 2, y: c.y + c.alto / 2 }; };
++
++function nacional({ departments, width, height }, cortes) {
++  const color = peorPor(cortes, (c) => c.codigo.slice(0, 2)), marco = { x: 0, y: 0, ancho: width, alto: height }, letra = 21;
++  const cuenta = (code) => cortes.filter((c) => c.codigo.startsWith(code)).length;
++  const zonas = departments.map(({ code, d }) => ({ d, rango: color.get(code) }));
++  const nombres = departments.filter((x) => color.has(x.code)).map((x) => centro(`${DEP_NAMES[x.code]}: ${cuenta(x.code)}`, x.d));
++  return { marco, letra, zonas, nombres: separa(nombres, letra, marco) };
++}
++
++/** Las provincias donde hay más de un distrito con cortes, de la que tiene más a la que tiene menos. */
++export function provincias(cortes) {
++  const suyas = new Map();
++  for (const c of cortes.filter((x) => x.codigo.length === 6)) suyas.set(c.codigo.slice(0, 4), [...(suyas.get(c.codigo.slice(0, 4)) || []), c]);
++  return [...suyas].filter(([, l]) => new Set(l.map((c) => c.codigo)).size > 1).sort((a, b) => b[1].length - a[1].length).slice(0, RECUADROS);
++}
++
++function recuadro(distritos, [codigo, cortes]) {
++  const color = peorPor(cortes, (c) => c.codigo), con = [...color.keys()].filter((c) => distritos[c]);
++  if (!con.length) return null;
++  const c = caja(con.map((k) => distritos[k])), borde = 0.15 * Math.max(c.ancho, c.alto);
++  const marco = { x: c.x - borde, y: c.y - borde, ancho: c.ancho + 2 * borde, alto: c.alto + 2 * borde };
++  const porPx = Math.max(marco.ancho / RECUADRO.ancho, marco.alto / RECUADRO.alto), ancho = porPx * RECUADRO.ancho, alto = porPx * RECUADRO.alto;
++  const visto = { x: marco.x - (ancho - marco.ancho) / 2, y: marco.y - (alto - marco.alto) / 2, ancho, alto }, letra = LETRA * porPx;
++  const nombre = (k) => cortes.find((x) => x.codigo === k).distrito;
++  const provincia = codigo === '1501' ? 'Lima Metropolitana' : cortes[0].dentro;
++  return { titulo: provincia, marco: visto, letra, zonas: Object.entries(distritos).map(([k, d]) => ({ d, rango: color.get(k) })), nombres: separa(con.map((k) => centro(nombre(k), distritos[k])), letra, visto) };
++}
++
++/** Los mapas que se dibujan con lo que ya llegó. */
++export function mapas({ pais, distritos }, cortes) {
++  if (!pais) return [];
++  const cerca = provincias(cortes).map((p) => distritos[p[0].slice(0, 2)] && recuadro(distritos[p[0].slice(0, 2)], p)).filter(Boolean);
++  return [nacional(pais, cortes), ...cerca];
++}
++
++async function pideJson(ruta) {
++  const r = await fetch(new URL(ruta, SITIO));
++  if (!r.ok) throw new Error(`HTTP ${r.status}`);
++  return r.json();
++}
++
++/** La pestaña abierta y los límites ya pedidos. ``avisa`` corre cuando llega algo nuevo que dibujar. */
++export function geografia({ avisa, pide = pideJson }) {
++  const datos = { pais: null, distritos: {}, falla: false }, pedidos = new Set();
++  const trae = async (ruta, guarda) => {
++    if (pedidos.has(ruta)) return;
++    pedidos.add(ruta);
++    try { guarda(await pide(ruta)); datos.falla = false; } catch { pedidos.delete(ruta); datos.falla = true; }
++    avisa();
++  };
++  return {
++    datos,
++    async para(cortes) {
++      const deptos = new Set(provincias(cortes).map(([c]) => c.slice(0, 2)));
++      await Promise.all([trae('assets/peru-map.json', (x) => { datos.pais = x; }), ...[...deptos].map((d) => trae(`assets/distritos/${d}.json`, (x) => { datos.distritos[d] = x.districts; }))]);
++    },
++  };
++}
+diff --git a/public/assets/js/tablero/cortes-vista.js b/public/assets/js/tablero/cortes-vista.js
+new file mode 100644
+index 00000000..922350c7
+--- /dev/null
++++ b/public/assets/js/tablero/cortes-vista.js
+@@ -0,0 +1,98 @@
++// El detalle de «Agua», en dos pestañas: el resumen por zonas, y el mapa con el horario. Solo dibuja; qué dice lo decide
++// cortes.js y el mapa lo calcula cortes-geo.js.
++import { html } from '../lib/dom.js';
++import { fmtNumber } from '../lib/format.js';
++import { COLORES, SIN_COLOR, momento } from './cortes.js';
++import { mapas } from './cortes-geo.js';
++import { chip, hora } from './piezas.js';
++import { DIA, diaLima, diaSemana, ms } from './tiempo.js';
++
++const color = (rango) => (rango === SIN_COLOR ? chip('conteo', 'Sin nivel') : chip(`r${rango}`, COLORES[rango]));
++const relleno = (rango) => (rango === SIN_COLOR ? 'tb-zn' : `tb-z${rango}`);
++const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
++const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
++/** «4515 conexiones», «4515 conexiones o más» si a algún corte le falta la cifra, o que no hay ninguna. */
++const conexiones = ({ conexiones: k, parcial }) => (k === null ? 'conexiones sin dato' : `${n(k, 'conexión', 'conexiones')}${parcial ? ' o más' : ''}`);
++const cifra = (v) => (v === null ? 'sin dato' : fmtNumber(v));
++
++// --- Resumen ------------------------------------------------------------------------------------------------------
++
++const dato = (grande, texto, nota) => html`<li class="tb-dato"><b>${grande}</b> <strong>${texto}</strong> <span>${nota}</span></li>`;
++
++const datos = (v, ahora) => html`<ul class="tb-datos">
++  ${dato(fmtNumber(v.rojos), v.rojos === 1 ? 'corte en rojo' : 'cortes en rojo', 'más de 8 horas seguidas, o imprevistos de los que falta el distrito')}
++  ${v.mayor ? dato(fmtNumber(v.mayor.conexiones), `conexiones en ${v.mayor.distrito}`, `el corte más grande; vuelve ${momento(v.mayor.fin, ahora)}`) : ''}
++  ${v.largo ? dato(v.largo.seguidas >= 48 ? `${Math.round(v.largo.seguidas / 24)} días` : `${fmtNumber(v.largo.seguidas, 1)} h`, `en ${v.largo.distrito}`, `el más largo, con lo anunciado; vuelve ${momento(v.largo.fin, ahora)}`) : ''}
++  ${v.cuantosAnunciados === null ? '' : dato(fmtNumber(v.cuantosAnunciados), 'cortes anunciados', 'empiezan en los próximos 4 días')}</ul>`;
++
++const barra = (valor, mayor, rango) => html`<svg class="tb-barra" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="${relleno(rango)}" width="${valor ? Math.max(2, Math.round(100 * valor / mayor)) : 0}" height="8"/></svg>`;
++
++const linea = (mayor, ahora) => (l) => html`<li>${color(l.rango)}<span><strong>${l.distrito}</strong>${l.cuantos > 1 ? ` (${l.cuantos} cortes)` : ''}<span class="tb-linea">${mayuscula(l.causas.join('; '))}. <span class="tb-junto">Vuelve ${momento(l.fin, ahora)}</span></span></span>${barra(l.conexiones, mayor, l.rango)}<b>${cifra(l.conexiones)}${l.parcial ? ' o más' : ''}</b></li>`;
++
++const zona = (mayor, ahora) => (z) => html`<section class="tb-zona"><h3>${z.nombre} <span class="tb-nota">${n(z.cortes, 'corte', 'cortes')} · ${conexiones(z)}</span></h3><ul>${z.lineas.map(linea(mayor, ahora))}</ul></section>`;
++
++const anunciado = (ahora) => (c) => html`<li>${color(c.rango)}<span><strong>${c.distrito}</strong>${c.dentro && c.dentro !== c.distrito ? html` <span class="tb-fuente">${c.dentro}</span>` : ''}<span class="tb-linea">${mayuscula(momento(c.inicio, ahora))} a ${momento(c.fin, ahora)}. ${mayuscula(c.causa)}</span></span><b>${cifra(c.conexiones)}</b></li>`;
++
++function resumen(v, ahora) {
++  const mayor = Math.max(1, ...v.zonas.flatMap((z) => z.lineas.map((l) => l.conexiones ?? 0)));
++  return html`${datos(v, ahora)}<div class="tb-zonas-agua">${v.zonas.map(zona(mayor, ahora))}
++    ${v.anunciados.length ? html`<section class="tb-zona tb-vienen"><h3>Lo que viene <span class="tb-nota">los anunciados más grandes, en conexiones</span></h3><ul>${v.anunciados.map(anunciado(ahora))}</ul></section>` : ''}</div>`;
++}
++
++// --- Mapa y horario -----------------------------------------------------------------------------------------------
++
++const mapa = (m) => html`<figure class="${m.titulo ? 'tb-recuadro' : 'tb-pais'}">${m.titulo ? html`<figcaption>${m.titulo}</figcaption>` : ''}
++  <svg viewBox="${m.marco.x} ${m.marco.y} ${m.marco.ancho} ${m.marco.alto}" role="img" aria-label="${m.titulo || 'Departamentos'}: ${m.nombres.map((x) => x.texto).join(', ')}">
++  ${m.zonas.map((z) => html`<path d="${z.d}" class="${z.rango === undefined ? 'tb-z' : relleno(z.rango)}"/>`)}
++  ${m.nombres.map((x) => html`<text x="${x.x}" y="${x.y}" font-size="${m.letra}" stroke-width="${m.letra / 5}">${x.texto}</text>`)}</svg></figure>`;
++
++const LEYENDA = [[3, 'más de 8 horas'], [2, '6 a 8 horas, distrito denso'], [1, '6 a 8 horas, o 4 a 6 en uno denso'], [0, 'menos que eso']];
++
++/** Días que abarca el horario, desde las 00:00 de hoy. */
++const DIAS = 3;
++const VENTANA = DIAS * DIA;
++const pct = (x) => `${Math.round(1000 * x) / 10}%`;
++
++function franja(c, desde, ahora) {
++  const a = Math.max(0, (c.inicio - desde) / VENTANA), b = Math.min(1, (c.fin - desde) / VENTANA), aqui = pct((ahora - desde) / VENTANA);
++  return html`<svg class="tb-franja-hora" aria-hidden="true"><line x1="${aqui}" x2="${aqui}" y1="0" y2="100%"/><rect class="${relleno(c.rango)}" x="${pct(a)}" width="${pct(Math.max(0.005, b - a))}" y="4" height="12" rx="4"/>
++    ${c.inicio < desde ? html`<text x="0.5%" y="14">◂</text>` : ''}${c.fin > desde + VENTANA ? html`<text x="99.5%" y="14" text-anchor="end">▸</text>` : ''}</svg>`;
++}
++
++const fila = (desde, ahora) => (c) => html`<tr data-id="${c.id}"><td>${color(c.rango)}</td><th scope="row">${c.distrito}<span class="tb-linea">${[c.dentro !== c.distrito && c.dentro, c.direccion].filter(Boolean).join(' · ')}</span></th><td>${franja(c, desde, ahora)}<span class="tb-linea">Desde ${momento(c.inicio, ahora)}${c.horas ? `; ${c.horas}` : ''}</span></td><td><b>${cifra(c.conexiones)}</b></td><td>${momento(c.fin, ahora)}</td></tr>`;
++
++function horario(v, ahora) {
++  const desde = ms(`${diaLima(ahora)}T00:00:00-05:00`);
++  const dias = Array.from({ length: DIAS }, (_, k) => html`<text x="${pct(k / DIAS)}" y="13">${['hoy', 'mañana'][k] || diaSemana(diaLima(desde + k * DIA))}</text>`);
++  return html`<table class="tb-tabla tb-horario"><thead><tr><th scope="col">Nivel</th><th scope="col">Distrito</th><th scope="col"><span class="visually-hidden">Horario</span><svg class="tb-franja-hora" aria-hidden="true">${dias}</svg></th><th scope="col">Conexiones</th><th scope="col">Vuelve</th></tr></thead><tbody>${v.curso.map(fila(desde, ahora))}</tbody></table>`;
++}
++
++function conMapa(v, geo, ahora) {
++  const hechos = mapas(geo, v.curso);
++  return html`<div class="tb-mapa-hora"><div class="tb-mapas">${hechos.length ? hechos.map(mapa) : html`<p>${geo.falla ? 'El mapa no llegó. Se vuelve a pedir en un minuto; el horario no depende de él.' : 'Cargando el mapa…'}</p>`}
++    <ul class="tb-leyenda">${LEYENDA.map(([r, texto]) => html`<li>${color(r)} ${texto}</li>`)}</ul></div>${horario(v, ahora)}</div>`;
++}
++
++// --- Las dos pestañas ---------------------------------------------------------------------------------------------
++
++export const PESTANAS = [['resumen', 'Resumen'], ['mapa', 'Mapa y horario']];
++
++function frase(v) {
++  if (!v.curso.length) return 'Ningún corte de agua en curso en el registro';
++  const total = v.conexiones === null ? '' : ` ${v.curso.length === 1 ? 'deja' : 'dejan'} ${conexiones(v)} sin servicio`;
++  return `${n(v.curso.length, 'corte en curso', 'cortes en curso')}${total}`;
++}
++
++const cuantosImprevistos = ({ curso, imprevistos }) => (imprevistos === curso.length ? 'Todos son imprevistos' : `${fmtNumber(imprevistos)} de ${fmtNumber(curso.length)} son imprevistos`);
++
++function notas(v) {
++  const sin = v.curso.filter((c) => !c.preciso).length;
++  return [v.curso.length ? cuantosImprevistos(v) : '', sin ? `${n(sin, 'todavía no tiene', 'todavía no tienen')} su distrito` : '', v.sinCifra ? `${n(v.sinCifra, 'no tiene', 'no tienen')} una cifra de conexiones confiable` : ''].filter(Boolean).join('; ');
++}
++
++export function vistaCortes(v, ahora, { pestana = 'resumen', geo = {} } = {}) {
++  return html`<div class="tb-agua"><div class="tb-agua-cab"><p><strong>${frase(v)}</strong>${notas(v) ? html` <span class="tb-linea">${notas(v)}.</span>` : ''}</p>
++    <div class="tb-pestanas" role="group" aria-label="Vista de los cortes">${PESTANAS.map(([id, texto]) => html`<button type="button" class="tb-btn" data-agua="${id}" aria-pressed="${String(id === pestana)}">${texto}</button>`)}</div></div>
++    ${pestana === 'mapa' ? conMapa(v, geo, ahora) : resumen(v, ahora)}
++    <p class="tb-nota">Fuente: registro de interrupciones de la SUNASS, ${hora(v.hora, ahora)}. El retorno es el que anuncia la empresa: no confirma que el agua volvió. Una conexión no es una persona. El color es un acuerdo del equipo, no un nivel oficial. El registro cuenta al Callao dentro de Lima.</p></div>`;
++}
+diff --git a/public/assets/js/tablero/cortes.js b/public/assets/js/tablero/cortes.js
+new file mode 100644
+index 00000000..c65c8f19
+--- /dev/null
++++ b/public/assets/js/tablero/cortes.js
+@@ -0,0 +1,98 @@
++// Los cortes de agua uno por uno: qué distrito, qué pasó, a cuántas conexiones toca y cuándo vuelve. Funciones puras.
++//
++// El contrato no tiene campos para la causa ni para la hora de reposición: el robot las escribe siempre igual en el nombre
++// (``_uno`` en ext_sunass.py, ``agrega`` y ``_anunciado`` en ext_sunass_detalle.py) y aquí se leen. Un nombre que no se
++// entiende no se adivina: ese corte queda en la tabla común.
++import { colorPropio, sinColor } from './reciente.js';
++import { DIA, diaLima, diaSemana, fechaCorta, ms, reloj, sumaDias } from './tiempo.js';
++
++const FAMILIAS = new Set(['corte-imprevisto', 'corte-programado']);
++/** Los conteos que la vista de cortes ya resume. */
++const RESUMIDOS = new Set([...FAMILIAS, 'corte-anunciado', 'cortes-anunciados', 'agua-cortes', 'agua-imprevistos']);
++export const COLORES = ['Verde', 'Amarillo', 'Naranja', 'Rojo'];
++/** El rango de un corte del que falta un dato para decidir su color. */
++export const SIN_COLOR = -1;
++
++const TEXTO = /^Tipo: (\S+)\. Servicio: ([^.]+)\. Motivo: (.+?)\. (.+?)\. (?:Empieza: (\d\d\/\d\d \d\d:\d\d)\. )?Reposición prevista: (\d\d\/\d\d \d\d:\d\d)(?:\. Dirección: (.*))?$/;
++
++/** «28/12 18:00», hora de Lima, es la primera que no es anterior a ``desde``: el texto no trae el año. */
++function instante(texto, desde) {
++  const [, dia, mes, hora] = /^(\d\d)\/(\d\d) (.+)$/.exec(texto), anio = Number(diaLima(desde).slice(0, 4));
++  const en = (a) => ms(`${a}-${mes}-${dia}T${hora}:00-05:00`);
++  return en(anio) >= desde ? en(anio) : en(anio + 1);
++}
++
++/** «Mala (Cañete, Lima)» son tres datos: distrito, provincia y departamento. */
++function donde({ nivel, codigo, nombre }) {
++  const [, distrito, dentro = ''] = /^(.*?)(?: \((.*)\))?$/.exec(nombre);
++  return { codigo, distrito: nivel === 'departamento' ? 'Distrito por confirmar' : distrito, dentro: nivel === 'departamento' ? nombre : dentro, preciso: nivel !== 'departamento' };
++}
++
++/** Un indicador del robot como corte, o ``null`` si su texto no se entiende. */
++export function corteDe(i) {
++  const m = TEXTO.exec(i.nombre);
++  if (!m) return null;
++  const leido = ms(i.datosHasta), inicio = m[5] ? instante(m[5], leido) : leido;
++  return {
++    ...donde(i.ambito), id: i.id, tipo: m[1], servicio: m[2], causa: m[3], empresa: m[4], direccion: m[7] || '', conexiones: i.valor, inicio, fin: instante(m[6], inicio),
++    rango: sinColor(i) ? SIN_COLOR : colorPropio(i), horas: i.nivel?.texto || '', seguidas: Number.parseFloat((i.nivel?.texto || '').replace(',', '.')) || 0, enlace: i.enlace,
++  };
++}
++
++/** Lo que tienen igual dos registros de un mismo corte: la empresa, a veces, lo anota dos veces. */
++const mismoCorte = (c) => [c.empresa, c.codigo, c.distrito, c.direccion.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), c.causa, c.conexiones, c.inicio].join('|');
++
++/** Las conexiones de una lista: ``null`` si ninguna trae cifra, y ``parcial`` si a alguna le falta. Un hueco no es un cero. Un
++ * corte anotado dos veces cuenta las suyas una vez. */
++function suma(l) {
++  const con = [...new Map(l.filter((c) => c.conexiones !== null).map((c) => [c.direccion ? mismoCorte(c) : c.id, c])).values()];
++  return { conexiones: con.length ? con.reduce((a, c) => a + c.conexiones, 0) : null, parcial: con.length > 0 && l.some((c) => c.conexiones === null) };
++}
++const primero = (l, campo) => l.reduce((a, c) => (c[campo] && (!a || c[campo] > a[campo]) ? c : a), null);
++
++/** Lima junta 171 distritos: su provincia capital va aparte de las demás. Los otros departamentos van enteros. */
++function zonaDe(c) {
++  if (!c.codigo.startsWith('15')) return c.dentro.split(', ').at(-1) || c.distrito;
++  if (!c.preciso) return 'Lima';
++  return c.codigo.startsWith('1501') ? 'Lima Metropolitana' : c.dentro;
++}
++
++const agrupa = (lista, clave) => [...lista.reduce((m, c) => m.set(clave(c), [...(m.get(clave(c)) || []), c]), new Map())];
++const peor = (l) => Math.max(...l.map((c) => c.rango));
++const gravedad = (a, b) => b.rango - a.rango || b.conexiones - a.conexiones;
++
++/** Los cortes de un mismo distrito en una línea: el peor color, las conexiones sumadas y la última hora de retorno. */
++const lineas = (cortes) => agrupa(cortes, (c) => `${c.codigo}:${c.distrito}`).map(([, l]) => ({
++  distrito: l[0].distrito, cuantos: l.length, rango: peor(l), ...suma(l), causas: [...new Set(l.map((c) => c.causa))], fin: Math.max(...l.map((c) => c.fin)),
++})).sort(gravedad);
++
++/** Lo más grave primero y, en un mismo color, lo más reciente. */
++const porGravedad = (a, b) => b.rango - a.rango || b.inicio - a.inicio;
++
++/** Todo lo que muestra la vista, o ``null`` si hoy no se puede armar: faltó el registro o el detalle de sus cortes. */
++export function cortesDeAgua(lista, ahora) {
++  const vivos = lista.filter((i) => i.estado === 'vigente'), total = vivos.find((i) => i.familia === 'agua-cortes' && i.ambito.codigo === 'PE');
++  const crudos = vivos.filter((i) => FAMILIAS.has(i.familia)), leidos = crudos.map(corteDe);
++  if (!total || leidos.includes(null) || (total.valor > 0 && !leidos.length)) return null;
++  const curso = leidos.filter((c) => c.fin > ahora).sort(porGravedad);
++  const anunciados = vivos.filter((i) => i.familia === 'corte-anunciado').map(corteDe).filter((c) => c && c.inicio > ahora).sort((a, b) => b.conexiones - a.conexiones);
++  return {
++    curso, anunciados, cuantosAnunciados: vivos.find((i) => i.familia === 'cortes-anunciados')?.valor ?? null, hora: total.datosHasta,
++    rojos: curso.filter((c) => c.rango === 3).length, ...suma(curso), sinCifra: curso.filter((c) => c.conexiones === null).length,
++    imprevistos: curso.filter((c) => c.tipo === 'imprevista').length, mayor: primero(curso, 'conexiones'), largo: primero(curso, 'seguidas'),
++    zonas: agrupa(curso, zonaDe).map(([nombre, l]) => ({ nombre, cortes: l.length, ...suma(l), lineas: lineas(l) })).sort((a, b) => b.conexiones - a.conexiones || b.cortes - a.cortes),
++  };
++}
++
++/** El total no se llama «Perú»: ya se sabe de qué país es. */
++export const sinPeru = (lista) => lista.map((i) => (i.ambito.nivel === 'nacional' ? { ...i, ambito: { ...i.ambito, nombre: 'Todo el país' } } : i));
++
++/** Lo que la vista de cortes no resume: lo anotado a mano, por ejemplo, y los departamentos sin ningún corte. */
++export const ademas = (lista) => sinPeru(lista.filter((i) => !RESUMIDOS.has(i.familia) || (i.familia === 'agua-cortes' && i.valor === 0 && i.ambito.nivel !== 'nacional')));
++
++/** «hoy 22:00», «mañana 15:00», «mié 30 18:00» o «11 ene 18:00». */
++export function momento(t, ahora) {
++  const dia = diaLima(t), hoy = diaLima(ahora), hora = reloj(new Date(t).toISOString());
++  const cerca = { [hoy]: 'hoy', [sumaDias(hoy, 1)]: 'mañana', [sumaDias(hoy, -1)]: 'ayer' }[dia];
++  return `${cerca || (Math.abs(t - ahora) < 6 * DIA ? diaSemana(dia) : fechaCorta(dia))} ${hora}`;
++}
+diff --git a/public/assets/js/tablero/mirar.js b/public/assets/js/tablero/mirar.js
+index 3d5bd196..0363d75e 100644
+--- a/public/assets/js/tablero/mirar.js
++++ b/public/assets/js/tablero/mirar.js
+@@ -15,6 +15,8 @@ const PAGINAS = {
+   agua: [['https://www.gob.pe/sunass', 'SUNASS', 'regulador del agua en todo el país'], ['https://www.sedapal.com.pe/', 'SEDAPAL', 'cortes, solo de Lima y Callao']],
+   transporte: [['https://www.gob.pe/institucion/sutran/campa%C3%B1as/95494-mapa-interactivo-de-alertas', 'SUTRAN', 'mapa de vías interrumpidas y restringidas'],
+     ['https://www.gob.pe/institucion/mtc/colecciones/673-reportes-de-emergencias-y-alertas-en-las-vias-nacionales', 'MTC', 'reportes de emergencias en vías nacionales']],
++  combustible: [['https://www.facilito.gob.pe/', 'Facilito, OSINERGMIN', 'qué grifos venden y a qué precio'], ['https://www.gob.pe/institucion/osinergmin/noticias', 'OSINERGMIN', 'notas sobre abastecimiento']],
++  medicinas: [['https://www.gob.pe/institucion/contraloria/noticias', 'Contraloría', 'visitas a establecimientos de salud'], ['https://www.gob.pe/institucion/minsa/noticias', 'MINSA', 'notas y comunicados']],
+   salud: [['https://app7.dge.gob.pe/maps/sala_metaxenica/', 'CDC Perú', 'mapa de dengue por distrito']],
+   impacto: [['https://www.gob.pe/indeci', 'INDECI y COEN', 'reportes de emergencias, con fallecidos y damnificados']],
+   social: [['https://www.gob.pe/defensoria', 'Defensoría del Pueblo', 'reporte mensual de conflictos y alertas']],
+diff --git a/public/assets/js/tablero/modelo1.js b/public/assets/js/tablero/modelo1.js
+index 8877c354..d16ce5ce 100644
+--- a/public/assets/js/tablero/modelo1.js
++++ b/public/assets/js/tablero/modelo1.js
+@@ -3,6 +3,7 @@ import { fmtNumber } from '../lib/format.js';
+ import { indicadores, internoQueCuenta, termino } from './afuera.js';
+ import { cambio, cambioNivel, cifra, deBoletin, frenteA, nombreDe, PALABRA, semanaDe } from './cifras.js';
+ import { CAUSA, porLugar, sedesActivas } from './contraste.js';
++import { colorPropio, esAntiguo, esCorte, esEvento, esRojoPropio, eventosDe, temaDe, ligada } from './reciente.js';
+ import { esSuprimido } from './reglas.js';
+ import { cuando, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
+ 
+@@ -10,7 +11,7 @@ export { cifra, nombreDe, PALABRA };
+ 
+ export const DIMENSIONES = [
+   ['lluvia', 'Lluvia'], ['rios', 'Ríos y embalses'], ['quebradas', 'Quebradas'], ['agua', 'Agua'], ['transporte', 'Transporte'],
+-  ['salud', 'Salud'], ['impacto', 'Impacto humano'], ['social', 'Problemas sociales'], ['alimentos', 'Alimentos'], ['enfen', 'ENFEN'],
++  ['combustible', 'Combustible y gas'], ['salud', 'Salud'], ['medicinas', 'Medicinas'], ['impacto', 'Impacto humano'], ['social', 'Problemas sociales'], ['alimentos', 'Alimentos'], ['enfen', 'ENFEN'],
+ ];
+ 
+ /** «Piura, Tumbes y 3 más». */
+@@ -145,6 +146,50 @@ function deSalud(lista) {
+   return { chip: 'conteo', palabra: 'Conteo', texto, hora: (d || m).hora, boletin: true };
+ }
+ 
++/** Alimentos: en qué ciudades se encareció más la vida que en el resto del país, y si a Lima le está llegando comida. */
++function precios(lista) {
++  const suyos = lista.filter((i) => i.familia === 'precios-anual' && vivo(i)), pais = suyos.find((i) => i.ambito.codigo === 'PE');
++  if (!pais) return null;
++  const ciudad = (i) => `${i.nombre.replace(/^.*ciudad de /, '')} +${fmtNumber(i.valor, 1)} %`;
++  const altas = suyos.filter((i) => i !== pais && i.valor > pais.valor).sort((a, b) => b.valor - a.valor).slice(0, 2);
++  const llega = lista.find((i) => i.familia === 'mercado-total-cambio' && vivo(i) && i.valor !== null);
++  return { chip: 'conteo', palabra: 'Alza', texto: `Precios en un año: ${[...altas.map(ciudad), `el país +${fmtNumber(pais.valor, 1)} %`].join('; ')}`, hora: pais.datosHasta,
++    nota: llega ? `Ingreso a Lima el ${cuandoCorto(llega)}: ${fmtNumber(Math.abs(llega.valor))} % ${llega.valor < 0 ? 'menos' : 'más'} que lo usual` : '' };
++}
++const cuandoCorto = (i) => diaLima(ms(i.datosHasta)).split('-').slice(1).reverse().join('/');
++
++/** Medicinas: dónde encontró faltantes la Contraloría y cuál es la nota más nueva. Sin notas no se dice «hay medicinas». */
++function medicinas(lista, sueltos) {
++  const cuenta = lista.find((i) => i.familia === 'medicinas' && vivo(i)), notas = eventosDe(sueltos, 'medicina-falta');
++  if (!cuenta) return null;
++  if (!notas.length && cuenta.valor) return { chip: 'conteo', palabra: 'Conteo', texto: `La Contraloría informó faltantes en ${cuenta.valor === 1 ? 'una nota' : `${fmtNumber(cuenta.valor)} notas`} en 30 días; no llegó el detalle`, hora: cuenta.datosHasta };
++  if (!notas.length) return { chip: 'conteo', palabra: 'Conteo', texto: 'La Contraloría no informó faltantes en 30 días; visita unos pocos establecimientos', hora: cuenta.datosHasta, calma: true };
++  return { chip: 'conteo', palabra: 'Faltantes', texto: `En ${enumera([...new Set(notas.map((i) => i.ambito.nombre))], 3)}, según ${notas.length === 1 ? 'una nota' : `${notas.length} notas`} de la Contraloría`, hora: notas[0].datosHasta };
++}
++
++/** Combustible sin ninguna emergencia nueva. Una anterior que sigue abierta se dice: «ninguna nueva» sola parecería calma. */
++function combustible(lista, sueltos) {
++  const cuenta = lista.find((i) => i.familia === 'combustible' && vivo(i));
++  if (!cuenta || eventosDe(sueltos, 'emergencia-suministro').length) return null;
++  if (cuenta.valor > 0 && sueltos.some((i) => i.familia === 'emergencia-suministro')) return { chip: 'conteo', palabra: 'Conteo', texto: `${fmtNumber(cuenta.valor)} ${cuenta.valor === 1 ? 'emergencia de suministro abierta' : 'emergencias de suministro abiertas'} del MINEM; no llegó el detalle`, hora: cuenta.datosHasta };
++  const siguen = cuenta.valor > 0 ? `; ${cuenta.valor === 1 ? 'sigue abierta una anterior' : `siguen abiertas ${fmtNumber(cuenta.valor)} anteriores`}` : '';
++  return { chip: 'conteo', palabra: 'Conteo', texto: `El MINEM no declaró emergencias de suministro nuevas${siguen}`, hora: cuenta.datosHasta, calma: true };
++}
++
++/** Las emergencias de suministro abiertas en el último mes, una por producto: dos a la vez se nombran las dos. */
++function emergencias(lista) {
++  const abiertas = eventosDe(lista, 'emergencia-suministro'), lugaresDe = new Map();
++  if (!abiertas.length) return null;
++  for (const i of abiertas) {
++    const producto = i.nombre.match(/^Suministro de (.+?) en emergencia/)?.[1] || 'combustible';
++    lugaresDe.set(producto, (lugaresDe.get(producto) || new Set()).add(i.ambito.nombre));
++  }
++  const l = [...lugaresDe].map(([producto, donde]) => [producto, [...donde]]);
++  const texto = l.length === 1 ? `Suministro de ${l[0][0]} en emergencia: ${enumera(l[0][1], 3)}`
++    : `Suministro en emergencia: ${l.map(([producto, donde]) => `${producto} (${enumera(donde)})`).join('; ')}`;
++  return { chip: 'r3', palabra: PALABRA[3], texto, hora: abiertas[0].datosHasta, propio: true };
++}
++
+ function soloConteo(lista) {
+   const [i] = lista.filter((x) => vivo(x)).sort(nacionalPrimero);
+   if (!i) return null;
+@@ -162,7 +207,7 @@ function sinVigente(todos, ahora) {
+   const lista = conNivelPropio.length ? conNivelPropio : todos;
+   const [i] = lista.filter((x) => x.estado === 'atrasado').sort(nacionalPrimero);
+   const antes = ultimoNivel(todos, ahora);
+-  if (antes) return { chip: 'atrasado', palabra: 'Atrasado', texto: mayuscula(estabaEn(antes)), hora: antes.hora, de: unLugar(antes.peores) };
++  if (antes) return { chip: 'atrasado', palabra: 'Atrasado', texto: mayuscula(estabaEn(antes)), hora: antes.hora, de: unLugar(antes.peores), estaba: antes.rango };
+   if (i) return { chip: 'atrasado', palabra: 'Atrasado', texto: i.motivo, hora: i.datosHasta, boletin: deBoletin(i), de: i };
+   return { chip: 'sin_dato', palabra: 'Sin dato', texto: lista[0]?.motivo || 'Ninguna fuente conectada', hora: null };
+ }
+@@ -185,17 +230,18 @@ const esAjeno = (i, peores) => i.ambito.nivel === 'nacional' && Boolean(peores?.
+ function numero(fila, lista, ahora) {
+   const hecho = fila.peores?.find((i) => i.clase === 'manual');
+   if (hecho) return { cifra: escrito(hecho), cambio: '' };
++  if (fila.nota) return { cifra: fila.nota, cambio: '' };
+   const i = fila.de || (fila.peores && deNivel(fila.peores, lista));
+   if (!i || fila.chip === 'sin_dato') return { cifra: '', cambio: '' };
+   return { cifra: [cifra(i), CUENTA[i.familia], esAjeno(i, fila.peores) && 'en todo el Perú'].filter(Boolean).join(' '), cambio: cambio(i, ahora) };
+ }
+ 
+ const LARGO = 90;
++const recorta = (x) => (x.length > LARGO ? `${x.slice(0, LARGO).trimEnd()}…` : x);
+ /** Lo que alguien escribió a mano al registrar un nivel, que es lo que explica el color, y su propia cifra. La de otro
+  * indicador no: «Huaico en Chosica: 42 distritos» le daba al huaico la cuenta de todo el país. */
+ function escrito(i) {
+-  const nombre = i.nombre.length > LARGO ? `${i.nombre.slice(0, LARGO).trimEnd()}…` : i.nombre;
+-  return [nombre, cifra(i)].filter(Boolean).join(': ');
++  return [recorta(i.nombre), cifra(i)].filter(Boolean).join(': ');
+ }
+ 
+ /** Lo que calla y todavía cuenta para el titular. */
+@@ -204,18 +250,237 @@ function silencio(lista, ahora) {
+   return antes?.reciente ? { ...antes, cuando: cuando(antes.hora, ahora) } : null;
+ }
+ 
+-/** Las diez filas de «Afuera». */
++/** Lo que el equipo pidió ver en rojo aunque nadie le ponga nivel: de qué conteo sale y cómo se dice. */
++const PROPIO = { agua: ['agua-imprevistos', 'Cortes imprevistos'], transporte: ['vias', 'Vías nacionales interrumpidas'] };
++
++/** Los departamentos de un conteo, del que tiene más al que tiene menos. */
++const conCuenta = (lista, familia) => lista.filter((i) => i.familia === familia && vivo(i) && i.valor > 0 && i.ambito.nivel === 'departamento')
++  .sort((a, b) => b.valor - a.valor);
++
++/** Las vías con su distrito: las cerradas y, si no hay ninguna, las restringidas de la última semana. */
++function porVias(lista) {
++  const cerradas = eventosDe(lista, 'tramo'), limitadas = eventosDe(lista, 'via-limitada');
++  const suyas = [cerradas, limitadas, eventosDe(lista, 'via-demora')].find((l) => l.length);
++  if (!suyas) return null;
++  const rango = colorPropio(suyas[0]), pais = lista.find((i) => i.familia === 'vias' && i.ambito.codigo === 'PE' && vivo(i));
++  return { chip: `r${rango}`, palabra: PALABRA[rango], texto: `${rango === 3 ? 'Vías cerradas' : 'Paso restringido'} en ${enumera(suyas.map((i) => i.ambito.nombre))}`,
++    hora: suyas[0].datosHasta, de: cerradas.length ? pais : undefined, propio: true };
++}
++
++const juntas = (...frases) => frases.filter(Boolean).map((x, k) => (k ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join('; ');
++
++/** Los cortes de agua en curso: el imprevisto lleva el color del más grave (sin sus horas, rojo) y el programado cuenta si pasa
++ * de 8 horas seguidas. */
++function porCortes(lista) {
++  const pais = lista.find((i) => i.familia === 'agua-imprevistos' && i.ambito.codigo === 'PE' && vivo(i) && i.valor > 0);
++  const imprevistos = eventosDe(lista, 'corte-imprevisto'), largos = eventosDe(lista, 'corte-programado').filter(esRojoPropio);
++  const rango = pais ? (imprevistos.length ? Math.max(1, ...imprevistos.map(colorPropio)) : 3) : 0;
++  const donde = conCuenta(lista, 'agua-imprevistos').map((i) => i.ambito.nombre), deImprevistos = pais && (donde.length ? `Cortes imprevistos en ${enumera(donde)}` : 'Cortes imprevistos');
++  const deLargos = largos.length && `Cortes programados de más de 8 horas en ${enumera(largos.map((i) => i.ambito.nombre))}`;
++  if (deLargos && rango < 3) return { chip: 'r3', palabra: PALABRA[3], texto: juntas(deLargos, deImprevistos), hora: largos[0].datosHasta, propio: true };
++  return pais ? { chip: `r${rango}`, palabra: PALABRA[rango], texto: juntas(deImprevistos, deLargos), hora: pais.datosHasta, de: pais, propio: true } : null;
++}
++
++function rojoPropio(id, lista) {
++  if (id === 'combustible') return emergencias(lista);
++  if (id === 'agua') return porCortes(lista);
++  const vias = id === 'transporte' && porVias(lista);
++  if (vias) return vias;
++  const [familia, frase] = PROPIO[id] || [];
++  const pais = lista.find((i) => i.familia === familia && i.ambito.codigo === 'PE' && vivo(i) && i.valor > 0);
++  if (!pais) return null;
++  const donde = conCuenta(lista, familia).map((i) => i.ambito.nombre);
++  return { chip: 'r3', palabra: PALABRA[3], texto: donde.length ? `${frase} en ${enumera(donde)}` : frase, hora: pais.datosHasta, de: pais, propio: true };
++}
++
++/** Sin ninguna nota a la vista: que no hubo, o que se contaron y no llegó cuáles son. */
++const sinNotas = (n) => (n ? `La Defensoría publicó ${n === 1 ? 'una nota' : `${fmtNumber(n)} notas`} sobre protestas en 7 días; no llegó el detalle` : 'La Defensoría no informó protestas nuevas en 7 días');
++
++/** Problemas sociales: la última protesta ligada a la emergencia. Si solo hay de otro motivo, la última va en «Además»; y si no
++ * hubo ninguna, se dice. */
++function protestas(lista) {
++  const cuenta = lista.find((i) => i.familia === 'protestas' && vivo(i)), todas = eventosDe(lista, 'protesta');
++  const suya = todas.find(ligada), ultima = suya || todas[0];
++  if (!cuenta) return null;
++  if (!ultima) return { chip: 'conteo', palabra: 'Conteo', texto: sinNotas(cuenta.valor), hora: cuenta.datosHasta, calma: !cuenta.valor };
++  const texto = `${recorta(ultima.nombre)}${cuenta.valor > 1 ? `; y ${fmtNumber(cuenta.valor - 1)} más en 7 días` : ''}`;
++  return { chip: 'conteo', palabra: suya ? 'Nuevo' : 'Otro motivo', texto, hora: ultima.datosHasta, ocurre: Boolean(suya), calma: !suya };
++}
++
++/** Solo queda información de antes: no se muestra como si fuera de hoy, se dice dónde está. */
++function soloAntiguo(lista, antiguos) {
++  if (!antiguos.length || lista.some((i) => i.estado === 'atrasado')) return null;
++  return { chip: 'atrasado', palabra: 'Antiguo', texto: 'Sin dato nuevo; lo anterior está en su detalle, como agravante', hora: masNuevo(antiguos) };
++}
++
++/** Un hecho sin nivel que el equipo registró a mano: así entra lo que solo cuenta la prensa, como un grifo sin gasolina. Los
++ * daños a las personas llevan su cifra, y el ENFEN es un estado. */
++function registrado(lista) {
++  const [i] = lista.filter((x) => x.clase === 'manual' && vivo(x) && x.rango === null && !['impacto', 'enfen'].includes(temaDe(x)))
++    .sort((a, b) => b.datosHasta.localeCompare(a.datosHasta));
++  return i ? { chip: 'conteo', palabra: 'Registrado', texto: `${recorta(i.nombre)}, ${i.ambito.nombre}`, hora: i.datosHasta, de: i } : null;
++}
++
++const deSuTema = (lista, sueltos) => protestas(lista) || combustible(lista, sueltos) || medicinas(lista, sueltos) || deSalud(lista) || precios(lista) || soloConteo(lista);
++
++/** Lo que dice una fila cuando ninguna fuente le pone nivel: lo de su tema o, si es más nuevo, lo registrado a mano. */
++function sinNivel(lista, sueltos) {
++  const suyo = deSuTema(lista, sueltos), mano = registrado(lista);
++  return mano && (!suyo || suyo.calma || mano.hora >= suyo.hora) ? mano : suyo;
++}
++
++/** El último reporte de vías cuando el de hoy no salió: no lleva color, pero dice qué estaba cerrado. Una vía no se abre porque
++ * falte un reporte: ni las notas de prensa ni un modelo la reemplazan, y un nivel registrado a mano la acompaña. */
++function viasDeAntes(sueltos) {
++  const cerradas = sueltos.filter((i) => i.familia === 'tramo' && i.estado === 'atrasado').sort((a, b) => b.datosHasta.localeCompare(a.datosHasta));
++  if (!cerradas.length) return null;
++  return { chip: 'atrasado', palabra: 'Atrasado', texto: `${cerradas[0].motivo}: vías cerradas en ${enumera([...new Set(cerradas.map((i) => i.ambito.nombre))])}`, hora: sueltos.find((i) => i.familia === 'vias')?.datosHasta ?? null, estaba: 3, ocurre: true };
++}
++
++/** La fila que dan las fuentes, sin mirar el rojo propio. Es la que cuenta para el titular. */
++function deFuentes({ lista, antiguos, sueltos }, ahora) {
++  const caida = lista.some((i) => !vivo(i) && daNivel(i)), nivel = conNivel(lista), vias = viasDeAntes(sueltos);
++  if (vias) return nivel && rangoDe(nivel) ? { ...nivel, texto: juntas(nivel.texto, vias.texto) } : vias;
++  return nivel || (!caida && sinNivel(lista, sueltos)) || soloAntiguo(lista, antiguos) || sinVigente(lista, ahora);
++}
++
++/** El nivel oficial que el rojo propio dejaría sin decir: «; naranja en Tumbes», «; estaba en rojo en Tumbes». */
++function nivelTapado(oficial, antes) {
++  if (rangoDe(oficial)) return `; ${oficial.palabra.toLowerCase()} en ${oficial.texto}${oficial.modelo ? ' (modelo)' : ''}`;
++  return antes ? `; ${estabaEn(antes)}` : '';
++}
++
++/** Un nivel oficial igual o más alto va antes que el propio, y entonces el propio se dice aparte. El propio va antes que un nivel menor, pero lo
++ * nombra y guarda la fila de las fuentes en ``oficial``. */
++function conPropio(id, { lista, sueltos }, oficial, ahora) {
++  const propio = rojoPropio(id, sueltos);
++  if (!propio) return oficial;
++  if (rangoDe(oficial) >= rangoDe(propio) && !oficial.modelo) return { ...oficial, tambien: propio.texto };
++  return { ...propio, texto: `${propio.texto}${nivelTapado(oficial, ultimoNivel(lista, ahora))}`, falta: oficial.falta, oficial };
++}
++
++/** La fila de un tema con lo reciente. Un hecho registrado a mano sin nivel no se pierde: si no llena la fila, suma su lugar. */
++function filaDe(id, datos, ahora) {
++  const fila = conPropio(id, datos, deFuentes(datos, ahora), ahora), mano = registrado(datos.lista);
++  if (!mano || fila.de === mano.de || fila.texto.includes(mano.de.ambito.nombre)) return fila;
++  if (fila.chip === 'r0') return { ...mano, oficial: fila };
++  return { ...fila, texto: `${fila.texto}; además, ${mano.de.ambito.nombre}` };
++}
++
++// --- Crisis, riesgo o en calma ------------------------------------------------------------------------------------
++
++/** Lo que dicen ``peores`` ya pasó: lo midió una estación, lo informó una entidad o lo registró el equipo. Un aviso y un
++ * modelo hablan de lo que puede pasar, aunque estén en rojo. */
++const yaPaso = (f) => Boolean(f.peores?.some((i) => !['aviso', 'modelo'].includes(i.clase)));
++/** Lo que se registra a mano en estos temas ya ocurrió, con el nivel que sea o sin él: un puente cerrado, un saqueo. En salud,
++ * medicinas y alimentos se registra lo que puede agravarse: ahí solo un rojo es crisis. */
++const YA_OCURRE = new Set(['agua', 'transporte', 'combustible', 'social', 'impacto']);
++const aMano = (f) => YA_OCURRE.has(f.id) && f.lista.some((i) => i.clase === 'manual' && vivo(i) && i.rango !== 0 && i.valor !== 0);
++const conVictimas = (f) => f.id === 'impacto' && f.chip === 'conteo' && f.de?.valor > 0;
++const sinNoticia = (f) => f.calma || ['r0', 'sin_dato'].includes(f.chip) || (f.chip === 'atrasado' && !f.estaba);
++
++/** «crisis»: ya ocurre y corta un servicio, un paso o la calma. «riesgo»: puede agravarse. «calma»: nada nuevo o sin dato. */
++export function grupoDe(f) {
++  if (sinNoticia(f)) return 'calma';
++  return (f.propio && f.chip === 'r3') || f.ocurre || aMano(f) || conVictimas(f) || (f.chip === 'r3' && yaPaso(f)) ? 'crisis' : 'riesgo';
++}
++
++/** Qué tan grave es una fila: su color; un conteo pesa entre amarillo y naranja; lo que calla, lo último que se supo, y el
++ * ENFEN va al final porque es un estado del país, no un hecho. */
++function criticidad(f) {
++  if (f.id === 'enfen') return 0;
++  if (f.chip === 'conteo') return 1.5;
++  return f.chip === 'atrasado' ? f.estaba - 0.5 : rangoDe(f);
++}
++
++/** Las filas de un grupo: la más grave primero y, a igual gravedad, la más reciente. */
++export const delGrupo = (filas, grupo) => filas.filter((f) => f.grupo === grupo)
++  .sort((a, b) => criticidad(b) - criticidad(a) || (b.hora || '').localeCompare(a.hora || ''));
++
++/** Las filas de «Afuera»: solo lo reciente. ``antiguos`` son los antecedentes de cada tema. */
+ export function afuera(docs, ahora) {
+   const todos = indicadores(docs, ahora);
+   return DIMENSIONES.map(([id, titulo]) => {
+-    const lista = porExtension(todos.filter((i) => i.dimension === id), internoQueCuenta(docs));
+-    const caida = lista.some((i) => !vivo(i) && daNivel(i));
+-    const nivel = conNivel(lista), antes = cambioNivel(nivel?.peores || [], ahora, (l) => lugares(l, lista));
+-    const fila = nivel || (!caida && (deSalud(lista) || soloConteo(lista))) || sinVigente(lista, ahora);
+-    return { id, titulo, lista, faltan: lista.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), nuevo: antes.nuevo, nivelAntes: antes.texto, ...fila, ...numero(fila, lista, ahora) };
++    const suyos = porExtension(todos.filter((i) => temaDe(i) === id), internoQueCuenta(docs));
++    const antiguos = suyos.filter((i) => esAntiguo(i, ahora)), completa = suyos.filter((i) => !antiguos.includes(i));
++    const lista = completa.filter((i) => !esCorte(i));
++    const dicho = filaDe(id, { lista, antiguos, sueltos: completa }, ahora);
++    const antes = cambioNivel(dicho.peores || [], ahora, (l) => lugares(l, lista));
++    const fila = { id, titulo, lista: completa, antiguos, faltan: completa.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), nuevo: antes.nuevo, nivelAntes: antes.texto, ...dicho, ...numero(dicho, lista, ahora) };
++    return { ...fila, grupo: grupoDe(fila) };
+   });
+ }
+ 
++// --- La cinta de avisos y eventos en rojo ------------------------------------------------------------------------------------
++
++/** Cuántos hechos sueltos de un tema entran en la cinta; el total siempre se dice. */
++const EN_CINTA = 5;
++const conSuCuenta = (l) => l.map((i) => `${i.ambito.nombre} ${fmtNumber(i.valor)}`).join(', ');
++
++/** De dónde sale un rojo: lo puso una fuente oficial, un modelo o una persona. Lo que pinta el tablero por su cuenta es «propio». */
++const ORIGENES = { modelo: 'modelo', manual: 'manual' };
++const origenDe = (i) => ({ tipoOrigen: ORIGENES[i.clase] || 'oficial', emisor: i.institucion });
++const propioDe = (i) => ({ tipoOrigen: 'propio', emisor: i.institucion });
++
++/** Los rojos que dan las fuentes de un tema, uno por cada origen: un aviso oficial y un registro a mano no van en la misma frase. */
++function avisosDe(f) {
++  const fila = f.oficial || f;
++  if (fila.chip !== 'r3' || fila.propio) return [];
++  const grupos = new Map();
++  for (const i of fila.peores) {
++    const o = origenDe(i), clave = `${o.tipoOrigen}:${o.emisor}`;
++    grupos.set(clave, { ...o, peores: [...(grupos.get(clave)?.peores || []), i] });
++  }
++  return [...grupos.values()].map(({ peores, ...o }) => ({ tema: f.id, titulo: f.titulo, ...o,
++    texto: [lugares(peores, f.lista), numero({ chip: 'r3', peores }, f.lista).cifra].filter(Boolean).join(' · '), hora: masNuevo(peores) }));
++}
++
++function resumenPropio(f) {
++  const [familia] = PROPIO[f.id] || [], r = rojoPropio(f.id, f.lista);
++  if (r?.chip !== 'r3') return [];
++  if (!r.de) return [{ tema: f.id, titulo: f.titulo, ...propioDe(f.lista.find((i) => vivo(i) && esRojoPropio(i))), texto: r.texto, hora: r.hora }];
++  const total = fmtNumber(r.de.valor), donde = conSuCuenta(conCuenta(f.lista, familia));
++  const uno = r.de.valor === 1;
++  const que = f.id === 'agua' ? (uno ? 'corte imprevisto en curso' : 'cortes imprevistos en curso') : (uno ? 'vía nacional interrumpida' : 'vías nacionales interrumpidas');
++  return [{ tema: f.id, titulo: f.titulo, ...propioDe(r.de), texto: donde ? `${total} ${que}: ${donde}` : `${total} ${que}`, hora: r.hora }];
++}
++
++const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, ...propioDe(i), texto: f.id === 'agua' ? `${i.ambito.nombre}: ${i.nombre.replace(/^Tipo: imprevista\. /, '').replace(/\. Dirección: .*$/, '')}` : `${i.ambito.nombre}: ${i.nombre.replace(/\. (?:Tramo|Ruta alterna): .*$/, '')}`, hora: i.datosHasta });
++
++/** Solo lo rojo y vigente: los avisos y umbrales oficiales, los cortes de agua imprevistos o de más de 8 horas, las vías nacionales cortadas y las
++ * emergencias de suministro de combustible o gas. */
++export function alertasRojas(filas) {
++  const avisos = filas.flatMap(avisosDe);
++  const resumen = filas.flatMap(resumenPropio);
++  const sueltos = filas.flatMap((f) => eventosDe(f.lista.filter(esRojoPropio), 'corte-imprevisto', 'corte-programado', 'tramo').slice(0, EN_CINTA).map(suceso(f)));
++  return [...avisos, ...resumen, ...sueltos];
++}
++
++/** ¿Lo último que se supo de un tema era un rojo, y dejó de llegar? */
++const rojoCallado = (ahora) => (f) => {
++  const callados = f.lista.filter((i) => i.estado === 'atrasado'), hechos = callados.filter(esEvento);
++  const cuenta = (i) => i.familia === PROPIO[f.id]?.[0] && i.valor > 0 && horasDesde(i.datosHasta, ahora) <= HORAS_MUDA;
++  return f.antes?.rango === 3 || (hechos.length ? hechos.some(esRojoPropio) : callados.some(cuenta));
++};
++
++/** Las fuentes de los rojos propios. Las oficiales se reconocen por ``daNivel``. */
++const DAN_ROJO = new Set(['mtc-vias', 'mtc-tramos', 'sunass-cortes', 'sunass-detalle', 'minem-emergencias', 'minem-emergencia']);
++/** ¿Falló la lectura de una fuente que puede dar rojo a este tema? No se sabe entonces si hay uno. Un hueco suelto de una fuente
++ * que sí respondió, como una estación muda, no cuenta: los hay siempre. */
++const sinRespuesta = (externo) => {
++  const caidas = new Set(externo.fuentes.filter((f) => f.estado === 'error').map((f) => f.id));
++  return (f) => f.lista.some((i) => caidas.has(i.fuente) && (daNivel(i) || DAN_ROJO.has(i.fuente)));
++};
++
++/** Qué dice la cinta cuando no lleva ningún rojo. «Sin rojos» solo se afirma si se leyó todo lo que puede darlo. */
++export function sinRojos(filas, externo, ahora) {
++  if (!externo) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'No llegaron los indicadores de las instituciones.' };
++  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), caidos = filas.filter(sinRespuesta(externo)).map((f) => f.titulo);
++  if (callados.length) return { rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados)}: su hora va en cada fila.` };
++  if (caidos.length) return { rotulo: 'No se sabe si hay rojos', texto: `${enumera(caidos)}: no respondió una fuente que puede darlos.` };
++  return { rotulo: 'Sin avisos ni eventos en rojo', texto: 'Ninguno en lo que se pudo leer. Lo que falta se dice en cada fila.' };
++}
++
+ // --- Adentro ------------------------------------------------------------------------------------------------------
+ 
+ /** Un bloque interno vence si alguno de sus registros pasó su plazo o nunca llegó. Hora: la del más viejo. */
+@@ -408,9 +673,9 @@ function dondeEstaPeor(filas) {
+   return mudos.length && rangoDe(peor) < 3 ? `${nivel}; sin dato de ${mudos.join(', ')}` : nivel;
+ }
+ 
+-/** Una frase: dónde está peor y cuánto no cuadra. No cuenta lo que se comparó con agencias inventadas. */
++/** Una frase: dónde está peor y cuánto no cuadra. El rojo propio no cuenta, y tampoco lo que se comparó con agencias inventadas. */
+ export function titular(filas, contraste) {
+-  const donde = dondeEstaPeor(filas.filter((f) => TITULAR.includes(f.id)));
++  const donde = dondeEstaPeor(filas.filter((f) => TITULAR.includes(f.id)).map((f) => ({ ...f, ...f.oficial })));
+   if (contraste.sinInterno) return donde;
+   if (contraste.inventado) return contraste.noCuadranAfuera ? `${donde}; ${comparado({ noCuadran: contraste.noCuadranAfuera })}` : donde;
+   return `${donde}; ${comparado(contraste)}`;
+diff --git a/public/assets/js/tablero/modelo2.js b/public/assets/js/tablero/modelo2.js
+index 2cac8d15..f8c88da6 100644
+--- a/public/assets/js/tablero/modelo2.js
++++ b/public/assets/js/tablero/modelo2.js
+@@ -2,6 +2,7 @@
+ // Funciones puras, sin HTML. Los días se cuentan desde hoy en Lima, no desde que se armó el documento.
+ import { fmtNumber } from '../lib/format.js';
+ import { indicadores, internoQueCuenta } from './afuera.js';
++import { esAntiguo, esCorte, esEvento } from './reciente.js';
+ import { porLugar, sedesActivas } from './contraste.js';
+ import { cifra, enumera, nombreDe, PALABRA } from './modelo1.js';
+ import { diaLima, diaSemana, fechaCorta, finDelDia, horasDesde, ms, sumaDias } from './tiempo.js';
+@@ -178,10 +179,14 @@ function dichoSenal(i) {
+ 
+ /** Señales que no tienen un modelo detrás: se cuenta lo que hay, sin probabilidad. */
+ export function senales(docs, ahora) {
+-  const todos = indicadores(docs, ahora);
++  const todos = indicadores(docs, ahora).filter((i) => !esAntiguo(i, ahora) && !esCorte(i));
++  // Un aviso oficial, aunque sea amarillo, va antes que el rojo del tablero: los cortes imprevistos los hay casi todos los días.
++  const propio = (i) => i.familia === 'agua-imprevistos' && i.ambito.codigo === 'PE' && i.valor > 0;
++  const orden = (i) => (i.rango ? i.rango + 1 : propio(i) ? 1 : 0);
++  const antes = (i) => orden(i) * 2 + esEvento(i);
+   return SENALES.map(([titulo, dimensiones]) => {
+     if (!dimensiones.length) return { titulo, texto: 'Sin fuente todavía', hay: false };
+-    const [i] = todos.filter((x) => dimensiones.includes(x.dimension) && x.estado === 'vigente').sort(primeroSenal);
++    const [i] = todos.filter((x) => dimensiones.includes(x.dimension) && x.estado === 'vigente').sort((a, b) => antes(b) - antes(a) || primeroSenal(a, b) || b.datosHasta.localeCompare(a.datosHasta));
+     if (!i) return { titulo, texto: 'Sin dato: se registra a mano', hay: false };
+     return { titulo, texto: dichoSenal(i), hay: true };
+   });
+diff --git a/public/assets/js/tablero/pantalla1.js b/public/assets/js/tablero/pantalla1.js
+index a856503f..aba4cdb2 100644
+--- a/public/assets/js/tablero/pantalla1.js
++++ b/public/assets/js/tablero/pantalla1.js
+@@ -1,9 +1,16 @@
+ // Pantalla 1, «Cómo amaneció»: afuera, no cuadra, adentro. Solo dibuja; qué dice cada fila lo decide modelo1.js.
+ import { html } from '../lib/dom.js';
+ import { fmtNumber } from '../lib/format.js';
++import { DEP_NAMES } from '../lib/departamentos.js';
+ import { cambioNivel, cifra, deBoletin, nombreDe, PALABRA } from './cifras.js';
++import { ademas, cortesDeAgua, sinPeru } from './cortes.js';
++import { vistaCortes } from './cortes-vista.js';
+ import { mirar } from './mirar.js';
++import { delGrupo } from './modelo1.js';
+ import { chip, chipResultado, ejemplo, enlace, hora } from './piezas.js';
++import { colorPropio, esEvento, ordena } from './reciente.js';
++import { sinCierres, sinVias, viasDe } from './vias.js';
++import { vistaVias } from './vias-vista.js';
+ 
+ /** Cuántas líneas de «No cuadra» caben sin desplazarse; las demás se abren. */
+ export const CABEN = 4;
+@@ -12,10 +19,37 @@ const une = (...partes) => partes.filter(Boolean).join(' · ');
+ 
+ const filaAfuera = (f, ahora) => html`<li><button type="button" class="tb-fila" data-dimension="${f.id}">
+   ${chip(f.chip, f.palabra)}
+-  <span class="tb-fila-txt"><strong>${f.titulo}</strong> <span class="tb-linea">${f.texto}${f.modelo && !f.texto.includes('modelo') ? ' (modelo)' : ''}${f.falta ? `; sin dato: ${f.falta}` : ''}</span>
++  <span class="tb-fila-txt"><strong>${f.titulo}</strong> ${f.propio ? html`<small class="tb-propio">criterio del tablero</small> ` : ''}<span class="tb-linea">${f.texto}${f.modelo && !f.texto.includes('modelo') ? ' (modelo)' : ''}${f.falta ? `; sin dato: ${f.falta}` : ''}${f.tambien ? `; además: ${f.tambien}` : ''}</span>
+   ${f.nivelAntes || f.cifra || f.cambio ? html`<span class="tb-linea tb-cifra">${une(f.nivelAntes, f.cifra, f.nivelAntes ? '' : f.cambio)}</span>` : ''}</span>
+   ${hora(f.hora, ahora, f.boletin)}</button></li>`;
+ 
++/** Cuántas filas se leen completas sin desplazarse; las menos graves van en una línea, con su nivel y su nombre. */
++export const FILAS_AFUERA = 9;
++const GRUPOS = [['crisis', 'Crisis activa', 'ya ocurre'], ['riesgo', 'En riesgo', 'puede agravarse']];
++
++/** Una fila en una línea. Si su nivel dejó de llegar, dice cuál era: «Atrasado» solo parecería que ya pasó. */
++const corta = (f) => html`<li><button type="button" class="tb-corta" data-dimension="${f.id}" title="${f.texto}">${chip(f.chip, f.palabra)} <strong>${f.titulo}</strong>${f.estaba ? ` · ${f.texto}` : ''}</button></li>`;
++const agravante = ({ titulo, i }) => `${titulo}: ${[i.nombre, cifra(i)].filter(Boolean).join(', ')}`;
++
++/** «Afuera» en tres partes: lo que ya ocurre, lo que puede agravarse y lo que viene de antes. En cada una, lo más grave
++ * primero y, a igual gravedad, lo más reciente. */
++function partes(filas, viejos, ahora) {
++  let quedan = FILAS_AFUERA;
++  const resto = [];
++  const cuerpo = GRUPOS.map(([id, titulo, nota]) => {
++    const suyas = delGrupo(filas, id), caben = suyas.slice(0, quedan);
++    quedan -= caben.length;
++    resto.push(...suyas.slice(caben.length));
++    return html`<h3 class="tb-grupo tb-g-${id}">${titulo} <span class="tb-nota">${nota}</span></h3>
++      ${suyas.length ? '' : html`<p class="tb-nota">Nada en lo que se pudo leer.</p>`}
++      ${caben.length ? html`<ul class="tb-filas" data-grupo-afuera="${id}" data-filas="${caben.length}">${caben.map((f) => filaAfuera(f, ahora))}</ul>` : ''}`;
++  });
++  resto.push(...delGrupo(filas, 'calma'));
++  return html`${cuerpo}
++    ${resto.length ? html`<h3 class="tb-grupo">Además <span class="tb-nota">lo que no entra arriba, sin novedad o sin dato</span></h3><ul class="tb-cortas">${resto.map(corta)}</ul>` : ''}
++    ${viejos.length ? html`<p class="tb-agravan"><strong>Agravantes</strong> <span class="tb-nota">de antes</span> <a href="#/viene" title="${viejos.map(agravante).join('. ')}">${[...new Set(viejos.map((v) => v.titulo))].join(', ')}</a></p>` : ''}`;
++}
++
+ export const evidencias = (x, ahora) => html`<dl class="tb-evid">${x.evidencias.map((e) => html`<div><dt>${e.lado}</dt><dd>${e.texto} <span class="tb-fuente">${e.fuente}${e.hora ? html`, ${hora(e.hora, ahora)}` : ''}</span></dd></div>`)}</dl>`;
+ 
+ const nombre = (x) => (x.incluye.length > 1 ? `${x.titulo} en ${x.zona}` : x.titulo);
+@@ -38,10 +72,10 @@ const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque" da
+   ${b.ayer ? html`<span class="tb-linea tb-cifra">${b.ayer}</span>` : ''}
+   ${b.extra ? html`<span class="tb-linea">${b.extra}</span>` : ''}</button></li>`;
+ 
+-export function pantalla1({ filas, otros, contraste, bloques, proximo, demo }, ahora) {
++export function pantalla1({ filas, otros, agravantes = [], contraste, bloques, proximo, demo }, ahora) {
+   return html`<div class="tb-p1">
+     <section class="tb-panel" aria-labelledby="t-afuera"><header><h2 id="t-afuera">Afuera</h2><span class="tb-nota">Lo que dicen las instituciones</span>${ejemplo({ externo: demo.externo })}</header>
+-      <ul class="tb-filas">${filas.map((f) => filaAfuera(f, ahora))}${otros ? html`<li class="tb-otros">${otros}</li>` : ''}</ul></section>
++      ${partes(filas, agravantes, ahora)}${otros ? html`<p class="tb-otros">${otros}</p>` : ''}</section>
+     <section class="tb-panel tb-centro" aria-labelledby="t-nocuadra"><header><h2 id="t-nocuadra">No cuadra</h2><span class="tb-nota">Lo que hay que verificar</span>${ejemplo({ externo: demo.externo, interno: demo.interno })}</header>${centro(contraste, ahora)}</section>
+     <section class="tb-panel" aria-labelledby="t-adentro"><header><h2 id="t-adentro">Adentro</h2><span class="tb-nota">Lo propio, por área</span>${ejemplo({ interno: demo.interno })}</header>
+       ${bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`}</section>
+@@ -56,11 +90,25 @@ const ESTADO = { atrasado: 'Atrasado', sin_dato: 'Sin dato' };
+ /** Lambayeque es un departamento y una provincia: la fila dice cuál. */
+ const CLASE = { provincia: 'provincia', distrito: 'distrito' };
+ 
++const HECHO = { protesta: 'Protesta', 'corte-programado': 'Programado', 'medicina-falta': 'Faltante' };
++
++function etiqueta(i) {
++  if (i.estado !== 'vigente') return chip(i.estado, ESTADO[i.estado]);
++  if (colorPropio(i)) return chip(`r${colorPropio(i)}`, PALABRA[colorPropio(i)]);
++  return i.rango === null ? chip('conteo', HECHO[i.familia] || 'Conteo') : chip(`r${i.rango}`, PALABRA[i.rango]);
++}
++
++/** «Talara (Piura)»: un distrito o una provincia siempre va con su departamento. */
++function conDepartamento({ nombre, nivel, codigo }) {
++  const depto = CLASE[nivel] && DEP_NAMES[codigo.slice(0, 2)];
++  return depto && !nombre.endsWith(')') ? `${nombre} (${depto})` : nombre;
++}
++
+ function lugar(i, ahora) {
+-  const nivel = i.estado !== 'vigente' ? chip(i.estado, ESTADO[i.estado]) : i.rango === null ? chip('conteo', 'Conteo') : chip(`r${i.rango}`, PALABRA[i.rango]);
++  const nivel = etiqueta(i);
+   const nivelDicho = i.nivel ? `${i.estado === 'atrasado' ? 'Lo último: ' : ''}${i.nivel.texto}` : '';
+   const texto = [nivelDicho, cambioNivel([i], ahora).texto, cifra(i), i.motivo].filter(Boolean).join('. ');
+-  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${i.ambito.nombre}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${nombreDe(i)}${i.clase === 'modelo' && !i.nombre.includes('modelo') ? ' (modelo)' : ''}. ${texto}</td><td>${hora(i.datosHasta, ahora, deBoletin(i))}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
++  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${conDepartamento(i.ambito)}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${nombreDe(i)}${i.clase === 'modelo' && !i.nombre.includes('modelo') ? ' (modelo)' : ''}. ${texto}</td><td>${esEvento(i) ? html`<span class="visually-hidden">Desde </span>` : ''}${hora(i.datosHasta, ahora, deBoletin(i) && !esEvento(i) && i.familia !== 'medicinas')}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
+ }
+ 
+ /** Cuántas filas se ven de entrada: un aviso de lluvia nacional trae más de setecientos lugares. */
+@@ -81,7 +129,7 @@ const tablaLugares = (lista, ahora) => html`<table class="tb-tabla"><thead><tr><
+ 
+ /** Qué hay en lo plegado, por nivel: «20 en rojo, 5 sin dato». Sin esto, un rojo escondido se lee como «lo demás no importa». */
+ function plegado(resto) {
+-  const palabra = (i) => (i.estado === 'sin_dato' ? 'sin dato' : i.estado === 'atrasado' ? 'atrasados' : i.rango === null ? 'sin nivel' : i.rango === 0 ? 'sin peligro' : `en ${PALABRA[i.rango].toLowerCase()}`);
++  const palabra = (i) => (i.estado === 'sin_dato' ? 'sin dato' : i.estado === 'atrasado' ? 'atrasados' : i.rango === null && !colorPropio(i) ? 'sin nivel' : i.rango === 0 ? 'sin peligro' : `en ${PALABRA[i.rango ?? colorPropio(i)].toLowerCase()}`);
+   const cuenta = new Map();
+   for (const p of resto.map(palabra)) cuenta.set(p, (cuenta.get(p) || 0) + 1);
+   const estaban = resto.filter((i) => i.estado === 'atrasado' && i.rango === 3).length;
+@@ -91,13 +139,60 @@ function plegado(resto) {
+ 
+ const SEMANA = html`<p class="tb-nota">«SE 49» es la semana epidemiológica 49 del año, de domingo a sábado: así cuentan los casos el CDC y la OMS. «Corte» es hasta dónde llega la edición.</p>`;
+ 
+-/** De una dimensión a sus lugares, su fuente y su enlace. */
+-export function detalleDimension(fila, ahora) {
+-  if (!fila.lista.length) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${mirar(fila.id)}`;
+-  const lista = [...fila.lista].sort((a, b) => peso(b) - peso(a) || finura(a) - finura(b) || (a.rango === null && b.rango === null ? (b.valor ?? 0) - (a.valor ?? 0) : 0) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es'));
+-  const resto = lista.slice(PRIMERAS);
+-  return html`${lista.some((i) => /\bSE \d/.test(i.nombre)) ? SEMANA : ''}${tablaLugares(lista.slice(0, PRIMERAS), ahora)}
+-    ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}${mirar(fila.id)}`;
++/** Dentro de un mismo día: el nivel más alto, el lugar más amplio, la cifra mayor. */
++const enElDia = (a, b) => peso(b) - peso(a) || finura(a) - finura(b) || (a.rango === null && b.rango === null ? (b.valor ?? 0) - (a.valor ?? 0) : 0) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es');
++
++const ACUERDO = { agua: 'todo corte de más de 8 horas seguidas, y todo imprevisto del que no se sepan las horas', transporte: 'toda vía nacional cerrada. En naranja, si se pasa por un carril, por horas o por un puente dañado; en amarillo, las demás restringidas', combustible: 'toda emergencia de suministro que declaró el MINEM. No quiere decir que ya no haya: el suministro está en riesgo y se prioriza a los hogares' };
++
++/** «Agua» se lee por corte y no por departamento. Si hoy no se puede, la tabla común. */
++function detalleAgua(fila, ahora, vista) {
++  const cortes = cortesDeAgua(fila.lista, ahora), otros = (cortes ? ademas : sinPeru)(fila.lista);
++  if (!cortes) return comun({ ...fila, lista: otros }, ahora);
++  return html`${vistaCortes(cortes, ahora, vista)}${comun({ ...fila, lista: otros }, ahora, true)}`;
++}
++
++/** «Transporte» se lee por ruta. Una vía limitada hace meses es un agravante en «Lo que viene», pero hoy sigue limitada: aquí va. */
++function detalleVias(fila, ahora, vista) {
++  const antes = fila.antiguos || [], vias = viasDe([...fila.lista, ...antes], ahora);
++  if (!vias) return comun({ ...fila, lista: sinPeru(fila.lista) }, ahora);
++  const lista = sinPeru([...sinVias(fila.lista), ...sinCierres(fila.lista)]);
++  return html`${vistaVias(vias, ahora, vista)}${comun({ ...fila, lista, antiguos: sinVias(antes) }, ahora, true)}`;
++}
++
++const PROPIOS = { agua: detalleAgua, transporte: detalleVias };
++/** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa. */
++export const detalleDimension = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](fila, ahora, vista) : comun(fila, ahora));
++
++/** Un lugar en cero o sin aviso: no pide nada, y su fila tapa a los que sí. Lo que falta, el total del país y lo escrito a mano se
++ * ven siempre; un cambio de 0 % no es un cero. */
++const enCalma = (i) => i.estado === 'vigente' && i.ambito.nivel !== 'nacional' && i.clase !== 'manual' && !colorPropio(i)
++  && (i.rango === 0 || (i.rango === null && i.valor === 0 && !i.unidad.includes('%')));
++const CALMA = { agua: 'sin cortes ni alertas', transporte: 'sin vías cerradas ni alertas' };
++
++/** Los que están en calma, plegados en una línea que dice cuántos son. */
++function calmados(id, lista, visibles, ahora) {
++  if (!lista.length) return '';
++  const arriba = new Set(visibles.map((i) => i.ambito.codigo)), n = new Set(lista.map((i) => i.ambito.codigo).filter((c) => !arriba.has(c))).size;
++  const dice = n ? `${fmtNumber(n)} ${n === 1 ? 'lugar' : 'lugares'} ${CALMA[id] || 'sin alertas ni casos'}` : `${fmtNumber(lista.length)} ${lista.length === 1 ? 'dato' : 'datos'} en cero o sin aviso`;
++  return html`<details class="tb-resto tb-calma"><summary>${dice}</summary>${tablaLugares(ordena(lista, enElDia), ahora)}</details>`;
++}
++
++/** La tabla de un tema. ``debajo``: va después de una vista propia, y entonces solo agrega lo que esa vista no dice. */
++function comun(fila, ahora, debajo = false) {
++  const todos = [...fila.lista, ...(fila.antiguos || [])], calma = todos.filter(enCalma), visibles = todos.filter((i) => !enCalma(i));
++  const suyos = (l = []) => l.filter((i) => !enCalma(i));
++  if (!todos.length && !debajo) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${mirar(fila.id)}`;
++  return html`${debajo && visibles.length ? html`<h3>Además</h3>` : ''}${visibles.length ? lugares({ ...fila, lista: suyos(fila.lista), antiguos: suyos(fila.antiguos) }, ahora) : ''}
++    ${visibles.length || debajo ? '' : html`<p>Ningún lugar con alertas ni casos.</p>`}${calmados(fila.id, calma, visibles, ahora)}${mirar(fila.id)}`;
++}
++
++function lugares(fila, ahora) {
++  const { antiguos } = fila, lista = ordena(fila.lista, enElDia), ausente = (i) => i.estado === 'sin_dato' && i.ambito.nivel === 'nacional';
++  const faltan = lista.filter(ausente), hay = lista.filter((i) => !ausente(i)), resto = hay.slice(PRIMERAS);
++  return html`${lista.some((i) => /\bSE \d/.test(i.nombre)) ? SEMANA : ''}${lista.some(colorPropio) ? html`<p class="tb-nota">Color puesto por acuerdo del equipo, no por un nivel oficial. En rojo, ${ACUERDO[fila.id]}.</p>` : ''}
++    ${lista.length ? tablaLugares([...hay.slice(0, PRIMERAS), ...faltan], ahora) : html`<p>Sin dato nuevo.</p>`}
++    ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}
++    ${antiguos.length ? html`<h3>Agravantes: información anterior</h3>${tablaLugares(ordena(antiguos, enElDia), ahora)}` : ''}`;
+ }
+ 
+ export const detalleGrupo = (lista, ahora) => html`<ol class="tb-tarjetas tb-suelta">${lista.map((x) => html`<li class="tb-tarjeta tb-t-${x.resultado}"><h3>${chipResultado(x.resultado)} <span>${x.titulo}</span></h3>${evidencias(x, ahora)}<p class="tb-accion">${x.accion}</p></li>`)}</ol>`;
+diff --git a/public/assets/js/tablero/pantalla2.js b/public/assets/js/tablero/pantalla2.js
+index 63770a45..e52eecc5 100644
+--- a/public/assets/js/tablero/pantalla2.js
++++ b/public/assets/js/tablero/pantalla2.js
+@@ -1,11 +1,13 @@
+ // Pantalla 2, «Lo que viene». Solo dibuja; las lecturas y el orden los decide modelo2.js.
+ import { html } from '../lib/dom.js';
++import { cifra } from './modelo1.js';
+ import { AREA, comprobada, MEDIDA, PLAZO, porciento, porDecidir } from './modelo2.js';
+ import { chip, ejemplo } from './piezas.js';
+-import { cuando, diaSemana, fechaCorta, hace } from './tiempo.js';
++import { cuando, diaLima, diaSemana, fechaCorta, hace, ms } from './tiempo.js';
+ 
+ /** Cuántas zonas y medidas caben sin desplazarse. En la sala caben menos: ``v.caben``. */
+ export const CABEN = { tabla: 6, zonas: 3, medidas: 3 };
++export const AGRAVANTES = 3;
+ 
+ const num = (v) => (v === null ? 's/d' : v < 0.01 ? '<1 %' : `${Math.round(v * 100)} %`);
+ 
+@@ -52,14 +54,26 @@ function origen(corrida, comprobado, ahora) {
+ const avance = (a) => html`<div><dt>${a.titulo}</dt><dd class="${a.hay ? '' : 'tb-falta'}">${a.texto}${a.enlace ? html` <a href="${a.enlace}">Ver detalle<span class="visually-hidden">: ${a.titulo}</span></a>` : ''}</dd></div>`;
+ const propias = (l) => (l.length ? html`<dl class="tb-senales tb-avances">${l.map(avance)}</dl>` : '');
+ 
+-export function pantalla2({ tabla, dias, zonas, medidas, senales, avances, corrida, comprobado, demo, hayInterno, caben = CABEN }, ahora) {
++const dia = (iso, ahora) => fechaCorta(diaLima(ms(iso) || ahora));
++const agravante = (ahora) => ({ tema, titulo, i }) => html`<div><dt>${titulo}</dt><dd><a href="#/detalle/${tema}">${i.nombre}</a>${cifra(i) ? `: ${cifra(i)}` : ''}, al ${dia(i.datosHasta, ahora)}</dd></div>`;
++const agravantesDe = (l, ahora) => (l.length ? html`<h3 class="tb-agrava">Agravantes: ya venían de antes</h3><dl class="tb-senales">${l.map(agravante(ahora))}</dl>` : '');
++
++/** Con agravantes que mostrar cabe una zona menos; las demás siguen en «Ver las N zonas». */
++function riesgo(zonas, agravantes, ahora, entran) {
++  const caben = agravantes.length ? Math.max(1, entran - 1) : entran;
++  return html`${zonas.length ? tablaZonas(zonas.slice(0, caben)) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
++      ${zonas.length > caben ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}
++      ${agravantesDe(agravantes, ahora)}`;
++}
++
++export function pantalla2({ tabla, dias, zonas, medidas, senales, agravantes = [], avances, corrida, comprobado, demo, hayInterno, caben: entran = CABEN }, ahora) {
++  const caben = agravantes.length ? { ...entran, tabla: entran.tabla - 1 } : entran;
+   return html`<div class="tb-p2">
+     <section class="tb-panel tb-ancho" aria-labelledby="t-lluvia"><header><h2 id="t-lluvia">Probabilidad de lluvia fuerte</h2><span class="tb-nota tb-clave">Arriba, de pasar de 20 mm; abajo, de 50 mm. Cada día va de 07:00 a 07:00</span>${ejemplo({ prospectiva: demo.prospectiva })}</header>
+       ${tabla.length ? tablaLluvia(tabla.slice(0, caben.tabla), dias) : html`<p class="tb-vacio">Sin proyección de lluvia vigente. Mire los avisos del SENAMHI en la pantalla «Cómo amaneció».</p>`}
+       <p class="tb-pie">${origen(corrida, comprobado, ahora)} <button type="button" class="tb-link" data-verificacion>Qué significa</button>${tabla.length > caben.tabla ? html` · <button type="button" class="tb-link" data-tabla>Ver las ${tabla.length} zonas</button>` : ''}</p></section>
+     <section class="tb-panel" aria-labelledby="t-zonas"><header><h2 id="t-zonas">Riesgo, capacidad y recuperación</h2><span class="tb-nota">Orden provisional: por lluvia o por el modelo, lo que dé más${demo.interno && !demo.externo ? '' : '; luego, donde falta más capacidad'}</span>${ejemplo({ interno: demo.interno, prospectiva: demo.prospectiva })}</header>
+-      ${zonas.length ? tablaZonas(zonas.slice(0, caben.zonas)) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
+-      ${zonas.length > caben.zonas ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}
++      ${riesgo(zonas, agravantes, ahora, caben.zonas)}
+       ${propias(avances)}</section>
+     <section class="tb-panel" aria-labelledby="t-medidas"><header><h2 id="t-medidas">Medidas y señales</h2>${abreMedidas(medidas, caben.medidas)}${ejemplo({ externo: demo.externo, interno: demo.interno })}</header>
+       ${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, caben.medidas).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
+diff --git a/public/assets/js/tablero/piezas.js b/public/assets/js/tablero/piezas.js
+index a88f52cd..faf3cb3c 100644
+--- a/public/assets/js/tablero/piezas.js
++++ b/public/assets/js/tablero/piezas.js
+@@ -1,6 +1,6 @@
+ // Piezas de HTML que comparten las dos pantallas. Todo texto que viene de un documento pasa por ``html`` (lib/dom.js).
+ import { html, safeUrl } from '../lib/dom.js';
+-import { cuando } from './tiempo.js';
++import { cuando, cuandoFue } from './tiempo.js';
+ 
+ /** La etiqueta de estado: color o trama, y siempre su palabra. ``tipo``: r0 a r3, conteo, atrasado, sin_dato o vencido. */
+ export const chip = (tipo, palabra) => html`<span class="tb-chip tb-${tipo}">${palabra}</span>`;
+@@ -9,7 +9,7 @@ export const chip = (tipo, palabra) => html`<span class="tb-chip tb-${tipo}">${p
+ export const chipResultado = (r) => (r === 'no_cuadra' ? chip('nocuadra', 'No cuadra') : chip('sin_dato', 'Falta dato'));
+ 
+ /** ``boletin``: el dato es de una edición semanal o mensual, y la fecha dice hasta dónde llega, no cuándo pasó. */
+-export const hora = (iso, ahora, boletin = false) => (iso ? html`<time class="tb-hora" datetime="${iso}">${boletin ? html`<small>corte</small> ` : ''}${cuando(iso, ahora)}</time>` : html`<span class="tb-hora">—</span>`);
++export const hora = (iso, ahora, boletin = false) => (iso ? html`<time class="tb-hora" datetime="${iso}">${boletin ? html`<small>corte</small> ` : ''}${(boletin ? cuando : cuandoFue)(iso, ahora)}</time>` : html`<span class="tb-hora">—</span>`);
+ 
+ export const enlace = (url, texto) => (url ? html`<a href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer">${texto}<span class="visually-hidden"> (se abre en otra pestaña)</span></a>` : '');
+ 
+diff --git a/public/assets/js/tablero/publico/afuera.js b/public/assets/js/tablero/publico/afuera.js
+new file mode 100644
+index 00000000..3d006c7a
+--- /dev/null
++++ b/public/assets/js/tablero/publico/afuera.js
+@@ -0,0 +1,48 @@
++// Los temas de afuera con página pública (#/publico/agua…): lo mismo que su detalle, sin cuenta. Lee una copia que solo trae
++// las fuentes permitidas; lo interno y lo anotado a mano no llegan a este archivo.
++import { html } from '../../lib/dom.js';
++import { cortesDeAgua } from '../cortes.js';
++import { geografia } from '../cortes-geo.js';
++import { afuera } from '../modelo1.js';
++import { detalleDimension } from '../pantalla1.js';
++import { chip, hora } from '../piezas.js';
++
++const DOCUMENTO = new URL('../../../../tablero/afuera.json', import.meta.url);
++const NOTA = {
++  agua: 'Que un corte ya no salga aquí no confirma que el agua volvió.',
++  transporte: 'Que una vía no salga aquí no confirma que esté libre.',
++  combustible: 'Una emergencia de suministro no quiere decir que ya no haya combustible.',
++  medicinas: 'La Contraloría visita unos pocos establecimientos: sin nota no quiere decir sin faltantes.',
++};
++
++async function pide() {
++  const r = await fetch(DOCUMENTO, { cache: 'no-cache' });
++  if (!r.ok) throw new Error(`HTTP ${r.status}`);
++  return r.json();
++}
++
++const seccion = (f, t, vista) => html`<section class="tb-panel" data-tema="${f.id}"><header><h2>${f.titulo}</h2> ${chip(f.chip, f.palabra)} ${f.propio ? html`<small class="tb-propio">criterio del tablero</small>` : ''} ${hora(f.hora, t, f.boletin)}</header>
++  <p>${f.texto}${f.cifra ? `. ${f.cifra}` : ''}</p>${NOTA[f.id] ? html`<p class="tb-nota">${NOTA[f.id]}</p>` : ''}<div class="tb-detalle">${detalleDimension(f, t, vista)}</div></section>`;
++
++/** Una página con los temas ``ids``. */
++export const pagina = (...ids) => async (caja) => {
++  const externo = await pide(), pestanas = {};
++  const limites = geografia({ avisa: () => dibuja() });
++  function dibuja() {
++    const t = Date.now(), filas = afuera({ externo, interno: null }, t);
++    caja.innerHTML = html`<p class="tb-nota">Lo que publicaron las instituciones. Corte: ${hora(externo.corte, t)}. Los colores marcados «criterio del tablero» los pone el equipo; no son avisos oficiales.</p>
++      ${ids.map((id) => seccion(filas.find((f) => f.id === id), t, { pestana: pestanas[id], geo: limites.datos }))}`.toString();
++    return { filas, t };
++  }
++  dibuja();
++  caja.addEventListener('click', (ev) => {
++    const id = ids.find((x) => ev.target.closest(`[data-${x}]`));
++    if (!id) return;
++    ev.stopPropagation(); // la misma pestaña existe en el detalle con cuenta
++    pestanas[id] = ev.target.closest(`[data-${id}]`).dataset[id];
++    const { filas, t } = dibuja();
++    const cortes = id === 'agua' && cortesDeAgua(filas.find((f) => f.id === 'agua').lista, t);
++    limites.para(cortes ? cortes.curso : []);
++    caja.querySelector(`[data-${id}="${pestanas[id]}"]`)?.focus();
++  });
++};
+diff --git a/public/assets/js/tablero/publico/agua.js b/public/assets/js/tablero/publico/agua.js
+new file mode 100644
+index 00000000..87327c09
+--- /dev/null
++++ b/public/assets/js/tablero/publico/agua.js
+@@ -0,0 +1,3 @@
++import { pagina } from './afuera.js';
++
++export const montar = pagina('agua');
+diff --git a/public/assets/js/tablero/publico/precios.js b/public/assets/js/tablero/publico/precios.js
+new file mode 100644
+index 00000000..c6d3d675
+--- /dev/null
++++ b/public/assets/js/tablero/publico/precios.js
+@@ -0,0 +1,3 @@
++import { pagina } from './afuera.js';
++
++export const montar = pagina('alimentos', 'social');
+diff --git a/public/assets/js/tablero/publico/suministros.js b/public/assets/js/tablero/publico/suministros.js
+new file mode 100644
+index 00000000..2d874cf7
+--- /dev/null
++++ b/public/assets/js/tablero/publico/suministros.js
+@@ -0,0 +1,3 @@
++import { pagina } from './afuera.js';
++
++export const montar = pagina('combustible', 'medicinas');
+diff --git a/public/assets/js/tablero/publico/vias.js b/public/assets/js/tablero/publico/vias.js
+new file mode 100644
+index 00000000..32b48d41
+--- /dev/null
++++ b/public/assets/js/tablero/publico/vias.js
+@@ -0,0 +1,3 @@
++import { pagina } from './afuera.js';
++
++export const montar = pagina('transporte');
+diff --git a/public/assets/js/tablero/reciente.js b/public/assets/js/tablero/reciente.js
+new file mode 100644
+index 00000000..faed0d81
+--- /dev/null
++++ b/public/assets/js/tablero/reciente.js
+@@ -0,0 +1,82 @@
++// Qué es nuevo y qué es antecedente. «Afuera» muestra solo lo reciente; lo anterior agrava lo que viene y va en «Lo que
++// viene» y al final de cada «Detalle». Funciones puras, sin HTML.
++import { diaLima, horasDesde, ms } from './tiempo.js';
++
++/** Hechos sueltos que el robot lista uno por uno: un corte de agua, un tramo cerrado o restringido, una protesta. Su hora es la del hecho. */
++const EVENTOS = new Set(['corte-imprevisto', 'corte-programado', 'corte-anunciado', 'cortes-anunciados', 'tramo', 'via-limitada', 'via-demora', 'protesta', 'emergencia-suministro', 'medicina-falta']);
++export const esEvento = (i) => EVENTOS.has(i.familia);
++/** Un hecho suelto que ya resume su conteo: todos menos las protestas. */
++export const esCorte = (i) => esEvento(i) && i.familia !== 'protesta';
++/** Los que llevan color por acuerdo del equipo. No es un nivel oficial, y por eso no entra en «No cuadra». Una vía cerrada va
++ * en rojo; si se pasa por un carril, por horas o por un puente dañado, en naranja; si solo demora, en amarillo. */
++const COLOR = { 'corte-imprevisto': 3, tramo: 3, 'emergencia-suministro': 3, 'via-limitada': 2, 'via-demora': 1 };
++/** Un corte de agua lleva el color de sus horas seguidas. Mientras no se conozcan, uno imprevisto va en rojo. */
++const POR_HORAS = { verde: 0, amarillo: 1, naranja: 2, rojo: 3 };
++const CORTES = new Set(['corte-imprevisto', 'corte-programado', 'corte-anunciado']);
++const deCorte = (i) => (CORTES.has(i.familia) ? POR_HORAS[i.nivel?.original] : undefined);
++export const colorPropio = (i) => deCorte(i) ?? COLOR[i.familia] ?? 0;
++/** Un corte programado del que no se sabe cuánto dura en un distrito denso: ni verde ni rojo. */
++export const sinColor = (i) => colorPropio(i) === 0 && deCorte(i) === undefined;
++export const esRojoPropio = (i) => colorPropio(i) === 3;
++
++/** El tema con que se muestra un indicador. El contrato no tiene dimensión para combustible ni para medicinas: llegan como
++ * transporte y salud, y aquí se separan por su familia (que, si la fuente cayó, es el nombre de la fuente). */
++const TEMA = {
++  combustible: 'combustible', 'emergencia-suministro': 'combustible', 'minem-emergencias': 'combustible', 'minem-emergencia': 'combustible',
++  medicinas: 'medicinas', 'medicina-falta': 'medicinas', 'contraloria-medicinas': 'medicinas', 'contraloria-faltantes': 'medicinas',
++};
++/** Lo registrado a mano no trae familia: lo dice su texto. Nombrar el combustible no basta: «Cisterna de combustible volcada
++ * bloquea la Panamericana» es de transporte. Tiene que decir que falta, y entre la falta y el producto solo caben PUENTE. */
++const PRODUCTO = '(?:combustibles?|gasolinas?|gasohol|di[eé]sel|petr[oó]leo|GLP|GNV|gas)';
++const FALTA = '(?:sin|faltan?|escas\\w*|desabastec\\w*|agot\\w*|racion\\w*|colas?|cort\\w*|no (?:hay|llegan?|queda|tienen?|venden?))';
++const PUENTE = '(?:de|del|el|la|los|en|por|para|comprar|stock|suministro|abastecimiento|venta|reservas?|reparto|balon(?:es)?|bal[oó]n)';
++const SE_ACABA = '(?:agot\\w*|escas\\w*|racion\\w*|restring\\w*|interrump\\w*|no (?:llega|alcanza)n?)';
++const SIN_COMBUSTIBLE = new RegExp(`\\b${FALTA}\\s+(?:${PUENTE}\\s+)*${PRODUCTO}\\b|\\b${PRODUCTO}(?:\\s+natural)?\\s+${SE_ACABA}`, 'i');
++const ESCRITO = [['combustible', SIN_COMBUSTIBLE],
++  ['medicinas', /\b(?:medicinas?|medicamentos?|paracetamol|sueros?|vacunas?|reactivos)\b/i]];
++const DE_ESCRITO = { transporte: 'combustible', alimentos: 'combustible', salud: 'medicinas' };
++export function temaDe(i) {
++  if (i.clase !== 'manual') return TEMA[i.familia] || i.dimension;
++  const hallado = ESCRITO.find(([, dice]) => dice.test(i.nombre))?.[0];
++  return hallado && DE_ESCRITO[i.dimension] === hallado ? hallado : i.dimension;
++}
++
++/** Una protesta ligada a la emergencia: su título nombra el agua, las lluvias, una vía, el combustible, los alimentos o las
++ * medicinas. «Agua Blanca» y «Puente Piedra» son lugares. Las demás se dicen aparte, no en «Crisis activa». */
++const LIGADA = [/\bagua\b(?! (?:blanca|dulce|salada|buena|verde))|desag[uü]e|alcantarillado/i,
++  /\blluvias?\b|huaicos?|inundaci|desborde|damnificad|fen[oó]meno (?:de )?el ni[nñ]o/i,
++  /bloque(?:o|an|ad)|carreteras?\b|\bv[ií]as?\b|panamericana|interoce[aá]nic|transportistas/i,
++  /combustible|gasolina|di[eé]sel|\bGLP\b|\bgas\b/i, /aliment|v[ií]veres|ollas? comun|canasta|saqueo/i, /medicina|medicamento/i];
++export const ligada = (i) => LIGADA.some((dice) => dice.test(i.nombre));
++
++/** Días en que un dato todavía es nuevo. Las cifras de salud salen por semana cerrada, varios días después: con siete no
++ * quedaría ninguna, y el INEI publica los precios por ciudad una vez al mes. El estado del ENFEN rige hasta su próximo
++ * comunicado y lo anotado a mano trae su propio término. Una emergencia de suministro que lleva más de un mes abierta ya no
++ * es la crisis de hoy: es el fondo sobre el que ocurre. Lo mismo una vía restringida hace más de una semana; una cerrada, no. */
++const DIAS = { salud: 14, 'precios-anual': 36, 'emergencia-suministro': 30, 'via-limitada': 7, 'via-demora': 7 }, DIAS_COMUN = 7;
++const dias = (i) => DIAS[i.familia] ?? (esEvento(i) ? Infinity : DIAS[i.dimension] ?? DIAS_COMUN);
++const conPlazoPropio = (i) => i.clase === 'manual' || i.dimension === 'enfen' || i.rango !== null;
++
++export const esAntiguo = (i, ahora) => i.estado === 'vigente' && !conPlazoPropio(i)
++  && horasDesde(i.datosHasta, ahora) > dias(i) * 24;
++
++const porHora = (a, b) => (b.datosHasta || '').localeCompare(a.datosHasta || '');
++export const eventosDe = (lista, ...familias) => lista.filter((i) => i.estado === 'vigente' && familias.includes(i.familia)).sort(porHora);
++
++/** Entre las vías, la cerrada va antes que la restringida aunque sea de otro día. En los demás temas manda la fecha. */
++const cierre = (i) => (i.dimension === 'transporte' && i.familia !== 'emergencia-suministro' ? colorPropio(i) : 0);
++
++/** El orden del detalle: primero los hechos y después las cifras, siempre del día más nuevo al más antiguo; en un mismo
++ * día manda ``peso``. Lo que no tiene fecha (falta el dato) va al final. */
++export function ordena(lista, peso) {
++  const dia = (i) => (i.datosHasta ? diaLima(ms(i.datosHasta)) : '');
++  return [...lista].sort((a, b) => esEvento(b) - esEvento(a) || (esEvento(a) ? cierre(b) - cierre(a) || porHora(a, b) : dia(b).localeCompare(dia(a)) || peso(a, b)));
++}
++
++/** Un antecedente por línea: de cada tema, su total del país. Primero uno de cada tema; el cambio semanal no cuenta. */
++export function agravantes(filas, max) {
++  const porTema = filas.map((f) => f.antiguos.filter((i) => i.ambito.nivel === 'nacional' && (i.valor !== null || esEvento(i)) && !i.familia.endsWith('-cambio'))
++    .sort((a, b) => (b.denominador !== null) - (a.denominador !== null)).map((i) => ({ tema: f.id, titulo: f.titulo, i })));
++  const largo = Math.max(0, ...porTema.map((l) => l.length));
++  return Array.from({ length: largo }, (_, k) => porTema.map((l) => l[k]).filter(Boolean)).flat().slice(0, max);
++}
+diff --git a/public/assets/js/tablero/subpestanas.js b/public/assets/js/tablero/subpestanas.js
+index 535c3e23..27338243 100644
+--- a/public/assets/js/tablero/subpestanas.js
++++ b/public/assets/js/tablero/subpestanas.js
+@@ -6,4 +6,11 @@
+ export const SUBPESTANAS = [
+   { id: 'tormentas', nombre: 'Tormentas', carga: () => import('./publico/tormentas.js'), estilo: 'tormentas.css' },
+   { id: 'dengue', nombre: 'Dengue por distrito', carga: () => import('./publico/dengue.js'), estilo: 'dengue.css' },
++  { id: 'agua', nombre: 'Agua', carga: () => import('./publico/agua.js') },
++  { id: 'vias', nombre: 'Vías', carga: () => import('./publico/vias.js') },
++  { id: 'suministros', nombre: 'Combustible y medicinas', carga: () => import('./publico/suministros.js') },
++  { id: 'precios', nombre: 'Precios y protestas', carga: () => import('./publico/precios.js') },
+ ];
++
++/** La página pública de cada tema de afuera, para enlazarla desde su detalle. */
++export const PAGINA_DE = { agua: 'agua', transporte: 'vias', combustible: 'suministros', medicinas: 'suministros', alimentos: 'precios', social: 'precios' };
+diff --git a/public/assets/js/tablero/tiempo.js b/public/assets/js/tablero/tiempo.js
+index 90ccfb64..f111df2d 100644
+--- a/public/assets/js/tablero/tiempo.js
++++ b/public/assets/js/tablero/tiempo.js
+@@ -45,6 +45,14 @@ export function esDe(iso, ahora) {
+   return dicho.startsWith('ayer') ? `de ayer a las ${reloj(iso)}` : `del ${dicho}`;
+ }
+ 
++/** Igual, para un dato del que solo se sabe el día: el robot lo guarda como las 00:00 de Lima, y esa hora nadie la informó. */
++export function cuandoFue(iso, ahora) {
++  if (!iso || reloj(iso) !== '00:00') return cuando(iso, ahora);
++  const dia = diaLima(ms(iso));
++  if (dia === diaLima(ahora)) return 'hoy';
++  return dia === diaLima(ahora - DIA) ? 'ayer' : fechaCorta(dia);
++}
++
+ /** «hace 40 min», «hace 7 h», «hace 3 días». Se trunca: 12 h 59 min no son 13. */
+ export function hace(horas) {
+   if (horas < 1) return `hace ${Math.floor(horas * 60)} min`;
+diff --git a/public/assets/js/tablero/vias-vista.js b/public/assets/js/tablero/vias-vista.js
+new file mode 100644
+index 00000000..585ff257
+--- /dev/null
++++ b/public/assets/js/tablero/vias-vista.js
+@@ -0,0 +1,84 @@
++// El detalle de «Transporte», en dos pestañas: el resumen por ruta y el mapa. Solo dibuja; qué dice lo decide vias.js.
++import { enumera } from './modelo1.js';
++import { html } from '../lib/dom.js';
++import { fmtNumber } from '../lib/format.js';
++import { separa } from './cortes-geo.js';
++import { chip, enlace } from './piezas.js';
++import { DIA, diaLima, fechaCorta, ms, sumaDias } from './tiempo.js';
++import { PASO, puntos } from './vias.js';
++
++const paso = (rango) => chip(`r${rango}`, PASO[rango]);
++const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
++const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
++/** «hoy», «ayer», «8 dic» o, si ya casi pasó un año, «5 mar 2024». El reporte da el día del daño, no la hora. */
++function dia(t, ahora) {
++  if (t === null) return 'sin fecha';
++  const d = diaLima(t), hoy = diaLima(ahora);
++  return { [hoy]: 'hoy', [sumaDias(hoy, -1)]: 'ayer' }[d] || `${fechaCorta(d)}${ahora - t > 300 * DIA ? ` ${d.slice(0, 4)}` : ''}`;
++}
++const desde = (x, ahora) => (x.desde === null ? 'sin fecha en el reporte' : x.incierta ? `con daño del ${dia(x.desde, ahora)} (no se sabe si cambió después)` : `desde ${/^\d/.test(dia(x.desde, ahora)) ? 'el ' : ''}${dia(x.desde, ahora)}`);
++const alterna = (x) => (x.alterna ? `Ruta alterna: ${x.alterna}` : x.rango === 3 ? 'El reporte no da ruta alterna' : '');
++
++// --- Resumen ------------------------------------------------------------------------------------------------------
++
++const dato = (grande, texto, nota) => html`<li class="tb-dato"><b>${fmtNumber(grande)}</b> <strong>${texto}</strong> <span>${nota}</span></li>`;
++
++const datos = (v) => html`<ul class="tb-datos">
++  ${dato(v.cerrados.length, v.cerrados.length === 1 ? 'tramo cerrado' : 'tramos cerrados', v.departamentos.length ? `en ${enumera(v.departamentos, 4)}` : 'en la red vial nacional')}
++  ${dato(v.limitados.length, v.limitados.length === 1 ? 'tramo con límite' : 'tramos con límite', 'un carril, paso por horas o puente dañado')}
++  ${v.cerrados.length ? dato(v.conAlterna, v.conAlterna === 1 ? 'cerrado con ruta alterna' : 'cerrados con ruta alterna', `de ${fmtNumber(v.cerrados.length)}, según el reporte`) : ''}
++  ${dato(v.nuevos, v.nuevos === 1 ? 'tramo nuevo' : 'tramos nuevos', 'cerrados o dañados en los últimos 3 días')}</ul>`;
++
++const linea = (ahora, conVia) => (x) => html`<li data-id="${x.id}">${paso(x.rango)}<span><strong>${x.nombre}</strong> · ${conVia ? `${x.via}, ` : ''}${x.km}<span class="tb-linea">${[`${mayuscula(x.que)}, ${desde(x, ahora)}`, x.entre && `Entre ${x.entre.replace(' - ', ' y ')}`, alterna(x)].filter(Boolean).join('. ')}</span></span></li>`;
++
++const cuentas = (g) => [g.cerrados && n(g.cerrados, 'cerrado', 'cerrados'), g.limitados && `${fmtNumber(g.limitados)} con límite`, g.demoran && `${fmtNumber(g.demoran)} con demora`].filter(Boolean).join(' · ');
++
++const ruta = (ahora) => (g) => html`<section class="tb-zona"><h3>${g.nombre} <span class="tb-nota">${cuentas(g)}</span></h3>${g.une ? html`<p class="tb-nota">${g.une}</p>` : ''}<ul>${g.tramos.map(linea(ahora, !g.une))}</ul></section>`;
++
++const resumen = (v, ahora) => html`${datos(v)}<div class="tb-zonas-agua">${v.rutas.map(ruta(ahora))}
++  ${v.otros.cuantos ? html`<section class="tb-zona"><h3>Otras vías con límite <span class="tb-nota">${fmtNumber(v.otros.cuantos)}</span></h3><p>${v.otros.donde.map(([d, k]) => `${d} ${fmtNumber(k)}`).join(', ')}. <span class="tb-nota">Una por una, en el mapa.</span></p></section>` : ''}</div>`;
++
++// --- Mapa ---------------------------------------------------------------------------------------------------------
++
++const LETRA = 17;
++/** Espacio a la izquierda del país: los nombres van a ese lado de su punto, sobre el mar. */
++const MARGEN = 70;
++const RADIO = { 3: 8, 2: 5.5, 1: 4 };
++
++function mapa(pais, v) {
++  const marco = { x: -MARGEN, y: 0, ancho: pais.width + MARGEN, alto: pais.height }, todos = puntos(pais, v.tramos), rojos = todos.filter((p) => p.rango === 3);
++  const nombres = separa(rojos.map((p) => ({ texto: p.cuantos > 1 ? `${p.lugar} (${p.cuantos})` : p.lugar, x: p.x, y: p.y })).map((t) => ({ ...t, x: t.x - RADIO[3] - 4 - t.texto.length * LETRA * 0.29 })), LETRA, marco);
++  const con = new Set(v.cerrados.map((x) => x.codigo.slice(0, 2)));
++  return html`<figure class="tb-pais"><svg viewBox="${marco.x} 0 ${marco.ancho} ${marco.alto}" role="img" aria-label="Vías cerradas en ${rojos.map((p) => p.lugar).join(', ') || 'ningún distrito'}">
++    ${pais.departments.map((d) => html`<path d="${d.d}" class="${con.has(d.code) ? 'tb-z tb-con-cierre' : 'tb-z'}"/>`)}
++    ${todos.map((p) => html`<circle class="tb-z${p.rango}" cx="${p.x}" cy="${p.y}" r="${RADIO[p.rango]}"/>`)}
++    ${nombres.map((x) => html`<text x="${x.x}" y="${x.y}" font-size="${LETRA}" stroke-width="${LETRA / 5}">${x.texto}</text>`)}</svg></figure>`;
++}
++
++const fila = (ahora) => (x) => html`<tr data-id="${x.id}"><td>${paso(x.rango)}</td><th scope="row">${x.nombre}<span class="tb-linea">${x.via}, ${x.km}</span></th><td>${mayuscula(x.que)}${x.alterna ? html`<span class="tb-linea">${alterna(x)}</span>` : ''}</td><td>${dia(x.desde, ahora)}${x.incierta ? html`<span class="tb-linea">fecha del daño</span>` : ''}</td></tr>`;
++
++const tabla = (l, ahora) => html`<table class="tb-tabla tb-vias-tabla"><thead><tr><th scope="col">Paso</th><th scope="col">Lugar</th><th scope="col">Qué pasó</th><th scope="col">Desde</th></tr></thead><tbody>${l.map(fila(ahora))}</tbody></table>`;
++
++/** Los tramos que caben junto al mapa sin desplazarse; los demás van plegados, con su cuenta. */
++const PRIMEROS = 12;
++function cuantosMas(l) {
++  const de = (rango, dicho) => { const k = l.filter((x) => x.rango === rango).length; return k ? `${fmtNumber(k)} ${dicho}` : ''; };
++  return `Ver ${l.length === 1 ? 'uno más' : `los otros ${fmtNumber(l.length)}`}: ${[de(3, 'cerrados'), de(2, 'con límite'), de(1, 'con demora')].filter(Boolean).join(', ')}`;
++}
++
++const conMapa = (v, geo, ahora) => html`<div class="tb-mapa-hora"><div class="tb-mapas tb-uno">${geo.pais ? mapa(geo.pais, v) : html`<p>${geo.falla ? 'El mapa no llegó. Se vuelve a pedir en un minuto; la lista no depende de él.' : 'Cargando el mapa…'}</p>`}
++  <ul class="tb-leyenda"><li>${paso(3)} no hay paso; su departamento va sombreado</li><li>${paso(2)} un carril, por horas o puente dañado</li><li>${paso(1)} restringida en los últimos 7 días</li></ul></div>
++  <div>${tabla(v.tramos.slice(0, PRIMEROS), ahora)}${v.tramos.length > PRIMEROS ? html`<details class="tb-resto"><summary>${cuantosMas(v.tramos.slice(PRIMEROS))}</summary>${tabla(v.tramos.slice(PRIMEROS), ahora)}</details>` : ''}</div></div>`;
++
++// --- Las dos pestañas ---------------------------------------------------------------------------------------------
++
++const PESTANAS = [['resumen', 'Resumen'], ['mapa', 'Mapa']];
++
++const frase = (v) => `${v.cerrados.length ? n(v.cerrados.length, 'tramo cerrado', 'tramos cerrados') : 'Ningún tramo cerrado'}${v.limitados.length ? ` y ${fmtNumber(v.limitados.length)} con límite` : ''} en las vías nacionales`;
++
++export function vistaVias(v, ahora, { pestana = 'resumen', geo = {} } = {}) {
++  return html`<div class="tb-agua tb-vias"><div class="tb-agua-cab"><p><strong>${frase(v)}</strong>${v.tarde ? html` <span class="tb-linea tb-tarde">${v.tarde}: el paso pudo cambiar desde entonces.</span>` : ''}</p>
++    <div class="tb-pestanas" role="group" aria-label="Vista de las vías">${PESTANAS.map(([id, texto]) => html`<button type="button" class="tb-btn" data-transporte="${id}" aria-pressed="${String(id === pestana)}">${texto}</button>`)}</div></div>
++    ${pestana === 'mapa' ? conMapa(v, geo, ahora) : resumen(v, ahora)}
++    <p class="tb-nota">Fuente: ${enlace(v.enlace, 'reporte del centro de emergencias del MTC') || 'reporte del centro de emergencias del MTC'} del ${fechaCorta(diaLima(ms(v.hora)))}. Solo la red vial nacional.${v.demoran ? ` Otras ${fmtNumber(v.demoran)} vías solo demoran y no todas se listan.` : ''} El punto del mapa es el centro del distrito. El color es un acuerdo del equipo, no un nivel oficial.</p></div>`;
++}
+diff --git a/public/assets/js/tablero/vias.js b/public/assets/js/tablero/vias.js
+new file mode 100644
+index 00000000..2f29c211
+--- /dev/null
++++ b/public/assets/js/tablero/vias.js
+@@ -0,0 +1,88 @@
++// Las vías nacionales cerradas o con paso limitado, una por una y por ruta. Funciones puras.
++//
++// El contrato no tiene campos para el kilómetro ni para la ruta alterna: el robot los escribe siempre igual en el nombre
++// (``_tramo`` en ext_mtc.py) y aquí se leen. Si un nombre no se entiende, queda la tabla común.
++import { colorPropio } from './reciente.js';
++import { DIA, ms } from './tiempo.js';
++
++const FAMILIAS = new Set(['tramo', 'via-limitada', 'via-demora']);
++export const PASO = { 3: 'Cerrada', 2: 'Con límite', 1: 'Con demora' };
++
++const TEXTO = /^(.+?), (km .+?|sin kilómetro en el reporte), (?:cerrada|paso restringido) por (.+?)(?:; ([^;.]+?))?( \(sin fecha del hecho\)| \(el reporte dice que desde el \d\d\/\d\d\/\d{4}\))?( \(fecha del daño; no se sabe si cambió después\))?(?:\. Tramo: (.+?))?(?:\. Ruta alterna: (.+))?$/;
++
++/** Desde cuándo está así: la hora del dato o, si el robot la recortó por ser de hace más de un año, la que escribió el MTC. */
++function desdeDe(nota, i) {
++  const [, dia, mes, anio] = /(\d\d)\/(\d\d)\/(\d{4})/.exec(nota || '') || [];
++  if (anio) return ms(`${anio}-${mes}-${dia}T05:00:00Z`);
++  return nota ? null : ms(i.datosHasta);
++}
++
++/** Las rutas que unen regiones van con su nombre y lo que unen; el libro escribe «Interoceánico» de dos maneras. */
++const RUTAS = [[/^Panamericana Sur$/, 'Panamericana Sur', 'Une Lima con Arequipa, Moquegua y Tacna'], [/^Panamericana Norte$/, 'Panamericana Norte', 'Une Lima con la costa norte, hasta Tumbes'],
++  [/^Carretera Central$/, 'Carretera Central', 'Une Lima con Junín y la selva central'], [/interoce[aá]nico sur/i, 'Interoceánica Sur', 'Une Madre de Dios con Cusco, Puno y Apurímac']];
++const rutaDe = (via) => RUTAS.find(([regla]) => regla.test(via));
++
++/** Un indicador del robot como tramo, o ``null`` si su texto no se entiende. */
++export function tramoDe(i) {
++  const m = TEXTO.exec(i.nombre);
++  if (!m) return null;
++  const [, lugar, departamento = i.ambito.nombre] = /^(.*?)(?: \((.*)\))?$/.exec(i.ambito.nombre), ruta = rutaDe(m[1]);
++  return { id: i.id, codigo: i.ambito.codigo, nombre: i.ambito.nombre, lugar, departamento, via: ruta?.[1] || m[1], km: m[2], que: [m[3], m[4]].filter(Boolean).join(', '),
++    desde: desdeDe(m[5], i), incierta: Boolean(m[6]), entre: m[7] || '', alterna: m[8] || '', rango: colorPropio(i), principal: Boolean(ruta) };
++}
++
++/** Lo cerrado primero y, en un mismo estado, lo más reciente. */
++const porGravedad = (a, b) => b.rango - a.rango || (b.desde ?? 0) - (a.desde ?? 0);
++const cuenta = (l, rango) => l.filter((x) => x.rango === rango).length;
++const grupo = (nombre, une, tramos) => ({ nombre, une, tramos, cerrados: cuenta(tramos, 3), limitados: cuenta(tramos, 2), demoran: cuenta(tramos, 1) });
++
++/** Una tarjeta por ruta principal, la que tiene más cierres antes; después, las demás vías cerradas. */
++function rutas(tramos) {
++  const suyas = RUTAS.map(([, nombre, une]) => grupo(nombre, une, tramos.filter((x) => x.principal && x.via === nombre)));
++  const otras = grupo('Otras vías cerradas', '', tramos.filter((x) => !x.principal && x.rango === 3));
++  return [...suyas.sort((a, b) => b.cerrados - a.cerrados || b.limitados - a.limitados), otras].filter((g) => g.tramos.length);
++}
++
++/** «Junín 5, Huánuco 4»: cuántas por departamento, de más a menos. */
++function porDepartamento(l) {
++  const m = l.reduce((a, x) => a.set(x.departamento, (a.get(x.departamento) || 0) + 1), new Map());
++  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es'));
++}
++
++/** Un tramo es nuevo si su daño, o su cierre, es de los últimos tres días. */
++const NUEVO = 3 * DIA;
++
++/** Todo lo que muestra la vista, o ``null`` si no se puede armar: faltó el reporte o la lista de sus tramos. ``tarde`` es el
++ * aviso de que el reporte no es de hoy: la lista se muestra igual, porque una vía cerrada no se abre porque falte un reporte. */
++export function viasDe(lista, ahora) {
++  const total = lista.find((i) => i.familia === 'vias' && i.ambito.codigo === 'PE' && i.estado !== 'sin_dato');
++  const tramos = lista.filter((i) => FAMILIAS.has(i.familia) && i.estado !== 'sin_dato').map(tramoDe);
++  if (!total || tramos.includes(null) || (total.denominador > 0 && !tramos.length)) return null;
++  tramos.sort(porGravedad);
++  const de = (rango) => tramos.filter((x) => x.rango === rango), cerrados = de(3), limitados = de(2), otros = limitados.filter((x) => !x.principal);
++  return {
++    tramos, cerrados, limitados, rutas: rutas(tramos), otros: { cuantos: otros.length, donde: porDepartamento(otros) }, conAlterna: cerrados.filter((x) => x.alterna).length,
++    nuevos: tramos.filter((x) => x.rango > 1 && x.desde !== null && ahora - x.desde <= NUEVO + DIA).length, demoran: Math.max(0, total.denominador - cerrados.length - limitados.length),
++    departamentos: porDepartamento(cerrados).map(([d]) => d), hora: total.datosHasta, enlace: total.enlace, tarde: total.estado === 'atrasado' ? total.motivo : '',
++  };
++}
++
++const RESUMIDAS = new Set([...FAMILIAS, 'vias']);
++/** Lo que esta vista no resume: lo anotado a mano, lo que prevé un modelo. */
++export const sinVias = (lista) => lista.filter((i) => !RESUMIDAS.has(i.familia));
++/** Los departamentos sin ninguna vía cerrada. */
++export const sinCierres = (lista) => lista.filter((i) => i.familia === 'vias' && i.valor === 0 && i.ambito.nivel !== 'nacional');
++
++// --- El mapa ------------------------------------------------------------------------------------------------------
++
++/** El punto de cada distrito con vías cortadas. El reporte da coordenadas, pero el contrato no las lleva: va el centro del
++ * distrito, y dos tramos del mismo distrito comparten punto: lleva el peor color y ``cuantos`` tiene de ese color. */
++export function puntos(pais, tramos) {
++  const sitio = (codigo) => pais.points[codigo] || pais.departments.find((d) => d.code === codigo.slice(0, 2))?.label;
++  const m = new Map();
++  for (const x of tramos) m.set(x.codigo, [...(m.get(x.codigo) || []), x]);
++  return [...m].filter(([codigo]) => sitio(codigo)).map(([codigo, l]) => {
++    const [x, y] = sitio(codigo), rango = Math.max(...l.map((t) => t.rango));
++    return { x, y, rango, cuantos: cuenta(l, rango), lugar: l[0].lugar };
++  }).sort((a, b) => a.rango - b.rango);
++}
+diff --git a/public/tablero/index.html b/public/tablero/index.html
+index 9bccbe3a..3f34e471 100644
+--- a/public/tablero/index.html
++++ b/public/tablero/index.html
+@@ -28,6 +28,7 @@
+       </form>
+       <p id="ingreso-publico" hidden>¿No tiene cuenta? <a href="#/publico">Ver los datos públicos</a></p>
+     </section>
++    <section id="cinta" class="tb-cinta" aria-label="Avisos y eventos en rojo" hidden></section>
+     <div id="pantallas" hidden></div>
+     <section id="publica" aria-label="Datos públicos" hidden></section>
+     <noscript><p>El tablero necesita JavaScript.</p></noscript>
