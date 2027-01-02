@@ -1,10 +1,11 @@
 # El Niño y la economía del país
 
 **No se ve.** Con los datos del país desde 1994, ni el PBI, ni el campo, ni la pesca, ni la industria que procesa lo de los dos, ni el precio de la comida se apartan de lo que daría el azar cuando la costa se
-calienta. Eso no dice que El Niño no haga daño: una pérdida de PBI del tamaño que cuenta el Banco Central no la vería esta prueba. Una de cerca de 5 %, como la de un estudio del BIS, la vería 87 de cada 100 veces, y no aparece.
-Pero sin 1997-98 tampoco se puede descartar.
+calienta. Eso no dice que El Niño no haga daño: una pérdida de PBI del tamaño que cuenta el Banco Central casi nunca la vería esta prueba.
+Con toda la historia, un PBI que se queda 5 % más abajo durante todo un segundo año no cuadra con estos datos. Uno que toca el 5 % solo en su peor momento no se puede descartar. Sin 1997-98, ninguno de los dos.
 
-**Falta que la validación lo repita.** Hasta entonces, nada de esto se cita como firmado.
+**La validación repitió con su propio programa el efecto y la potencia, y los firmó para documentos, no para la pantalla** (1 de enero de 2027, hora de Lima). Le da lo mismo: PBI de −0,2 [−2,1 a 1,6] ese año y −0,8 [−3,2 a 1,6] al terminar el segundo,
+con p de 0,83. La frase sobre el 5 % es la suya; la mía decía de más. **La tabla de insumo y producto sigue sin firma: no se cita.**
 
 Código: `python/enso/cadenas/macro_*.py` y `python/tools/cadenas_macro.py`. Nada de esto está en la pantalla.
 
@@ -13,7 +14,7 @@ Código: `python/enso/cadenas/macro_*.py` y `python/tools/cadenas_macro.py`. Nad
 Dos cosas que no se mezclan:
 
 * **Efecto.** Con un grado más en la costa, sostenido un año, ¿cuánto menos se produce y cuánto más cuesta la comida, ese año y el siguiente?
-* **Pronóstico.** ¿Conocer el índice de la costa ayuda a decir cuánto crecerá el PBI o el campo, o cuánto subirá la comida, a 3, 6 y 12 meses? Tiene su propio examen, que sigue cerrado.
+* **Pronóstico.** ¿Conocer el índice de la costa ayuda a decir cuánto crecerá el PBI o el campo, o cuánto subirá la comida, a 3, 6 y 12 meses? Tiene su propio examen, que se queda cerrado.
 
 ## Con qué
 
@@ -44,8 +45,9 @@ Se corre en el tiempo la producción de verdad, para que pierda su lazo con el m
 
 La tabla es de un daño que llega ese año y vuelve. Sin ningún daño, la prueba «ve» algo de 0 a 2 veces de 100. Dos tamaños publicados, los dos del PBI:
 
-* **El del Banco Central,** 2,3 puntos entre 2026 y 2027, cerca de medio punto por grado: **0 de 100.**
-* **El del [estudio BIS 1276](https://www.bis.org/publications/working-paper-1276-economic-activity-inflation-and-monetary-policy-after-extreme-weather-events-enso-and-its-economic.pdf),** cerca de 5 % al segundo año, unos 3,9 puntos por grado: **87 de 100.**
+* **El del Banco Central,** 2,3 puntos entre 2026 y 2027, cerca de medio punto por grado: **0 de 100.** La validación, con 0,39 y 0,14 por grado, lo ve 9 de 100, y 2 cuando no hay ningún daño.
+* **El del [estudio BIS 1276](https://www.bis.org/publications/working-paper-1276-economic-activity-inflation-and-monetary-policy-after-extreme-weather-events-enso-and-its-economic.pdf),** si el 5 % durara todo el segundo año, unos 3,9 puntos por grado: **87 de 100** (la validación, 100).
+  Pero el estudio da ese 5 % en el peor momento, no como promedio del año.
 
 ## Lo que salió
 
@@ -66,8 +68,13 @@ Puntos por cada grado de más sostenido un año. Entre corchetes, lo que no se p
 
 ### ¿Cabe una pérdida de 5 % del PBI?
 
-En la cuenta principal, no: al segundo año el rango llega a −2,8 y el estudio pide −3,9. Pero **esa respuesta depende de 1997-98:** sin ese El Niño el rango llega a −4,7. También cabe sin las ondas lentas (−4,6), desde 2002 (−5,3) y con la pandemia
-adentro (−4,2). Lo que se puede decir: con toda la historia, la pérdida parece menor que la de ese estudio; sin 1998, no se sabe. Con Chile o los términos de intercambio al lado, la cifra del PBI baja a casi cero.
+Depende de cuánto dure. El estudio dice que el PBI «llega a su punto más bajo, casi 5 % por debajo»: es su peor momento, no el promedio de un año, y yo los comparé como si fueran lo mismo.
+
+* **Si durara todo el segundo año,** serían 3,9 puntos por grado, y no cabe: el rango llega a −2,8, y el de la validación a −3,2.
+* **Si el año promediara 4 %,** serían 3,1, justo donde terminan los dos rangos. No se puede descartar.
+
+Y **aun lo primero depende de 1997-98:** sin ese El Niño el rango llega a −4,7. También cabe sin las ondas lentas (−4,6), desde 2002 (−5,3) y con la pandemia
+adentro (−4,2). Con Chile o los términos de intercambio al lado, la cifra del PBI baja a casi cero.
 
 [El FMI](https://www.imf.org/-/media/files/publications/wp/2025/english/wpiea2025144.pdf.md) da cerca de 5 % en el primer año. En grados son de 1,5 a 2,7, según el El Niño que se tome, y nuestro rango llega a −1,9: no alcanza para decidir.
 
@@ -92,10 +99,13 @@ Orígenes de 2005 a 2016, 144 meses. Cuánto menos falla el VAR con el índice d
 | Campo | −11 [−30 a 3] | −0,1 [−0,9 a 0,9] |
 | Comida | 8 [−0,4 a 14] | −1,0 [−3,7 a 2,5] |
 
-**Conocer el mar no mejoró ningún pronóstico en esos años.** El VAR promete algo en el precio de la comida, con índice o sin él, y el intervalo toca el cero. El examen, de 2017 en adelante, está cerrado y lo abre la validación. Fallarlo no querrá decir
-que el mar no importa: hasta un modelo perfecto, con un daño del tamaño oficial, lo pasaría 15 veces de 100.
+**Conocer el mar no mejoró ningún pronóstico en esos años.** El VAR promete algo en el precio de la comida, con índice o sin él, y el intervalo toca el cero. **El examen, de 2017 en adelante, se queda cerrado,** por decisión
+de la validación: se pide una mejora de 5 % y el mar dio 2,7 en el PBI y casi nada en lo demás. Hasta un modelo perfecto, con un daño del tamaño oficial, lo pasaría 15 veces de 100.
+Abrirlo no contestaría la pregunta y gastaría diez años de datos que otra mejor puede necesitar. Ningún pronóstico de estos va a una pantalla.
 
 ## Por dónde se va: la tabla de insumo y producto
+
+**Sin firma todavía: no se cita.**
 
 Otra cuenta, que no necesita muchos El Niño. Se toma lo que de verdad dejaron de producir los cultivos, lo pecuario, la pesca y la harina de pescado, y se busca en la [tabla del INEI de 2007](https://www.inei.gob.pe/estadisticas/indice-tematico/matriz-insumo-producto-13673/), de 101 actividades, cuánto
 dejan de comprarles a los demás. Puntos de PBI:
@@ -108,7 +118,7 @@ dejan de comprarles a los demás. Puntos de PBI:
 
 Contra lo que esas actividades solían crecer de 2009 a 2019, la cifra del medio es −0,70 en 1998, −0,70 en 2023 y −0,64 en los últimos doce meses. Esta segunda comparación se agregó después de ver la primera.
 
-* **Por el campo y la pesca se va cerca de medio punto del PBI, no cinco.** Si un El Niño quita 5 %, casi todo tiene que venir de otra parte: caminos y casas perdidos, menos gasto de las familias, inversión que se detiene, o crisis que coincidieron.
+* **Por el campo y la pesca se va cerca de medio punto del PBI de un año.** Si un El Niño quita más, el resto tiene que venir de otra parte: caminos y casas perdidos, menos gasto de las familias, inversión que se detiene, o crisis que coincidieron.
 * **Más de la mitad en 1998 y en 2026 es harina de pescado,** aunque pesa 0,4 % del PBI de 2007.
 * **Es aritmética, no un efecto.** Cuenta toda la caída de esas actividades, la haya causado El Niño o no.
 * **En 1998 el techo sale menor que la cifra del medio** porque ese año los cultivos crecieron y entregaron más.
