@@ -1,6 +1,6 @@
 {
 "esquema": "tablero-memoria/1",
-"guardada": "2027-01-01T20:45:43Z",
+"guardada": "2027-01-02T03:23:58Z",
 "partes": {
 "altos": {
 "lagunas": {
@@ -936,6 +936,7 @@
 "son": {
 "08:250405": "22",
 "10:231101": "33",
+"12:250501": "02",
 "12:250502": "22",
 "13:211001": "32",
 "16:230602": "02",
@@ -1307,7 +1308,7 @@
 "dep": "08",
 "grupo": "lluvias",
 "hora": "2026-12-30T00:25:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "": {
 "afectados": 37,
@@ -1427,7 +1428,7 @@
 "dep": "06",
 "grupo": "lluvias",
 "hora": "2026-12-31T03:00:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": "277654",
 "ocurrio": "2026-12-16",
@@ -1439,7 +1440,7 @@
 "dep": "06",
 "grupo": "lluvias",
 "hora": "2026-12-31T03:20:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": "276779",
 "ocurrio": "2026-12-02",
@@ -1451,7 +1452,7 @@
 "dep": "06",
 "grupo": "lluvias",
 "hora": "2026-12-31T17:50:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "061108": {
 "afectados": 166,
@@ -2700,7 +2701,7 @@
 "dep": "13",
 "grupo": "lluvias",
 "hora": "2026-12-29T18:30:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "130202": {
 "afectados": 179,
@@ -2790,7 +2791,7 @@
 "dep": "04",
 "grupo": "huaicos",
 "hora": "2026-12-29T21:10:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "040307": {
 "afectados": 380
@@ -2846,7 +2847,7 @@
 "dep": "19",
 "grupo": "lluvias",
 "hora": "2026-12-29T22:45:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "190307": {
 "afectados": 3
@@ -2864,7 +2865,7 @@
 "dep": "09",
 "grupo": "lluvias",
 "hora": "2026-12-30T00:00:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "090717": {
 "afectados": 7
@@ -2882,7 +2883,7 @@
 "dep": "08",
 "grupo": "lluvias",
 "hora": "2026-12-30T00:45:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": "276888",
 "ocurrio": "2026-12-04",
@@ -2894,7 +2895,7 @@
 "dep": "04",
 "grupo": "huaicos",
 "hora": "2026-12-30T00:45:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-23",
@@ -2906,7 +2907,7 @@
 "dep": "08",
 "grupo": "huaicos",
 "hora": "2026-12-30T02:50:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-05",
@@ -3365,7 +3366,7 @@
 "dep": "08",
 "grupo": "lluvias",
 "hora": "2026-12-31T03:40:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-30",
@@ -3377,7 +3378,7 @@
 "dep": "03",
 "grupo": "lluvias",
 "hora": "2026-12-31T04:15:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "030211": {
 "afectados": 42
@@ -3395,7 +3396,7 @@
 "dep": "09",
 "grupo": "lluvias",
 "hora": "2026-12-31T04:20:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "090718": {
 "afectados": 4
@@ -3413,7 +3414,7 @@
 "dep": "15",
 "grupo": "huaicos",
 "hora": "2026-12-31T05:04:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-30",
@@ -3425,7 +3426,7 @@
 "dep": "10",
 "grupo": "huaicos",
 "hora": "2026-12-30T05:32:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-29",
@@ -3437,7 +3438,7 @@
 "dep": "06",
 "grupo": "lluvias",
 "hora": "2026-12-31T05:30:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-11-30",
@@ -3449,7 +3450,7 @@
 "dep": "06",
 "grupo": "lluvias",
 "hora": "2026-12-31T10:00:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-28",
@@ -3461,7 +3462,7 @@
 "dep": "24",
 "grupo": "lluvias",
 "hora": "2026-12-31T10:20:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "240301": {
 "afectados": 1139,
@@ -3483,7 +3484,7 @@
 "dep": "09",
 "grupo": "lluvias",
 "hora": "2026-12-31T10:45:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": "276709",
 "ocurrio": "2026-12-01",
@@ -3495,7 +3496,7 @@
 "dep": "03",
 "grupo": "lluvias",
 "hora": "2026-12-31T12:00:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "030503": {
 "afectados": 3
@@ -3513,7 +3514,7 @@
 "dep": "03",
 "grupo": "lluvias",
 "hora": "2026-12-31T12:10:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-02",
@@ -3525,7 +3526,7 @@
 "dep": "20",
 "grupo": "lluvias",
 "hora": "2026-12-31T16:50:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-30",
@@ -3537,7 +3538,7 @@
 "dep": "15",
 "grupo": "lluvias",
 "hora": "2026-12-31T16:25:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "150305": {
 "afectados": 7
@@ -3555,7 +3556,7 @@
 "dep": "19",
 "grupo": "lluvias",
 "hora": "2026-12-31T19:20:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "190308": {
 "afectados": 112,
@@ -3575,7 +3576,7 @@
 "dep": "20",
 "grupo": "lluvias",
 "hora": "2026-12-31T19:25:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "200101": {
 "afectados": 84
@@ -3617,7 +3618,7 @@
 "dep": "21",
 "grupo": "huaicos",
 "hora": "2026-12-31T19:35:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "210309": {
 "afectados": 81,
@@ -3645,7 +3646,7 @@
 "dep": "13",
 "grupo": "huaicos",
 "hora": "2026-12-31T19:40:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-17",
@@ -3657,7 +3658,7 @@
 "dep": "18",
 "grupo": "huaicos",
 "hora": "2026-12-31T20:55:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-27",
@@ -3669,7 +3670,7 @@
 "dep": "05",
 "grupo": "huaicos",
 "hora": "2026-12-31T21:00:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-30",
@@ -3681,7 +3682,7 @@
 "dep": "09",
 "grupo": "electricas",
 "hora": "2026-12-31T21:45:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "090102": {
 "heridos": 1
@@ -3699,7 +3700,7 @@
 "dep": "04",
 "grupo": "huaicos",
 "hora": "2026-12-31T22:50:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-30",
@@ -3711,7 +3712,7 @@
 "dep": "09",
 "grupo": "huaicos",
 "hora": "2026-12-31T22:10:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "090308": {
 "afectados": 14
@@ -3728,13 +3729,13 @@
 "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18096-31DIC2026-HUAICO-EN-EL-DISTRITO-DE-CODO-DEL-POZUZO-HUANUCO-1.pdf": {
 "grupo": null,
 "ilegible": true,
-"lector": "de61d66c784d"
+"lector": "af566054d6db"
 },
 "https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-18098-31DIC2026-LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-PAITA-PIURA-5.pdf": {
 "dep": "20",
 "grupo": "lluvias",
 "hora": "2026-12-31T23:05:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-11-26",
@@ -3746,7 +3747,7 @@
 "dep": "09",
 "grupo": "lluvias",
 "hora": "2027-01-01T01:00:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {
 "090119": {
 "afectados": 14,
@@ -3958,7 +3959,7 @@
 "dep": "13",
 "grupo": "huaicos",
 "hora": "2026-12-31T03:10:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-30",
@@ -3970,7 +3971,7 @@
 "dep": "09",
 "grupo": "huaicos",
 "hora": "2026-12-31T19:10:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-29",
@@ -3982,7 +3983,7 @@
 "dep": "20",
 "grupo": "lluvias",
 "hora": "2026-12-31T23:00:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-31",
@@ -3994,7 +3995,7 @@
 "dep": "02",
 "grupo": "huaicos",
 "hora": "2027-01-01T01:50:00Z",
-"lector": "de61d66c784d",
+"lector": "af566054d6db",
 "lugares": {},
 "nombra": null,
 "ocurrio": "2026-12-31",
@@ -4035,29 +4036,29 @@
 },
 "lagunas-altas": {
 "HID-HCO-GANG01-2024": {
-"hora": "2027-01-01T20:40:01Z",
+"hora": "2027-01-02T03:20:33Z",
 "nivel": {
 "escala": "INAIGEM, semáforo de lagunas glaciares",
 "original": "amarillo",
 "rango": 1,
-"texto": "Amarillo: 4204,65 m s. n. m., a 3,54 m de su umbral crítico, medido el 01/01 a las 15:40"
+"texto": "Amarillo: 4204,68 m s. n. m., a 3,51 m de su umbral crítico, medido el 01/01 a las 22:20"
 },
 "publica": true
 },
 "HID-HUA-LAZUN01-2026": {
-"hora": "2027-01-01T20:40:01Z",
+"hora": "2027-01-02T03:20:33Z",
 "nivel": {
 "escala": "INAIGEM, semáforo de lagunas glaciares",
 "original": "naranja",
 "rango": 2,
-"texto": "Naranja: 4646,54 m s. n. m., 54 cm sobre su umbral crítico, medido el 01/01 a las 15:40"
+"texto": "Naranja: 4646,66 m s. n. m., 66 cm sobre su umbral crítico, medido el 01/01 a las 22:20"
 },
 "publica": true
 }
 },
 "minem-normas": {
 "confirmada": true,
-"leido": "2027-01-01T20:40:01Z",
+"leido": "2027-01-02T03:20:33Z",
 "normas": {
 "8538903": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8538903-140-2026-minem-dgh",
@@ -4078,175 +4079,175 @@
 "hora": "2026-10-05T05:00:00Z",
 "texto": "APROBAR la Declaración de Impacto Ambiental del proyecto Incremento de capacidad y confiabilidad (Criterio N-1) de suministro del Sistema Eléctrico Huaraz (Proyecto ITC), presentada por Engie Transmisión Perú S.A.",
 "titulo": "236-2026-MINEM-DGAAE",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8742382": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8742382-027-2026-minem-vmh",
 "hora": "2026-08-31T05:00:00Z",
 "texto": "Declarar en emergencia el suministro de Gas Natural a través de los Sistemas de Producción, Transporte de Hidrocarburos por Ductos y Distribución de Gas Natural por Red de Ductos, durante los periodos comprendidos del 31 de agosto al 2 de setiembre de 2026; en el cual debe priorizarse el abastecimiento de gas natural al mercado interno.",
 "titulo": "027-2026-MINEM-VMH",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8783490": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8783490-183-2026-minem-dgh",
 "hora": "2026-10-30T05:00:00Z",
 "texto": "Modificar los artículos 1 y 3 de la Resolución Directoral N° 022-2026-MINEM/DGH, conforme al siguiente texto “Artículo 1.- Autorizar a la empresa SOLGAS S.A. a realizar las pruebas que permitaverificar la viabilidad de un proyecto que utilizará gas natural, específicamente para el suministro de GNV-L a la flota vehicular de la empresa de Transporte Pesantes S.A. (en adelante, TRANSPESA), a través de una Estación Móvil MOOV de GNV-L en la ciudad de Trujillo, departamento de La Libertad, las mismas que están delimitadas en el Informe Técnico Legal N° 100-2026-MINEM/DGH-DGGN-DNH, el Informe Técnico Legal N° 237-2026-MINEM/DGH-DGGN-DNH y el Informe Técnico Legal N° 259-2026-MINEM/DGHDGGN-DNH.” N. Expediente 4402730",
 "titulo": "183-2026-MINEM/DGH",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8787397": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8787397-235-2026-minem-sg-oga",
 "hora": "2026-11-04T05:00:00Z",
 "texto": "Autorizar a la Oficina Financiera a otorgar, bajo la modalidad de Encargo la suma de S/ 4,340.00 (Cuatro Mil Trescientos Cuarenta con 00/100 soles), para la contratación del servicio de alquiler de un auditorio equipado, con capacidad mínima para setenta (70) personas; el servicio de refrigerio para setenta (70) personas; y la adquisición de un banner institucional, para la realización del “Foro regional con entidades responsables del suministro eléctrico para exponer el diagnóstico de la crisis energética a fin de realizar medidas inmediatas para garantizar la continuidad del servicio eléctrico en la ciudad de Iquitos”, programado para los días 5 y 6 de noviembre de 2026, en la ciudad de Iquitos, provincia de Maynas, región Loreto; gastos que deberán encontrarse sujetos a los criterios de razonabilidad, eficiencia, economía, y maximización del valor del dinero.",
 "titulo": "235-2026/MINEM-SG-OGA",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8840724": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8840724-490-2026-minem-dm",
 "hora": "2026-11-13T05:00:00Z",
 "texto": "Declarar en situación de emergencia las actividades de hidrocarburos vinculadas al abastecimiento de combustibles a nivel nacional; desde el procesamiento, refinación y almacenamiento hasta la comercialización.",
 "titulo": "490-2026-MINEM/DM",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8842177": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8842177-157-2026-minem-dge",
 "hora": "2026-09-16T05:00:00Z",
 "texto": "Otorgar la calificación como Sistema Eléctrico Rural para los proyectos “Subsistema de Distribución Primaria: Construcción de Sistema de Suministro Eléctrico en el Sector Irapitari Baja, distrito de Kimbiri de la provincia de La Convención – departamento de Cusco” y “Subsistema de Distribución Secundaria: Construcción de Sistema de Suministro Eléctrico en el Sector Irapitari Baja, distrito de Kimbiri de la provincia de La Convención – departamento de Cusco”, ubicados en el distrito de Kimbiri, provincia de La Convención, departamento de Cusco; que comprenden las instalaciones eléctricas de la localidad de Irapitari Baja.",
 "titulo": "157-2026-MINEM-DGE",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8842302": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8842302-158-2026-minem-dge",
 "hora": "2026-09-16T05:00:00Z",
 "texto": "Otorgar la calificación como Sistema Eléctrico Rural para el proyecto “Creación del Servicio de Suministro Eléctrico Domiciliario en Zonas Rurales en el Sistema de Electrificación del Caserío Ichic Huishca del Distrito de Ticapampa de la Provincia de Recuay del Departamento de Áncash”, ubicado en el distrito de Ticapampa, provincia de Recuay, departamento de Áncash; que comprende las instalaciones eléctricas de la localidad de Ichic Huishca.",
 "titulo": "158-2026-MINEM-DGE",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8842323": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8842323-159-2026-minem-dge",
 "hora": "2026-09-16T05:00:00Z",
 "texto": "Aprobar la solicitud de calificación como Sistema Eléctrico Rural para el proyecto “Ampliación del Servicio de Suministro Eléctrico Domiciliario en Zonas Urbanas en la Localidad de San Gaban con el Subsistema de Distribución en Red Primaria en 22.9 kV y Secundaria en 0.38 – 0.22 kV del Distrito de San Gaban de la Provincia de Carabaya del Departamento de Puno”, ubicado en el distrito de San Gaban, provincia de Carabaya, departamento de Puno; que comprende las instalaciones eléctricas de la localidad de San Gaban 01, San Gaban 02, San Gaban 03, San Gaban 04, San Gaban 05 y San Gaban 06.",
 "titulo": "159-2026-MINEM-DGE",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8843138": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8843138-160-2026-minem-dge",
 "hora": "2026-09-18T05:00:00Z",
 "texto": "Otorgar la calificación como Sistema Eléctrico Rural para el proyecto “Creación del Servicio de Suministro Eléctrico Domiciliario en las localidades de Balsapata y La Junta del Distrito de Jazán – Provincia de Bongará – Departamento de Amazonas”, ubicado en el distrito de Jazán, provincia de Bongará, departamento de Amazonas; que comprende las instalaciones eléctricas de las localidades de Junta y Balsapata.",
 "titulo": "160-2026-MINEM-DGE",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8843165": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8843165-162-2026-minem-dge",
 "hora": "2026-09-23T05:00:00Z",
 "texto": "Otorgar la calificación como Sistema Eléctrico Rural al proyecto “Mejoramiento del Servicio de Suministro Eléctrico Domiciliario en zonas rurales en localidad de Huipoca, Distrito de Huipoca de la Provincia de Padre Abad del Departamento de Ucayali”, ubicado en el distrito de Huipoca, provincia de Padre Abad, departamento de Ucayali; que comprende las instalaciones eléctricas de la localidad de Huipoca.",
 "titulo": "162-2026-MINEM-DGE",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8843270": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8843270-172-2026-minem-dge",
 "hora": "2026-10-07T05:00:00Z",
 "texto": "Otorgar la solicitud de calificación como Sistema Eléctrico Rural para el proyecto “Subsistema de Distribución Primaria en 10 kV, Subsistema de Distribución Secundaria en 380/220 V y Alumbrado Público, para la Creación del Servicio de Suministro Eléctrico Domiciliario en Zonas Rurales en el Sector Pampa Mesa Grande del C.P. de Mirave del Distrito de Ilabaya, Provincia de Jorge Basadre, Departamento de Tacna”, ubicado en el distrito de Ilabaya, provincia de Jorge Basadre, departamento de Tacna; que comprende las instalaciones eléctricas de las localidades de Pampa Mesa Grande 01, Pampa Mesa Grande 02, Pampa Mesa Grande 03 y Pampa Mesa Grande 04.",
 "titulo": "172-2026-MINEM-DGE",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8843273": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8843273-173-2026-minem-dge",
 "hora": "2026-10-12T05:00:00Z",
 "texto": "Aprobar la solicitud de calificación como Sistema Eléctrico Rural para el proyecto “Ampliación del Servicio de Suministro Eléctrico Domiciliario en Zonas Rurales en las 42 Localidades de la Cuenca Baja del Ene del distrito de Río Tambo de la provincia de Satipo del departamento de Junín”, ubicado en el distrito de Río Tambo, provincia de Satipo, departamento de Junín",
 "titulo": "173-2026-MINEM-DGE",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8869539": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8869539-0029-2026-minem-vme",
 "hora": "2026-11-20T05:00:00Z",
 "texto": "Declarar FUNDADO EN PARTE el recurso de apelación interpuesto por la Empresa Regional de Servicio Público de Electricidad Electro Norte Medio S.A. - HIDRANDINA S.A. y, en consecuencia, declarar la NULIDAD del Oficio N° 2395-2026-MINEM/DGE y del Informe N° 0585-2026-MINEM/DGE, retrotrayendo el procedimiento a la etapa en la cual la Dirección General de Electricidad evalúe y emita un pronunciamiento debidamente motivado respecto de la solicitud de declaratoria de situación de emergencia eléctrica o de grave deficiencia del Sistema Eléctrico Aislado de Chiquián, conforme a lo señalado en la parte considerativa de la presente resolución; e INFUNDADO el extremo referido a que se conceda dicha declaratoria.",
 "titulo": "0029-2026-MINEM/VME",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8877450": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8877450-201-2026-minem-dgh",
 "hora": "2026-11-25T05:00:00Z",
 "texto": "Autorizar a la empresa Eva Energy S.A.C. a realizar las pruebas que permita verificar la viabilidad de un proyecto que utilizará gas natural, específicamente para el suministro de GNV-L específicamente para el suministro de GNV-L a camiones de carga a través de una Estación Servicio Móvil de GNV-L (Microfueler), en el distrito de San José, provincia de Pacasmayo y departamento de La Libertad, las mismas que fueron delimitadas en el Informe Técnico Legal N° 271-2026-MINEM/DGH-DGGN-DNH. N. Expediente 4401622",
 "titulo": "201-2026-MINEM/DGH",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8895300": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8895300-033-2026-minem-vmh",
 "hora": "2026-12-02T05:00:00Z",
 "texto": "Declarar en emergencia el suministro de Gas Natural del Sistema de Distribución de Gas Natural por Red de Ductos de Concesión Sur Oeste a partir del 2 de Diciembre 2026.",
 "titulo": "033-2026-MINEM-VMH",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8913849": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8913849-525-2026-minem-dm",
 "hora": "2026-12-07T05:00:00Z",
 "texto": "Aprobar el Programa Anual de Promociones 2026, que contiene los programas y/o proyectos destinados a ampliar el acceso universal al suministro de energía y la energización rural, a ser ejecutados con recursos del Fondo de Inclusión Social Energético – FISE.",
 "titulo": "525-2026-MINEM/DM",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8936013": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8936013-209-2026-minem-dgh",
 "hora": "2026-12-11T05:00:00Z",
 "texto": "Disponer la terminación de la declaratoria de emergencia del suministro de gas natural del Sistema de Distribución de Gas Natural por Red de Ductos de la Concesión Sur Oeste con fecha 11 de diciembre de 2026, conforme a lo previsto en el artículo 3 de la Resolución Viceministerial N° 33-2026-MINEM/VMH. N. Expediente 4439284",
 "titulo": "209-2026-MINEM/DGH",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8954636": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8954636-517-2026-minem-dm",
 "hora": "2026-12-04T05:00:00Z",
 "texto": "Calificar como fuerza mayor el Evento N° 2 denominado \"Estado de Emergencia Nacional\".",
 "titulo": "517-2026-MINEM/DM",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8964219": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8964219-221-2026-minem-dgh",
 "hora": "2026-12-21T05:00:00Z",
 "texto": "Disponer la terminación de la declaratoria de emergencia del suministro de gas natural del Sistema de Distribución de Gas Natural por Red de Ductos de la Concesión Sur Oeste, de conformidad con lo previsto en el artículo 3 de la Resolución Viceministerial N° 035-2026-MINEM/VMH. N. Expediente 4446014",
 "titulo": "221-2026-MINEM/DGH",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8975513": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8975513-040-2026-minem-vmh",
 "hora": "2026-12-24T05:00:00Z",
 "texto": "Declarar en emergencia el suministro de Gas Natural del Sistema de Distribución de Gas Natural por Red de Ductos de Concesión Sur Oeste, a partir del 25 de diciembre de 2026 hasta que se restablezcan las condiciones que permitan el tránsito de los camiones cisterna que transportan Gas Natural Licuado (GNL) al área de la Concesión Sur Oeste, y se restablezcan las condiciones operativas del Sistema de Distribución de la Concesión Sur Oeste.",
 "titulo": "040-2026-MINEM-VMH.",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8978220": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8978220-034-2026-em",
 "hora": "2026-12-27T05:00:00Z",
 "texto": "Decreto Supremo que declara en emergencia el sistema eléctrico nacional y establece medidas excepcionales y temporales para garantizar la continuidad del suministro eléctrico ante el Fenómeno El Niño 2026-2027.",
 "titulo": "034-2026-EM",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8991556": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8991556-035-2026-minem-vmh",
 "hora": "2026-12-11T05:00:00Z",
 "texto": "Declarar en emergencia el suministro de gas natural del sistema distribución de Gas Natural por Ductos de Concesión Sur Oeste, a partir del 12 de diciembre 2026, hasta que se restablezcan las condiciones que permitan el transito de los camiones cisternas que transportan GNL.",
 "titulo": "035-2026-MINEM-VMH",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8994603": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8994603-211-2026-minem-dge",
 "hora": "2026-12-18T05:00:00Z",
 "texto": "Otorgar la calificación como Sistema Eléctrico Rural para los proyectos “Subsistema de distribución primaria en 22.9 kV – Trifásico, para el Mejoramiento y Ampliación del servicio de suministro eléctrico domiciliario en zona rurales en baja tensión en la localidad de Palcas” y “Subsistema de distribución secundaria en 0.40-0.23 kV, Trifásico, neutro multiaterrado, para el mejoramiento y ampliación del servicio de suministro eléctrico domiciliario en zona rurales en baja tensión en la localidad de Palcas”, ubicados en el distrito de Ccochaccasa, provincia de Angaraes y departamento de Huancavelica; que comprende las instalaciones eléctricas de la localidad de Palcas.",
 "titulo": "211-2026-MINEM-DGE",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "8999137": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8999137-245-2026-minem-dgh",
 "hora": "2026-12-29T05:00:00Z",
 "texto": "Modificar los artículos 1, 2 y 3 de la Resolución Directoral N° 047-2026-MINEM/DGH, conforme al siguiente texto: “Artículo 1.- Autorizar a la empresa Eva Energy S.A.C. a realizar las pruebas que permita verificar la viabilidad de un proyecto que utilizará gas natural, específicamente para el suministro de GNV-L, específicamente para el suministro de GNV-L a camiones del corredor minero a través de una Estación de Servicios Compacta de GNV-L (EDUX). N. Expediente 4442434",
 "titulo": "245-2026-MINEM/DGH",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 },
 "9001447": {
 "enlace": "https://www.gob.pe/institucion/minem/normas-legales/9001447-000560-2026-minem-dm",
 "hora": "2026-12-31T05:00:00Z",
 "texto": "Aprobar el texto de la minuta que contiene la Adenda N° 2 al Contrato de Concesión para el Suministro de Energía Renovable al sistema Eléctrico Interconectado Nacional de la Central Hidroeléctrica Runatullo III.",
 "titulo": "000560-2026/MINEM-DM",
-"visto": "2027-01-01T20:40:01Z"
+"visto": "2027-01-02T03:20:33Z"
 }
 }
 },
