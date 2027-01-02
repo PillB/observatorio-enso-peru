@@ -268,7 +268,63 @@
        "fecha": "2026-10-12",
        "url": "https://www.bbvaresearch.com/wp-content/uploads/2026/10/El_Nino_Impactos-en-Peru.pdf"
       }
-     ]
+     ],
+     "otrasVeces": {
+      "dice": "Desde 1990, las cinco veces que el mar siguió cálido dos temporadas seguidas, en la segunda se pescó de 15 a 61 de cada 100 toneladas usuales de anchoveta.",
+      "unidad": "de cada 100 toneladas usuales",
+      "casos": [
+       {
+        "cuando": "abril a setiembre de 1992",
+        "valor": 61
+       },
+       {
+        "cuando": "octubre de 1997 a marzo de 1998",
+        "valor": 24
+       },
+       {
+        "cuando": "abril a setiembre de 1998",
+        "valor": 15
+       },
+       {
+        "cuando": "octubre de 2015 a marzo de 2016",
+        "valor": 45
+       },
+       {
+        "cuando": "octubre de 2023 a marzo de 2024",
+        "valor": 53
+       }
+      ],
+      "vence": {
+       "fecha": "2027-05-20",
+       "que": "El Banco Central publica marzo de 2027, y la temporada de octubre de 2026 a marzo de 2027 ya sería la sexta vez"
+      },
+      "fuentes": [
+       {
+        "quien": "INEI, Compendio 1997-98, cuadro 3.19",
+        "fecha": "1998",
+        "url": "https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0171/cap03/cap0319.htm",
+        "cita": "DESEMBARQUE MENSUAL DE LA ESPECIE ANCHOVETA PARA HARINA, 1990-98 ( t )"
+       },
+       {
+        "quien": "INEI, Compendio 1998-99, cuadro 3.19",
+        "fecha": "1999",
+        "url": "https://proyectos.inei.gob.pe/web/biblioineipub/bancopub/Est/Lib0172/cap03/cap0319.htm",
+        "cita": "Abril 458 565 312 442 1 068 020 1 491 149 997 727 1 003 982 1 664 206 133 541 1 136 300"
+       },
+       {
+        "quien": "Banco Central de Reserva (BCRP), serie PN01848AM",
+        "fecha": "2026-12",
+        "url": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN01848AM/html",
+        "cita": "Producción pesquera (miles de toneladas) - Pesca Marítima - Consumo Industrial - Anchoveta: Oct.2015, 0.50176; Nov.2015, 301.62419; Dic.2015, 514.41177; Ene.2016, 266.46617; Feb.2016, 0.20685; Mar.2016, 0"
+       },
+       {
+        "quien": "ENFEN e IGP, Índice Costero El Niño (ICEN)",
+        "fecha": "2026-10",
+        "url": "https://siofen.imarpe.gob.pe/nivel2/indice-costero-el-nino-icen",
+        "cita": "Índice Costero El Niño (ICEN; ENFEN, 2024). Versión oficial"
+       }
+      ]
+     }
     },
     {
      "id": "agroexport",
