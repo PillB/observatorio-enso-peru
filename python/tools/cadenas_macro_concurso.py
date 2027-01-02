@@ -44,17 +44,24 @@ PRINCIPAL = "media"
 ORIGENES = range(pr.CALIENTA, pr.EXAMEN)
 
 
+def _sirve(r: list[str]) -> bool:
+    """De los grupos, cada mes, desde 1995 o antes y todavía viva."""
+    return len(r) > 16 and r[10] == "Mensual" and r[2] in GRUPOS and r[15][-4:].isdigit() and int(r[15][-4:]) <= 1995 and r[16][-4:] >= "2025"
+
+
+def _baja(codigo: str) -> list[tuple[str, str]]:
+    periodos = mensual._pide(f"{d.SITIO}/{codigo}/json/1994-1/2016-12/esp")["periods"]
+    meses = [(d._cuando(p["name"]), p["values"][0]) for p in periodos if p["values"][0] != d.SIN_DATO]
+    return [(f"{m // 12}-{m % 12 + 1:02d}-01", v) for m, v in meses]
+
+
 def panel(carpeta: Path, metadata: Path) -> None:
-    filas = [r for r in csv.reader(io.StringIO(metadata.read_text(encoding="latin1")), delimiter=";") if len(r) > 16 and r[10] == "Mensual" and r[2] in GRUPOS]
-    cuales = [(r[0], GRUPOS[r[2]], f"{r[2]} - {r[3]}") for r in filas if r[15][-4:].isdigit() and int(r[15][-4:]) <= 1995 and r[16][-4:] >= "2025"]
+    filas = [r for r in csv.reader(io.StringIO(metadata.read_text(encoding="latin1")), delimiter=";") if _sirve(r)]
     with (carpeta / PANEL).open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["codigo", "trato", "nombre", "fecha", "valor"])
-        for codigo, trato, nombre in cuales:
-            for p in mensual._pide(f"{d.SITIO}/{codigo}/json/1994-1/2016-12/esp")["periods"]:
-                if p["values"][0] != d.SIN_DATO:
-                    m = d._cuando(p["name"])
-                    w.writerow([codigo, trato, nombre, f"{m // 12}-{m % 12 + 1:02d}-01", p["values"][0]])
+        for r in filas:
+            w.writerows([r[0], GRUPOS[r[2]], f"{r[2]} - {r[3]}", *x] for x in _baja(r[0]))
 
 
 def lee_panel(carpeta: Path) -> np.ndarray:
@@ -178,31 +185,42 @@ def _dentro(ns: list[pr.Nota], i: int) -> float:
     return 100 * float(np.mean([n.cuantiles[i] <= n.real <= n.cuantiles[-1 - i] for n in ns]))
 
 
+def _de(todas: list[pr.Nota], modelo: str, series: tuple[int, ...], distancias: tuple[int, ...] = pr.DISTANCIAS) -> list[pr.Nota]:
+    return [n for n in todas if n.modelo == modelo and n.serie in series and n.distancia in distancias]
+
+
+def _pierde(ns: list[pr.Nota]) -> float:
+    return float(np.mean([n.perdida for n in ns]))
+
+
+def _fila(k: str, j: co.Juicio, todas: list[pr.Nota], medio: np.ndarray) -> list:
+    dentro, candidato = _dentro(_de(todas, k, DECIDEN), 1), k in CANDIDATOS
+    return [k, "candidato" if candidato else "de antes o gemelo", *(round(x, 1) for x in (j.gana, *j.rango)), round(j.p, 3) if candidato else "", *(round(x, 1) for x in j.por_tramo),
+            round(j.sin_su_mejor_anio, 1), round(100 * (1 - float(medio.mean())), 1), round(dentro), {True: "si", False: "no"}[co.pasa(j, dentro)] if candidato else ""]
+
+
+def _celda(todas: list[pr.Nota], i: int, h: int, k: str) -> list:
+    suyas = _de(todas, k, (i,), (h,))
+    gana = 100 * (1 - _pierde(suyas) / _pierde(_de(todas, RIVAL, (i,), (h,))))
+    return [pr.SERIES[i], h, k, len(suyas), round(_pierde(suyas), 4), round(gana, 1), round(_dentro(suyas, 1)), round(_dentro(suyas, 2))]
+
+
+def _guarda(archivo: Path, cabeza: list[str], filas: list[list]) -> None:
+    with archivo.open("w", newline="") as f:
+        csv.writer(f).writerows([cabeza, *filas])
+
+
 def juzga(carpeta: Path, salida: Path) -> None:
-    m = carga(carpeta)[0]
-    todas = notas(m, salida)
+    todas = notas(carga(carpeta)[0], salida)
     origenes, perdidas = co.por_origen(todas, RIVAL, DECIDEN)
-    final = co.juzga(origenes, perdidas, RIVAL, (PRINCIPAL,)) | co.juzga(origenes, perdidas, RIVAL, [k for k in CANDIDATOS if k != PRINCIPAL])
     medio = co.por_origen(todas, RIVAL, DECIDEN, solo_el_medio=True)[1]
-    otros = co.juzga(origenes, perdidas, RIVAL, ("var", "var-nino", "cresta-sin-mar", "repite", "promedio"))
+    grupos = ([PRINCIPAL], [k for k in CANDIDATOS if k != PRINCIPAL], ["var", "var-nino", "cresta-sin-mar", "repite", "promedio"])
+    juicios = {k: j for g in grupos for k, j in co.juzga(origenes, perdidas, RIVAL, g).items()}
     destino = salida if os.environ.get("ENSAYO") else carpeta
-    with (destino / RESUMEN).open("w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["modelo", "papel", "gana", "desde", "hasta", "p_de_todos", "2005_08", "2009_12", "2013_16", "sin_su_mejor_anio", "gana_el_medio", "cubre80", "pasa", "origenes"])
-        for papel, tabla in (("candidato", final), ("de antes o gemelo", otros)):
-            for k, j in tabla.items():
-                dentro = _dentro([n for n in todas if n.modelo == k and n.serie in DECIDEN], 1)
-                w.writerow([k, papel, *(round(x, 1) for x in (j.gana, *j.rango)), round(j.p, 3) if papel == "candidato" else "", *(round(x, 1) for x in j.por_tramo),
-                            round(j.sin_su_mejor_anio, 1), round(100 * (1 - float(medio[k].mean())), 1), round(dentro), ("si" if co.pasa(j, dentro) else "no") if papel == "candidato" else "", len(origenes)])
-    with (destino / DETALLE).open("w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["serie", "distancia", "modelo", "casos", "perdida", "gana", "cubre80", "cubre50"])
-        rival = {(i, h): np.mean([n.perdida for n in todas if (n.serie, n.distancia, n.modelo) == (i, h, RIVAL)]) for i in SERIES for h in pr.DISTANCIAS}
-        celdas = sorted({(n.serie, n.distancia, n.modelo) for n in todas})
-        for i, h, k in celdas:
-            suyas = [n for n in todas if (n.serie, n.distancia, n.modelo) == (i, h, k)]
-            suya = float(np.mean([n.perdida for n in suyas]))
-            w.writerow([pr.SERIES[i], h, k, len(suyas), round(suya, 4), round(100 * float(1 - suya / rival[i, h]), 1), round(_dentro(suyas, 1)), round(_dentro(suyas, 2))])
+    _guarda(destino / RESUMEN, ["modelo", "papel", "gana", "desde", "hasta", "p_de_todos", "2005_08", "2009_12", "2013_16", "sin_su_mejor_anio", "gana_el_medio", "cubre80", "pasa", "origenes"],
+            [[*_fila(k, j, todas, medio[k]), len(origenes)] for k, j in juicios.items()])
+    _guarda(destino / DETALLE, ["serie", "distancia", "modelo", "casos", "perdida", "gana", "cubre80", "cubre50"],
+            [_celda(todas, *c) for c in sorted({(n.serie, n.distancia, n.modelo) for n in todas})])
 
 
 def main(args: list[str]) -> int:

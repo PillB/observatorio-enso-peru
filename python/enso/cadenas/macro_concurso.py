@@ -194,17 +194,26 @@ def media(notas: Sequence[pr.Nota], modelos: Sequence[str], nombre: str = "media
     return [x[0]._replace(modelo=nombre, cuantiles=np.mean([n.cuantiles for n in x], axis=0)) for x in juntas.values() if len(x) == len(modelos)]
 
 
+def _perdida(n: pr.Nota) -> float:
+    return n.perdida
+
+
+def _error_del_medio(n: pr.Nota) -> float:
+    return abs(n.real - float(n.cuantiles[3]))
+
+
 def por_origen(notas: Sequence[pr.Nota], rival: str, series: Sequence[int], *, solo_el_medio: bool = False) -> tuple[list[int], dict[str, np.ndarray]]:
     """De cada modelo, una cifra por origen: su pérdida sobre la usual del rival en esa pregunta y distancia, en promedio. Solo orígenes con todo.
 
     ``solo_el_medio``: el error del cuantil de en medio, que no mejora con solo abrir el rango.
     """
-    casos = {(n.modelo, n.serie, n.distancia, n.origen): abs(n.real - n.cuantiles[3]) if solo_el_medio else n.perdida for n in notas if n.serie in series}
-    celdas = [(s, h) for s in series for h in pr.DISTANCIAS]
-    modelos = sorted({k[0] for k in casos})
-    origenes = sorted(o for o in {k[3] for k in casos} if all((m, *c, o) in casos for m in modelos for c in celdas))
-    usual = {c: np.mean([casos[rival, *c, o] for o in origenes]) for c in celdas}
-    return origenes, {m: np.array([np.mean([casos[m, *c, o] / usual[c] for c in celdas]) for o in origenes]) for m in modelos}
+    cuanto = _error_del_medio if solo_el_medio else _perdida
+    casos = {(n.modelo, n.serie, n.distancia, n.origen): cuanto(n) for n in notas if n.serie in series}
+    celdas, modelos = list(product(series, pr.DISTANCIAS)), sorted({k[0] for k in casos})
+    origenes = sorted(o for o in {k[3] for k in casos} if all((m, *c, o) in casos for m, c in product(modelos, celdas)))
+    todas = {m: np.array([[casos[m, *c, o] for c in celdas] for o in origenes]) for m in modelos}
+    usual = todas[rival].mean(axis=0)
+    return origenes, {m: (v / usual).mean(axis=1) for m, v in todas.items()}
 
 
 class Juicio(NamedTuple):
