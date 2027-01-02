@@ -72,6 +72,17 @@ Las dos últimas pueden fallar: en el tipo de cambio, el traslado a los precios 
 
 El tamaño no es el problema: con 24 alimentos, un bloqueo solo se ve desde 13 %. Falta **repetición**. En China, para ver que lo que se malogra sufre más donde hay menos conexión, usaron 6,7 millones de precios de 234 mercados ([Zhao 2026](https://mpra.ub.uni-muenchen.de/128712/1/MPRA_paper_128712.pdf)). Aquí hay un mercado.
 
+**Y con 26 ciudades tampoco alcanza (2 de enero de 2027; solo fechas de 2019 a 2025, ningún precio).** Un paro nacional golpea a muchas ciudades y sigue siendo un caso.
+
+| En la ruta usual de la ciudad | Episodios | Casos que de verdad pesan (se piden 8) |
+|---|---|---|
+| Bloqueo de dos días o más y corte por lluvia, en dos semanas | 9 | 5,9 |
+| Bloqueo en dos provincias a la vez | 8 | 4,3 |
+| Bloqueo largo: en tres de cuatro semanas | 3 | 2,2 |
+| Corte por lluvia o derrumbe en otro departamento, tras seis semanas sin ninguno | 19 | **8,5** |
+
+Una forma de «juntos» sí se midió ahí: con la vía cortada y sin otra ruta sube 1,5 puntos más que con otra (−0,0 a 3,0), y no se ve ([efectos-resultados.md](efectos-resultados.md)). La última fila no es un acelerador: es una pregunta nueva, sin abrir.
+
 **Qué se dibuja:** tubos que se juntan y **suman**, con la frase «No se sabe si juntos pesan más». Dos alzas de 10 % dan 21 %: eso es multiplicar, no acelerar. Toda esta emergencia contará como un caso.
 
 ## 4. Por qué un especialista lo rechazaría
